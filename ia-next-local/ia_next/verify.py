@@ -144,6 +144,19 @@ JUDGE_SCHEMA = {
 }
 
 
+# (timed run 28 Nov) The brief's success criteria included "Every finding is quoted verbatim and cited to a source" and
+# "Shopper quotes are real, verbatim and attributed". The reflection round searched the web for them (5.8 min) and the
+# judge failed a draft on the second (a full rewrite and two model swaps, 7.8 min). Quoting, citing and attribution are
+# checked in code and by the fixed checklist items below, so a criterion about them never drives a search or a verdict.
+_FORM_CRITERION = re.compile(r"(?i)\b(verbatim|attributed|attribution|cited|citations?|footnotes?|word count|plain language|"
+                             r"no jargon|formatted|bullet points?)\b|^\s*(every|each|all)\s+(finding|claim|quote|statement|section)s?\b")
+
+
+def subject_criteria(criteria):
+    """The success criteria about the subject (what the work must find out), without the ones about form."""
+    return [str(c) for c in criteria or [] if str(c).strip() and not _FORM_CRITERION.search(str(c))]
+
+
 def checklist_for(brief):
     if brief.get("checklist"):                 # a format with its own bar (a quiz is not judged as a report)
         return list(brief["checklist"])
@@ -154,7 +167,7 @@ def checklist_for(brief):
         "States what remains uncertain by narrowing claims, never with QA notes such as 'evidence gap' or 'TBD'",
         "Plain, literal business language with no metaphors or slogans",
     ]
-    for s in (brief.get("success") or [])[:5]:
+    for s in subject_criteria(brief.get("success"))[:5]:
         items.append(str(s))
     return items
 
@@ -212,7 +225,7 @@ def judge(text, brief, sources, author_model, ledger):
             continue
     if data is None:
         raise providers.ProviderError(f"the verifier ({model}) returned no JSON verdict twice (stop reason {last or 'unknown'})")
-    items = data.get("items") or []
+    items = anchor_to_code(data.get("items") or [], text, sources)
     passed = sum(1 for i in items if i.get("pass"))
     return {"judge_model": model, "items": items, "score": round(passed / max(1, len(items)), 3)}
 
@@ -220,3 +233,162 @@ def judge(text, brief, sources, author_model, ledger):
 def score(findings, verdict):
     """One number for comparing a draft with its repair: judge score minus a penalty per finding."""
     return round((verdict or {}).get("score", 0) - 0.05 * len(findings), 3)
+
+
+# ---- (harness WS-H15, Uber item 44) the judge, checked against the owner's verdicts --------------------------------
+# Uber anchors its model judge to a human-annotated set. Here the human grades are the owner's accept and reject on
+# finished work (POST /api/tasks/{tid}/feedback); the judge's grades are the scorecard's judge score on the same tasks.
+JUDGE_PASS = 0.6            # the judge passes a task at three of its five criteria
+CALIBRATION_MIN = 5         # graded tasks before agreement means anything
+CALIBRATION_FLOOR = 0.7     # below this, the judge disagrees with the owner too often to steer the improvement loop
+
+
+def judge_calibration():
+    """How often the judge agrees with the owner: the share of graded tasks where the judge passed what the owner
+    accepted or failed what the owner rejected, with the disagreements listed. The latest verdict and score per task."""
+    import json as _json
+    from . import store
+    c = store.conn()
+    judged, verdicts = {}, {}
+    for r in c.execute("SELECT task_id, data FROM events WHERE kind = 'scorecard' ORDER BY ts").fetchall():
+        try:
+            j = _json.loads(r["data"] or "{}").get("judge")
+        except ValueError:
+            continue
+        if r["task_id"] and j is not None:
+            judged[r["task_id"]] = float(j)
+    for r in c.execute("SELECT task_id, data FROM events WHERE kind = 'task_feedback' ORDER BY ts").fetchall():
+        try:
+            v = (_json.loads(r["data"] or "{}").get("verdict") or "").lower()
+        except ValueError:
+            continue
+        if r["task_id"] and v in ("accept", "reject"):
+            verdicts[r["task_id"]] = v
+    both = [(t, judged[t], v) for t, v in verdicts.items() if t in judged]
+    agree = {t for t, s, v in both if (s >= JUDGE_PASS) == (v == "accept")}
+    out = {"graded": len(both), "judged": len(judged), "owner_verdicts": len(verdicts), "pass_line": JUDGE_PASS,
+           "agreement": round(len(agree) / len(both), 3) if both else None,
+           "disagreements": [{"task": t, "judge": s, "owner": v} for t, s, v in both if t not in agree][:20]}
+    if not both:
+        out["note"] = ("No finished work has both an owner verdict and a judge score yet. Accept or reject finished work "
+                       "on its card, and the judge is measured against those verdicts.")
+    out["against_code"] = judge_vs_code()          # the anchor that needs no human grades
+    out["planted_defects"] = planted_defects()      # does it catch bad work (scripts/judge_fault_injection.py)
+    return out
+
+
+def planted_defects():
+    """The last run of scripts/judge_fault_injection.py: how many planted defects the judge caught, and how many unchanged
+    reports it passed. None until the script has run."""
+    import json as _json
+    import os as _os
+    p = _os.path.join(config.DATA_DIR, "judge_faults.json")
+    try:
+        with open(p, encoding="utf-8") as fh:
+            return _json.load(fh).get("summary")
+    except (OSError, ValueError):
+        return None
+
+
+# The code is ground truth on two narrow questions the judge also answers: is each quote in its source, and is
+# banned wording present. Comparing the two calibrates the judge with no human grades (27 Nov).
+CODE_ANCHORS = (("supported by a cited source", {"quote-not-in-source", "unknown-citation"}, "support"),
+                ("Plain, literal business language", {"slop", "meta-narration", "em-dash"}, "language"))
+
+
+def anchor_to_code(items, text, sources):
+    """(27 Nov, from the planted-defect test: the judge passed an invented quote on three reports of three and banned wording
+    on two of three, while the code caught all of them.) On a criterion the code can check, the item's verdict becomes the
+    code's; the judge's own verdict is kept as `judge_said` for calibration. The judge still decides everything else."""
+    try:
+        rules = {f.get("rule") for f in deterministic(text, sources)}
+    except Exception:
+        return items
+    out = []
+    for i in items:
+        i = dict(i)
+        for phrase, bad, _name in CODE_ANCHORS:
+            if phrase.lower() in str(i.get("criterion", "")).lower():
+                i["judge_said"] = bool(i.get("pass"))
+                i["pass"] = not (rules & bad)
+                i["anchored"] = "code"
+        out.append(i)
+    return out
+
+
+def judge_vs_code():
+    """How often the judge's verdict on a criterion matches the code's checks on the same draft: per anchored criterion,
+    over every judged report's first draft and final draft (verification.json), the agreements, the judge passing what
+    the code found wrong, the judge failing what the code found clean, and how many drafts the code found wrong at all."""
+    import json as _json
+    import os as _os
+    from . import store
+    c = store.conn()
+    ids = set()
+    for r in c.execute("SELECT task_id, data FROM events WHERE kind = 'scorecard'").fetchall():
+        try:
+            if r["task_id"] and _json.loads(r["data"] or "{}").get("judge") is not None:
+                ids.add(r["task_id"])
+        except ValueError:
+            continue
+    by = {name: {"drafts": 0, "agree": 0, "judge_passed_code_found": 0, "judge_failed_code_clean": 0, "code_found": 0}
+          for _, _, name in CODE_ANCHORS}
+    for tid in sorted(ids):
+        t = store.get_task(tid)
+        rp = (t or {}).get("result_path") or ""
+        p = _os.path.join(_os.path.dirname(rp), "verification.json") if rp else ""
+        if not p or not _os.path.isfile(p):
+            continue
+        try:
+            d = _json.load(open(p, encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        items = (d.get("judge") or {}).get("items") or []
+        first = d.get("first_draft") or {}
+        failing_first = set(first.get("judge_failing") or [])
+        stages = [({i.get("criterion", ""): i.get("criterion", "") not in failing_first for i in items},
+                   first.get("deterministic_findings") or []) if first else None,
+                  ({i.get("criterion", ""): bool(i.get("judge_said", i.get("pass"))) for i in items},
+                   d.get("deterministic_findings") or [])]
+        for stage in [s for s in stages if s]:
+            verdicts, finds = stage
+            rules = {f.get("rule") for f in finds}
+            for phrase, bad, name in CODE_ANCHORS:
+                judge = next((ok for cr, ok in verdicts.items() if phrase.lower() in cr.lower()), None)
+                if judge is None:
+                    continue
+                clean = not (rules & bad)
+                row = by[name]
+                row["drafts"] += 1
+                row["code_found"] += 0 if clean else 1
+                if judge == clean:
+                    row["agree"] += 1
+                elif judge:
+                    row["judge_passed_code_found"] += 1
+                else:
+                    row["judge_failed_code_clean"] += 1
+    n = sum(r["drafts"] for r in by.values())
+    agree = sum(r["agree"] for r in by.values())
+    return {"drafts_compared": n, "agreement": round(agree / n, 3) if n else None, "by_criterion": by}
+
+
+def check_calibration():
+    """The idle pass's check: once enough work is graded and the judge agrees with the owner less than the floor, a
+    papercut says so (the improvement loop then works from it, with the owner's approval)."""
+    cal = judge_calibration()
+    code = cal.get("against_code") or {}
+    if (code.get("drafts_compared") or 0) >= CALIBRATION_MIN and (code.get("agreement") or 0) < CALIBRATION_FLOOR:
+        from . import papercuts
+        papercuts.file("judge", "compared the judge's verdicts with the code's checks on the same drafts",
+                       f"agreement on at least {CALIBRATION_FLOOR:.0%} of drafts",
+                       f"agreed on {code['agreement']:.0%} of {code['drafts_compared']} drafts",
+                       fix="rewrite the judge's checklist for the criteria it disagrees with the code on, then compare again",
+                       filed_by="judge calibration")
+    if cal["graded"] >= CALIBRATION_MIN and (cal["agreement"] or 0) < CALIBRATION_FLOOR:
+        from . import papercuts
+        papercuts.file("judge", "compared the judge's scores with the owner's verdicts on finished work",
+                       f"agreement on at least {CALIBRATION_FLOOR:.0%} of graded tasks",
+                       f"agreed on {cal['agreement']:.0%} of {cal['graded']} graded tasks",
+                       fix="rewrite the judge's checklist for the kinds of work it disagrees on, then compare again",
+                       filed_by="judge calibration")
+    return cal

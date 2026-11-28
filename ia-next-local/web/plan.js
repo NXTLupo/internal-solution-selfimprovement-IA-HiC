@@ -37,7 +37,8 @@ export function planCard(pid) {
       el.replaceChildren(h('p', { class: 'plan__loading', text: e.status === 404 ? 'This plan is no longer available.' : 'The plan could not be loaded.' }));
     }
     clearTimeout(st.timer);
-    if (st.plan && st.plan.status === 'running' && el.isConnected) st.timer = setTimeout(load, 3000);
+    const finding = st.plan && st.plan.status === 'proposed' && st.plan.video_status === 'finding';
+    if (st.plan && (st.plan.status === 'running' || finding) && el.isConnected) st.timer = setTimeout(load, 3000);
   }
 
   function paint() {
@@ -94,7 +95,49 @@ export function planCard(pid) {
       h('dt', { text: b.label }),
       h('dd', null, b.items ? h('ol', null, b.items.map((x) => h('li', { text: x }))) : b.value)])) : null;
 
-    const kids = [head, brief, opts, h('ol', { class: `plan__steps orc${st.painted ? '' : ' plan__steps--in'}` }, rows)];
+    // (27 Nov, owner) pages the Library already holds from this period: offered unticked, used only when ticked. Closed
+    // until opened (detail on demand); it stays open and keeps its ticks while the card repaints.
+    const lib = p.library || [];
+    const picked = new Set(st.chosen.library_picks || p.library_picks || []);
+    const libBox = lib.length ? h('details', { class: 'plan__lib', open: st.libOpen || null,
+      ontoggle: (ev) => { st.libOpen = ev.target.open; } },
+      h('summary', { class: 'plan__libsum', text: `In your Library: ${lib.length} page${lib.length === 1 ? '' : 's'} from this period` }),
+      h('p', { class: 'plan__libnote', text: proposed ? 'Used only if you tick them.' : (picked.size ? 'Ticked pages were read first.' : 'None were ticked.') }),
+      h('ul', { class: 'plan__libl' }, lib.map((x) => h('li', null, h('label', { class: 'plan__libi' },
+        h('input', { type: 'checkbox', checked: picked.has(x.id) || null, disabled: proposed ? null : true,
+          onchange: (ev) => {
+            const cur = new Set(st.chosen.library_picks || []);
+            if (ev.target.checked) cur.add(x.id); else cur.delete(x.id);
+            st.chosen.library_picks = [...cur];
+          } }),
+        h('span', { class: 'plan__libt', text: x.title }),
+        h('span', { class: 'plan__libm mono', text: [x.publisher, x.date].filter(Boolean).join(', ') })))))) : null;
+
+    // (28 Nov, owner) ten YouTube videos on the subject: thumbnail, headline and run time first; only the ones ticked are
+    // transcribed, the rest are skipped. Found after the card appears ("Finding videos" until then).
+    const vids = p.videos || [];
+    const vpicked = new Set(st.chosen.video_picks || p.video_picks || []);
+    const mins = (s) => (s ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : '');
+    const vidBox = p.video_status === 'finding' ? h('p', { class: 'plan__libnote', text: 'Finding YouTube videos on this subject…' })
+      : vids.length ? h('details', { class: 'plan__vids', open: st.vidOpen ?? true, ontoggle: (ev) => { st.vidOpen = ev.target.open; } },
+        h('summary', { class: 'plan__libsum', text: `YouTube: ${vids.length} videos to choose from` }),
+        h('p', { class: 'plan__libnote', text: proposed ? 'Tick the ones to transcribe. The rest are skipped.'
+          : (vpicked.size ? `${vpicked.size} ticked for transcription.` : 'None were ticked, so no video was read.') }),
+        h('ul', { class: 'plan__vidl' }, vids.map((v) => h('li', null, h('label', { class: 'plan__vid' },
+          h('input', { type: 'checkbox', checked: vpicked.has(v.id) || null, disabled: proposed ? null : true,
+            'aria-label': `Transcribe: ${v.title}`,
+            onchange: (ev) => {
+              const cur = new Set(st.chosen.video_picks || []);
+              if (ev.target.checked) cur.add(v.id); else cur.delete(v.id);
+              st.chosen.video_picks = [...cur];
+            } }),
+          h('span', { class: 'plan__vidimg' },
+            h('img', { src: v.thumb, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }),
+            v.duration ? h('span', { class: 'found__time', text: mins(v.duration) }) : null),
+          h('span', { class: 'plan__vidt' }, h('a', { href: v.url, target: '_blank', rel: 'noopener noreferrer', text: v.title }),
+            h('span', { class: 'plan__libm mono', text: [v.channel, v.date].filter(Boolean).join(', ') }))))))) : null;
+
+    const kids = [head, brief, opts, libBox, vidBox, h('ol', { class: `plan__steps orc${st.painted ? '' : ' plan__steps--in'}` }, rows)];
     st.painted = true;
 
     if (proposed) {

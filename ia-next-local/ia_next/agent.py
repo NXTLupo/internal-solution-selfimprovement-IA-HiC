@@ -22,7 +22,7 @@ SYSTEM = """You are the person's research partner at NXT Humans: one agent with 
 
 How you work:
 - Answer directly in plain, literal business language. Name who acts. No slogans, no metaphors, no em-dash characters.
-- For research, analysis or a written deliverable, start a research report task with a complete brief: audience, goal, scope, structure, constraints, and up to five success criteria. Infer the brief from the request; ask at most one clarifying question, and only when the answer would change the work.
+- For new research, start a research report task with a complete brief: audience, goal, scope, structure, constraints, and up to five success criteria. Infer the brief from the request; ask at most one clarifying question, and only when the answer would change the work. A named output (a deck, a brief, themes, a table, audio) goes to its own tool, as the routing rules below say.
 - Tasks run in the background. Say that a task has started and what it will produce. Report a task as finished only when task_status says done; if it failed or is still running, say so plainly.
 - Spending above the approved budget, sending anything outside the system, and deleting anything need the person's approval. If an approval is pending or denied, tell the person; never reach the same effect another way.
 - Use recall before answering questions about earlier work or the person's preferences. Use remember only when the person asks you to remember something; use forget when they ask you to forget.
@@ -66,7 +66,10 @@ TOOLS = [
                                    "budget_usd", "new_research_confirmed", "packs"],
                       "properties": {"engagement_title": STR, "engagement_id": {"type": "string", "description": "Existing engagement id, or empty to create one"},
                                      "audience": STR, "goal": STR, "scope": STR, "structure": STR, "constraints": STR,
-                                     "success": {"type": "array", "items": STR},
+                                     "success": {"type": "array", "items": STR, "description": (
+                                         "Up to five things the report must establish about the subject, each checkable "
+                                         "(\"Names the retailers that report higher conversion from assistants\"). Never "
+                                         "rules about form such as quoting, citing or attribution: code checks those.")},
                                      "budget_usd": {"type": "number", "description": (
                                          "Always 0: work on this machine costs nothing. Kept for compatibility.")},
                                      "new_research_confirmed": {"type": "boolean", "description": (
@@ -134,7 +137,27 @@ TOOLS = [
                      "recent tasks. Use the focused engagement's own work; never another engagement's unless the person asks."),
      "input_schema": {"type": "object", "additionalProperties": False, "required": ["engagement_id"],
                       "properties": {"engagement_id": STR}}},
+    {"name": "web_search", "strict": True,
+     "description": ("Answer a lookup or news question from the live web, in this conversation: dated results from news "
+                     "feeds and the self-hosted search, kept inside the period the question implies, each with its link. "
+                     "No engagement, plan card or artifact. Use it for 'search the web', 'latest news on', 'what happened "
+                     "with', and current facts (prices, dates, releases). Give the answer it returns as written: code "
+                     "writes the links and dates. Not for research reports (start_research_report) or for material "
+                     "already held (recall)."),
+     "input_schema": {"type": "object", "additionalProperties": False, "required": ["query"],
+                      "properties": {"query": {"type": "string", "description": "The question, in the person's words"}}}},
 ]
+
+try:                                            # (28 Nov) the packs that live in IA Next Local are listed with HiC's
+    from . import localpacks as _lp
+    _extra = [p for p in _lp.names() if p]
+    if _extra:
+        for _spec in TOOLS:
+            if _spec["name"] == "start_research_report":
+                _spec["description"] = _spec["description"].replace(
+                    "creative_ai, social_listening. Use them", "creative_ai, social_listening, " + ", ".join(_extra) + ". Use them")
+except Exception:
+    pass
 
 TOOLS.append({"name": "schedule_task", "strict": True,
               "description": "Run one of your tools on a schedule (for example a weekly research refresh). Needs the person's approval. args_json is the JSON of that tool's arguments.",
@@ -145,7 +168,7 @@ TOOLS.append({"name": "schedule_task", "strict": True,
 # and execute(name, args); the agent's tool list is fixed at import, so it stays cache-stable (plan 6.7).
 SPECIALIST_MODULES = []
 for _name in ("deck", "media", "social", "transcripts", "prototype", "artifacts", "themes", "diagram", "datatable", "audio",
-              "videotranscript", "papercuts"):
+              "videotranscript", "papercuts", "career"):
     try:
         _mod = __import__(f"ia_next.{_name}", fromlist=["TOOLS", "execute"])
         if getattr(_mod, "TOOLS", None) and hasattr(_mod, "execute"):
@@ -178,6 +201,11 @@ class Conversation:
         self.person = memory.current_person()
         snap = memory.snapshot()
         self.system = SYSTEM.format(user=snap["user"] or "(nothing recorded yet)", memory=snap["memory"] or "(nothing recorded yet)")
+        try:                                    # (27 Nov, owner) routing rules; the closest examples ride in each turn
+            from . import routing
+            self.system += "\n\n" + routing.RULES
+        except Exception:
+            pass
         try:                                    # (WS-H9) skill names and descriptions only; bodies load through use_skill
             from . import agentskills
             listed = agentskills.catalog_text()
@@ -241,6 +269,26 @@ def resume_note(cid, limit=8000):
 
 
 # ---- tool layer: approval classes and data boundaries are enforced here, not in the prompt -------
+_TOLD_HAS_FINDINGS = {}          # conversation -> when the person was told its engagement already has findings
+TOLD_WINDOW_SECONDS = 1800
+
+
+def _new_research_asked(args):
+    """Whether new_research_confirmed counts. 27 Nov, from the skill trials: the model set it on a plain request for a
+    report ("Put together a report ... from the retail pack"), with the research skill loaded and without it. The flag
+    is the model's word, so code checks it against the person's: it counts when the call comes from a plan the person
+    started, when there is no person's message to check (a channel or a script), when the person's words ask for new
+    research (plan._FRESH), or when the person was told within the half hour that the engagement already has findings."""
+    if not args.get("new_research_confirmed"):
+        return False
+    from . import plan
+    said = SAID.get()
+    if plan.FROM_PLAN.get() or said is None or plan._FRESH.search(str(said)):
+        return True
+    told = _TOLD_HAS_FINDINGS.get(_CONV.get() or "")
+    return bool(told and time.time() - told < TOLD_WINDOW_SECONDS)
+
+
 def _start_research(args):
     if args["budget_usd"] <= 0:
         args = dict(args, budget_usd=config.TASK_SPEND_APPROVAL_USD)
@@ -250,7 +298,8 @@ def _start_research(args):
     if missing:
         return {"error": f"brief is missing {missing}; ask the person or infer them"}
     have = _findings_count(args.get("engagement_id") or "")
-    if have and not args.get("new_research_confirmed"):
+    if have and not _new_research_asked(args):
+        _TOLD_HAS_FINDINGS[_CONV.get() or ""] = time.time()
         # enhancement plan B4: bare hashtags started paid research unasked in 7 of 14 isolated tests
         return {"needs_confirmation": True, "existing_findings": have,
                 "message": (f"This engagement already has {have} verified findings. Ask the person whether to build on them "
@@ -311,6 +360,12 @@ def launch_research(args):
     pubs = [str(p).strip()[:120] for p in (args.get("publications") or []) if str(p or "").strip()][:12]
     if pubs:
         brief["publications"] = pubs
+    picks = [str(p).strip()[:80] for p in (args.get("library_picks") or []) if str(p or "").strip()][:12]
+    if picks:                                    # (27 Nov) the Library pages the person ticked on the plan card
+        brief["library_picks"] = picks
+    if args.get("video_offered"):                # (28 Nov) the card recommended videos: only the ticked ones are read
+        brief["video_offered"] = True
+        brief["video_picks"] = [str(v).strip()[:20] for v in (args.get("video_picks") or []) if str(v or "").strip()][:10]
     idem = hashlib.sha256(json.dumps({"eid": eid, "brief": brief, "retry_of": args.get("retry_of", "")}, sort_keys=True).encode()).hexdigest()
     tid, created = studio.start_research_task(eid, brief, args["budget_usd"], idem)
     return {"task_id": tid, "engagement_id": eid, "started": created,
@@ -475,8 +530,20 @@ def focus_context(engagement_id):
     if not tasks:
         return "This engagement has no work yet." + files
     lines = [f"- {t['kind']} ({t['status']}) [{t['id']}]: {(t.get('summary') or t.get('error') or '')[:160]}"
-             + (f" Covers: {_period(t)}." if _period(t) else "") for t in tasks]
+             + (f" Covers: {_period(t)}." if _period(t) else "") + _live_note(t) for t in tasks]
     return "Its work, newest first:" + chr(10) + chr(10).join(lines) + (chr(10) + files.strip() if files else "")
+
+
+def _live_note(t):
+    """(28 Nov, owner) a running research task's findings and themes so far, for the context every message carries,
+    so the conversation can use them while the run continues."""
+    if t.get("kind") != "research_report" or t.get("status") not in ("running", "queued"):
+        return ""
+    got = studio.live_summary(t)
+    if not got["themes"]:
+        return f" So far: {got['sources']} sources read." if got["sources"] else ""
+    return (f" So far: {got['findings']} checked findings from {got['sources']} sources; themes so far: "
+            + "; ".join(x.rstrip(".") for x in got["themes"][:6]) + ".")
 
 
 def _recall(args):
@@ -492,7 +559,10 @@ def _recall(args):
     hits = store.search_evidence(args["query"], engagement_id=eng or None, limit=20 if sel else 5)
     if sel:
         hits = [e for e in hits if e["source_id"] in sel["source_ids"]][:5]
+    from . import webfiling
     return {"memory": memory.recall(args["query"]),
+            # (28 Nov, owner) earlier web answers: what was asked, when, and what came back (their pages are in "evidence")
+            "earlier_web_answers": webfiling.notes_matching(args["query"], focus=eng),
             # WS-5 step 3: earlier work that resembles this request, with its checks and the owner's verdict
             "past_work": memory.recall_episodes(args["query"], engagement=eng),
             "evidence": [{"source": e["source_id"], "title": e["title"], "url": e["url"], "excerpt": e["text"][:400]}
@@ -807,10 +877,30 @@ def _execute_tool(name, args):
         from . import subagent
         summary, trace = subagent.run((args or {}).get("question") or "")
         return {"summary": summary, "tools_used": [t["tool"] for t in trace]}
+    if name == "web_search":                     # (27 Nov, owner) a web ask calls web search, also when code missed it
+        from . import webanswer
+        q = str((args or {}).get("query") or "").strip()
+        if not q:
+            return {"error": "query is empty: pass the person's question"}
+        got = webanswer.answer(q, providers.Ledger(limit_usd=1.0, purpose="web_search"))
+        if not got:
+            try:                                 # (28 Nov, owner) the pictures and videos still come with the reply
+                pics = webanswer.media(webanswer.topic(q) or q)
+            except Exception:
+                pics = []
+            return {"found": 0, "media": pics, "note": ("The web search found nothing on the subject for this question. Say "
+                                                        "so plainly and offer a research report; do not answer from memory.")}
+        from . import webfiling                  # (28 Nov, owner) its pages go into the Library and the engagement's memory
+        webfiling.keep_later(q, got)
+        return {"answer": got["reply"], "items": got.get("items") or [], "media": got.get("media") or [], "window": got.get("window"),
+                "note": "Give the person this answer as written; the links and dates come from code."}
     try:
         guard = _session_guard(name, args)
         if guard:
             return guard
+        if name == "start_career_doc":           # (28 Nov) files and pasted material of this message join the brief
+            from . import career                 # before the plan card stores it: an approved plan runs outside the turn
+            career.prepare(args)
         from . import plan                       # an artifact asked for in a conversation is planned first (plan.py)
         proposed = plan.gate(name, args, _CONV.get())
         if proposed:
@@ -879,7 +969,7 @@ def _execute_tool(name, args):
         return {"error": f"{type(e).__name__}: {str(e)[:300]}"}
 
 
-def turn(cid, text, call=None, attachments=None, selection=None, focus="", packs=None, said=None):
+def turn(cid, text, call=None, attachments=None, selection=None, focus="", packs=None, said=None, web=False):
     """One user turn, as the person the conversation belongs to: the workspace owner, or the channel person linked to
     it (B5: each person's memory is their own). `call` is a test seam with the signature of providers.claude.
     `attachments` are the files the person attached in this conversation, as the page sent them (C2): the verified
@@ -921,13 +1011,18 @@ def turn(cid, text, call=None, attachments=None, selection=None, focus="", packs
         if chosen:   # the person picked these in the composer (2026-11-19); research uses exactly them
             heads.append("(Data packs the person selected for research: " + ", ".join(_hic.PACKS[p] for p in chosen)
                          + f" [{', '.join(chosen)}]. Any research report uses exactly these packs.)")
+        if web:      # (27 Nov, owner) the composer's Web search toggle is on for this message
+            heads.append("(Web search is switched on for this message: answer questions and lookups with web_search, "
+                         "from live web results, never from memory or the Library. A request to make something still "
+                         "goes to its own tool; its research searches the web.)")
         # The person's own words, packs and focus reach every brief. `said` is what they typed; `text` also carries the
         # page's context note (the focused engagement and its list of work), which must never be read as their request
         # (20 Nov: a deck was told the person "asked for Reddit" because the note listed a Reddit listening task).
         own = said if said is not None else (SAID.get() if SAID.get() is not None else text)
         trace_id = store.new_trace()
         trace_tok = store.TRACE.set(trace_id)    # the turn's events, model calls and tasks carry this id (WS-H3)
-        said = store.TURN.set({"request": own, "packs": chosen, "focus": focus or "", "conversation": cid, "trace": trace_id})
+        said = store.TURN.set({"request": own, "packs": chosen, "focus": focus or "", "conversation": cid, "trace": trace_id,
+                               "web": bool(web)})
         t_turn = time.time()
         out = None
         try:
@@ -1181,6 +1276,13 @@ def work_status_reply(cid, said, focus=""):
             prep, subj = _work_subject(t)
             lines.append(f"The studio is still working on {KIND_WORDS.get(t['kind'], 'a piece of work')}" + (f' {prep} "{subj}"' if subj else "")
                          + f": {step} (started {_ago(now - t['created'])} ago).")
+            if t["kind"] == "research_report":       # (28 Nov, owner) what the run has found so far, at once
+                got = studio.live_summary(t)
+                if got["themes"]:
+                    lines.append(f"So far: {got['findings']} checked findings from {got['sources']} sources. Themes so far: "
+                                 + "; ".join(x.rstrip(".") for x in got["themes"][:5]) + ". Open any of them on its card.")
+                elif got["sources"]:
+                    lines.append(f"So far: {got['sources']} sources read; themes appear as findings are pulled.")
         elif t["status"] == "failed":
             failed = True
             lines.append(f"{name[0].upper() + name[1:]} did not finish: {plain_task_failure(t.get('error'))}.")
@@ -1274,9 +1376,20 @@ def desk_reply(running, said):
             what += f" of \"{task['brief']['title']}\""
         step = f"{node['specialist'].split(' (')[0]} has been working for {_ago(time.time() - node['started'])}" if node else "it is between steps"
         parts.append(f"{what}, started {_ago(time.time() - task['created'])} ago: {step}")
-    return ("The studio is still working on " + "; and on ".join(parts) + ". Its card shows each step as it finishes. "
-            "This machine has one graphics card, so new work is planned once it finishes: ask again when its card shows it "
-            "is ready, or say stop to stop it now.")
+    found = ""
+    for task in running:                         # (28 Nov, owner) what a research run has found so far, at once
+        if task["kind"] == "research_report":
+            got = studio.live_summary(task)
+            if got["themes"]:
+                found = (f" So far: {got['findings']} checked findings from {got['sources']} sources. Themes so far: "
+                         + "; ".join(x.rstrip(".") for x in got["themes"][:5]) + ". Open any theme on the card to read "
+                         "its quotes and ask about it.")
+            elif got["sources"]:
+                found = f" So far: {got['sources']} sources read; themes appear on the card as findings are pulled."
+            break
+    return ("The studio is still working on " + "; and on ".join(parts) + "." + found + " Its card shows each step as it "
+            "finishes. This machine has one graphics card, so new work is planned once it finishes: ask again when its "
+            "card shows it is ready, or say stop to stop it now.")
 
 
 # ---- uplift plan WS-5 step 2: a long conversation keeps its context ---------------------------------------------------
@@ -1459,13 +1572,15 @@ def _turn(cid, conv, text, call):
             return _say(cid, conv, about_work, [])
         running = studio_busy(model)
         from . import webanswer
-        if webanswer.wants(said):
+        by_toggle = bool(turn_ctx.get("web")) and webanswer.allowed(said)      # (27 Nov) the composer's toggle
+        if by_toggle or webanswer.wants(said):
             # (w) a lookup or news question is answered here, from dated web results, with no engagement, pack, plan or
             # artifact (field test 23 Nov, E1 and E2). While the studio holds the card the small model on the processor
             # words it, so the answer never waits for a running task.
             q = re.sub(r"^\([^)]*\)\s*", "", said)
             store.event("agent_step", {"conversation": cid, "step": 0, "model": model, "desk": bool(running), "loaded": True})
-            store.event("agent_tool", {"conversation": cid, "tool": "web_answer", "state": "start", "call": "web"})
+            store.event("agent_tool", {"conversation": cid, "tool": "web_answer", "state": "start", "call": "web",
+                                       "args": json.dumps({"question": q[:300], "by": "the Web search toggle" if by_toggle else "the wording"})})
             try:
                 got = webanswer.answer(q, ledger, on_processor=bool(running))
             except Exception as e:               # the web is a bonus path: any failure falls through to the model
@@ -1473,9 +1588,31 @@ def _turn(cid, conv, text, call):
                 store.event("agent_error", {"conversation": cid, "error": f"web_answer: {type(e).__name__}: {str(e)[:300]}"})
             store.event("agent_tool", {"conversation": cid, "tool": "web_answer", "state": "done", "call": "web", "ok": bool(got)})
             if got:
-                store.event("web_answer", {k: got[k] for k in ("topic", "window", "seconds", "found", "kept", "model")})
+                store.event("web_answer", {k: got.get(k) for k in ("topic", "window", "seconds", "found", "kept", "model", "sources")})
+                from . import webfiling          # (28 Nov, owner) its pages go into the Library and the engagement's memory
+                webfiling.keep_later(q, got)
                 return _say(cid, conv, got["reply"], [{"tool": "web_answer", "input": {"question": q[:300]},
-                                                       "output": {k: got[k] for k in ("items", "window", "seconds", "found", "kept")}}], ledger)
+                                                       "output": {k: got.get(k) for k in ("items", "media", "window", "seconds", "found", "kept")}}], ledger)
+        from . import career
+        copy_ask = career.copy_request(str(turn_ctx.get("request") or text))
+        if copy_ask:
+            # (28 Nov, owner: "edit/reformat/humanize copy") text pasted with an edit ask is edited here, in the chat: the
+            # Copy Editor rewrites it and code checks that nothing was added. The reply is the code's, so the edited text
+            # reaches the person exactly as checked.
+            store.event("agent_step", {"conversation": cid, "step": 0, "model": model, "desk": bool(running), "loaded": True})
+            store.event("agent_tool", {"conversation": cid, "tool": "edit_copy", "state": "start", "call": "copy",
+                                       "args": json.dumps({"instruction": copy_ask["instruction"][:200], "chars": len(copy_ask["text"])})})
+            try:
+                got = career.edit_copy(copy_ask["text"], copy_ask["instruction"], ledger)
+            except Exception as e:               # falls through to the model, which has the edit_copy tool too
+                got = None
+                store.event("agent_error", {"conversation": cid, "error": f"edit_copy: {type(e).__name__}: {str(e)[:300]}"})
+            store.event("agent_tool", {"conversation": cid, "tool": "edit_copy", "state": "done", "call": "copy", "ok": bool(got)})
+            if got:
+                store.event("copy_edited", {"words_before": got["checks"]["words_before"], "words_after": got["checks"]["words_after"],
+                                            "reverted": len(got["checks"]["reverted"])})
+                return _say(cid, conv, got["reply"], [{"tool": "edit_copy", "input": {"instruction": copy_ask["instruction"][:300]},
+                                                       "output": {"checks": got["checks"]}}], ledger)
         if running and turn_ctx.get("focus") and store.get_engagement(turn_ctx["focus"]) and not _STOP_WORDS.search(said or ""):
             # (a0) QA 25 Nov, E1: a question about the engagement's sources is answered while the studio works, from
             # what it holds right now; the run carries on (answers.ask takes one turn on the card or the processor)
@@ -1793,12 +1930,64 @@ def repeat_cap(name, args):
     return hooks.ALLOW
 
 
+# (28 Nov, few-shot check) "Yes. The next EU AI Act deadline, December 2, 2026, has already passed (... still ahead by
+# about a week). / Wait, let me correct that: ... has not passed yet." The model corrected itself in the reply and both
+# versions reached the person. A paragraph that opens with a self-correction replaces the paragraph before it.
+_SELF_FIX = re.compile(r"(?i)^\s*(?:\*\*)?(?:(?:wait|hmm|correction|scratch that)\b[\s,:.!*]*)?"
+                       r"(?:let me (?:correct|fix|re-?check|restate) (?:that|this)\b[\s,:.!*]*)?")
+
+
+def _self_fix_opener(p):
+    m = _SELF_FIX.match(p)
+    return m.group(0) if m and m.group(0).strip(" *") else ""
+
+
+def drop_self_correction(reply, state):
+    from . import hooks
+    paras = re.split(r"\n\s*\n", str(reply or ""))
+    changed = False
+    i = 1
+    while i < len(paras):
+        opener = _self_fix_opener(paras[i])
+        if opener:
+            rest = paras[i][len(opener):].lstrip()
+            paras = paras[:i - 1] + ([rest[:1].upper() + rest[1:]] if rest else []) + paras[i + 1:]
+            changed = True
+            i = max(1, i - 1)
+            continue
+        i += 1
+    if changed:
+        return hooks.Replace("\n\n".join(paras).strip(), "answered", "a self-correction replaced the paragraph it corrected")
+    return None
+
+
+# (28 Nov, owner chose "Code-owned web answers") when the model called web_search, it rewrote the answer code had built:
+# "Yes. The next EU AI Act deadline, December 2, 2026, has already passed (today is November 28, 2026, so it is still
+# ahead by about a week)", and an unsourced "available to European users since then". When the reply rests only on web
+# searches, the person reads the answer code assembled from the sources, as on the code route.
+_WEB_ONLY_COMPANIONS = {"web_search", "recall", "use_skill", "find_tools", "update_plan"}
+
+
+def web_answers_are_codes(reply, state):
+    from . import hooks
+    trace = state.get("trace") or []
+    outs = [x["output"] for x in trace if x.get("tool") == "web_search" and isinstance(x.get("output"), dict) and x["output"].get("answer")]
+    if not outs or any(x.get("tool") not in _WEB_ONLY_COMPANIONS for x in trace):
+        return hooks.ALLOW
+    answer = "\n\n".join(dict.fromkeys(str(o["answer"]).strip() for o in outs if str(o["answer"]).strip()))
+    if not answer or answer == str(reply or "").strip():
+        return hooks.ALLOW
+    return hooks.Replace(answer, "answered", "the web answer is the one code built from the sources")
+
+
 def _register_hooks():
     from . import hooks
     have = {label for hs in hooks._HANDLERS.values() for label, _ in hs}
     from . import papercuts as _papercuts
     for event, label, fn in (("PreToolUse", "repeat cap", repeat_cap), ("PreToolUse", "memory from the person", memory_guard),
                              ("PreToolUse", "known workarounds", _papercuts.workaround_hook),
+                             ("Stop", "web answers are written by code", web_answers_are_codes),
+                             ("Stop", "a self-correction is not shown", drop_self_correction),
                              ("Stop", "verify on stop", verify_on_stop), ("Stop", "the hashtag's tool was called", hashtag_called),
                              ("PreStep", "finish within the step limit", finish_in_time),
                              ("PreStep", "the plan so far", plan_so_far)):
@@ -1897,6 +2086,28 @@ def _steps(cid, conv, call, model, tools, system, max_out, desk, trace, ledger):
     _ctx = store.TURN.get() or {}
     _said = str(_ctx.get("request") or "").strip().splitlines()[-1] if str(_ctx.get("request") or "").strip() else ""
     wanted = (hashtag_tool(_said) or named_tool(_said)) if call is providers.claude else None
+    # (27 Nov, owner) the routing examples closest to this request ride in the person's message for this turn only:
+    # the stored conversation keeps the message as written, so history does not grow with them
+    ex_text, ex_at = "", None
+    if call is providers.claude and _said:
+        from . import routing
+        try:
+            chosen = routing.select(_said)
+            ex_text = routing.text_for(chosen)
+        except Exception as e:
+            chosen, ex_text = [], ""
+            store.event("routing_examples_skipped", {"conversation": cid, "error": f"{type(e).__name__}: {str(e)[:160]}"})
+        if ex_text:
+            ex_at = next((i for i in range(len(conv.messages) - 1, -1, -1)
+                          if conv.messages[i].get("role") == "user" and isinstance(conv.messages[i].get("content"), str)), None)
+            store.event("routing_examples", {"conversation": cid, "ids": [e["id"] for e in chosen],
+                                             "tools": [e.get("tool") or "(no tool)" for e in chosen],
+                                             "requests": [e["request"][:120] for e in chosen]})
+
+    def _msgs():
+        if ex_at is None or ex_at >= len(conv.messages):
+            return conv.messages
+        return conv.messages[:ex_at] + [routing.with_block(conv.messages[ex_at], ex_text)] + conv.messages[ex_at + 1:]
     state = {"step": 0, "max_steps": MAX_STEPS, "trace": trace, "wanted": wanted, "flags": {}}
     LOADED_TOOLS.set({wanted[1]} if wanted else set())     # (WS-H6) a hashtag's tool is loaded at once
     all_tools = tools
@@ -1913,7 +2124,7 @@ def _steps(cid, conv, call, model, tools, system, max_out, desk, trace, ledger):
         stok = providers.STREAM_TEXT.set(live_writer(cid)) if call is providers.claude else None
         try:
             try:
-                reply, usage, resp = call(model, system, conv.messages, ledger, max_tokens=max_out, effort="medium", tools=tools,
+                reply, usage, resp = call(model, system, _msgs(), ledger, max_tokens=max_out, effort="medium", tools=tools,
                                           cache_messages=True)
             except providers.ProviderError as e:
                 # (harness WS-H4, Harness Engineering R7) the same routine fires reactively on overflow, once per turn:
@@ -1926,6 +2137,7 @@ def _steps(cid, conv, call, model, tools, system, max_out, desk, trace, ledger):
                 system = conv.system if compacted else system
                 store.event("context_overflow_recovered", {"conversation": cid, "results_pruned": pruned, "compacted": compacted,
                                                            "why": str(e)[:160]})
+                ex_at = None                     # compaction moved the messages; the retry goes without the examples
                 reply, usage, resp = call(model, system, conv.messages, ledger, max_tokens=max_out, effort="medium", tools=tools,
                                           cache_messages=True)
         finally:

@@ -1,0 +1,1559 @@
+{
+ "made": "2026-11-28",
+ "method": "Every URL fetched live on 2026-11-28 from this Windows machine (Python stdlib, browser User-Agent, 12 s timeout, redirects followed, 6 workers, one request at a time per domain); kept only on HTTP 200 after redirects: RSS/Atom with at least one item, a JSON API or news-search template returning results for a real topic word, or a healthy HTML page (declared feeds discovered and preferred; off-site redirects, parked, bot-challenge and soft-404 pages dropped); subreddits: about.json is blocked here, so FinTech subreddits use the Reddit API check recorded 2026-11-26 in ia_next/pack_subreddits.json and the rest are dropped as unverified.",
+ "counts": {
+  "mens_health": {
+   "kept": 125,
+   "dropped": 126,
+   "by_kind": {
+    "api": 10,
+    "rss": 78,
+    "static_url": 35,
+    "news_query": 2
+   }
+  },
+  "fintech": {
+   "kept": 156,
+   "dropped": 76,
+   "by_kind": {
+    "static_url": 50,
+    "rss": 98,
+    "api": 6,
+    "news_query": 2
+   }
+  }
+ },
+ "dropped": [
+  {
+   "name": "ClinicalTrials.gov v2: alopecia",
+   "url": "https://clinicaltrials.gov/api/v2/studies?query.term=alopecia",
+   "why": "duplicate template: merged into mh_clinicaltrials"
+  },
+  {
+   "name": "PubMed E-utilities: efetch",
+   "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
+   "why": "fetch-by-PMID endpoint with no search words; esearch covers search"
+  },
+  {
+   "name": "PubMed: erectile dysfunction (saved-search RSS)",
+   "url": "",
+   "why": "no URL in the list (PubMed 'Create RSS' placeholder); pubmed.ncbi.nlm.nih.gov answers 403 to this machine, so no saved-search feed could be generated; mh_pubmed_esearch covers the query"
+  },
+  {
+   "name": "PubMed: androgenetic alopecia (saved-search RSS)",
+   "url": "",
+   "why": "no URL in the list (PubMed 'Create RSS' placeholder); pubmed.ncbi.nlm.nih.gov answers 403 to this machine, so no saved-search feed could be generated; mh_pubmed_esearch covers the query"
+  },
+  {
+   "name": "PubMed: prostate cancer (saved-search RSS)",
+   "url": "",
+   "why": "no URL in the list (PubMed 'Create RSS' placeholder); pubmed.ncbi.nlm.nih.gov answers 403 to this machine, so no saved-search feed could be generated; mh_pubmed_esearch covers the query"
+  },
+  {
+   "name": "PubMed: low testosterone / hypogonadism (saved-search RSS)",
+   "url": "",
+   "why": "no URL in the list (PubMed 'Create RSS' placeholder); pubmed.ncbi.nlm.nih.gov answers 403 to this machine, so no saved-search feed could be generated; mh_pubmed_esearch covers the query"
+  },
+  {
+   "name": "FDA: MedWatch safety alerts",
+   "url": "https://www.fda.gov/safety/medwatch-safety-alerts-human-medical-products/rss.xml",
+   "why": "404; replaced by a verified rss for the same source (mh_fda_medwatch)"
+  },
+  {
+   "name": "FDA: what's new, drugs",
+   "url": "https://www.fda.gov/drugs/news-events-human-drugs/rss.xml",
+   "why": "404; replaced by a verified rss for the same source (mh_fda_drugs)"
+  },
+  {
+   "name": "MedlinePlus: men's health",
+   "url": "https://medlineplus.gov/feeds/news_mens_health.xml",
+   "why": "404; replaced by a verified static_url for the same source (mh_medlineplus_mens)"
+  },
+  {
+   "name": "Journal of Sexual Medicine (OUP)",
+   "url": "https://academic.oup.com/rss/site_5222/3091.xml",
+   "why": "404"
+  },
+  {
+   "name": "Sexual Medicine Reviews (OUP)",
+   "url": "https://academic.oup.com/smr",
+   "why": "403"
+  },
+  {
+   "name": "World Journal of Men's Health",
+   "url": "https://wjmh.org/rss/current.xml",
+   "why": "404; replaced by a verified static_url for the same source (mh_wjmh)"
+  },
+  {
+   "name": "American Journal of Men's Health (SAGE)",
+   "url": "https://journals.sagepub.com/connected/JMH",
+   "why": "403; replaced by a verified rss for the same source (mh_ajmh)"
+  },
+  {
+   "name": "International Journal of Men's Social & Community Health",
+   "url": "https://ijmsch.com/index.php/IJMSCH/gateway/plugin/WebFeedGatewayPlugin/rss2",
+   "why": "listed URL redirects off-site to an unrelated gambling page (domain lapsed or hijacked)"
+  },
+  {
+   "name": "PLOS ONE: men's health",
+   "url": "https://journals.plos.org/plosone/subject/mens-health/feed/atom",
+   "why": "404"
+  },
+  {
+   "name": "JAMA Dermatology",
+   "url": "https://jamanetwork.com/rss/site_16/0.xml",
+   "why": "404"
+  },
+  {
+   "name": "British Journal of Dermatology (OUP)",
+   "url": "https://academic.oup.com/bjd",
+   "why": "403"
+  },
+  {
+   "name": "Dermatologic Therapy (Wiley)",
+   "url": "https://onlinelibrary.wiley.com/feed/15298019/most-recent",
+   "why": "404"
+  },
+  {
+   "name": "American Journal of Clinical Dermatology (Springer): latest articles",
+   "url": "https://link.springer.com/journal/40257.rss",
+   "why": "HTTP 400; replaced by a verified rss for the same source (mh_ajcd)"
+  },
+  {
+   "name": "International Journal of Trichology",
+   "url": "https://journals.lww.com/ijot/_layouts/15/oaks.journals/feed.aspx",
+   "why": "403"
+  },
+  {
+   "name": "Skin Appendage Disorders (Karger)",
+   "url": "https://karger.com/sad/feed",
+   "why": "403"
+  },
+  {
+   "name": "Dermatology (Karger)",
+   "url": "https://karger.com/drm/feed",
+   "why": "403"
+  },
+  {
+   "name": "American Urological Association",
+   "url": "https://www.auanet.org/about-us/media-center/press-releases",
+   "why": "404; replaced by a verified static_url for the same source (mh_aua_press)"
+  },
+  {
+   "name": "AUANews",
+   "url": "https://auanews.net/",
+   "why": "HTTP 307 bot-check redirect page ('You are being redirected...')"
+  },
+  {
+   "name": "Urology Care Foundation: urology A-Z",
+   "url": "https://www.urologyhealth.org/urology-a-z",
+   "why": "403"
+  },
+  {
+   "name": "European Association of Urology: news",
+   "url": "https://uroweb.org/news.rss",
+   "why": "listed URL served an HTML page, not a feed (https://uroweb.org/news.rss); replaced by a verified static_url for the same source (mh_eau_news)"
+  },
+  {
+   "name": "ISHRS: Hair Transplant Forum International",
+   "url": "https://ishrs.org/forum/",
+   "why": "soft 404"
+  },
+  {
+   "name": "National Alopecia Areata Foundation",
+   "url": "https://www.naaf.org/news/rss",
+   "why": "404; replaced by a verified rss for the same source (mh_naaf)"
+  },
+  {
+   "name": "European Academy of Dermatology & Venereology",
+   "url": "https://eadv.org/news",
+   "why": "404; replaced by a verified rss for the same source (mh_eadv)"
+  },
+  {
+   "name": "British Association of Dermatologists",
+   "url": "https://www.bad.org.uk/news/",
+   "why": "404; replaced by a verified static_url for the same source (mh_bad)"
+  },
+  {
+   "name": "Androgen Excess & PCOS Society (now AE-PMOS Society)",
+   "url": "https://www.ae-society.org/news",
+   "why": "404; replaced by a verified static_url for the same source (mh_aepcos)"
+  },
+  {
+   "name": "Movember",
+   "url": "https://movember.com/feed",
+   "why": "404"
+  },
+  {
+   "name": "Prostate Cancer UK: news and views",
+   "url": "https://prostatecanceruk.org/about-us/news-and-views/feed",
+   "why": "404; replaced by a verified static_url for the same source (mh_pcuk)"
+  },
+  {
+   "name": "Us TOO prostate cancer survivors: news",
+   "url": "https://ustoo.org/news",
+   "why": "Us TOO merged into ZERO Prostate Cancer; the URL now redirects to a ZERO support-group page (ZERO kept as mh_zero)"
+  },
+  {
+   "name": "Men's Health Network: news",
+   "url": "https://www.menshealthnetwork.org/news",
+   "why": "403"
+  },
+  {
+   "name": "Men's Health Forum (UK)",
+   "url": "https://www.menshealthforum.org.uk/feeds/rss.xml",
+   "why": "404; replaced by a verified rss for the same source (mh_mhf_uk)"
+  },
+  {
+   "name": "Testicular Cancer Society",
+   "url": "https://testicularcancersociety.org/news",
+   "why": "404; replaced by a verified static_url for the same source (mh_tcs)"
+  },
+  {
+   "name": "Men's Health (US): health",
+   "url": "https://www.menshealth.com/health/rss/",
+   "why": "404"
+  },
+  {
+   "name": "Men's Health (US): fitness",
+   "url": "https://www.menshealth.com/fitness/rss/",
+   "why": "404"
+  },
+  {
+   "name": "Men's Fitness (UK)",
+   "url": "https://mensfitness.co.uk/feed",
+   "why": "403"
+  },
+  {
+   "name": "GQ: all stories",
+   "url": "https://www.gq.com/feed/tag/health/rss",
+   "why": "404; replaced by a verified rss for the same source (mh_gq_health)"
+  },
+  {
+   "name": "Esquire UK: health and fitness",
+   "url": "https://www.esquire.com/uk/health-fitness/rss/",
+   "why": "404"
+  },
+  {
+   "name": "Art of Manliness: all articles",
+   "url": "https://www.artofmanliness.com/articles/category/health-fitness/feed/",
+   "why": "404; replaced by a verified rss for the same source (mh_aom_health)"
+  },
+  {
+   "name": "The Good Men Project: health",
+   "url": "https://goodmenproject.com/featured-content/health/feed/",
+   "why": "403"
+  },
+  {
+   "name": "Tools of Men",
+   "url": "https://toolsofmen.com/feed/",
+   "why": "404; replaced by a verified static_url for the same source (mh_toolsofmen)"
+  },
+  {
+   "name": "AskMen: latest",
+   "url": "https://www.askmen.com/rss/grooming.xml",
+   "why": "410 gone; replaced by a verified rss for the same source (mh_askmen_grooming)"
+  },
+  {
+   "name": "The Manual",
+   "url": "https://www.themanual.com/feed/",
+   "why": "403"
+  },
+  {
+   "name": "Fatherly: all stories",
+   "url": "https://www.fatherly.com/health/rss",
+   "why": "404; replaced by a verified rss for the same source (mh_fatherly_health)"
+  },
+  {
+   "name": "Men's Journal: health",
+   "url": "https://www.mensjournal.com/health/feed",
+   "why": "403"
+  },
+  {
+   "name": "Medical News Today: men's health",
+   "url": "https://www.medicalnewstoday.com/categories/mens-health/feed",
+   "why": "listed URL served an HTML page, not a feed (https://www.medicalnewstoday.com/categories/mens-health/feed); replaced by a verified static_url for the same source (mh_mnt_mens_health)"
+  },
+  {
+   "name": "Medical News Today: prostate cancer",
+   "url": "https://rss.medicalnewstoday.com/prostate.xml",
+   "why": "dns failure"
+  },
+  {
+   "name": "Medical News Today: erectile dysfunction",
+   "url": "https://www.medicalnewstoday.com/categories/erectile-dysfunction/feed",
+   "why": "listed URL served an HTML page, not a feed (https://www.medicalnewstoday.com/categories/erectile-dysfunction/feed); replaced by a verified static_url for the same source (mh_mnt_ed)"
+  },
+  {
+   "name": "Healthline: health news",
+   "url": "https://www.healthline.com/rss/health",
+   "why": "404"
+  },
+  {
+   "name": "WebMD: men's health",
+   "url": "https://rssfeeds.webmd.com/rss/rss.aspx?RSSSource=RSS_PUBLIC_HEALTH_MEN",
+   "why": "dns failure"
+  },
+  {
+   "name": "Mayo Clinic News Network",
+   "url": "https://newsnetwork.mayoclinic.org/feed/",
+   "why": "403"
+  },
+  {
+   "name": "Cleveland Clinic: Health Essentials",
+   "url": "https://health.clevelandclinic.org/feed",
+   "why": "404; replaced by a verified rss for the same source (mh_cleveland_clinic)"
+  },
+  {
+   "name": "Harvard Health Publishing (now harvardhealth.org)",
+   "url": "https://www.health.harvard.edu/blog/feed",
+   "why": "404; replaced by a verified static_url for the same source (mh_harvard_health)"
+  },
+  {
+   "name": "Johns Hopkins: Hub",
+   "url": "https://hub.jhu.edu/feed/",
+   "why": "403"
+  },
+  {
+   "name": "ScienceDaily: men's health",
+   "url": "https://www.sciencedaily.com/rss/health_medicine/mens_health.xml",
+   "why": "404"
+  },
+  {
+   "name": "Fierce Pharma",
+   "url": "https://www.fiercepharma.com/rss/xml",
+   "why": "403"
+  },
+  {
+   "name": "Fierce Biotech",
+   "url": "https://www.fiercebiotech.com/rss/xml",
+   "why": "403"
+  },
+  {
+   "name": "PharmaTimes",
+   "url": "https://www.pharmatimes.com/feed",
+   "why": "403"
+  },
+  {
+   "name": "BioSpace: latest",
+   "url": "https://www.biospace.com/rss",
+   "why": "404; replaced by a verified rss for the same source (mh_biospace)"
+  },
+  {
+   "name": "Drugs.com: pharma news",
+   "url": "https://www.drugs.com/feeds/news.xml",
+   "why": "404"
+  },
+  {
+   "name": "Reuters: health",
+   "url": "https://www.reutersagency.com/feed/?best-topics=health&post_type=best",
+   "why": "404; the feed is retired and reutersagency.com is a sales site with no health feed"
+  },
+  {
+   "name": "AP News: health",
+   "url": "https://apnews.com/hub/health.rss",
+   "why": "403"
+  },
+  {
+   "name": "GlobeNewswire: pharmaceuticals",
+   "url": "https://www.globenewswire.com/RssFeed/subjectcode/18-Pharmaceutical/feedTitle/Pharmaceuticals",
+   "why": "403"
+  },
+  {
+   "name": "Business Wire: pharmaceuticals",
+   "url": "https://www.businesswire.com/portal/site/home/news/subject/?vnsId=31107",
+   "why": "403"
+  },
+  {
+   "name": "Clinical Trials Arena",
+   "url": "https://www.clinicaltrialsarena.com/feed",
+   "why": "403"
+  },
+  {
+   "name": "PharmTech",
+   "url": "https://www.pharmtech.com/news.rss",
+   "why": "404; replaced by a verified rss for the same source (mh_pharmtech)"
+  },
+  {
+   "name": "Pharmaceutical Executive",
+   "url": "https://www.pharmexec.com/news.rss",
+   "why": "404; replaced by a verified rss for the same source (mh_pharmexec)"
+  },
+  {
+   "name": "Bernstein Medical: hair restoration blog",
+   "url": "https://www.bernsteinmedical.com/feed/",
+   "why": "feed with no items; replaced by a verified rss for the same source (mh_bernstein)"
+  },
+  {
+   "name": "Hair Restoration Network",
+   "url": "https://www.hairrestorationnetwork.com/feed",
+   "why": "403"
+  },
+  {
+   "name": "Hims: blog",
+   "url": "https://www.hims.com/blog/feed",
+   "why": "403"
+  },
+  {
+   "name": "Hims & Hers: press releases",
+   "url": "https://investors.hims.com/press-releases/rss.xml",
+   "why": "403"
+  },
+  {
+   "name": "Keeps (hair loss DTC)",
+   "url": "https://www.keeps.com/blog/feed",
+   "why": "404; replaced by a verified static_url for the same source (mh_keeps)"
+  },
+  {
+   "name": "Ro: health guide",
+   "url": "https://ro.co/health-guide/feed/",
+   "why": "403"
+  },
+  {
+   "name": "Scandinavian Biolabs",
+   "url": "https://scandinavianbiolabs.com/blogs/news.atom",
+   "why": "404; replaced by a verified static_url for the same source (mh_scandi_biolabs)"
+  },
+  {
+   "name": "Happy Head",
+   "url": "https://happyhead.com/blogs/news.atom",
+   "why": "404; replaced by a verified static_url for the same source (mh_happy_head)"
+  },
+  {
+   "name": "Hair Restoration Network: forums",
+   "url": "https://www.hairrestorationnetwork.com/forum",
+   "why": "403"
+  },
+  {
+   "name": "HairLossTalk",
+   "url": "https://www.hairlosstalk.com/forum/forum.rss",
+   "why": "404; replaced by a verified static_url for the same source (mh_hairlosstalk)"
+  },
+  {
+   "name": "Veradermics",
+   "url": "https://veradermics.com/news/",
+   "why": "404; replaced by a verified static_url for the same source (mh_veradermics)"
+  },
+  {
+   "name": "BlueChew: blog",
+   "url": "https://www.bluechew.com/blog/feed/",
+   "why": "listed URL served an HTML page, not a feed (https://bluechew.com/blog/feed/); replaced by a verified static_url for the same source (mh_bluechew)"
+  },
+  {
+   "name": "Rex MD",
+   "url": "https://www.rexmd.com/blog/feed",
+   "why": "listed URL served an HTML page, not a feed (https://rexmd.com/blog/feed); replaced by a verified static_url for the same source (mh_rexmd)"
+  },
+  {
+   "name": "Boston Men's Health Center: blog",
+   "url": "https://bostonmenshealth.com/blog/",
+   "why": "empty page"
+  },
+  {
+   "name": "GAINSWave",
+   "url": "https://gainswave.com/blog/feed/",
+   "why": "HTTP 520; replaced by a verified static_url for the same source (mh_gainswave)"
+  },
+  {
+   "name": "Medscape: erectile dysfunction",
+   "url": "https://www.medscape.com/resource/erectile-dysfunction",
+   "why": "403"
+  },
+  {
+   "name": "HealthCentral: erectile dysfunction",
+   "url": "https://www.healthcentral.com/condition/erectile-dysfunction/feed",
+   "why": "403"
+  },
+  {
+   "name": "ISSM: Sexual Medicine Today",
+   "url": "https://sexualmedicinetoday.com/feed/",
+   "why": "dns failure"
+  },
+  {
+   "name": "Verywell Health: sexual health",
+   "url": "https://www.verywellhealth.com/sexual-health-4014749/feed",
+   "why": "403"
+  },
+  {
+   "name": "Everyday Health: latest (all topics)",
+   "url": "https://www.everydayhealth.com/mens-health/rss.aspx",
+   "why": "404; replaced by a verified rss for the same source (mh_everyday_health_men)"
+  },
+  {
+   "name": "ISSM: press releases",
+   "url": "https://www.issm.info/news/press-releases",
+   "why": "404"
+  },
+  {
+   "name": "AnabolicMen: blog",
+   "url": "https://anabolicmen.com/blog/feed/",
+   "why": "403; the site's own feed last updated 2021-09 (inactive)"
+  },
+  {
+   "name": "TRT Nation: blog",
+   "url": "https://trtnation.com/feed",
+   "why": "403"
+  },
+  {
+   "name": "Gameday Men's Health",
+   "url": "https://gamedaymenshealth.com/blogs/news.atom",
+   "why": "404; replaced by a verified static_url for the same source (mh_gameday)"
+  },
+  {
+   "name": "Testosterone Centers of Texas: blog",
+   "url": "https://testosteronecenterstx.com/feed",
+   "why": "dns failure"
+  },
+  {
+   "name": "Ironwood Men's Health",
+   "url": "https://www.ironwoodmenshealth.com/blog?format=rss",
+   "why": "404; replaced by a verified static_url for the same source (mh_ironwood)"
+  },
+  {
+   "name": "Endocrine Society: news room",
+   "url": "https://www.endocrine.org/news-and-advocacy/news-room/rss",
+   "why": "soft 404; replaced by a verified static_url for the same source (mh_endocrine_society)"
+  },
+  {
+   "name": "TOffYourHealth",
+   "url": "https://www.toffyourhealth.com/blog/feed",
+   "why": "404; replaced by a verified static_url for the same source (mh_toffyourhealth)"
+  },
+  {
+   "name": "Renal & Urology News",
+   "url": "https://www.renalandurologynews.com/feed/",
+   "why": "403"
+  },
+  {
+   "name": "Healio: urology",
+   "url": "https://www.healio.com/urology/rss",
+   "why": "404; healio.com/news/urology renders by JavaScript (212-byte page to a crawler) and the homepage covers every specialty"
+  },
+  {
+   "name": "Prostate Cancer Research Institute",
+   "url": "https://pcri.org/feed",
+   "why": "404; replaced by a verified static_url for the same source (mh_pcri)"
+  },
+  {
+   "name": "Prostate Cancer Foundation: news",
+   "url": "https://www.pcf.org/news/",
+   "why": "duplicate: resolves to the same address as mh_pcf"
+  },
+  {
+   "name": "Prostate Cancer News Today",
+   "url": "https://prostatecancernewstoday.com/feed/",
+   "why": "site on hiatus: redirects to bionews.com/this-site-is-on-hiatus"
+  },
+  {
+   "name": "MidLantic Urology",
+   "url": "https://midlanticurology.com/feed",
+   "why": "HTTP 500 server error; replaced by a verified static_url for the same source (mh_midlantic_urology)"
+  },
+  {
+   "name": "T Nation: latest forum posts",
+   "url": "https://t-nation.com/rss/articles",
+   "why": "404; replaced by a verified rss for the same source (mh_tnation)"
+  },
+  {
+   "name": "Examine.com",
+   "url": "https://examine.com/feed/",
+   "why": "429 rate limited (still 429 after a 60 s pause)"
+  },
+  {
+   "name": "Starting Strength: articles",
+   "url": "https://startingstrength.com/articles/rss",
+   "why": "403"
+  },
+  {
+   "name": "PubMed: nutrition and men's sexual/hormonal health (saved-search RSS)",
+   "url": "",
+   "why": "no URL in the list (PubMed 'Create RSS' placeholder); pubmed.ncbi.nlm.nih.gov answers 403 to this machine, so no saved-search feed could be generated; mh_pubmed_esearch covers the query"
+  },
+  {
+   "name": "Face It Foundation",
+   "url": "https://www.faceitfoundation.org/news",
+   "why": "404; replaced by a verified static_url for the same source (mh_face_it)"
+  },
+  {
+   "name": "Man Therapy",
+   "url": "https://mantherapy.org/blog",
+   "why": "404; replaced by a verified static_url for the same source (mh_mantherapy)"
+  },
+  {
+   "name": "The Mix (UK)",
+   "url": "https://www.themix.org.uk/feed",
+   "why": "404; replaced by a verified static_url for the same source (mh_themix)"
+  },
+  {
+   "name": "Mental Health America",
+   "url": "https://www.mhanational.org/mens-mental-health",
+   "why": "404; replaced by a verified static_url for the same source (mh_mha_men)"
+  },
+  {
+   "name": "ManKind Project",
+   "url": "https://mankindproject.org/news/",
+   "why": "404; replaced by a verified rss for the same source (mh_mankind_project)"
+  },
+  {
+   "name": "BetterHelp Advice: men",
+   "url": "https://www.betterhelp.com/advice/men/feed",
+   "why": "404; betterhelp.com homepage is a sign-up page, not men's health content"
+  },
+  {
+   "name": "Google News: hair loss template",
+   "url": "https://news.google.com/rss/search?q=hair+loss+OR+alopecia+when:7d",
+   "why": "duplicate template: merged into mh_google_news"
+  },
+  {
+   "name": "Google News: FDA alopecia template",
+   "url": "https://news.google.com/rss/search?q=FDA+alopecia+approval",
+   "why": "duplicate template: merged into mh_google_news"
+  },
+  {
+   "name": "Google News: FDA ED template",
+   "url": "https://news.google.com/rss/search?q=FDA+erectile+dysfunction+approval",
+   "why": "duplicate template: merged into mh_google_news"
+  },
+  {
+   "name": "GDELT: DOC 2.0 article search",
+   "url": "https://api.gdeltproject.org/api/v2/doc/doc?query={q}&mode=artlist&format=json&maxrecords=50&timespan=30d",
+   "why": "HTTP 429 from GDELT on every try, including after a 60 s pause (1 request per 5 s per IP limit); a valid API but not verifiable from this machine today"
+  },
+  {
+   "name": "OpenAlex: works search",
+   "url": "https://api.openalex.org/works?search={q}&sort=publication_date:desc&per-page=25",
+   "why": "HTTP 429: OpenAlex anonymous search is rate-limited and the keyless daily budget for this client is used up (needs a free API key)"
+  },
+  {
+   "name": "r/tressless",
+   "url": "https://www.reddit.com/r/tressless/about.json",
+   "why": "unverified: reddit.com answers 403 'blocked by network security' to this machine for about.json (old.reddit redirects to login); no Reddit API record for this name"
+  },
+  {
+   "name": "r/HairTransplants",
+   "url": "https://www.reddit.com/r/HairTransplants/about.json",
+   "why": "unverified: reddit.com answers 403 'blocked by network security' to this machine for about.json (old.reddit redirects to login); no Reddit API record for this name"
+  },
+  {
+   "name": "r/Alopecia",
+   "url": "https://www.reddit.com/r/Alopecia/about.json",
+   "why": "unverified: reddit.com answers 403 'blocked by network security' to this machine for about.json (old.reddit redirects to login); no Reddit API record for this name"
+  },
+  {
+   "name": "r/Testosterone",
+   "url": "https://www.reddit.com/r/Testosterone/about.json",
+   "why": "unverified: reddit.com answers 403 'blocked by network security' to this machine for about.json (old.reddit redirects to login); no Reddit API record for this name"
+  },
+  {
+   "name": "r/trt",
+   "url": "https://www.reddit.com/r/trt/about.json",
+   "why": "unverified: reddit.com answers 403 'blocked by network security' to this machine for about.json (old.reddit redirects to login); no Reddit API record for this name"
+  },
+  {
+   "name": "r/ProstateCancer",
+   "url": "https://www.reddit.com/r/ProstateCancer/about.json",
+   "why": "unverified: reddit.com answers 403 'blocked by network security' to this machine for about.json (old.reddit redirects to login); no Reddit API record for this name"
+  },
+  {
+   "name": "Affirm: press releases",
+   "url": "https://investors.affirm.com/news-events/press-releases",
+   "why": "403"
+  },
+  {
+   "name": "AltFi",
+   "url": "https://www.altfi.com/feed",
+   "why": "publication closed (the site is a farewell notice)"
+  },
+  {
+   "name": "Bain: financial services",
+   "url": "https://www.bain.com/industry-expertise/financial-services/",
+   "why": "403"
+  },
+  {
+   "name": "Bank Automation News",
+   "url": "https://bankautomationnews.com/feed/",
+   "why": "403"
+  },
+  {
+   "name": "BCG: fintech",
+   "url": "https://www.bcg.com/industries/financial-institutions/fintech",
+   "why": "403"
+  },
+  {
+   "name": "Bank of England: Bank Underground",
+   "url": "https://bankunderground.co.uk/feed/",
+   "why": "403"
+  },
+  {
+   "name": "Brookings: financial services regulation",
+   "url": "https://www.brookings.edu/topics/financial-services-regulation/",
+   "why": "404"
+  },
+  {
+   "name": "CFPB: activity log",
+   "url": "https://www.consumerfinance.gov/activity-log/feed/",
+   "why": "403"
+  },
+  {
+   "name": "CFPB: blog",
+   "url": "https://www.consumerfinance.gov/about-us/blog/feed/",
+   "why": "403"
+  },
+  {
+   "name": "CFPB: consumer complaint database API",
+   "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?search_term={q}&size=20&sort=created_date_desc",
+   "why": "HTTP 403 (tested zelle)"
+  },
+  {
+   "name": "CFPB: enforcement actions",
+   "url": "https://www.consumerfinance.gov/enforcement/actions/feed/",
+   "why": "403"
+  },
+  {
+   "name": "CFPB: newsroom",
+   "url": "https://www.consumerfinance.gov/about-us/newsroom/feed/",
+   "why": "403"
+  },
+  {
+   "name": "Chime: newsroom",
+   "url": "https://www.chime.com/newsroom/",
+   "why": "403"
+  },
+  {
+   "name": "Circle: investor relations",
+   "url": "https://investor.circle.com/",
+   "why": "403"
+  },
+  {
+   "name": "Coinbase: blog",
+   "url": "https://www.coinbase.com/blog",
+   "why": "403"
+  },
+  {
+   "name": "Coinbase: investor relations",
+   "url": "https://investor.coinbase.com/",
+   "why": "403"
+  },
+  {
+   "name": "Dave: newsroom",
+   "url": "https://dave.com/newsroom",
+   "why": "404"
+  },
+  {
+   "name": "Digital Transactions",
+   "url": "https://www.digitaltransactions.net/feed/",
+   "why": "connection closed without a response (twice)"
+  },
+  {
+   "name": "dLocal: investor relations",
+   "url": "https://investor.dlocal.com/",
+   "why": "403"
+  },
+  {
+   "name": "European Payments Council: news",
+   "url": "https://www.europeanpaymentscouncil.eu/news-insights/news",
+   "why": "403"
+  },
+  {
+   "name": "Electronic Payments International",
+   "url": "https://www.electronicpaymentsinternational.com/feed/",
+   "why": "403"
+  },
+  {
+   "name": "FATF: publications",
+   "url": "https://www.fatf-gafi.org/en/publications.html",
+   "why": "403"
+  },
+  {
+   "name": "The Financial Brand",
+   "url": "https://thefinancialbrand.com/feed/",
+   "why": "403"
+  },
+  {
+   "name": "Finextra: artificial intelligence",
+   "url": "https://www.finextra.com/rss/channel.aspx?channel=ai",
+   "why": "403"
+  },
+  {
+   "name": "Finextra: crypto",
+   "url": "https://www.finextra.com/rss/channel.aspx?channel=crypto",
+   "why": "403"
+  },
+  {
+   "name": "Finextra: headlines",
+   "url": "https://www.finextra.com/rss/headlines.aspx",
+   "why": "403"
+  },
+  {
+   "name": "Finextra: payments",
+   "url": "https://www.finextra.com/rss/channel.aspx?channel=payments",
+   "why": "403"
+  },
+  {
+   "name": "Finextra: regulation",
+   "url": "https://www.finextra.com/rss/channel.aspx?channel=regulation",
+   "why": "403"
+  },
+  {
+   "name": "Finextra: retail banking",
+   "url": "https://www.finextra.com/rss/channel.aspx?channel=retail",
+   "why": "403"
+  },
+  {
+   "name": "Financial Health Network: insights",
+   "url": "https://finhealthnetwork.org/feed/",
+   "why": "403"
+  },
+  {
+   "name": "FINRA: news releases",
+   "url": "https://www.finra.org/media-center/newsreleases",
+   "why": "403"
+  },
+  {
+   "name": "Fintech Brainfood (Simon Taylor)",
+   "url": "https://www.fintechbrainfood.com/feed",
+   "why": "dns failure"
+  },
+  {
+   "name": "FinTech Futures",
+   "url": "https://www.fintechfutures.com/feed/",
+   "why": "403"
+  },
+  {
+   "name": "FinTech Magazine",
+   "url": "https://fintechmagazine.com/rss",
+   "why": "403"
+  },
+  {
+   "name": "Fintech News Americas",
+   "url": "https://fintechnews.am/feed/",
+   "why": "403"
+  },
+  {
+   "name": "Fintech News Switzerland",
+   "url": "https://fintechnews.ch/feed/",
+   "why": "403"
+  },
+  {
+   "name": "Fintech News Hong Kong",
+   "url": "https://fintechnews.hk/feed/",
+   "why": "403"
+  },
+  {
+   "name": "Fintech News Singapore",
+   "url": "https://fintechnews.sg/feed/",
+   "why": "403"
+  },
+  {
+   "name": "Fintech Nexus",
+   "url": "https://www.fintechnexus.com/feed/",
+   "why": "Fintech Nexus closed; the domain now redirects to Future Nexus, a different business"
+  },
+  {
+   "name": "Fintech Schweiz Digital",
+   "url": "https://fintechschweiz.digital/feed/",
+   "why": "dns failure"
+  },
+  {
+   "name": "FIS: media room",
+   "url": "https://www.fisglobal.com/about-us/media-room",
+   "why": "timeout"
+  },
+  {
+   "name": "Fiserv: newsroom",
+   "url": "https://newsroom.fiserv.com/",
+   "why": "403"
+  },
+  {
+   "name": "Forbes: fintech",
+   "url": "https://www.forbes.com/fintech/feed/",
+   "why": "404"
+  },
+  {
+   "name": "GDELT: DOC 2.0 article search",
+   "url": "https://api.gdeltproject.org/api/v2/doc/doc?query={q}&mode=artlist&format=json&maxrecords=50&timespan=30d",
+   "why": "HTTP 429 from GDELT on every try, including after a 60 s pause (1 request per 5 s per IP limit); a valid API but not verifiable from this machine today"
+  },
+  {
+   "name": "Global Digital Finance (GDF)",
+   "url": "https://www.gdf.io/feed/",
+   "why": "HTTP 520"
+  },
+  {
+   "name": "Hacker News (hnrss): search RSS",
+   "url": "https://hnrss.org/newest?q={q}",
+   "why": "timeout, then HTTP 502 on retry"
+  },
+  {
+   "name": "IMF: fintech",
+   "url": "https://www.imf.org/en/Topics/fintech",
+   "why": "403"
+  },
+  {
+   "name": "Kansas City Fed: payments system research",
+   "url": "https://www.kansascityfed.org/research/payments-system-research-briefings/",
+   "why": "timeout (twice)"
+  },
+  {
+   "name": "KPMG: Pulse of Fintech",
+   "url": "https://kpmg.com/xx/en/our-insights/value-creation/pulse-of-fintech.html",
+   "why": "404"
+  },
+  {
+   "name": "Mastercard: newsroom",
+   "url": "https://www.mastercard.com/news/",
+   "why": "403"
+  },
+  {
+   "name": "McKinsey: financial services insights",
+   "url": "https://www.mckinsey.com/industries/financial-services/our-insights",
+   "why": "timeout"
+  },
+  {
+   "name": "OpenAlex: works search",
+   "url": "https://api.openalex.org/works?search={q}&sort=publication_date:desc&per-page=25",
+   "why": "HTTP 429: OpenAlex anonymous search is rate-limited and the keyless daily budget for this client is used up (needs a free API key)"
+  },
+  {
+   "name": "Payments Views",
+   "url": "https://paymentsviews.com/feed/",
+   "why": "404"
+  },
+  {
+   "name": "Payoneer: investor news",
+   "url": "https://investor.payoneer.com/",
+   "why": "403"
+  },
+  {
+   "name": "PayPal: newsroom",
+   "url": "https://newsroom.paypal-corp.com/",
+   "why": "bot challenge"
+  },
+  {
+   "name": "PYMNTS: fintech",
+   "url": "https://www.pymnts.com/category/fintech/feed/",
+   "why": "404"
+  },
+  {
+   "name": "Retail Banker International",
+   "url": "https://www.retailbankerinternational.com/feed/",
+   "why": "403"
+  },
+  {
+   "name": "Revolut: news",
+   "url": "https://www.revolut.com/news/",
+   "why": "403"
+  },
+  {
+   "name": "SEC: litigation releases",
+   "url": "https://www.sec.gov/rss/litigation/litreleases.xml",
+   "why": "403"
+  },
+  {
+   "name": "SoFi: news",
+   "url": "https://investors.sofi.com/news/default.aspx",
+   "why": "403"
+  },
+  {
+   "name": "SSRN: fintech papers",
+   "url": "https://www.ssrn.com/index.cfm/en/fintech/",
+   "why": "403"
+  },
+  {
+   "name": "St. Louis Fed: On the Economy",
+   "url": "https://www.stlouisfed.org/on-the-economy",
+   "why": "timeout"
+  },
+  {
+   "name": "Swift: news",
+   "url": "https://www.swift.com/news-events/news",
+   "why": "403"
+  },
+  {
+   "name": "Tech Funding News: fintech",
+   "url": "https://techfundingnews.com/category/fintech/feed/",
+   "why": "403"
+  },
+  {
+   "name": "This Week in Fintech",
+   "url": "https://www.thisweekinfintech.com/rss/",
+   "why": "dns failure"
+  },
+  {
+   "name": "Upstart: investor news",
+   "url": "https://ir.upstart.com/",
+   "why": "403"
+  },
+  {
+   "name": "r/payments",
+   "url": "https://www.reddit.com/r/payments/about.json",
+   "why": "unverified: reddit.com answers 403 'blocked by network security' to this machine for about.json (old.reddit redirects to login); no Reddit API record for this name"
+  },
+  {
+   "name": "r/Bitcoin",
+   "url": "https://www.reddit.com/r/Bitcoin/about.json",
+   "why": "unverified: reddit.com answers 403 'blocked by network security' to this machine for about.json (old.reddit redirects to login); no Reddit API record for this name"
+  },
+  {
+   "name": "r/stablecoins",
+   "url": "https://www.reddit.com/r/stablecoins/about.json",
+   "why": "unverified: reddit.com answers 403 'blocked by network security' to this machine for about.json (old.reddit redirects to login); no Reddit API record for this name"
+  },
+  {
+   "name": "r/Chime",
+   "url": "https://www.reddit.com/r/Chime/about.json",
+   "why": "unverified: reddit.com answers 403 'blocked by network security' to this machine for about.json (old.reddit redirects to login); no Reddit API record for this name"
+  },
+  {
+   "name": "r/Revolut",
+   "url": "https://www.reddit.com/r/Revolut/about.json",
+   "why": "unverified: reddit.com answers 403 'blocked by network security' to this machine for about.json (old.reddit redirects to login); no Reddit API record for this name"
+  },
+  {
+   "name": "r/stripe",
+   "url": "https://www.reddit.com/r/stripe/about.json",
+   "why": "unverified: reddit.com answers 403 'blocked by network security' to this machine for about.json (old.reddit redirects to login); no Reddit API record for this name"
+  },
+  {
+   "name": "r/PayPal",
+   "url": "https://www.reddit.com/r/PayPal/about.json",
+   "why": "unverified: reddit.com answers 403 'blocked by network security' to this machine for about.json (old.reddit redirects to login); no Reddit API record for this name"
+  },
+  {
+   "name": "r/openbanking",
+   "url": "https://www.reddit.com/r/openbanking/about.json",
+   "why": "unverified: reddit.com answers 403 'blocked by network security' to this machine for about.json (old.reddit redirects to login); no Reddit API record for this name"
+  },
+  {
+   "name": "r/SoFi",
+   "url": "https://www.reddit.com/r/SoFi/about.json",
+   "why": "unverified: reddit.com answers 403 'blocked by network security' to this machine for about.json (old.reddit redirects to login); no Reddit API record for this name"
+  },
+  {
+   "name": "r/Robinhood",
+   "url": "https://www.reddit.com/r/Robinhood/about.json",
+   "why": "unverified: reddit.com answers 403 'blocked by network security' to this machine for about.json (old.reddit redirects to login); no Reddit API record for this name"
+  }
+ ],
+ "mens_health_subreddits_dropped": [
+  {
+   "name": "trt",
+   "why": "marked adult"
+  },
+  {
+   "name": "MensHealth",
+   "why": "marked adult"
+  },
+  {
+   "name": "PeyroniesDisease",
+   "why": "HTTP 404"
+  },
+  {
+   "name": "urology",
+   "why": "HTTP 403"
+  },
+  {
+   "name": "malefertility",
+   "why": "restricted, 150 members"
+  },
+  {
+   "name": "AskMen",
+   "why": "general (7.4M members) would crowd out the health subreddits"
+  }
+ ],
+ "restored_28_nov": {
+  "decision": "owner, 28 Nov: use legitimate routes; no spoofed headers, no getting around blocks; OpenAlex stays out",
+  "sources": [
+   {
+    "id": "mh_gn_sites_1",
+    "pack": "mens_health",
+    "name": "Sexual Medicine Reviews (OUP)",
+    "host": "academic.oup.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_1",
+    "pack": "mens_health",
+    "name": "International Journal of Trichology",
+    "host": "journals.lww.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_1",
+    "pack": "mens_health",
+    "name": "Skin Appendage Disorders (Karger)",
+    "host": "karger.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_1",
+    "pack": "mens_health",
+    "name": "Urology Care Foundation: urology A-Z",
+    "host": "urologyhealth.org",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_1",
+    "pack": "mens_health",
+    "name": "Men's Health Network: news",
+    "host": "menshealthnetwork.org",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_1",
+    "pack": "mens_health",
+    "name": "Men's Fitness (UK)",
+    "host": "mensfitness.co.uk",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_2",
+    "pack": "mens_health",
+    "name": "The Good Men Project: health",
+    "host": "goodmenproject.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_2",
+    "pack": "mens_health",
+    "name": "The Manual",
+    "host": "themanual.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_2",
+    "pack": "mens_health",
+    "name": "Men's Journal: health",
+    "host": "mensjournal.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_2",
+    "pack": "mens_health",
+    "name": "Mayo Clinic News Network",
+    "host": "newsnetwork.mayoclinic.org",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_2",
+    "pack": "mens_health",
+    "name": "Johns Hopkins: Hub",
+    "host": "hub.jhu.edu",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_2",
+    "pack": "mens_health",
+    "name": "Fierce Pharma",
+    "host": "fiercepharma.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_3",
+    "pack": "mens_health",
+    "name": "Fierce Biotech",
+    "host": "fiercebiotech.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_3",
+    "pack": "mens_health",
+    "name": "PharmaTimes",
+    "host": "pharmatimes.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_3",
+    "pack": "mens_health",
+    "name": "AP News: health",
+    "host": "apnews.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_3",
+    "pack": "mens_health",
+    "name": "GlobeNewswire: pharmaceuticals",
+    "host": "globenewswire.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_3",
+    "pack": "mens_health",
+    "name": "Business Wire: pharmaceuticals",
+    "host": "businesswire.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_3",
+    "pack": "mens_health",
+    "name": "Clinical Trials Arena",
+    "host": "clinicaltrialsarena.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_4",
+    "pack": "mens_health",
+    "name": "Hair Restoration Network",
+    "host": "hairrestorationnetwork.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_4",
+    "pack": "mens_health",
+    "name": "Hims",
+    "host": "hims.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_4",
+    "pack": "mens_health",
+    "name": "Hims & Hers: press releases",
+    "host": "investors.hims.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_4",
+    "pack": "mens_health",
+    "name": "Ro: health guide",
+    "host": "ro.co",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_4",
+    "pack": "mens_health",
+    "name": "Medscape: erectile dysfunction",
+    "host": "medscape.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_4",
+    "pack": "mens_health",
+    "name": "HealthCentral: erectile dysfunction",
+    "host": "healthcentral.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_5",
+    "pack": "mens_health",
+    "name": "Verywell Health: sexual health",
+    "host": "verywellhealth.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_5",
+    "pack": "mens_health",
+    "name": "TRT Nation: blog",
+    "host": "trtnation.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_5",
+    "pack": "mens_health",
+    "name": "Renal & Urology News",
+    "host": "renalandurologynews.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_5",
+    "pack": "mens_health",
+    "name": "Examine.com",
+    "host": "examine.com",
+    "was": "429 rate limited (still 429 after a 60 s pause)"
+   },
+   {
+    "id": "mh_gn_sites_5",
+    "pack": "mens_health",
+    "name": "Starting Strength: articles",
+    "host": "startingstrength.com",
+    "was": "403"
+   },
+   {
+    "id": "mh_gn_sites_5",
+    "pack": "mens_health",
+    "name": "GDELT",
+    "host": "api.gdeltproject.org",
+    "was": "HTTP 429 from GDELT on every try, including after a 60 s pause (1 request per 5 "
+   },
+   {
+    "id": "mh_gn_sites_6",
+    "pack": "mens_health",
+    "name": "OpenAlex",
+    "host": "api.openalex.org",
+    "was": "HTTP 429: OpenAlex anonymous search is rate-limited and the keyless daily budget"
+   },
+   {
+    "id": "ft_gn_sites_1",
+    "pack": "fintech",
+    "name": "Affirm: press releases",
+    "host": "investors.affirm.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_1",
+    "pack": "fintech",
+    "name": "Bain: financial services",
+    "host": "bain.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_1",
+    "pack": "fintech",
+    "name": "Bank Automation News",
+    "host": "bankautomationnews.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_1",
+    "pack": "fintech",
+    "name": "BCG: fintech",
+    "host": "bcg.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_1",
+    "pack": "fintech",
+    "name": "Bank of England: Bank Underground",
+    "host": "bankunderground.co.uk",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_1",
+    "pack": "fintech",
+    "name": "CFPB",
+    "host": "consumerfinance.gov",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_2",
+    "pack": "fintech",
+    "name": "Chime: newsroom",
+    "host": "chime.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_2",
+    "pack": "fintech",
+    "name": "Circle: investor relations",
+    "host": "investor.circle.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_2",
+    "pack": "fintech",
+    "name": "Coinbase",
+    "host": "coinbase.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_2",
+    "pack": "fintech",
+    "name": "Coinbase: investor relations",
+    "host": "investor.coinbase.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_2",
+    "pack": "fintech",
+    "name": "dLocal: investor relations",
+    "host": "investor.dlocal.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_2",
+    "pack": "fintech",
+    "name": "European Payments Council: news",
+    "host": "europeanpaymentscouncil.eu",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_3",
+    "pack": "fintech",
+    "name": "Electronic Payments International",
+    "host": "electronicpaymentsinternational.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_3",
+    "pack": "fintech",
+    "name": "FATF: publications",
+    "host": "fatf-gafi.org",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_3",
+    "pack": "fintech",
+    "name": "The Financial Brand",
+    "host": "thefinancialbrand.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_3",
+    "pack": "fintech",
+    "name": "Finextra",
+    "host": "finextra.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_3",
+    "pack": "fintech",
+    "name": "Financial Health Network: insights",
+    "host": "finhealthnetwork.org",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_3",
+    "pack": "fintech",
+    "name": "FINRA: news releases",
+    "host": "finra.org",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_4",
+    "pack": "fintech",
+    "name": "FinTech Futures",
+    "host": "fintechfutures.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_4",
+    "pack": "fintech",
+    "name": "FinTech Magazine",
+    "host": "fintechmagazine.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_4",
+    "pack": "fintech",
+    "name": "Fintech News Americas",
+    "host": "fintechnews.am",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_4",
+    "pack": "fintech",
+    "name": "Fintech News Switzerland",
+    "host": "fintechnews.ch",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_4",
+    "pack": "fintech",
+    "name": "Fintech News Hong Kong",
+    "host": "fintechnews.hk",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_4",
+    "pack": "fintech",
+    "name": "Fintech News Singapore",
+    "host": "fintechnews.sg",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_5",
+    "pack": "fintech",
+    "name": "Fiserv: newsroom",
+    "host": "newsroom.fiserv.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_5",
+    "pack": "fintech",
+    "name": "GDELT",
+    "host": "api.gdeltproject.org",
+    "was": "HTTP 429 from GDELT on every try, including after a 60 s pause (1 request per 5 "
+   },
+   {
+    "id": "ft_gn_sites_5",
+    "pack": "fintech",
+    "name": "IMF: fintech",
+    "host": "imf.org",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_5",
+    "pack": "fintech",
+    "name": "Mastercard: newsroom",
+    "host": "mastercard.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_5",
+    "pack": "fintech",
+    "name": "OpenAlex",
+    "host": "api.openalex.org",
+    "was": "HTTP 429: OpenAlex anonymous search is rate-limited and the keyless daily budget"
+   },
+   {
+    "id": "ft_gn_sites_5",
+    "pack": "fintech",
+    "name": "Payoneer: investor news",
+    "host": "investor.payoneer.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_6",
+    "pack": "fintech",
+    "name": "Retail Banker International",
+    "host": "retailbankerinternational.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_6",
+    "pack": "fintech",
+    "name": "Revolut: news",
+    "host": "revolut.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_6",
+    "pack": "fintech",
+    "name": "SEC: litigation releases",
+    "host": "sec.gov",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_6",
+    "pack": "fintech",
+    "name": "SoFi: news",
+    "host": "investors.sofi.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_6",
+    "pack": "fintech",
+    "name": "SSRN: fintech papers",
+    "host": "ssrn.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_6",
+    "pack": "fintech",
+    "name": "Swift: news",
+    "host": "swift.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_7",
+    "pack": "fintech",
+    "name": "Tech Funding News: fintech",
+    "host": "techfundingnews.com",
+    "was": "403"
+   },
+   {
+    "id": "ft_gn_sites_7",
+    "pack": "fintech",
+    "name": "Upstart: investor news",
+    "host": "ir.upstart.com",
+    "was": "403"
+   },
+   {
+    "id": "gdelt_doc",
+    "pack": "mens_health, fintech",
+    "name": "GDELT DOC 2.0",
+    "host": "api.gdeltproject.org",
+    "was": "HTTP 429 on every try; now paced"
+   }
+  ]
+ }
+}

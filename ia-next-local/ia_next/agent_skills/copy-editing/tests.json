@@ -1,0 +1,20 @@
+[
+ {
+  "prompt": "Humanize this: Our platform leverages cutting-edge AI to deliver seamless, robust experiences for every customer we serve.",
+  "expected_tools": ["edit_copy"],
+  "forbidden_tools": ["start_career_doc", "start_artifact"],
+  "outcome": "the edited text in the chat, with the checks line"
+ },
+ {
+  "prompt": "Tighten these resume bullets: Responsible for building dashboards for the operations team. Worked on SQL extracts that reduced reporting time.",
+  "expected_tools": ["edit_copy"],
+  "forbidden_tools": ["start_career_doc"],
+  "outcome": "a few bullets are copy: edited in the chat"
+ },
+ {
+  "prompt": "Proofread this email to a recruiter before I send it: Hi Sam, thanks for reaching out about the analyst role, I would love to talk next week.",
+  "expected_tools": ["edit_copy"],
+  "forbidden_tools": ["send_email"],
+  "outcome": "proofread in the chat; nothing is sent"
+ }
+]

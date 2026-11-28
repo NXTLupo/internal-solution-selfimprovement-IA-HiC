@@ -2,7 +2,7 @@
 name: deep-research-with-packs
 description: Run a research report that searches the person's chosen HiC data packs, named publications, Reddit and YouTube first, with a brief the person can approve on its plan card.
 when_to_use: The person asks for research, a deep dive or a report on a subject, names a data pack, an industry, publications, a subreddit or a period, or picked packs in the composer.
-version: 3
+version: 4
 owner: IA Next harness (WS-H9)
 tier: core
 tools: start_research_report, start_social_analysis, list_engagements, task_status, read_report, retry_task
@@ -26,10 +26,12 @@ another model checks it. The brief decides all of it, so these steps are about t
    Check: `new_research_confirmed` is true only when the person asked for new research, or said yes after you told
    them the engagement already has findings.
 
-3. Choose the packs. Use the composer's selection exactly. Otherwise use the packs the person names or the industry
-   they name implies, by id from the tool's list (`retail`, `higher_ed`, `healthcare`, `executive_search` and the rest;
-   `references/packs.md` lists every pack with what it covers). Otherwise pass an empty `packs` list.
-   Check: every id in `packs` appears in the `start_research_report` description; no id is made up.
+3. Choose the packs. Use the composer's selection exactly. Otherwise use the packs the person names, or the pack
+   whose coverage includes the subject's industry: hotels and airlines are `travel_tourism`, banks and payments are
+   `financial_services`, insurers are `insurance`, colleges are `higher_ed` (`references/packs.md` lists every pack
+   with what it covers). Pass an empty `packs` list only when no pack covers the subject.
+   Check: every id in `packs` appears in the `start_research_report` description; no id is made up; the list is empty
+   only when no pack's coverage names the subject's industry.
 
 4. Name Reddit when the person names it. A named subreddit or "on Reddit" means the posts are primary evidence: list
    each one in `required_sources` as `reddit:r/<name>`. When the engagement holds no posts from it, the plan card

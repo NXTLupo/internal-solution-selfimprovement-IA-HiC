@@ -19,6 +19,7 @@ feeds) and sends each one's sound to OpenAI's paid whisper-1. Here every step ru
   passages, and the second brain archives it with manifest pointers.
 """
 import os
+import re
 import shutil
 import tempfile
 import time
@@ -176,14 +177,38 @@ def as_page(url, whisper="auto", whisper_limit=QUICK_WHISPER):
             "method": t["method"], "duration": t["duration"], "channel": t["channel"]}
 
 
-def _search_entries(query, n):
-    """yt-dlp's YouTube search: [{id, title, channel, duration}] (no dates: a search result does not carry one)."""
+# YouTube's own upload-date filter on a results page (the "Upload date" choices). yt-dlp 2026 has no newest-first search
+# and YouTube dropped its sort by upload date; this filter still works (28 Nov: "this month" gave only videos of the last
+# 30 days, "this week" only the last 7).
+_UPLOADED = ((1, "EgIIAg=="), (7, "EgIIAw=="), (31, "EgIIBA=="), (366, "EgIIBQ=="))
+
+
+def uploaded_filter(days):
+    """The narrowest YouTube upload-date filter that covers a period of `days`; "" when none does."""
+    return next((sp for d, sp in _UPLOADED if days and days <= d), "")
+
+
+def _search_entries(query, n, within_days=None):
+    """yt-dlp's YouTube search: [{id, title, channel, duration}] (no dates: a search result does not carry one).
+    within_days: only videos YouTube says were uploaded inside that many days (today, this week, month or year)."""
+    import urllib.parse
     import yt_dlp
+    sp = uploaded_filter(within_days) if within_days else ""
+    target = (f"https://www.youtube.com/results?{urllib.parse.urlencode({'search_query': query, 'sp': sp})}" if sp
+              else f"ytsearch{n}:{query}")
     with yt_dlp.YoutubeDL({"quiet": True, "no_warnings": True, "extract_flat": True, "skip_download": True,
                            "playlistend": n, "socket_timeout": 20}) as y:
-        info = y.extract_info(f"ytsearch{n}:{query}", download=False)
+        info = y.extract_info(target, download=False)
     return [{"id": e.get("id"), "title": e.get("title") or "", "channel": e.get("channel") or e.get("uploader") or "",
-             "duration": float(e.get("duration") or 0)} for e in (info.get("entries") or []) if e and e.get("id")]
+             "duration": float(e.get("duration") or 0)} for e in (info.get("entries") or []) if e and e.get("id")][:n]
+
+
+def _period_days(window):
+    """The period's length in days when it is one YouTube's upload filter can cover (a year or less), else None."""
+    if not (window and window.get("since")):
+        return None
+    d = int(window.get("days") or 0) or None
+    return d if d and d <= 366 else None
 
 
 def search(query, window=None, limit=3, objective="", known=(), say=None, whisper_limit=0, scores=None):
@@ -202,6 +227,15 @@ def search(query, window=None, limit=3, objective="", known=(), say=None, whispe
     except Exception as e:
         report["error"] = f"{type(e).__name__}: {str(e)[:160]}"
         return [], report
+    days, ids = _period_days(window), set()
+    if days:                                     # (28 Nov) the period's own uploads first: relevance alone finds old videos
+        try:
+            recent = [c for c in _search_entries(query, SEARCH_POOL, within_days=days) if _about(c["title"], query)]
+        except Exception:
+            recent = []
+        ids = {c["id"] for c in recent}
+        cands = recent + [c for c in cands if c["id"] not in ids]
+        report["uploaded_in_period"] = len(recent)
     report["found"] = len(cands)
     known = set(known or ())
     fit = [c for c in cands if MIN_SECONDS <= c["duration"] <= MAX_SECONDS and watch_url(c["id"]) not in known]
@@ -218,7 +252,7 @@ def search(query, window=None, limit=3, objective="", known=(), say=None, whispe
             line = max(0.3, best * 0.8)                   # titles are short: keep those near the best, never far below it
             kept = [c for c in fit if c["meaning"] >= line]
             report["off_subject"] = len(fit) - len(kept)
-            fit = sorted(kept, key=lambda c: -c["meaning"])
+            fit = sorted(kept, key=lambda c: (0 if c["id"] in ids else 1, -c["meaning"]))    # the period's uploads first
     fit = fit[: max(limit * 2, limit)]
     if say and fit:
         say(f"reading {len(fit)} YouTube videos about \"{query}\"")
@@ -254,12 +288,143 @@ def search(query, window=None, limit=3, objective="", known=(), say=None, whispe
     return out, report
 
 
+PICKS = 10                       # videos a plan card recommends (owner, 28 Nov)
+
+
+def thumb(vid):
+    """YouTube's own thumbnail address for a video (no request is made to build it)."""
+    return f"https://i.ytimg.com/vi/{vid}/mqdefault.jpg"
+
+
+_ASK_WORDS = re.compile(r"(?i)^\s*(please\s+)?(research|find|look\s+into|investigate|analy[sz]e|study|explore|search(\s+for)?|"
+                        r"tell\s+me\s+about|what\s+do\s+we\s+know\s+about)\s+")
+_PACK_CLAUSE = re.compile(r"(?i)[,;]?\s*\b(using|with|from|in)\s+(the\s+)?[\w'&\- ]{2,40}?\s+(data\s+)?packs?\b")
+_STOP = set("how what why when where which who whether are is was were be been being do does did the a an of to for from with "
+            "about on in by at as and or into their them they its it this that these those using use used over across "
+            "between than then also more most new latest recent last days weeks months year years today week month".split())
+
+
+def topic_query(text, limit=8):
+    """A request sentence made into a YouTube search: the subject's own words, no "Research how", no period, no
+    "using the Men's Health pack" (28 Nov, live card: "Research how men are using topical finasteride ... using the"
+    found 39 old videos and one from the period asked for)."""
+    s = re.sub(r"(?i)\b(from|in|over|during|for)?\s*(the\s+)?(last|past)\s+(\d+\s+)?(day|week|month|year)s?\b", " ", str(text or ""))
+    s = re.sub(r"(?i)\b(this|today'?s?)\s*(week|month|year)?\b", " ", s)
+    s = _ASK_WORDS.sub("", _PACK_CLAUSE.sub(" ", s))
+    words = [w for w in re.findall(r"[A-Za-z0-9][\w'\-]*", s) if w.lower() not in _STOP and not w.isdigit()]
+    return " ".join(words[:limit]) or str(text or "").strip()[:80]
+
+
+def _about(title, query, need=None):
+    """A newest-first result is kept only when its title carries the subject's words: two of them when the subject has
+    three or more, else one. Words match by their start ("finasteride's" is about "finasteride")."""
+    want = [w.lower()[:6] for w in re.findall(r"[A-Za-z][\w'\-]*", query or "") if w.lower() not in _STOP and len(w) >= 4]
+    if not want:
+        return True
+    have = [t.lower() for t in re.findall(r"[A-Za-z][\w'\-]*", title or "")]
+    hits = sum(1 for w in dict.fromkeys(want) if any(t.startswith(w) for t in have))
+    return hits >= (need or (2 if len(set(want)) >= 3 else 1))
+
+
+def candidates(queries, window=None, n=PICKS, objective="", packs=(), known=(), scores=None, search=None, probe=None,
+               channel_videos=None):
+    """Videos to recommend before anything is transcribed (owner, 28 Nov: "10 videos being recommended on a given topic
+    and a card displaying the results, headlines, and run times, with the ability for users to select which get
+    transcribed"). YouTube searched with each query, plus the selected packs' own channels; ranked by meaning against the
+    objective; each read for its date and run time; inside the period and between one minute and two hours.
+    [{"id", "url", "title", "channel", "duration", "date", "thumb", "from"}], best first, at most n."""
+    from . import currency
+    if refusing():
+        return []
+    search = search or _search_entries
+    probe = probe or _probe
+    known = set(known or ())
+    pool, seen = [], set()
+    from concurrent.futures import ThreadPoolExecutor
+
+    # (28 Nov, live card) YouTube ranks by relevance, so a request for the last 30 days got 39 videos older than that and
+    # one inside it. A period of a year or less also searches with YouTube's upload-date filter for it (and for the last
+    # month when the period is longer); those results are read first, on the subject's words.
+    days = _period_days(window)
+
+    def one_search(job):
+        q, within = job
+        try:
+            rows = search(q, SEARCH_POOL, within_days=within) if within else search(q, SEARCH_POOL)
+        except Exception:
+            return []
+        return [e for e in rows if not within or _about(e.get("title"), q)]
+    qs = [q for q in dict.fromkeys(queries) if q][:4]
+    jobs = [(q, None) for q in qs] + ([(q, days) for q in qs[:2]] if days else []) + \
+        ([(qs[0], 30)] if qs and days and days > 31 else [])
+    with ThreadPoolExecutor(max_workers=PROBE_WORKERS) as ex:          # the searches side by side, few at a time
+        found = list(ex.map(one_search, jobs))
+    newest = set()
+    for (_q, within), rows in zip(jobs, found):
+        for e in rows:
+            if within:
+                newest.add(e["id"])
+            if e["id"] not in seen and watch_url(e["id"]) not in known:
+                seen.add(e["id"])
+                pool.append(dict(e, source="search"))
+    for e in (channel_videos(packs, queries) if channel_videos else _channel_videos(packs, queries)):
+        if e["id"] not in seen and watch_url(e["id"]) not in known:
+            seen.add(e["id"])
+            pool.append(dict(e, source="pack channel"))
+    pool = [e for e in pool if not e.get("duration") or MIN_SECONDS <= e["duration"] <= MAX_SECONDS]
+    if objective and pool:
+        if scores is None:
+            from . import localrank
+            scores = localrank.scores
+        sc = scores(objective, [f"{e['title']} ({e.get('channel', '')})" for e in pool])
+        if sc:
+            pool = [e for _s, e in sorted(zip(sc, pool), key=lambda x: -x[0])]
+    out = []
+    head = pool[: n * 2]
+    if newest:                                   # the period's uploads are read first, then the most relevant
+        head = [e for e in pool if e["id"] in newest][: n * 2] + [e for e in pool if e["id"] not in newest][:n]
+    with ThreadPoolExecutor(max_workers=PROBE_WORKERS) as ex:          # dates and run times read three at a time
+        metas = list(ex.map(lambda e: (probe(watch_url(e["id"])) or {}) if not (e.get("date") and e.get("duration")) else {}, head))
+    for e, meta in zip(head, metas):
+        if len(out) >= n:
+            break
+        day = e.get("date") or _day(meta)
+        dur = float(e.get("duration") or meta.get("duration") or 0)
+        if window and window.get("since") and day and not currency.inside(day, window):
+            continue
+        if dur and not (MIN_SECONDS <= dur <= MAX_SECONDS):
+            continue
+        out.append({"id": e["id"], "url": watch_url(e["id"]), "title": e["title"], "channel": e.get("channel") or meta.get("channel") or "",
+                    "duration": int(dur), "date": day, "thumb": thumb(e["id"]), "from": e["source"]})
+    return out
+
+
+def _channel_videos(packs, queries, per_channel=3):
+    """Recent videos from the selected packs' YouTube channels whose titles carry the queries' words."""
+    from . import packsources
+    if not packs:
+        return []
+    reg = packsources.registry()
+    pairs = [(sid, p) for sid, s in reg.items() if (s.get("kind") or s.get("type")) == "youtube_channel"
+             for p in packs if p in (s.get("packs") or [])]
+    if not pairs:
+        return []
+    got = packsources.channel_items(pairs[:40], list(queries), None, per_channel=per_channel, budget_seconds=40)
+    out = []
+    for it in got:
+        vid = video_id(it.get("url") or "")
+        if vid:
+            out.append({"id": vid, "title": it.get("title") or "", "channel": str(it.get("publisher") or "").replace("YouTube: ", ""),
+                        "duration": 0, "date": it.get("date") or ""})
+    return out
+
+
 PACK_WORDS = {"fundraising": "fundraising philanthropy", "agriculture": "agriculture", "energy": "energy utilities",
               "executive_search": "executive search leadership", "financial_services": "financial services",
               "government": "government policy", "healthcare": "healthcare", "higher_ed": "higher education",
               "insurance": "insurance", "retail": "retail", "social_clubs": "membership clubs", "travel_tourism": "travel tourism",
               "workforce": "workforce careers", "ai_trends": "AI", "academic": "research", "creative_ai": "creative AI design",
-              "social_listening": ""}
+              "social_listening": "", "mens_health": "men's health", "fintech": "fintech"}     # (28 Nov) the local packs
 
 
 def pack_query(pack_id, pack_name, query):

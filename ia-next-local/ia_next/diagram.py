@@ -569,13 +569,18 @@ def build(eid, brief, ledger, tid=None):
         illustrate = localmedia.available(wait=localmedia.ENGINE_WAIT)
         if illustrate:                          # one illustrated canvas (illustrated.py): grouped ideas, a sentence each
             n = illustrated.NODES.get(density, 6)
-            lo, hi = 1, 2
+            lo, hi = 1, (3 if density == "detailed" else 2)
             if brief.get("family") not in FAMILIES:
                 fams = ["concept-cluster", "process-flow", "comparison"]
-            ask = (f"Make one or two sections holding {n} items in all for an illustrated infographic. Use concept-cluster "
-                   f"for related ideas (two sections when they fall into two groups, each heading naming its group in "
+            # a detailed poster is offered a few more ideas than it shows, so code can pick them spread across sources
+            n_ask = n + 3 if density == "detailed" else n
+            ask = (f"Make one to {hi} sections holding {n_ask} items in all for an illustrated infographic. Use concept-cluster "
+                   f"for related ideas (one section per group, each heading naming its group in "
                    f"two to five words), process-flow only when the material describes a real order, comparison only for "
-                   f"two sides. Each item's label is at most five words and its detail is one sentence of ten to "
+                   f"two sides. When the request names the parts it must cover (for example one side, the other side and "
+                   f"where they disagree), every named part gets its own section, in the request's order, and none is left "
+                   f"out. The title is one literal judgment a person would say aloud, naming who does what; no figure of "
+                   f"speech. Each item's label is at most five words and its detail is one sentence of ten to "
                    f"eighteen words saying how it works or what happens. An infographic carries no figures: no percentage, count "
                    f"or amount, in digits or in words; write 'most students' or 'few instructors'. No two items say the "
                    f"same thing. standfirst is one sentence of twelve to twenty words that states the situation in plain "

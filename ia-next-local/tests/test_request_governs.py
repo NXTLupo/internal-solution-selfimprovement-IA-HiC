@@ -91,7 +91,8 @@ def test_a_period_and_an_audience_named_after_an_output_are_not_the_subject():
     assert router.subject_of(said, "", outputs=True) == "warehouse automation in grocery retail"
     assert router.presentation_free(said)[1] == "operations leaders"
     assert router.subject_of("a detailed infographic on clinic no-shows with a 90-day window", "", outputs=True) == "clinic no-shows"
-    assert router.subject_of("collect data 90 days out on freight pricing for a board report", "", outputs=True) == "freight pricing for a board"
+    # (28 Nov) "a board report" is read whole as the output now, so its audience leaves the subject too
+    assert router.subject_of("collect data 90 days out on freight pricing for a board report", "", outputs=True) == "freight pricing"
     # a "for" that belongs to the subject stays, and so does a number that is not a period
     assert router.presentation_free("retention strategies for nursing staff")[1] == ""
     assert "nurses with over 5 years of experience" in router.subject_of("a report on nurses with over 5 years of experience", "")

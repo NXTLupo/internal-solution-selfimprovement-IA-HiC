@@ -128,6 +128,8 @@ def start_background(execute):
                         _skills.review_canaries()
                         from . import scorecard            # verdicts follow the code: stale failures scored again (WS-H7)
                         scorecard.rescore_stale()
+                        from . import verify as _verify    # the judge against the owner's verdicts (WS-H15, Uber)
+                        _verify.check_calibration()
                         from . import memory as _memory    # conversation notes past their week (WS-H11 tiers)
                         _memory.purge_scratch()
                         from . import hicmigrate            # skills re-checked on today's model (WS-H9, Uber)

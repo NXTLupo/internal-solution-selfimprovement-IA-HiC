@@ -29,14 +29,15 @@ import httpx
 
 from . import config, deck, hic, store
 
-VERSION = "8"                # bump when the export layout changes, so kept exports are made again
+VERSION = "9"                # bump when the export layout changes, so kept exports are made again (9: no blank first PDF page, 27 Nov)
 LAYOUT_W, OUT_W = 1280, 1920
 FORMATS = ("png", "pdf", "pptx")
 MEDIA = {"png": "image/png", "zip": "application/zip", "pdf": "application/pdf",
          "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation"}
 KIND_WORD = {"research_report": "report", "journey_map": "journey-map", "deck": "deck", "social": "social-listening",
              "transcript": "findings", "prototype": "prototype", "artifact": "document", "themes": "themes",
-             "diagram": "diagram", "datatable": "table", "audio_overview": "audio-transcript", "video_transcript": "transcript"}
+             "diagram": "diagram", "datatable": "table", "audio_overview": "audio-transcript", "video_transcript": "transcript",
+             "career_doc": "career-document"}
 DECK_CSS = ("body{padding:0!important;margin:0!important;background:#FFFFFF!important}h1{display:none!important}"
             ".deck{max-width:none!important;margin:0!important;gap:0!important}details{display:none!important}"
             "article{margin:0!important}")
@@ -330,6 +331,17 @@ def _source(t):
         sig = hashlib.sha256(pic + slide.encode() + json.dumps(secs, sort_keys=True, default=str).encode()).hexdigest()
         return {"kind": "diagram", "title": d.get("title") or "Diagram", "brand": brand, "picture": pic, "sections": secs,
                 "slide_page": slide, "sig": sig, "drawn_by": d.get("drawn_by") or ""}
+    if k == "career_doc":                    # (28 Nov) the person's document alone, never the checks under it
+        doc_path = os.path.join(folder, "document.html")
+        if not os.path.isfile(doc_path):     # a review has no document: its page is the review
+            doc = _read(rp)
+            return {"kind": "page", "title": _title_of(doc) or "Review", "brand": brand, "html": doc, "mode": "flow",
+                    "sig": hashlib.sha256(doc.encode()).hexdigest()}
+        doc = _read(doc_path)
+        pdf = os.path.join(folder, "document.pdf")
+        return {"kind": "page", "title": _title_of(doc) or "Resume", "brand": brand, "html": doc, "mode": "flow",
+                "width": 816, "out_width": 1632, "height": 1056, "pdf_path": pdf if os.path.isfile(pdf) else "",
+                "sig": hashlib.sha256(doc.encode() + (_file_digest(pdf) if os.path.isfile(pdf) else b"")).hexdigest()}
     if k == "deck":
         per_task = os.path.join(folder, "deck.pptx")
         pptx = per_task if rp and os.path.isfile(per_task) else store.safe_path(eid, "results/deck.pptx")
@@ -543,6 +555,9 @@ def _build(t, src, fmt, stem):
         if fmt == "pdf":
             return _pdf_from_pictures([src["picture"]]), "pdf"
         return _hic_pptx(name=f"{stem}.pptx", items=_diagram_slides(src), brand=src["brand"]), "pptx"
+    if fmt == "pdf" and src.get("pdf_path"):       # a career document's own PDF: Letter pages, text kept as text
+        with open(src["pdf_path"], "rb") as fh:
+            return fh.read(), "pdf"
     if fmt == "pptx" and src["kind"] == "deck":
         if not os.path.isfile(src["pptx_path"]):
             raise ExportError("this deck's PowerPoint file is missing; make the deck again")

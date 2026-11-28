@@ -441,6 +441,19 @@ button.spendchip:hover { color: var(--ink); }
 
 .media { display: grid; gap: 10px; }
 .media img, .media video { display: block; width: 100%; max-width: 640px; border-radius: var(--r); background: var(--panel); }
+/* 28 Nov: pictures and videos found with a web answer, and the media of Reddit posts */
+.found { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+.found__item { margin: 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.found__item a { position: relative; display: block; border-radius: var(--r); overflow: hidden; background: var(--panel); aspect-ratio: 16 / 10; }
+.found__item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.found__play { position: absolute; inset: auto auto 8px 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(13, 13, 13, .72); color: #fff; font-size: 11px; }
+.found__time { position: absolute; right: 6px; bottom: 6px; padding: 1px 6px; border-radius: 3px; background: rgba(13, 13, 13, .72); color: #fff; font-size: 11px; }
+.found figcaption { display: flex; flex-direction: column; min-width: 0; }
+.found__title { font-size: 12px; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.found__src { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.found__go { align-self: flex-start; padding: 2px 8px; font-size: 12px; }
+.found--src { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); margin: 6px 0 4px; }
 
 .suggest { display: flex; flex-wrap: wrap; gap: 8px; }
 .suggest__label { width: 100%; font-size: 13px; color: var(--muted); margin-bottom: -2px; }
@@ -586,6 +599,9 @@ button.spendchip:hover { color: var(--ink); }
 #makeBtn .ic { color: var(--accent-ink); }
 .packbtn[aria-pressed="true"] { background: var(--cyan-tint); border-color: transparent; color: var(--cyan-ink); font-weight: 600; }
 .packbtn[aria-pressed="true"] .ic { color: var(--cyan-ink); }
+/* (27 Nov) the Web search toggle: on, it stays on for every message until switched off */
+.webbtn[aria-pressed="true"] { background: var(--cyan-tint); border-color: transparent; color: var(--cyan-ink); font-weight: 600; }
+.webbtn[aria-pressed="true"] .ic { color: var(--cyan-ink); }
 #packBtnLabel { overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
 #micBtn[aria-pressed="true"] { color: #fff; background: var(--warn); animation: pulse-warn 1.4s ease-in-out infinite; }
 @keyframes pulse-warn { 0%, 100% { box-shadow: 0 0 0 0 rgba(204, 102, 68, .5); } 60% { box-shadow: 0 0 0 7px rgba(204, 102, 68, 0); } }
@@ -833,7 +849,7 @@ button.spendchip:hover { color: var(--ink); }
   .composer { padding: 12px 10px 8px 12px; }
   .composer__hint { display: none; }
   .toolbtn { padding: 0 8px; }
-  #attachBtn .toolbtn__label { display: none; }
+  #attachBtn .toolbtn__label, #webBtn .toolbtn__label { display: none; }
   #packBtnLabel { max-width: 110px; }
   .dock { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
   .dock__suggest { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); }
@@ -1173,6 +1189,25 @@ button.spendchip:hover { color: var(--ink); }
 .plan__brief dd { margin: 0; color: var(--ink-2); min-width: 0; }
 .plan__brief ol { margin: 0; padding-left: 18px; }
 @media (max-width: 640px) { .plan__brief { grid-template-columns: minmax(0, 1fr); gap: 0 0; } .plan__brief dd { margin-bottom: 8px; } }
+/* (27 Nov) Library pages offered on a plan card, unticked; closed until opened */
+.plan__lib { border-top: 1px solid var(--line); padding: 8px 0 2px; font-size: 13.5px; }
+.plan__libsum { cursor: pointer; color: var(--ink-2); font-weight: 500; }
+.plan__libnote { margin: 6px 0 4px; color: var(--faint); font-size: 12.5px; }
+.plan__libl { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.plan__libi { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; align-items: baseline; cursor: pointer; }
+.plan__libi input { margin: 0; }
+.plan__libt { color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+.plan__libm { grid-column: 2; color: var(--faint); font-size: 11.5px; }
+/* 28 Nov: the videos a plan recommends; ticked ones are transcribed */
+.plan__vids { border-top: 1px solid var(--line); padding: 8px 0 2px; font-size: 13.5px; }
+.plan__vidl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.plan__vid { display: grid; grid-template-columns: auto 96px minmax(0, 1fr); gap: 8px; align-items: start; cursor: pointer; }
+.plan__vid input { margin: 4px 0 0; }
+.plan__vidimg { position: relative; display: block; width: 96px; aspect-ratio: 16 / 9; border-radius: var(--r); overflow: hidden; background: var(--panel); }
+.plan__vidimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.plan__vidt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.plan__vidt a { color: var(--ink); font-size: 12.5px; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.plan__vidt .plan__libm { grid-column: auto; }
 .audiowrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .audiowrap .player { flex: 1 1 320px; }
 /* the running step's progress line (22 Nov) */
@@ -1571,3 +1606,126 @@ textarea.packpanel__filter { min-height: 72px; }
 .task__tnone { color: var(--muted); margin: 6px 0 0; }
 @media (max-width: 560px) { .task__timeline li { grid-template-columns: minmax(0, 1fr) 4.5rem; } .task__tstep, .task__tbar { display: none; } }
 @media (prefers-reduced-motion: reduce) { .task__timeline li { animation: none; } }
+
+/* 28 Nov (owner): how a piece of work, or a chat answer, was made. Closed until opened. */
+.proc { display: grid; gap: 6px; margin-top: 8px; color: var(--ink-2); min-width: 0; }
+.proc p { margin: 0; }
+.proc__head { color: var(--muted); font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; }
+.proc__h { margin: 8px 0 0; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.proc__k { font-weight: 600; margin-top: 4px !important; }
+.proc__line { overflow-wrap: anywhere; }
+.proc__stages, .proc__list { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.proc__stage { animation: rise .35s ease both; }
+.proc__stage[data-state="failed"] .proc__sname strong { color: var(--warn-ink); }
+.proc__model, .proc__sec { color: var(--muted); font-size: 12px; }
+.proc__sum { color: var(--muted); }
+.proc__steps { margin: 4px 0 0; padding-left: 14px; display: grid; gap: 4px; list-style: none; border-left: 1px solid var(--line); }
+.proc__calls { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.proc__call { font-size: 11px; padding: 1px 6px; border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--muted); }
+.proc__pre { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: 11px;
+  color: var(--muted); max-height: 160px; overflow: auto; border-left: 2px solid var(--line); padding-left: 8px; }
+.proc__dl { display: grid; grid-template-columns: minmax(0, 10rem) minmax(0, 1fr); gap: 2px 10px; margin: 0; }
+.proc__dl dt { color: var(--muted); }
+.proc__dl dd { margin: 0; overflow-wrap: anywhere; }
+.proc__more > summary { cursor: pointer; color: var(--muted); }
+
+/* 28 Nov (owner: "make sure the ui is amazing and elegant and intuitive and on brand"): a finished career document's
+   Review and edit strip. Underline tabs as in the flyouts; nothing open until a tab is chosen. */
+.cvtabs { margin-top: 10px; border-top: 1px solid var(--line); }
+.cvtabs__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; border-bottom: 1px solid var(--line); }
+.cvtabs__k { font: 600 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-right: 4px; }
+.cvtabs__tab { position: relative; border: 0; background: none; padding: 10px 2px 11px; font: 500 14px var(--font-body); color: var(--muted); cursor: pointer; }
+.cvtabs__tab:hover { color: var(--ink); }
+.cvtabs__tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cvtabs__tab[aria-selected="true"] { color: var(--ink); font-weight: 600; }
+.cvtabs__tab[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); }
+.cvtabs__pane { padding: 14px 0 4px; animation: rise .25s ease both; }
+.cvtabs__body { display: grid; gap: 12px; min-width: 0; }
+
+/* advice: what works marked in the accent, what to fix in rust */
+.adv { display: grid; gap: 6px; }
+.adv__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.adv__list li { position: relative; padding-left: 18px; line-height: 1.45; }
+.adv__list li::before { content: ""; position: absolute; left: 0; top: .55em; width: 8px; height: 8px; border-radius: 1px; background: var(--accent); }
+.adv--fix .adv__list li::before { background: var(--warn); }
+
+/* each proposed change: the person's words against the proposal; the side that will be used lights up */
+.cvchange { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 12px 14px; display: grid; gap: 10px; min-width: 0;
+  transition: border-color .15s ease; }
+.cvchange[data-pick] { border-color: var(--line-strong); }
+.cvchange__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.cvchange__where { margin: 0; font: 600 15px var(--font-body); color: var(--ink); }
+.cvseg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--r-sm); overflow: hidden; flex: none; }
+.cvseg__b { border: 0; background: var(--paper); color: var(--ink-2); font: 500 13px var(--font-body); padding: 6px 12px; cursor: pointer; }
+.cvseg__b + .cvseg__b { border-left: 1px solid var(--line-strong); }
+.cvseg__b:hover { background: var(--panel); }
+.cvseg__b:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.cvseg__b[aria-checked="true"] { background: var(--ink); color: #fff; }
+.cvseg__b[data-v="use"][aria-checked="true"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.cv__cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.cv__side { border-radius: var(--r-sm); padding: 10px 12px; min-width: 0; transition: background .15s ease, opacity .15s ease; }
+.cv__was { background: var(--panel); color: var(--ink-2); }
+.cv__now { background: var(--paper); border: 1px solid var(--line); }
+.cv__label { margin: 0 0 6px; font: 600 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.cvchange[data-pick="use"] .cv__now { background: var(--accent-tint); border-color: var(--accent); }
+.cvchange[data-pick="use"] .cv__was { opacity: .5; }
+.cvchange[data-pick="keep"] .cv__was { background: var(--accent-tint); outline: 1px solid var(--accent); }
+.cvchange[data-pick="keep"] .cv__now { opacity: .5; }
+.cvlist { margin: 0; padding-left: 18px; display: grid; gap: 4px; line-height: 1.45; }
+.cvchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cvchip { font-size: 13px; padding: 3px 8px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--paper); }
+
+/* the action bar stays in view while the person works down the list */
+.cv__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+.cv__bar--sticky { position: sticky; bottom: 0; z-index: 2; background: var(--paper); border-top: 1px solid var(--line); padding: 10px 0; }
+.cv__progress { margin-right: auto; color: var(--muted); font-size: 12px; }
+.cv__status { color: var(--muted); margin: 0; min-height: 1.2em; font-size: 13px; }
+
+/* the form editor: labels above fields, short fields two to a row, sections with one heading each */
+.cvform { display: grid; gap: 12px; }
+.cv__top, .cv__group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; min-width: 0; }
+.cv__group { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 12px 16px 16px; margin: 0; }
+.cv__group legend { font: 600 14px var(--font-body); padding: 0 6px; color: var(--ink); }
+.cv__field { display: grid; gap: 4px; min-width: 0; }
+.cv__field--long, .cv__section { grid-column: 1 / -1; min-width: 0; }
+.cv__fk { font: 500 12px var(--font-body); color: var(--muted); }
+.cv__sechead { margin: 6px 0 8px; font: 600 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.cv__list { display: grid; gap: 12px; }
+.cv__para { margin: 0; line-height: 1.5; }
+.cv__in { width: 100%; box-sizing: border-box; font: 14px var(--font-body); padding: 6px 8px; border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm); background: var(--paper); color: var(--ink); resize: vertical; line-height: 1.45; }
+.cv__in:focus { outline: none; border-color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+@media (max-width: 560px) { .cv__cols, .cv__top, .cv__group { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .cvtabs__pane { animation: none; } .cvchange, .cv__side { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .proc__stage { animation: none; } }
+
+/* 28 Nov (owner): managing outputs: rename, delete, restore */
+.card__acts { display: flex; align-items: center; gap: 6px; }
+.omenu__wrap { position: relative; }
+.omenu__btn { min-width: 2.2rem; padding-inline: 8px; font-weight: 700; letter-spacing: .05em; }
+.omenu { position: absolute; right: 0; bottom: calc(100% + 4px); z-index: 30; display: grid; min-width: 9rem; padding: 4px;
+  background: var(--paper); border: 1px solid var(--line-strong); border-radius: var(--r-sm); }
+.omenu__item { text-align: left; padding: 6px 10px; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; border-radius: var(--r-sm); }
+.omenu__item:hover, .omenu__item:focus-visible { background: var(--panel); }
+.omenu__item[disabled] { color: var(--faint); cursor: not-allowed; }
+.omenu__item--warn { color: var(--warn-ink); }
+.card__rename { font-size: 1.05rem; font-weight: 600; margin: 6px 0 2px; }
+.card--deleted { display: grid; align-content: center; gap: 8px; min-height: 8rem; }
+.deleted { margin-top: 18px; }
+.deleted__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.deleted__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.deleted__name { flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+
+/* 28 Nov (owner): the job finder's results on a career card; fit as a five-square meter in the accent */
+.jobs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.job { border-top: 1px solid var(--line); padding: 14px 0; display: grid; gap: 6px; min-width: 0; }
+.job:first-child { border-top: 0; padding-top: 4px; }
+.job__fit { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.job__meter { display: inline-flex; gap: 3px; }
+.job__meter i { width: 10px; height: 10px; border-radius: 1px; background: var(--line); }
+.job__meter i.on { background: var(--accent); }
+.job__title { font: 600 16px var(--font-body); color: var(--ink); overflow-wrap: anywhere; text-decoration: none; }
+.job__title:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.job__where { margin: 0; color: var(--muted); font-size: 13px; }
+.job .btn { justify-self: start; }
+.proc__extras { display: grid; gap: 4px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }

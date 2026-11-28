@@ -406,6 +406,10 @@ def title_problems(title):
     problems = []
     if re.search(r"\d", t):
         problems.append("contains a digit (numbers belong in a cited quote, never in a title)")
+    else:                                        # spelled out too (open item 25 Nov: "seventeen percent" reached titles)
+        from . import studiokit
+        if [n for n in studiokit.numbers(t) if not re.fullmatch(r"(19|20)\d\d", n)]:
+            problems.append("states a figure in words (numbers belong in a cited quote, never in a title)")
     words = len(t.split())
     if words > TITLE_MAX_WORDS:
         problems.append(f"{words} words; at most {TITLE_MAX_WORDS}")

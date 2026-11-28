@@ -10,7 +10,7 @@ import httpx
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from ia_next import config, deck, hic, localhic, localsearch, providers, verify  # noqa: E402
+from ia_next import config, deck, hic, localhic, localpacks, localsearch, providers, verify  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -20,6 +20,11 @@ def test_the_build_reads_no_provider_key_and_prices_nothing():
     assert providers.Usage("any", 1_000_000, 1_000_000, extra_usd=5.0).usd == 0.0
     compose = open(os.path.join(ROOT, "ia-next-local.compose.yml"), encoding="utf-8").read()
     service = compose.split("services:", 1)[1]
+    # (owner, 28 Nov) two search key slots the owner chose and filled: search services, not models. Exactly these two
+    # lines are allowed; any other API_KEY (every model provider's) still fails here.
+    allowed = ("      - MARGINALIA_API_KEY=${MARGINALIA_API_KEY:-}\n", "      - BRAVE_API_KEY=${BRAVE_API_KEY:-}\n")
+    for line in allowed:
+        service = service.replace(line, "")
     assert "env_file" not in service and "API_KEY" not in service
     assert "anthropic" not in open(os.path.join(ROOT, "requirements.txt"), encoding="utf-8").read().lower()
 
@@ -100,7 +105,9 @@ def test_the_judge_comes_from_a_different_publisher_than_the_author():
 def test_hics_paid_routes_are_answered_here_or_refused_and_free_routes_go_through(monkeypatch):
     seen = []
     monkeypatch.setattr(hic, "_forward", lambda method, path, timeout, **kw: seen.append(path) or {"ok": True, "packs": []})
-    assert hic._call("GET", "/api/source-packs", 5) == {"ok": True, "packs": []}             # free: forwarded
+    got = hic._call("GET", "/api/source-packs", 5)                                          # free: forwarded
+    # (28 Nov) IA Next Local's own packs (localpacks.py) join HiC's list; nothing of HiC's answer is changed
+    assert got["ok"] is True and {p["id"] for p in got["packs"]} == set(localpacks.names())
     for path in ("/api/ai/anthropic", "/api/ai/gemini", "/api/journey-map/generate", "/api/artifact/revise", "/api/tts/voices"):
         with pytest.raises(hic.HicUnavailable, match="paid model"):
             hic._call("POST", path, 5, json={})

@@ -1,0 +1,4733 @@
+{
+ "_about": "IA Next Local's own data packs (owner, 28 Nov 2026). Every source was fetched live on 2026-11-28 and kept only on HTTP 200; the list of what was dropped and why is in plans/decisions-2026-11-27/LOCAL-PACKS-AUDIT.json. Read by ia_next/localpacks.py.",
+ "made": "2026-11-28",
+ "packs": {
+  "mens_health": {
+   "name": "Men's Health",
+   "description": "Urology, sexual health (ED), hair loss and restoration, testosterone and hormones, prostate health, men's mental health: FDA/NIH/clinical-trial data, journals, societies, advocacy groups, trade and consumer press, DTC companies and clinics, communities.",
+   "industries": [
+    "Men's health",
+    "Urology",
+    "Sexual health",
+    "Hair loss",
+    "Hormone health",
+    "Telehealth"
+   ],
+   "subreddits": [
+    {
+     "name": "tressless",
+     "subscribers": 568754,
+     "focus": "hair loss",
+     "from": "HiC Suggest from goal and the pack's own feeds",
+     "rationale": "Men discussing hair loss treatments including finasteride, minoxidil, topical formulas, and transplant outcomes."
+    },
+    {
+     "name": "HairTransplants",
+     "subscribers": 84413,
+     "focus": "hair loss",
+     "from": "HiC Suggest from goal and the pack's own feeds",
+     "rationale": "Patients comparing hair restoration surgery clinics, costs, abroad trips, surgeon reviews, and post-op regret."
+    },
+    {
+     "name": "Hairloss",
+     "subscribers": 70930,
+     "focus": "hair loss",
+     "from": "HiC Suggest from goal",
+     "rationale": "Men discussing early-stage hair loss treatments, clinical options, and emotional impact."
+    },
+    {
+     "name": "HairlossResearch",
+     "subscribers": 20032,
+     "focus": "hair loss",
+     "from": "the pack's own feeds",
+     "rationale": "followed as a feed by the Men's Health pack's sources"
+    },
+    {
+     "name": "alopecia",
+     "subscribers": 4886,
+     "focus": "hair loss",
+     "from": "the pack's own feeds",
+     "rationale": "followed as a feed by the Men's Health pack's sources"
+    },
+    {
+     "name": "alopecia_areata",
+     "subscribers": 18671,
+     "focus": "hair loss",
+     "from": "HiC Suggest from goal and the pack's own feeds",
+     "rationale": "Patients discussing severe patchy hair loss and novel treatments including JAK inhibitors."
+    },
+    {
+     "name": "Dermatology",
+     "subscribers": 82855,
+     "focus": "hair loss",
+     "from": "HiC Suggest from goal",
+     "rationale": "Dermatologists and patients discussing skin and hair conditions, off-label treatments, and prescription management."
+    },
+    {
+     "name": "erectiledysfunction",
+     "subscribers": 65485,
+     "focus": "erectile dysfunction and sexual health",
+     "from": "HiC Suggest from goal and the pack's own feeds",
+     "rationale": "Men and partners discussing ED root causes, sildenafil vs tadalafil, shockwave therapy, and psychological impact."
+    },
+    {
+     "name": "Hard_Flaccid_Syndrome",
+     "subscribers": 4786,
+     "focus": "erectile dysfunction and sexual health",
+     "from": "HiC Suggest from goal",
+     "rationale": "Men seeking relief and pelvic floor therapy for chronic erectile and pelvic symptoms."
+    },
+    {
+     "name": "PelvicFloor",
+     "subscribers": 63569,
+     "focus": "erectile dysfunction and sexual health",
+     "from": "HiC Suggest from goal",
+     "rationale": "Men with male chronic pelvic pain syndrome (CPPS) discussing symptoms and therapy options."
+    },
+    {
+     "name": "HIMS",
+     "subscribers": 5336,
+     "focus": "direct-to-consumer telehealth",
+     "from": "HiC Suggest from goal",
+     "rationale": "Customers sharing direct experiences with telehealth subscriptions, delivery, pricing, and clinical consults."
+    },
+    {
+     "name": "Testosterone",
+     "subscribers": 252004,
+     "focus": "testosterone and hormones",
+     "from": "HiC Suggest from goal and the pack's own feeds",
+     "rationale": "Men sharing firsthand experiences with TRT, dosage protocols, lab work, side effects, and clinic costs."
+    },
+    {
+     "name": "TRThelp",
+     "subscribers": 4396,
+     "focus": "testosterone and hormones",
+     "from": "HiC Suggest from goal",
+     "rationale": "Patients sharing bloodwork, dosing protocols, clinic reviews, and side effects of TRT."
+    },
+    {
+     "name": "moreplatesmoredates",
+     "subscribers": 231141,
+     "focus": "testosterone and hormones",
+     "from": "the pack's own feeds",
+     "rationale": "followed as a feed by the Men's Health pack's sources"
+    },
+    {
+     "name": "ProstateCancer",
+     "subscribers": 22500,
+     "focus": "prostate, urology and fertility",
+     "from": "HiC Suggest from goal and the pack's own feeds",
+     "rationale": "Patients and partners navigating prostate cancer diagnosis, radiation, prostatectomy, and post-treatment erectile/urinary recovery."
+    },
+    {
+     "name": "Prostatitis",
+     "subscribers": 24531,
+     "focus": "prostate, urology and fertility",
+     "from": "HiC Suggest from goal and the pack's own feeds",
+     "rationale": "Men discussing chronic prostatitis, pelvic pain syndrome, diagnostic hurdles, and symptom relief protocols."
+    },
+    {
+     "name": "bph",
+     "subscribers": 2553,
+     "focus": "prostate, urology and fertility",
+     "from": "HiC Suggest from goal and the pack's own feeds",
+     "rationale": "Men discussing benign prostatic hyperplasia medications like tamsulosin and procedures like UroLift."
+    },
+    {
+     "name": "Vasectomy",
+     "subscribers": 25768,
+     "focus": "prostate, urology and fertility",
+     "from": "HiC Suggest from goal and the pack's own feeds",
+     "rationale": "Men discussing surgical sterilization choices, recovery timelines, pain, potential regret, and partner dynamics."
+    },
+    {
+     "name": "maleinfertility",
+     "subscribers": 20679,
+     "focus": "prostate, urology and fertility",
+     "from": "HiC Suggest from goal",
+     "rationale": "Men and partners discussing semen parameters, sperm extraction, and fertility issues from TRT."
+    },
+    {
+     "name": "malementalhealth",
+     "subscribers": 66486,
+     "focus": "men's mental health",
+     "from": "the pack's own feeds",
+     "rationale": "followed as a feed by the Men's Health pack's sources"
+    },
+    {
+     "name": "MensLib",
+     "subscribers": 257841,
+     "focus": "men's mental health",
+     "from": "the pack's own feeds",
+     "rationale": "followed as a feed by the Men's Health pack's sources"
+    }
+   ],
+   "triggers": [
+    "FDA approval",
+    "510(k) clearance",
+    "Phase 3",
+    "topline results",
+    "minoxidil",
+    "finasteride",
+    "JAK inhibitor",
+    "PDE5",
+    "shockwave",
+    "platelet-rich plasma",
+    "clascoterone",
+    "deuruxolitinib",
+    "ritlecitinib",
+    "baricitinib",
+    "VDPHL01",
+    "sildenafil",
+    "tadalafil",
+    "transplant",
+    "androgenetic alopecia"
+   ]
+  },
+  "fintech": {
+   "name": "FinTech",
+   "description": "Payments, open banking, digital banking, lending, crypto and stablecoins, regtech and fintech policy: regulators and central banks, research and APIs, trade press, newsletters, company newsrooms, industry associations, communities.",
+   "industries": [
+    "Fintech",
+    "Payments",
+    "Digital banking",
+    "Lending",
+    "Crypto and stablecoins",
+    "Regtech"
+   ],
+   "subreddits": [
+    {
+     "name": "payments",
+     "subscribers": 3467,
+     "focus": "payments and wallets",
+     "from": "the pack's own feeds",
+     "rationale": "followed as a feed by the FinTech pack's sources"
+    },
+    {
+     "name": "stripe",
+     "subscribers": 29999,
+     "focus": "payments and wallets",
+     "from": "HiC Suggest from goal and the pack's own feeds",
+     "rationale": "Merchants and developers discussing payment gateway setup, disputes, account holds, and API integration."
+    },
+    {
+     "name": "paypal",
+     "subscribers": 110527,
+     "focus": "payments and wallets",
+     "from": "HiC Suggest from goal and the pack's own feeds",
+     "rationale": "Merchants and consumers discussing transaction holds, buyer/seller protection disputes, and Venmo features."
+    },
+    {
+     "name": "venmo",
+     "subscribers": 30121,
+     "focus": "payments and wallets",
+     "from": "HiC Suggest from goal",
+     "rationale": "P2P users reviewing instant transfer fees, card features, business profiles, and payment safety."
+    },
+    {
+     "name": "CashApp",
+     "subscribers": 195337,
+     "focus": "payments and wallets",
+     "from": "HiC Suggest from goal",
+     "rationale": "Peer-to-peer payment users reporting account scams, customer service struggles, and Bitcoin/direct deposit features."
+    },
+    {
+     "name": "zelle",
+     "subscribers": 7249,
+     "focus": "payments and wallets",
+     "from": "HiC Suggest from goal",
+     "rationale": "Bank customers reporting unauthorized transfer fraud, bank reimbursement policies, and P2P limit restrictions."
+    },
+    {
+     "name": "googlepay",
+     "subscribers": 8737,
+     "focus": "payments and wallets",
+     "from": "HiC Suggest from goal",
+     "rationale": "Digital wallet users discussing app redesigns, peer-to-peer payments, contactless transit, and card storage safety."
+    },
+    {
+     "name": "wise",
+     "subscribers": 1035,
+     "focus": "payments and wallets",
+     "from": "HiC Suggest from goal",
+     "rationale": "International users comparing cross-border transfer speeds, exchange rates, and multi-currency account features."
+    },
+    {
+     "name": "ecommerce",
+     "subscribers": 691860,
+     "focus": "payments and wallets",
+     "from": "HiC Suggest from goal",
+     "rationale": "Online merchants discussing checkout conversion rate optimization, BNPL integration, payment gateways, and fraud tools."
+    },
+    {
+     "name": "smallbusiness",
+     "subscribers": 2573108,
+     "focus": "payments and wallets",
+     "from": "HiC Suggest from goal",
+     "rationale": "Small business owners discussing payment processor choices like Stripe, Square, merchant fees, and business banking."
+    },
+    {
+     "name": "QuickBooks",
+     "subscribers": 43268,
+     "focus": "payments and wallets",
+     "from": "HiC Suggest from goal",
+     "rationale": "Small business bookkeepers reviewing bank connections, payment processing add-ons, and invoicing tools."
+    },
+    {
+     "name": "Banking",
+     "subscribers": 186151,
+     "focus": "digital banking",
+     "from": "HiC Suggest from goal and the pack's own feeds",
+     "rationale": "Bank employees and retail customers discussing traditional vs. digital banks, FDIC insurance, and service quality."
+    },
+    {
+     "name": "creditunions",
+     "subscribers": 8636,
+     "focus": "digital banking",
+     "from": "HiC Suggest from goal and the pack's own feeds",
+     "rationale": "Credit union members and staff discussing digital tech updates, mobile banking app quality, and member trust."
+    },
+    {
+     "name": "Revolut",
+     "subscribers": 132652,
+     "focus": "digital banking",
+     "from": "HiC Suggest from goal and the pack's own feeds",
+     "rationale": "Revolut users discussing cross-border payments, account freezes, currency exchange, and compliance checks."
+    },
+    {
+     "name": "monzo",
+     "subscribers": 42881,
+     "focus": "digital banking",
+     "from": "HiC Suggest from goal",
+     "rationale": "Monzo account holders giving feedback on digital banking features, customer service, and account reviews."
+    },
+    {
+     "name": "sofi",
+     "subscribers": 78683,
+     "focus": "digital banking",
+     "from": "HiC Suggest from goal and the pack's own feeds",
+     "rationale": "SoFi members discussing banking, student loan refinancing, investing tools, and platform updates."
+    },
+    {
+     "name": "povertyfinance",
+     "subscribers": 2966214,
+     "focus": "digital banking",
+     "from": "HiC Suggest from goal",
+     "rationale": "Low-to-moderate income consumers discussing fee-free banking, earned wage access apps, and overdraft protections."
+    },
+    {
+     "name": "personalfinance",
+     "subscribers": 21907171,
+     "focus": "digital banking",
+     "from": "HiC Suggest from goal and the pack's own feeds",
+     "rationale": "Consumers discussing bank choices, budgeting tools, interest rates, account safety, and fintech adoption."
+    },
+    {
+     "name": "ynab",
+     "subscribers": 224336,
+     "focus": "digital banking",
+     "from": "HiC Suggest from goal",
+     "rationale": "Budgeters sharing feedback on automated bank syncing, open banking reliability, and personal finance software."
+    },
+    {
+     "name": "CreditCards",
+     "subscribers": 1566246,
+     "focus": "lending and credit",
+     "from": "HiC Suggest from goal and the pack's own feeds",
+     "rationale": "Consumers comparing fintech credit cards, rewards optimization, approval algorithms, and fraud protection."
+    },
+    {
+     "name": "klarna",
+     "subscribers": 8960,
+     "focus": "lending and credit",
+     "from": "HiC Suggest from goal",
+     "rationale": "Consumers sharing experiences with Buy Now Pay Later payment plans, refunds, and credit impact."
+    },
+    {
+     "name": "Affirm",
+     "subscribers": 18248,
+     "focus": "lending and credit",
+     "from": "HiC Suggest from goal",
+     "rationale": "Borrowers discussing BNPL financing terms, APRs, merchant partnerships, and payment issues."
+    },
+    {
+     "name": "RobinHood",
+     "subscribers": 1047880,
+     "focus": "investing apps",
+     "from": "HiC Suggest from goal and the pack's own feeds",
+     "rationale": "Retail investors discussing stock/crypto trading execution, options tools, platform outages, and UI updates."
+    },
+    {
+     "name": "wealthfront",
+     "subscribers": 27375,
+     "focus": "investing apps",
+     "from": "HiC Suggest from goal",
+     "rationale": "Automated investing users reviewing cash account rates, tax-loss harvesting, and robo-advisory tools."
+    },
+    {
+     "name": "StableCoins",
+     "subscribers": 4850,
+     "focus": "crypto and stablecoins",
+     "from": "the pack's own feeds",
+     "rationale": "followed as a feed by the FinTech pack's sources"
+    },
+    {
+     "name": "Bitcoin",
+     "subscribers": 8207457,
+     "focus": "crypto and stablecoins",
+     "from": "HiC Suggest from goal and the pack's own feeds",
+     "rationale": "Crypto users discussing remittance usage, self-custody wallet risks, exchange trust post-FTX, and payment processors."
+    },
+    {
+     "name": "CryptoCurrency",
+     "subscribers": 10176929,
+     "focus": "crypto and stablecoins",
+     "from": "HiC Suggest from goal and the pack's own feeds",
+     "rationale": "Crypto users discussing stablecoin payments, exchange safety, wallet security, and regulatory enforcement."
+    },
+    {
+     "name": "fintech",
+     "subscribers": 100237,
+     "focus": "fintech industry, risk and regulation",
+     "from": "HiC Suggest from goal and the pack's own feeds",
+     "rationale": "Fintech professionals, founders, and enthusiasts discussing industry trends, product launches, and regulatory changes."
+    },
+    {
+     "name": "fintechdev",
+     "subscribers": 5817,
+     "focus": "fintech industry, risk and regulation",
+     "from": "the pack's own feeds",
+     "rationale": "followed as a feed by the FinTech pack's sources"
+    },
+    {
+     "name": "Compliance",
+     "subscribers": 10228,
+     "focus": "fintech industry, risk and regulation",
+     "from": "HiC Suggest from goal",
+     "rationale": "Risk and compliance officers discussing AML monitoring, KYC vendors, CFPB regulatory enforcement, and transaction monitoring."
+    },
+    {
+     "name": "Scams",
+     "subscribers": 1448207,
+     "focus": "fintech industry, risk and regulation",
+     "from": "HiC Suggest from goal",
+     "rationale": "Victims reporting account takeovers, Venmo/Zelle fraud, phishing tactics, and bank response outcomes."
+    },
+    {
+     "name": "InsurTech",
+     "subscribers": 2085,
+     "focus": "fintech industry, risk and regulation",
+     "from": "HiC Suggest from goal",
+     "rationale": "Insurance practitioners and consumers discussing digital underwriting, instant claims processing, and digital policy tools."
+    }
+   ],
+   "triggers": [
+    "stablecoin",
+    "GENIUS Act",
+    "open banking",
+    "Section 1033",
+    "bank charter",
+    "trust charter",
+    "acquisition",
+    "funding round",
+    "Series A",
+    "Series B",
+    "IPO",
+    "enforcement action",
+    "consent order",
+    "CFPB"
+   ]
+  }
+ },
+ "sources": {
+  "mh_openfda_drug_events": {
+   "name": "openFDA: drug adverse events",
+   "kind": "api",
+   "url": "https://api.fda.gov/drug/event.json?search={q}&limit=20",
+   "domain": "api.fda.gov",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Regulatory & Clinical Trial APIs",
+   "type": "api"
+  },
+  "mh_openfda_drug_labels": {
+   "name": "openFDA: drug labels",
+   "kind": "api",
+   "url": "https://api.fda.gov/drug/label.json?search={q}&limit=20",
+   "domain": "api.fda.gov",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Regulatory & Clinical Trial APIs",
+   "type": "api"
+  },
+  "mh_openfda_drug_recalls": {
+   "name": "openFDA: drug recalls (enforcement)",
+   "kind": "api",
+   "url": "https://api.fda.gov/drug/enforcement.json?search={q}&limit=20",
+   "domain": "api.fda.gov",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Regulatory & Clinical Trial APIs",
+   "type": "api"
+  },
+  "mh_openfda_510k": {
+   "name": "openFDA: device 510(k) clearances",
+   "kind": "api",
+   "url": "https://api.fda.gov/device/510k.json?search={q}&limit=20",
+   "domain": "api.fda.gov",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Regulatory & Clinical Trial APIs",
+   "type": "api"
+  },
+  "mh_openfda_device_events": {
+   "name": "openFDA: device adverse events",
+   "kind": "api",
+   "url": "https://api.fda.gov/device/event.json?search={q}&limit=20",
+   "domain": "api.fda.gov",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Regulatory & Clinical Trial APIs",
+   "type": "api"
+  },
+  "mh_openfda_pma": {
+   "name": "openFDA: device premarket approvals (PMA)",
+   "kind": "api",
+   "url": "https://api.fda.gov/device/pma.json?search={q}&limit=20",
+   "domain": "api.fda.gov",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Regulatory & Clinical Trial APIs",
+   "type": "api"
+  },
+  "mh_clinicaltrials": {
+   "name": "ClinicalTrials.gov: studies API v2",
+   "kind": "api",
+   "url": "https://clinicaltrials.gov/api/v2/studies?query.term={q}&pageSize=20",
+   "domain": "clinicaltrials.gov",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Regulatory & Clinical Trial APIs",
+   "type": "api"
+  },
+  "mh_pubmed_esearch": {
+   "name": "PubMed E-utilities: esearch",
+   "kind": "api",
+   "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term={q}&retmode=json&retmax=20&sort=pub_date",
+   "domain": "eutils.ncbi.nlm.nih.gov",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Regulatory & Clinical Trial APIs",
+   "type": "api"
+  },
+  "mh_fda_medwatch": {
+   "name": "FDA: MedWatch safety alerts",
+   "kind": "rss",
+   "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/medwatch/rss.xml",
+   "domain": "fda.gov",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Regulatory & Clinical Trial APIs (replacement)",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "mh_fda_press": {
+   "name": "FDA: press announcements",
+   "kind": "rss",
+   "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml",
+   "domain": "fda.gov",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Regulatory & Clinical Trial APIs",
+   "newest": "2026-11-23",
+   "type": "rss"
+  },
+  "mh_fda_drugs": {
+   "name": "FDA: what's new, drugs",
+   "kind": "rss",
+   "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/drugs/rss.xml",
+   "domain": "fda.gov",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Regulatory & Clinical Trial APIs (replacement)",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "mh_rxnav": {
+   "name": "NLM RxNav: RxNorm drugs API",
+   "kind": "api",
+   "url": "https://rxnav.nlm.nih.gov/REST/drugs.json?name={q}",
+   "domain": "rxnav.nlm.nih.gov",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Regulatory & Clinical Trial APIs",
+   "type": "api"
+  },
+  "mh_ema_medicines": {
+   "name": "European Medicines Agency: medicines",
+   "kind": "static_url",
+   "url": "https://www.ema.europa.eu/en/medicines",
+   "domain": "ema.europa.eu",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Regulatory & Clinical Trial APIs",
+   "type": "static_url"
+  },
+  "mh_medlineplus_mens": {
+   "name": "MedlinePlus: men's health",
+   "kind": "static_url",
+   "url": "https://medlineplus.gov/menshealth.html",
+   "domain": "medlineplus.gov",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Regulatory & Clinical Trial APIs (replacement)",
+   "type": "static_url"
+  },
+  "mh_ijir": {
+   "name": "International Journal of Impotence Research (Nature)",
+   "kind": "rss",
+   "url": "https://www.nature.com/ijir.rss",
+   "domain": "nature.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Peer-Reviewed Journals (Sexual / Reproductive Health)",
+   "newest": "2026-11-26",
+   "type": "rss"
+  },
+  "mh_nrurol": {
+   "name": "Nature Reviews Urology",
+   "kind": "rss",
+   "url": "https://www.nature.com/nrurol.rss",
+   "domain": "nature.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Peer-Reviewed Journals (Sexual / Reproductive Health)",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "mh_pcan": {
+   "name": "Prostate Cancer and Prostatic Diseases (Nature)",
+   "kind": "rss",
+   "url": "https://www.nature.com/pcan.rss",
+   "domain": "nature.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Peer-Reviewed Journals (Sexual / Reproductive Health)",
+   "newest": "2026-11-24",
+   "type": "rss"
+  },
+  "mh_wjmh": {
+   "name": "World Journal of Men's Health",
+   "kind": "static_url",
+   "url": "https://wjmh.org/",
+   "domain": "wjmh.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Peer-Reviewed Journals (Sexual / Reproductive Health) (replacement)",
+   "type": "static_url"
+  },
+  "mh_andrology": {
+   "name": "Andrology (Wiley)",
+   "kind": "rss",
+   "url": "https://onlinelibrary.wiley.com/feed/20472927/most-recent",
+   "domain": "onlinelibrary.wiley.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Peer-Reviewed Journals (Sexual / Reproductive Health)",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "mh_trends_urology": {
+   "name": "Trends in Urology & Men's Health (Wiley)",
+   "kind": "rss",
+   "url": "https://wchh.onlinelibrary.wiley.com/feed/20443749/most-recent",
+   "domain": "wchh.onlinelibrary.wiley.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Peer-Reviewed Journals (Sexual / Reproductive Health)",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "mh_j_urology": {
+   "name": "Journal of Urology (AUA)",
+   "kind": "rss",
+   "url": "https://www.auajournals.org/action/showFeed?type=etoc&feed=rss&jc=juro",
+   "domain": "auajournals.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Peer-Reviewed Journals (Sexual / Reproductive Health)",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "mh_gold_journal": {
+   "name": "Urology (Gold Journal)",
+   "kind": "rss",
+   "url": "https://www.goldjournal.net/current.rss",
+   "domain": "goldjournal.net",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Peer-Reviewed Journals (Sexual / Reproductive Health)",
+   "newest": "2026-11-26",
+   "type": "rss"
+  },
+  "mh_european_urology": {
+   "name": "European Urology",
+   "kind": "rss",
+   "url": "https://www.europeanurology.com/current.rss",
+   "domain": "europeanurology.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Peer-Reviewed Journals (Sexual / Reproductive Health)",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "mh_bjui": {
+   "name": "BJU International (Wiley)",
+   "kind": "rss",
+   "url": "https://bjui-journals.onlinelibrary.wiley.com/feed/1464410x/most-recent",
+   "domain": "bjui-journals.onlinelibrary.wiley.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Peer-Reviewed Journals (Sexual / Reproductive Health)",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "mh_ajmh": {
+   "name": "American Journal of Men's Health (SAGE)",
+   "kind": "rss",
+   "url": "https://journals.sagepub.com/action/showFeed?ui=0&mi=ehikzz&ai=2b4&jc=jmha&type=etoc&feed=rss",
+   "domain": "journals.sagepub.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Peer-Reviewed Journals (Sexual / Reproductive Health) (replacement)",
+   "newest": "2026-10-30",
+   "type": "rss"
+  },
+  "mh_jaad": {
+   "name": "Journal of the American Academy of Dermatology (JAAD)",
+   "kind": "rss",
+   "url": "https://www.jaad.org/current.rss",
+   "domain": "jaad.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Peer-Reviewed Journals (Dermatology / Hair Loss)",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "mh_jaad_case": {
+   "name": "JAAD Case Reports",
+   "kind": "rss",
+   "url": "https://www.jaadcasereports.org/current.rss",
+   "domain": "jaadcasereports.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Peer-Reviewed Journals (Dermatology / Hair Loss)",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "mh_jaad_intl": {
+   "name": "JAAD International",
+   "kind": "rss",
+   "url": "https://www.jaadinternational.org/current.rss",
+   "domain": "jaadinternational.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Peer-Reviewed Journals (Dermatology / Hair Loss)",
+   "newest": "2026-11-20",
+   "type": "rss"
+  },
+  "mh_jid": {
+   "name": "Journal of Investigative Dermatology",
+   "kind": "rss",
+   "url": "https://www.jidonline.org/current.rss",
+   "domain": "jidonline.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Peer-Reviewed Journals (Dermatology / Hair Loss)",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "mh_intl_j_derm": {
+   "name": "International Journal of Dermatology (Wiley)",
+   "kind": "rss",
+   "url": "https://onlinelibrary.wiley.com/feed/13654632/most-recent",
+   "domain": "onlinelibrary.wiley.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Peer-Reviewed Journals (Dermatology / Hair Loss)",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "mh_j_dermatology": {
+   "name": "Journal of Dermatology (Wiley)",
+   "kind": "rss",
+   "url": "https://onlinelibrary.wiley.com/feed/13468138/most-recent",
+   "domain": "onlinelibrary.wiley.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Peer-Reviewed Journals (Dermatology / Hair Loss)",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "mh_jeadv": {
+   "name": "Journal of the European Academy of Dermatology and Venereology (Wiley)",
+   "kind": "rss",
+   "url": "https://onlinelibrary.wiley.com/feed/14683083/most-recent",
+   "domain": "onlinelibrary.wiley.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Peer-Reviewed Journals (Dermatology / Hair Loss)",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "mh_exp_derm": {
+   "name": "Experimental Dermatology (Wiley)",
+   "kind": "rss",
+   "url": "https://onlinelibrary.wiley.com/feed/16000625/most-recent",
+   "domain": "onlinelibrary.wiley.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Peer-Reviewed Journals (Dermatology / Hair Loss)",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "mh_ajcd": {
+   "name": "American Journal of Clinical Dermatology (Springer): latest articles",
+   "kind": "rss",
+   "url": "https://link.springer.com/search.rss?facet-journal-id=40257",
+   "domain": "link.springer.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Peer-Reviewed Journals (Dermatology / Hair Loss) (replacement)",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "mh_aua_press": {
+   "name": "American Urological Association",
+   "kind": "static_url",
+   "url": "https://www.auanet.org/",
+   "domain": "auanet.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Professional Societies & Associations (replacement)",
+   "type": "static_url"
+  },
+  "mh_eau_news": {
+   "name": "European Association of Urology: news",
+   "kind": "static_url",
+   "url": "https://uroweb.org/news",
+   "domain": "uroweb.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Professional Societies & Associations (replacement)",
+   "type": "static_url"
+  },
+  "mh_eau_guidelines": {
+   "name": "EAU Guidelines",
+   "kind": "static_url",
+   "url": "https://uroweb.org/guidelines",
+   "domain": "uroweb.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Professional Societies & Associations",
+   "type": "static_url"
+  },
+  "mh_smsna": {
+   "name": "SMSNA: patient news",
+   "kind": "rss",
+   "url": "https://www.smsna.org/patients/news?format=feed&type=rss",
+   "domain": "smsna.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Professional Societies & Associations",
+   "newest": "2026-11-24",
+   "type": "rss"
+  },
+  "mh_issm_news": {
+   "name": "ISSM: news",
+   "kind": "rss",
+   "url": "https://www.issm.info/news?format=feed&type=rss",
+   "domain": "issm.info",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Professional Societies & Associations",
+   "newest": "2026-11-26",
+   "type": "rss"
+  },
+  "mh_aad": {
+   "name": "American Academy of Dermatology: news releases",
+   "kind": "static_url",
+   "url": "https://www.aad.org/news",
+   "domain": "aad.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Professional Societies & Associations",
+   "type": "static_url"
+  },
+  "mh_ishrs_news": {
+   "name": "ISHRS: news",
+   "kind": "rss",
+   "url": "https://ishrs.org/feed/",
+   "domain": "ishrs.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Professional Societies & Associations",
+   "newest": "2026-11-24",
+   "type": "rss"
+  },
+  "mh_naaf": {
+   "name": "National Alopecia Areata Foundation",
+   "kind": "rss",
+   "url": "https://www.naaf.org/feed/",
+   "domain": "naaf.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Professional Societies & Associations (replacement)",
+   "newest": "2026-10-26",
+   "type": "rss"
+  },
+  "mh_eadv": {
+   "name": "European Academy of Dermatology & Venereology",
+   "kind": "rss",
+   "url": "https://eadv.org/feed/",
+   "domain": "eadv.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Professional Societies & Associations (replacement)",
+   "newest": "2026-11-18",
+   "type": "rss"
+  },
+  "mh_bad": {
+   "name": "British Association of Dermatologists",
+   "kind": "static_url",
+   "url": "https://www.bad.org.uk/",
+   "domain": "bad.org.uk",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Professional Societies & Associations (replacement)",
+   "type": "static_url"
+  },
+  "mh_aepcos": {
+   "name": "Androgen Excess & PCOS Society (now AE-PMOS Society)",
+   "kind": "static_url",
+   "url": "https://www.aepmossociety.org/",
+   "domain": "aepmossociety.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Professional Societies & Associations (replacement)",
+   "type": "static_url"
+  },
+  "mh_andrology_society": {
+   "name": "American Society of Andrology",
+   "kind": "rss",
+   "url": "https://andrologysociety.org/feed/",
+   "domain": "andrologysociety.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Professional Societies & Associations",
+   "newest": "2026-10-13",
+   "type": "rss"
+  },
+  "mh_movember_institute": {
+   "name": "Movember Institute of Men's Health",
+   "kind": "static_url",
+   "url": "https://movember.com/showcase/movember-institute",
+   "domain": "movember.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Patient Advocacy & Foundations",
+   "type": "static_url"
+  },
+  "mh_pcf": {
+   "name": "Prostate Cancer Foundation",
+   "kind": "rss",
+   "url": "https://www.pcf.org/feed/",
+   "domain": "pcf.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Patient Advocacy & Foundations",
+   "newest": "2026-11-24",
+   "type": "rss"
+  },
+  "mh_pcf_in_news": {
+   "name": "Prostate Cancer Foundation: PCF in the news",
+   "kind": "rss",
+   "url": "https://www.pcf.org/category/news/pcf-in-the-news/feed/",
+   "domain": "pcf.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Patient Advocacy & Foundations",
+   "newest": "2026-11-09",
+   "type": "rss"
+  },
+  "mh_pcuk": {
+   "name": "Prostate Cancer UK: news and views",
+   "kind": "static_url",
+   "url": "https://prostatecanceruk.org/about-us/news-and-views",
+   "domain": "prostatecanceruk.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Patient Advocacy & Foundations (replacement)",
+   "type": "static_url"
+  },
+  "mh_zero": {
+   "name": "ZERO Prostate Cancer: news",
+   "kind": "static_url",
+   "url": "https://zerocancer.org/stay-informed/prostate-cancer-news",
+   "domain": "zerocancer.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Patient Advocacy & Foundations",
+   "type": "static_url"
+  },
+  "mh_mhf_uk": {
+   "name": "Men's Health Forum (UK)",
+   "kind": "rss",
+   "url": "https://www.menshealthforum.org.uk/rss.xml",
+   "domain": "menshealthforum.org.uk",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Patient Advocacy & Foundations (replacement)",
+   "newest": "2026-11-19",
+   "type": "rss"
+  },
+  "mh_cmhf": {
+   "name": "Canadian Men's Health Foundation",
+   "kind": "rss",
+   "url": "https://menshealthfoundation.ca/feed/",
+   "domain": "menshealthfoundation.ca",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Patient Advocacy & Foundations",
+   "newest": "2026-11-05",
+   "type": "rss"
+  },
+  "mh_tcs": {
+   "name": "Testicular Cancer Society",
+   "kind": "static_url",
+   "url": "https://testicularcancersociety.org/",
+   "domain": "testicularcancersociety.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Patient Advocacy & Foundations (replacement)",
+   "type": "static_url"
+  },
+  "mh_headsupguys": {
+   "name": "HeadsUpGuys",
+   "kind": "rss",
+   "url": "https://headsupguys.org/feed/",
+   "domain": "headsupguys.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Patient Advocacy & Foundations",
+   "newest": "2026-11-10",
+   "type": "rss"
+  },
+  "mh_menshealth_all": {
+   "name": "Men's Health (US): all",
+   "kind": "rss",
+   "url": "https://www.menshealth.com/rss/all.xml/",
+   "domain": "menshealth.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Consumer Magazines / Lifestyle",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "mh_menshealth_uk": {
+   "name": "Men's Health UK",
+   "kind": "rss",
+   "url": "https://www.menshealth.com/uk/rss/all.xml/",
+   "domain": "menshealth.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Consumer Magazines / Lifestyle",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "mh_mensjournal": {
+   "name": "Men's Journal",
+   "kind": "rss",
+   "url": "https://www.mensjournal.com/feed",
+   "domain": "mensjournal.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Consumer Magazines / Lifestyle",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "mh_gq_health": {
+   "name": "GQ: all stories",
+   "kind": "rss",
+   "url": "https://www.gq.com/feed/rss",
+   "domain": "gq.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Consumer Magazines / Lifestyle (replacement)",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "mh_aom_health": {
+   "name": "Art of Manliness: all articles",
+   "kind": "rss",
+   "url": "https://www.artofmanliness.com/feed/",
+   "domain": "artofmanliness.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Consumer Magazines / Lifestyle (replacement)",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "mh_toolsofmen": {
+   "name": "Tools of Men",
+   "kind": "static_url",
+   "url": "https://www.toolsofmen.com/",
+   "domain": "toolsofmen.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Consumer Magazines / Lifestyle (replacement)",
+   "type": "static_url"
+  },
+  "mh_askmen_grooming": {
+   "name": "AskMen: latest",
+   "kind": "rss",
+   "url": "https://www.askmen.com/latest.rss",
+   "domain": "askmen.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Consumer Magazines / Lifestyle (replacement)",
+   "newest": "2026-11-11",
+   "type": "rss"
+  },
+  "mh_fatherly_health": {
+   "name": "Fatherly: all stories",
+   "kind": "rss",
+   "url": "https://www.fatherly.com/rss",
+   "domain": "fatherly.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Consumer Magazines / Lifestyle (replacement)",
+   "newest": "2026-11-24",
+   "type": "rss"
+  },
+  "mh_mnt_mens_health": {
+   "name": "Medical News Today: men's health",
+   "kind": "static_url",
+   "url": "https://www.medicalnewstoday.com/categories/mens-health",
+   "domain": "medicalnewstoday.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Mainstream Health & Science Media (replacement)",
+   "type": "static_url"
+  },
+  "mh_mnt_ed": {
+   "name": "Medical News Today: erectile dysfunction",
+   "kind": "static_url",
+   "url": "https://www.medicalnewstoday.com/categories/erectile-dysfunction",
+   "domain": "medicalnewstoday.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Mainstream Health & Science Media (replacement)",
+   "type": "static_url"
+  },
+  "mh_cleveland_clinic": {
+   "name": "Cleveland Clinic: Health Essentials",
+   "kind": "rss",
+   "url": "https://health.clevelandclinic.org/feed.xml",
+   "domain": "health.clevelandclinic.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Mainstream Health & Science Media (replacement)",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "mh_harvard_health": {
+   "name": "Harvard Health Publishing (now harvardhealth.org)",
+   "kind": "static_url",
+   "url": "https://www.harvardhealth.org/",
+   "domain": "harvardhealth.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Mainstream Health & Science Media (replacement)",
+   "type": "static_url"
+  },
+  "mh_stat_pharma": {
+   "name": "STAT: pharma",
+   "kind": "rss",
+   "url": "https://www.statnews.com/category/pharma/feed/",
+   "domain": "statnews.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Mainstream Health & Science Media",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "mh_stat_biotech": {
+   "name": "STAT: biotech",
+   "kind": "rss",
+   "url": "https://www.statnews.com/category/biotech/feed/",
+   "domain": "statnews.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Mainstream Health & Science Media",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "mh_guardian_mens_health": {
+   "name": "The Guardian: men's health",
+   "kind": "rss",
+   "url": "https://www.theguardian.com/lifeandstyle/mens-health/rss",
+   "domain": "theguardian.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Mainstream Health & Science Media",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "mh_sd_prostate": {
+   "name": "ScienceDaily: prostate cancer",
+   "kind": "rss",
+   "url": "https://www.sciencedaily.com/rss/health_medicine/prostate_cancer.xml",
+   "domain": "sciencedaily.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Mainstream Health & Science Media",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "mh_sd_hair_loss": {
+   "name": "ScienceDaily: hair loss",
+   "kind": "rss",
+   "url": "https://www.sciencedaily.com/rss/health_medicine/hair_loss.xml",
+   "domain": "sciencedaily.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Mainstream Health & Science Media",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "mh_newatlas_health": {
+   "name": "New Atlas: health and wellbeing",
+   "kind": "rss",
+   "url": "https://newatlas.com/health-wellbeing/index.rss",
+   "domain": "newatlas.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Mainstream Health & Science Media",
+   "newest": "2026-11-24",
+   "type": "rss"
+  },
+  "mh_nyt_health": {
+   "name": "New York Times: health",
+   "kind": "rss",
+   "url": "https://rss.nytimes.com/services/xml/rss/nyt/Health.xml",
+   "domain": "rss.nytimes.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Mainstream Health & Science Media",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "mh_bbc_health": {
+   "name": "BBC News: health",
+   "kind": "rss",
+   "url": "https://feeds.bbci.co.uk/news/health/rss.xml",
+   "domain": "feeds.bbci.co.uk",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Mainstream Health & Science Media",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "mh_biopharmadive": {
+   "name": "BioPharma Dive",
+   "kind": "rss",
+   "url": "https://www.biopharmadive.com/feeds/news/",
+   "domain": "biopharmadive.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Pharma, Biotech & FDA News",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "mh_endpoints": {
+   "name": "Endpoints News",
+   "kind": "rss",
+   "url": "https://endpts.com/feed/",
+   "domain": "endpts.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Pharma, Biotech & FDA News",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "mh_pharmavoice": {
+   "name": "PharmaVoice",
+   "kind": "rss",
+   "url": "https://www.pharmavoice.com/feeds/news/",
+   "domain": "pharmavoice.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Pharma, Biotech & FDA News",
+   "newest": "2026-11-24",
+   "type": "rss"
+  },
+  "mh_pharmaphorum": {
+   "name": "pharmaphorum: news and features",
+   "kind": "rss",
+   "url": "https://pharmaphorum.com/rssfeed/news-and-features",
+   "domain": "pharmaphorum.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Pharma, Biotech & FDA News",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "mh_biospace": {
+   "name": "BioSpace: latest",
+   "kind": "rss",
+   "url": "https://www.biospace.com/index.rss",
+   "domain": "biospace.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Pharma, Biotech & FDA News (replacement)",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "mh_prnewswire_health": {
+   "name": "PR Newswire: health",
+   "kind": "rss",
+   "url": "https://www.prnewswire.com/rss/health-latest-news/health-latest-news-list.rss",
+   "domain": "prnewswire.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Pharma, Biotech & FDA News",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "mh_pharmtech": {
+   "name": "PharmTech",
+   "kind": "rss",
+   "url": "https://www.pharmtech.com/rss.xml",
+   "domain": "pharmtech.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Pharma, Biotech & FDA News (replacement)",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "mh_pharmexec": {
+   "name": "Pharmaceutical Executive",
+   "kind": "rss",
+   "url": "https://www.pharmexec.com/rss.xml",
+   "domain": "pharmexec.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Pharma, Biotech & FDA News (replacement)",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "mh_fda_law_blog": {
+   "name": "FDA Law Blog (Hyman, Phelps & McNamara)",
+   "kind": "rss",
+   "url": "https://www.thefdalawblog.com/feed/",
+   "domain": "thefdalawblog.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Pharma, Biotech & FDA News",
+   "newest": "2026-11-24",
+   "type": "rss"
+  },
+  "mh_bernstein": {
+   "name": "Bernstein Medical: hair restoration blog",
+   "kind": "rss",
+   "url": "https://www.bernsteinmedical.com/rss.xml",
+   "domain": "bernsteinmedical.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Hair Loss & Hair Restoration Specialized (replacement)",
+   "newest": "2026-10-13",
+   "type": "rss"
+  },
+  "mh_donovan": {
+   "name": "Donovan Hair Clinic: hair blog",
+   "kind": "rss",
+   "url": "https://donovanmedical.com/hair-blog?format=rss",
+   "domain": "donovanmedical.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Hair Loss & Hair Restoration Specialized",
+   "newest": "2026-11-22",
+   "type": "rss"
+  },
+  "mh_keeps": {
+   "name": "Keeps (hair loss DTC)",
+   "kind": "static_url",
+   "url": "https://www.keeps.com/",
+   "domain": "keeps.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Hair Loss & Hair Restoration Specialized (replacement)",
+   "type": "static_url"
+  },
+  "mh_scandi_biolabs": {
+   "name": "Scandinavian Biolabs",
+   "kind": "static_url",
+   "url": "https://scandinavianbiolabs.com/",
+   "domain": "scandinavianbiolabs.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Hair Loss & Hair Restoration Specialized (replacement)",
+   "type": "static_url"
+  },
+  "mh_happy_head": {
+   "name": "Happy Head",
+   "kind": "static_url",
+   "url": "https://www.happyhead.com/",
+   "domain": "happyhead.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Hair Loss & Hair Restoration Specialized (replacement)",
+   "type": "static_url"
+  },
+  "mh_hair_loss_daily": {
+   "name": "Hair Loss Daily",
+   "kind": "rss",
+   "url": "https://www.hairlossdaily.com/feed",
+   "domain": "hairlossdaily.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Hair Loss & Hair Restoration Specialized",
+   "newest": "2023-08-26",
+   "type": "rss"
+  },
+  "mh_hairlosstalk": {
+   "name": "HairLossTalk",
+   "kind": "static_url",
+   "url": "https://www.hairlosstalk.com/",
+   "domain": "hairlosstalk.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Hair Loss & Hair Restoration Specialized (replacement)",
+   "type": "static_url"
+  },
+  "mh_veradermics": {
+   "name": "Veradermics",
+   "kind": "static_url",
+   "url": "https://www.veradermics.com/",
+   "domain": "veradermics.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Hair Loss & Hair Restoration Specialized (replacement)",
+   "type": "static_url"
+  },
+  "mh_bluechew": {
+   "name": "BlueChew: blog",
+   "kind": "static_url",
+   "url": "https://bluechew.com/blog",
+   "domain": "bluechew.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Erectile Dysfunction Specialized (replacement)",
+   "type": "static_url"
+  },
+  "mh_rexmd": {
+   "name": "Rex MD",
+   "kind": "static_url",
+   "url": "https://rexmd.com/",
+   "domain": "rexmd.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Erectile Dysfunction Specialized (replacement)",
+   "type": "static_url"
+  },
+  "mh_phoenix_mhc": {
+   "name": "Phoenix Men's Health Center",
+   "kind": "rss",
+   "url": "https://phoenixmenshealthcenter.com/feed/",
+   "domain": "phoenixmenshealthcenter.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Erectile Dysfunction Specialized",
+   "newest": "2026-11-19",
+   "type": "rss"
+  },
+  "mh_gainswave": {
+   "name": "GAINSWave",
+   "kind": "static_url",
+   "url": "https://gainswave.com/",
+   "domain": "gainswave.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Erectile Dysfunction Specialized (replacement)",
+   "type": "static_url"
+  },
+  "mh_everyday_health_men": {
+   "name": "Everyday Health: latest (all topics)",
+   "kind": "rss",
+   "url": "https://feeds.everydayhealth.com/google-discover.xml",
+   "domain": "feeds.everydayhealth.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Erectile Dysfunction Specialized (replacement)",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "mh_attia": {
+   "name": "Peter Attia MD",
+   "kind": "rss",
+   "url": "https://peterattiamd.com/feed/",
+   "domain": "peterattiamd.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Erectile Dysfunction Specialized",
+   "newest": "2026-11-23",
+   "type": "rss"
+  },
+  "mh_gameday": {
+   "name": "Gameday Men's Health",
+   "kind": "static_url",
+   "url": "https://gamedaymenshealth.com/",
+   "domain": "gamedaymenshealth.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Testosterone, TRT & Hormone Health (replacement)",
+   "type": "static_url"
+  },
+  "mh_alpha_hormones": {
+   "name": "Alpha Hormones: blog",
+   "kind": "rss",
+   "url": "https://alphahormones.com/feed",
+   "domain": "alphahormones.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Testosterone, TRT & Hormone Health",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "mh_limitless": {
+   "name": "Limitless Men's Health",
+   "kind": "rss",
+   "url": "https://limitlessmens.com/blog-feed.xml",
+   "domain": "limitlessmens.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Testosterone, TRT & Hormone Health",
+   "newest": "2024-12-12",
+   "type": "rss"
+  },
+  "mh_ironwood": {
+   "name": "Ironwood Men's Health",
+   "kind": "static_url",
+   "url": "https://www.ironwoodmenshealth.com/",
+   "domain": "ironwoodmenshealth.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Testosterone, TRT & Hormone Health (replacement)",
+   "type": "static_url"
+  },
+  "mh_endocrine_society": {
+   "name": "Endocrine Society: news room",
+   "kind": "static_url",
+   "url": "https://www.endocrine.org/news-and-advocacy/news-room",
+   "domain": "endocrine.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Testosterone, TRT & Hormone Health (replacement)",
+   "type": "static_url"
+  },
+  "mh_toffyourhealth": {
+   "name": "TOffYourHealth",
+   "kind": "static_url",
+   "url": "https://www.toffyourhealth.com/",
+   "domain": "toffyourhealth.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Testosterone, TRT & Hormone Health (replacement)",
+   "type": "static_url"
+  },
+  "mh_defy_medical": {
+   "name": "Defy Medical: blog",
+   "kind": "rss",
+   "url": "https://www.defymedical.com/blog/feed",
+   "domain": "defymedical.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Testosterone, TRT & Hormone Health",
+   "newest": "2026-11-23",
+   "type": "rss"
+  },
+  "mh_urology_times": {
+   "name": "Urology Times",
+   "kind": "rss",
+   "url": "https://www.urologytimes.com/rss",
+   "domain": "urologytimes.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Prostate, Urology & BPH",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "mh_medpage_urology": {
+   "name": "MedPage Today: urology",
+   "kind": "rss",
+   "url": "https://www.medpagetoday.com/rss/Urology.xml",
+   "domain": "medpagetoday.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Prostate, Urology & BPH",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "mh_grand_rounds_urology": {
+   "name": "Grand Rounds in Urology",
+   "kind": "rss",
+   "url": "https://grandroundsinurology.com/feed/",
+   "domain": "grandroundsinurology.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Prostate, Urology & BPH",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "mh_pcri": {
+   "name": "Prostate Cancer Research Institute",
+   "kind": "static_url",
+   "url": "https://pcri.org/",
+   "domain": "pcri.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Prostate, Urology & BPH (replacement)",
+   "type": "static_url"
+  },
+  "mh_midlantic_urology": {
+   "name": "MidLantic Urology",
+   "kind": "static_url",
+   "url": "https://midlanticurology.com/",
+   "domain": "midlanticurology.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Prostate, Urology & BPH (replacement)",
+   "type": "static_url"
+  },
+  "mh_georgia_urology": {
+   "name": "Georgia Urology: blog",
+   "kind": "rss",
+   "url": "https://www.gaurology.com/feed/",
+   "domain": "gaurology.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Prostate, Urology & BPH",
+   "newest": "2026-11-17",
+   "type": "rss"
+  },
+  "mh_arkansas_urology": {
+   "name": "Arkansas Urology: blog",
+   "kind": "rss",
+   "url": "https://arkansasurology.com/feed/",
+   "domain": "arkansasurology.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Prostate, Urology & BPH",
+   "newest": "2026-07-21",
+   "type": "rss"
+  },
+  "mh_tnation": {
+   "name": "T Nation: latest forum posts",
+   "kind": "rss",
+   "url": "https://t-nation.com/posts.rss",
+   "domain": "t-nation.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Fitness, Nutrition, Lifestyle (replacement)",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "mh_precision_nutrition": {
+   "name": "Precision Nutrition: blog",
+   "kind": "rss",
+   "url": "https://www.precisionnutrition.com/blog/feed",
+   "domain": "precisionnutrition.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Fitness, Nutrition, Lifestyle",
+   "newest": "2026-10-26",
+   "type": "rss"
+  },
+  "mh_sbs": {
+   "name": "Stronger By Science",
+   "kind": "rss",
+   "url": "https://www.strongerbyscience.com/feed/",
+   "domain": "strongerbyscience.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Fitness, Nutrition, Lifestyle",
+   "newest": "2026-06-11",
+   "type": "rss"
+  },
+  "mh_nsca": {
+   "name": "NSCA",
+   "kind": "rss",
+   "url": "https://www.nsca.com/rss",
+   "domain": "nsca.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Fitness, Nutrition, Lifestyle",
+   "newest": "2026-10-20",
+   "type": "rss"
+  },
+  "mh_marks_daily_apple": {
+   "name": "Mark's Daily Apple",
+   "kind": "rss",
+   "url": "https://www.marksdailyapple.com/feed/",
+   "domain": "marksdailyapple.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Fitness, Nutrition, Lifestyle",
+   "newest": "2026-10-02",
+   "type": "rss"
+  },
+  "mh_face_it": {
+   "name": "Face It Foundation",
+   "kind": "static_url",
+   "url": "https://www.faceitfoundation.org/",
+   "domain": "faceitfoundation.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Mental Health (ED/AGA comorbidities) (replacement)",
+   "type": "static_url"
+  },
+  "mh_mantherapy": {
+   "name": "Man Therapy",
+   "kind": "static_url",
+   "url": "https://mantherapy.org/",
+   "domain": "mantherapy.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Mental Health (ED/AGA comorbidities) (replacement)",
+   "type": "static_url"
+  },
+  "mh_themix": {
+   "name": "The Mix (UK)",
+   "kind": "static_url",
+   "url": "https://www.themix.org.uk/",
+   "domain": "themix.org.uk",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Mental Health (ED/AGA comorbidities) (replacement)",
+   "type": "static_url"
+  },
+  "mh_mha_men": {
+   "name": "Mental Health America",
+   "kind": "static_url",
+   "url": "https://mhanational.org/",
+   "domain": "mhanational.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Mental Health (ED/AGA comorbidities) (replacement)",
+   "type": "static_url"
+  },
+  "mh_mankind_project": {
+   "name": "ManKind Project",
+   "kind": "rss",
+   "url": "https://mankindproject.org/feed/",
+   "domain": "mankindproject.org",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Mental Health (ED/AGA comorbidities) (replacement)",
+   "newest": "2026-10-04",
+   "type": "rss"
+  },
+  "mh_google_news": {
+   "name": "Google News: search RSS",
+   "kind": "news_query",
+   "url": "https://news.google.com/rss/search?q={q}+when:30d&hl=en-US&gl=US&ceid=US:en",
+   "domain": "news.google.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Discovery Aggregators & Templates",
+   "newest": "2026-11-28",
+   "type": "news_query"
+  },
+  "mh_bing_news": {
+   "name": "Bing News: search RSS",
+   "kind": "news_query",
+   "url": "https://www.bing.com/news/search?q={q}&format=rss",
+   "domain": "bing.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Discovery Aggregators & Templates",
+   "newest": "2026-11-24",
+   "type": "news_query"
+  },
+  "mh_europepmc": {
+   "name": "Europe PMC: REST search",
+   "kind": "api",
+   "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query={q}&format=json&pageSize=25&sort=P_PDATE_D%20desc",
+   "domain": "ebi.ac.uk",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Discovery Aggregators & Templates",
+   "type": "api"
+  },
+  "ft_a16z_fintech": {
+   "name": "a16z: fintech",
+   "kind": "static_url",
+   "url": "https://a16z.com/fintech/",
+   "domain": "a16z.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Analyst & Research",
+   "type": "static_url"
+  },
+  "ft_aba_banking_journal": {
+   "name": "ABA Banking Journal",
+   "kind": "rss",
+   "url": "https://bankingjournal.aba.com/feed/",
+   "domain": "bankingjournal.aba.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_aba_newsroom": {
+   "name": "American Bankers Association: newsroom",
+   "kind": "static_url",
+   "url": "https://www.aba.com/about-us/press-room",
+   "domain": "aba.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Industry Associations",
+   "type": "static_url"
+  },
+  "ft_adyen_press": {
+   "name": "Adyen: press and media",
+   "kind": "static_url",
+   "url": "https://www.adyen.com/press-and-media",
+   "domain": "adyen.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Company Newsrooms",
+   "type": "static_url"
+  },
+  "ft_afc": {
+   "name": "American Fintech Council",
+   "kind": "static_url",
+   "url": "https://www.fintechcouncil.org/",
+   "domain": "fintechcouncil.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Industry Associations",
+   "type": "static_url"
+  },
+  "ft_americanbanker": {
+   "name": "American Banker",
+   "kind": "rss",
+   "url": "https://www.americanbanker.com/feed?rss=true",
+   "domain": "americanbanker.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "ft_amex_newsroom": {
+   "name": "American Express: newsroom",
+   "kind": "static_url",
+   "url": "https://www.americanexpress.com/en-us/newsroom/",
+   "domain": "americanexpress.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Company Newsrooms",
+   "type": "static_url"
+  },
+  "ft_arxiv_qfin": {
+   "name": "arXiv: quantitative finance search API",
+   "kind": "api",
+   "url": "https://export.arxiv.org/api/query?search_query=all:{q}&sortBy=submittedDate&sortOrder=descending&max_results=20",
+   "domain": "export.arxiv.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Discovery Templates & APIs",
+   "type": "api"
+  },
+  "ft_asic_media": {
+   "name": "ASIC: media releases",
+   "kind": "static_url",
+   "url": "https://www.asic.gov.au/newsroom/media-releases",
+   "domain": "asic.gov.au",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "type": "static_url"
+  },
+  "ft_atlantafed_payments": {
+   "name": "Atlanta Fed: Take On Payments blog",
+   "kind": "rss",
+   "url": "https://www.atlantafed.org/rss/TakeOnPayments",
+   "domain": "atlantafed.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Payments & Open Banking",
+   "newest": "2026-04-27",
+   "type": "rss"
+  },
+  "ft_bankingdive": {
+   "name": "Banking Dive",
+   "kind": "rss",
+   "url": "https://www.bankingdive.com/feeds/news/",
+   "domain": "bankingdive.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "ft_beincrypto": {
+   "name": "BeInCrypto",
+   "kind": "rss",
+   "url": "https://beincrypto.com/feed/",
+   "domain": "beincrypto.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Crypto, Digital Assets & Stablecoins",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "ft_bing_news": {
+   "name": "Bing News: search RSS",
+   "kind": "news_query",
+   "url": "https://www.bing.com/news/search?q={q}&format=rss",
+   "domain": "bing.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Discovery Templates & APIs",
+   "newest": "2026-11-25",
+   "type": "news_query"
+  },
+  "ft_bis_cbspeeches": {
+   "name": "BIS: central bankers' speeches",
+   "kind": "rss",
+   "url": "https://www.bis.org/doclist/cbspeeches.rss",
+   "domain": "bis.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-26",
+   "type": "rss"
+  },
+  "ft_bis_fsi": {
+   "name": "BIS: Financial Stability Institute publications",
+   "kind": "rss",
+   "url": "https://www.bis.org/doclist/bis_fsi_publs.rss",
+   "domain": "bis.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_bis_innovation_hub": {
+   "name": "BIS Innovation Hub",
+   "kind": "static_url",
+   "url": "https://www.bis.org/about/innovation-hub/overview",
+   "domain": "bis.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Analyst & Research",
+   "type": "static_url"
+  },
+  "ft_bis_mgmt_speeches": {
+   "name": "BIS: management speeches",
+   "kind": "rss",
+   "url": "https://www.bis.org/doclist/mgmtspeeches.rss",
+   "domain": "bis.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-16",
+   "type": "rss"
+  },
+  "ft_bis_press": {
+   "name": "BIS: press releases",
+   "kind": "rss",
+   "url": "https://www.bis.org/doclist/all_pressrels.rss",
+   "domain": "bis.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "ft_bitcoinist": {
+   "name": "Bitcoinist",
+   "kind": "rss",
+   "url": "https://bitcoinist.com/feed/",
+   "domain": "bitcoinist.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Crypto, Digital Assets & Stablecoins",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_bitcoinmagazine": {
+   "name": "Bitcoin Magazine",
+   "kind": "rss",
+   "url": "https://bitcoinmagazine.com/feed",
+   "domain": "bitcoinmagazine.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Crypto, Digital Assets & Stablecoins",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_bitsaboutmoney": {
+   "name": "Bits about Money (Patrick McKenzie)",
+   "kind": "rss",
+   "url": "https://www.bitsaboutmoney.com/archive/rss/",
+   "domain": "bitsaboutmoney.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Newsletters & Independent Analysis",
+   "newest": "2026-05-01",
+   "type": "rss"
+  },
+  "ft_block_news": {
+   "name": "Block: news",
+   "kind": "static_url",
+   "url": "https://block.xyz/news",
+   "domain": "block.xyz",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Company Newsrooms",
+   "type": "static_url"
+  },
+  "ft_blockchain_association": {
+   "name": "Blockchain Association",
+   "kind": "static_url",
+   "url": "https://theblockchainassociation.org/",
+   "domain": "theblockchainassociation.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Industry Associations",
+   "type": "static_url"
+  },
+  "ft_blockworks": {
+   "name": "Blockworks",
+   "kind": "rss",
+   "url": "https://blockworks.co/feed",
+   "domain": "blockworks.co",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Crypto, Digital Assets & Stablecoins",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "ft_boc_press": {
+   "name": "Bank of Canada: press releases",
+   "kind": "rss",
+   "url": "https://www.bankofcanada.ca/content_type/press-releases/feed/",
+   "domain": "bankofcanada.ca",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_boe_news": {
+   "name": "Bank of England: news",
+   "kind": "rss",
+   "url": "https://www.bankofengland.co.uk/rss/news",
+   "domain": "bankofengland.co.uk",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-26",
+   "type": "rss"
+  },
+  "ft_boe_publications": {
+   "name": "Bank of England: publications",
+   "kind": "rss",
+   "url": "https://www.bankofengland.co.uk/rss/publications",
+   "domain": "bankofengland.co.uk",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_boe_speeches": {
+   "name": "Bank of England: speeches",
+   "kind": "rss",
+   "url": "https://www.bankofengland.co.uk/rss/speeches",
+   "domain": "bankofengland.co.uk",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-18",
+   "type": "rss"
+  },
+  "ft_brex_journal": {
+   "name": "Brex: journal",
+   "kind": "static_url",
+   "url": "https://www.brex.com/journal",
+   "domain": "brex.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Company Newsrooms",
+   "type": "static_url"
+  },
+  "ft_businessinsider_markets": {
+   "name": "Business Insider Markets: news ticker",
+   "kind": "rss",
+   "url": "https://markets.businessinsider.com/rss/news",
+   "domain": "markets.businessinsider.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_cbinsights": {
+   "name": "CB Insights: research",
+   "kind": "rss",
+   "url": "https://www.cbinsights.com/research/feed/",
+   "domain": "cbinsights.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Analyst & Research",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "ft_cftc_enforcement": {
+   "name": "CFTC: enforcement",
+   "kind": "rss",
+   "url": "https://www.cftc.gov/RSS/RSSENF/rssenf.xml",
+   "domain": "cftc.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-23",
+   "type": "rss"
+  },
+  "ft_cftc_press": {
+   "name": "CFTC: press releases",
+   "kind": "rss",
+   "url": "https://www.cftc.gov/RSS/RSSGP/rssgp.xml",
+   "domain": "cftc.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-23",
+   "type": "rss"
+  },
+  "ft_chainalysis": {
+   "name": "Chainalysis: blog",
+   "kind": "rss",
+   "url": "https://www.chainalysis.com/blog/feed/",
+   "domain": "chainalysis.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Crypto, Digital Assets & Stablecoins",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "ft_chamber_digital_commerce": {
+   "name": "The Digital Chamber (Chamber of Digital Commerce)",
+   "kind": "rss",
+   "url": "https://digitalchamber.org/feed/",
+   "domain": "digitalchamber.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Industry Associations",
+   "newest": "2026-11-18",
+   "type": "rss"
+  },
+  "ft_checkout_blog": {
+   "name": "Checkout.com: blog",
+   "kind": "static_url",
+   "url": "https://www.checkout.com/blog",
+   "domain": "checkout.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Company Newsrooms",
+   "type": "static_url"
+  },
+  "ft_circle_blog": {
+   "name": "Circle: blog",
+   "kind": "static_url",
+   "url": "https://www.circle.com/blog",
+   "domain": "circle.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Crypto, Digital Assets & Stablecoins",
+   "type": "static_url"
+  },
+  "ft_citationneeded": {
+   "name": "Citation Needed (Molly White)",
+   "kind": "rss",
+   "url": "https://www.citationneeded.news/rss/",
+   "domain": "citationneeded.news",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Newsletters & Independent Analysis",
+   "newest": "2026-11-24",
+   "type": "rss"
+  },
+  "ft_cnbc_finance": {
+   "name": "CNBC: finance",
+   "kind": "rss",
+   "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664",
+   "domain": "search.cnbc.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_coindesk": {
+   "name": "CoinDesk",
+   "kind": "rss",
+   "url": "https://www.coindesk.com/arc/outboundfeeds/rss/",
+   "domain": "coindesk.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Crypto, Digital Assets & Stablecoins",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "ft_cointelegraph": {
+   "name": "Cointelegraph",
+   "kind": "rss",
+   "url": "https://cointelegraph.com/rss",
+   "domain": "cointelegraph.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Crypto, Digital Assets & Stablecoins",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "ft_crossref": {
+   "name": "Crossref: works API",
+   "kind": "api",
+   "url": "https://api.crossref.org/works?query={q}&sort=published&order=desc&rows=20",
+   "domain": "api.crossref.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Discovery Templates & APIs",
+   "type": "api"
+  },
+  "ft_crowdfundinsider": {
+   "name": "Crowdfund Insider",
+   "kind": "rss",
+   "url": "https://www.crowdfundinsider.com/feed/",
+   "domain": "crowdfundinsider.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_cryptobriefing": {
+   "name": "Crypto Briefing",
+   "kind": "rss",
+   "url": "https://cryptobriefing.com/feed/",
+   "domain": "cryptobriefing.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Crypto, Digital Assets & Stablecoins",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "ft_cryptonews": {
+   "name": "Cryptonews",
+   "kind": "rss",
+   "url": "https://cryptonews.com/news/feed/",
+   "domain": "cryptonews.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Crypto, Digital Assets & Stablecoins",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "ft_cryptoslate": {
+   "name": "CryptoSlate",
+   "kind": "rss",
+   "url": "https://cryptoslate.com/feed/",
+   "domain": "cryptoslate.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Crypto, Digital Assets & Stablecoins",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "ft_cutoday": {
+   "name": "CU Today",
+   "kind": "static_url",
+   "url": "https://www.cutoday.info/",
+   "domain": "cutoday.info",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "type": "static_url"
+  },
+  "ft_debanked": {
+   "name": "deBanked: alternative lending",
+   "kind": "rss",
+   "url": "https://debanked.com/feed/",
+   "domain": "debanked.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_decrypt": {
+   "name": "Decrypt",
+   "kind": "rss",
+   "url": "https://decrypt.co/feed",
+   "domain": "decrypt.co",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Crypto, Digital Assets & Stablecoins",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_dlnews": {
+   "name": "DL News",
+   "kind": "rss",
+   "url": "https://www.dlnews.com/arc/outboundfeeds/rss/",
+   "domain": "dlnews.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Crypto, Digital Assets & Stablecoins",
+   "newest": "2026-11-24",
+   "type": "rss"
+  },
+  "ft_eba_news": {
+   "name": "European Banking Authority: news",
+   "kind": "static_url",
+   "url": "https://www.eba.europa.eu/publications-and-media/press-releases",
+   "domain": "eba.europa.eu",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "type": "static_url"
+  },
+  "ft_ecb_blog": {
+   "name": "ECB: blog",
+   "kind": "rss",
+   "url": "https://www.ecb.europa.eu/rss/blog.html",
+   "domain": "ecb.europa.eu",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_ecb_press": {
+   "name": "ECB: press releases",
+   "kind": "rss",
+   "url": "https://www.ecb.europa.eu/rss/press.html",
+   "domain": "ecb.europa.eu",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "ft_ecb_supervision": {
+   "name": "ECB Banking Supervision: press",
+   "kind": "rss",
+   "url": "https://www.bankingsupervision.europa.eu/rss/press.html",
+   "domain": "bankingsupervision.europa.eu",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-20",
+   "type": "rss"
+  },
+  "ft_ecb_wp": {
+   "name": "ECB: working papers",
+   "kind": "rss",
+   "url": "https://www.ecb.europa.eu/rss/wppub.html",
+   "domain": "ecb.europa.eu",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_economist_finance": {
+   "name": "The Economist: finance and economics",
+   "kind": "rss",
+   "url": "https://www.economist.com/finance-and-economics/rss.xml",
+   "domain": "economist.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_elliptic": {
+   "name": "Elliptic: insights",
+   "kind": "static_url",
+   "url": "https://www.elliptic.co/insights/",
+   "domain": "elliptic.co",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Crypto, Digital Assets & Stablecoins",
+   "type": "static_url"
+  },
+  "ft_emvco": {
+   "name": "EMVCo: news",
+   "kind": "static_url",
+   "url": "https://www.emvco.com/news/",
+   "domain": "emvco.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Payments & Open Banking",
+   "type": "static_url"
+  },
+  "ft_esma_news": {
+   "name": "ESMA: news",
+   "kind": "static_url",
+   "url": "https://www.esma.europa.eu/press-news/esma-news",
+   "domain": "esma.europa.eu",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "type": "static_url"
+  },
+  "ft_eta": {
+   "name": "Electronic Transactions Association",
+   "kind": "static_url",
+   "url": "https://electran.org/",
+   "domain": "electran.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Payments & Open Banking",
+   "type": "static_url"
+  },
+  "ft_eu_commission_fisma": {
+   "name": "European Commission: banking and finance news",
+   "kind": "static_url",
+   "url": "https://finance.ec.europa.eu/finance-news_en",
+   "domain": "finance.ec.europa.eu",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "type": "static_url"
+  },
+  "ft_fca_news": {
+   "name": "FCA (UK): news",
+   "kind": "rss",
+   "url": "https://www.fca.org.uk/news/rss.xml",
+   "domain": "fca.org.uk",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_fdic_bankfind": {
+   "name": "FDIC BankFind: institutions API",
+   "kind": "api",
+   "url": "https://api.fdic.gov/banks/institutions?search=NAME:{q}&limit=10",
+   "domain": "api.fdic.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Discovery Templates & APIs",
+   "type": "api"
+  },
+  "ft_fdic_press": {
+   "name": "FDIC: press releases",
+   "kind": "rss",
+   "url": "https://public.govdelivery.com/topics/USFDIC_26/feed.rss",
+   "domain": "public.govdelivery.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_fdx": {
+   "name": "Financial Data Exchange (FDX)",
+   "kind": "rss",
+   "url": "https://financialdataexchange.org/feed/",
+   "domain": "financialdataexchange.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Payments & Open Banking",
+   "newest": "2026-04-14",
+   "type": "rss"
+  },
+  "ft_fed_bankinginfo": {
+   "name": "Federal Reserve: banking information and regulation",
+   "kind": "rss",
+   "url": "https://www.federalreserve.gov/feeds/bankinginfo-rss.xml",
+   "domain": "federalreserve.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "ft_fed_bcreg": {
+   "name": "Federal Reserve: banking and consumer regulatory policy",
+   "kind": "rss",
+   "url": "https://www.federalreserve.gov/feeds/press_bcreg.xml",
+   "domain": "federalreserve.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "ft_fed_enforcement": {
+   "name": "Federal Reserve: enforcement actions",
+   "kind": "rss",
+   "url": "https://www.federalreserve.gov/feeds/press_enforcement.xml",
+   "domain": "federalreserve.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-19",
+   "type": "rss"
+  },
+  "ft_fed_feds": {
+   "name": "Federal Reserve: FEDS working papers",
+   "kind": "rss",
+   "url": "https://www.federalreserve.gov/feeds/feds.xml",
+   "domain": "federalreserve.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Analyst & Research",
+   "newest": "2026-11-24",
+   "type": "rss"
+  },
+  "ft_fed_feds_notes": {
+   "name": "Federal Reserve: FEDS Notes",
+   "kind": "rss",
+   "url": "https://www.federalreserve.gov/feeds/feds_notes.xml",
+   "domain": "federalreserve.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Analyst & Research",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "ft_fed_ifdp": {
+   "name": "Federal Reserve: international finance discussion papers",
+   "kind": "rss",
+   "url": "https://www.federalreserve.gov/feeds/ifdp.xml",
+   "domain": "federalreserve.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Analyst & Research",
+   "newest": "2026-11-10",
+   "type": "rss"
+  },
+  "ft_fed_press_all": {
+   "name": "Federal Reserve: all press releases",
+   "kind": "rss",
+   "url": "https://www.federalreserve.gov/feeds/press_all.xml",
+   "domain": "federalreserve.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "ft_fed_speeches": {
+   "name": "Federal Reserve: speeches",
+   "kind": "rss",
+   "url": "https://www.federalreserve.gov/feeds/speeches.xml",
+   "domain": "federalreserve.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "ft_federal_register": {
+   "name": "Federal Register: documents API",
+   "kind": "api",
+   "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D={q}&order=newest&per_page=20",
+   "domain": "federalregister.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Discovery Templates & APIs",
+   "type": "api"
+  },
+  "ft_fednow": {
+   "name": "Federal Reserve Financial Services (FedNow, Fedwire): news",
+   "kind": "static_url",
+   "url": "https://www.frbservices.org/news/",
+   "domain": "frbservices.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Payments & Open Banking",
+   "type": "static_url"
+  },
+  "ft_ffnews": {
+   "name": "Fintech Finance News (FF News)",
+   "kind": "rss",
+   "url": "https://ffnews.com/feed/",
+   "domain": "ffnews.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_financemagnates": {
+   "name": "Finance Magnates",
+   "kind": "rss",
+   "url": "https://www.financemagnates.com/feed/",
+   "domain": "financemagnates.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "ft_fincen_news": {
+   "name": "FinCEN: press releases",
+   "kind": "static_url",
+   "url": "https://www.fincen.gov/news/press-releases",
+   "domain": "fincen.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "type": "static_url"
+  },
+  "ft_finovate": {
+   "name": "Finovate: blog",
+   "kind": "rss",
+   "url": "https://finovate.com/feed/",
+   "domain": "finovate.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "ft_fintech_magazine_africa": {
+   "name": "Fintech Magazine Africa",
+   "kind": "rss",
+   "url": "https://fintechmagazine.africa/feed/",
+   "domain": "fintechmagazine.africa",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-19",
+   "type": "rss"
+  },
+  "ft_fintechblueprint": {
+   "name": "Fintech Blueprint (Lex Sokolin)",
+   "kind": "rss",
+   "url": "https://lex.substack.com/feed",
+   "domain": "lex.substack.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Newsletters & Independent Analysis",
+   "newest": "2026-11-23",
+   "type": "rss"
+  },
+  "ft_fintechbusinessweekly": {
+   "name": "Fintech Business Weekly (Jason Mikula)",
+   "kind": "rss",
+   "url": "https://fintechbusinessweekly.substack.com/feed",
+   "domain": "fintechbusinessweekly.substack.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Newsletters & Independent Analysis",
+   "newest": "2026-11-22",
+   "type": "rss"
+  },
+  "ft_fintechglobal": {
+   "name": "FinTech Global",
+   "kind": "rss",
+   "url": "https://fintech.global/feed/",
+   "domain": "fintech.global",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_fintechtakes": {
+   "name": "Fintech Takes (Alex Johnson)",
+   "kind": "rss",
+   "url": "https://fintechtakes.com/feed",
+   "domain": "fintechtakes.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Newsletters & Independent Analysis",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_fintechtimes": {
+   "name": "The Fintech Times",
+   "kind": "rss",
+   "url": "https://thefintechtimes.com/feed/",
+   "domain": "thefintechtimes.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "ft_fintechtoday": {
+   "name": "Fintech Today",
+   "kind": "static_url",
+   "url": "https://fintechtoday.co/",
+   "domain": "fintechtoday.co",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Newsletters & Independent Analysis",
+   "type": "static_url"
+  },
+  "ft_fintechweekly": {
+   "name": "FinTech Weekly: magazine articles",
+   "kind": "rss",
+   "url": "https://www.fintechweekly.com/magazine/articles.rss",
+   "domain": "fintechweekly.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_frances_coppola": {
+   "name": "Coppola Comment (Frances Coppola)",
+   "kind": "rss",
+   "url": "https://www.coppolacomment.com/feeds/posts/default",
+   "domain": "coppolacomment.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Newsletters & Independent Analysis",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "ft_fsb": {
+   "name": "Financial Stability Board",
+   "kind": "rss",
+   "url": "https://www.fsb.org/feed/",
+   "domain": "fsb.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "ft_ft_fintech": {
+   "name": "Financial Times: fintech",
+   "kind": "rss",
+   "url": "https://www.ft.com/fintech?format=rss",
+   "domain": "ft.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_fta": {
+   "name": "Financial Technology Association: news",
+   "kind": "rss",
+   "url": "https://www.ftassociation.org/feed/",
+   "domain": "ftassociation.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Industry Associations",
+   "newest": "2026-11-24",
+   "type": "rss"
+  },
+  "ft_google_news": {
+   "name": "Google News: search RSS",
+   "kind": "news_query",
+   "url": "https://news.google.com/rss/search?q={q}+when:30d&hl=en-US&gl=US&ceid=US:en",
+   "domain": "news.google.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Discovery Templates & APIs",
+   "newest": "2026-11-28",
+   "type": "news_query"
+  },
+  "ft_hkma_press": {
+   "name": "HKMA: press releases",
+   "kind": "static_url",
+   "url": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/",
+   "domain": "hkma.gov.hk",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "type": "static_url"
+  },
+  "ft_hn_algolia": {
+   "name": "Hacker News: Algolia search API",
+   "kind": "api",
+   "url": "https://hn.algolia.com/api/v1/search_by_date?query={q}&tags=story",
+   "domain": "hn.algolia.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Discovery Templates & APIs",
+   "type": "api"
+  },
+  "ft_icba": {
+   "name": "ICBA: news",
+   "kind": "static_url",
+   "url": "https://www.icba.org/newsroom",
+   "domain": "icba.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Industry Associations",
+   "type": "static_url"
+  },
+  "ft_inc42": {
+   "name": "Inc42: all stories (India startups and fintech)",
+   "kind": "rss",
+   "url": "https://inc42.com/feed/",
+   "domain": "inc42.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "ft_innovate_finance": {
+   "name": "Innovate Finance (UK)",
+   "kind": "static_url",
+   "url": "https://www.innovatefinance.com/",
+   "domain": "innovatefinance.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Industry Associations",
+   "type": "static_url"
+  },
+  "ft_klarna_press": {
+   "name": "Klarna: press",
+   "kind": "static_url",
+   "url": "https://www.klarna.com/international/press/",
+   "domain": "klarna.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Company Newsrooms",
+   "type": "static_url"
+  },
+  "ft_ledgerinsights": {
+   "name": "Ledger Insights",
+   "kind": "rss",
+   "url": "https://www.ledgerinsights.com/feed/",
+   "domain": "ledgerinsights.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Crypto, Digital Assets & Stablecoins",
+   "newest": "2026-11-26",
+   "type": "rss"
+  },
+  "ft_marqeta_blog": {
+   "name": "Marqeta: blog",
+   "kind": "static_url",
+   "url": "https://www.marqeta.com/blog",
+   "domain": "marqeta.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Company Newsrooms",
+   "type": "static_url"
+  },
+  "ft_mas_news": {
+   "name": "Monetary Authority of Singapore: news",
+   "kind": "static_url",
+   "url": "https://www.mas.gov.sg/news",
+   "domain": "mas.gov.sg",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "type": "static_url"
+  },
+  "ft_mercury_blog": {
+   "name": "Mercury: blog",
+   "kind": "static_url",
+   "url": "https://mercury.com/blog",
+   "domain": "mercury.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Company Newsrooms",
+   "type": "static_url"
+  },
+  "ft_monzo_blog": {
+   "name": "Monzo: blog",
+   "kind": "static_url",
+   "url": "https://monzo.com/blog",
+   "domain": "monzo.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Company Newsrooms",
+   "type": "static_url"
+  },
+  "ft_mx_blog": {
+   "name": "MX: blog",
+   "kind": "static_url",
+   "url": "https://www.mx.com/blog/",
+   "domain": "mx.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Company Newsrooms",
+   "type": "static_url"
+  },
+  "ft_nacha": {
+   "name": "Nacha: news",
+   "kind": "static_url",
+   "url": "https://www.nacha.org/news",
+   "domain": "nacha.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Payments & Open Banking",
+   "type": "static_url"
+  },
+  "ft_ncua_press": {
+   "name": "NCUA: press releases",
+   "kind": "static_url",
+   "url": "https://ncua.gov/news/press-releases",
+   "domain": "ncua.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "type": "static_url"
+  },
+  "ft_netinterest": {
+   "name": "Net Interest (Marc Rubinstein)",
+   "kind": "rss",
+   "url": "https://www.netinterest.co/feed",
+   "domain": "netinterest.co",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Newsletters & Independent Analysis",
+   "newest": "2026-11-23",
+   "type": "rss"
+  },
+  "ft_newsbtc": {
+   "name": "NewsBTC",
+   "kind": "rss",
+   "url": "https://www.newsbtc.com/feed/",
+   "domain": "newsbtc.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Crypto, Digital Assets & Stablecoins",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "ft_nfcw": {
+   "name": "NFCW: payments and NFC",
+   "kind": "rss",
+   "url": "https://www.nfcw.com/feed/",
+   "domain": "nfcw.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Payments & Open Banking",
+   "newest": "2026-10-08",
+   "type": "rss"
+  },
+  "ft_nubank": {
+   "name": "Nu Holdings (Nubank): investor relations",
+   "kind": "static_url",
+   "url": "https://nu.com/en/investors",
+   "domain": "nu.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Company Newsrooms",
+   "type": "static_url"
+  },
+  "ft_nyfed_liberty": {
+   "name": "New York Fed: Liberty Street Economics",
+   "kind": "rss",
+   "url": "https://libertystreeteconomics.newyorkfed.org/feed/",
+   "domain": "libertystreeteconomics.newyorkfed.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Analyst & Research",
+   "newest": "2026-11-24",
+   "type": "rss"
+  },
+  "ft_occ_bulletins": {
+   "name": "OCC: bulletins",
+   "kind": "rss",
+   "url": "https://www.occ.gov/rss/occ_bulletins.xml",
+   "domain": "occ.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "ft_occ_news": {
+   "name": "OCC: news releases",
+   "kind": "rss",
+   "url": "https://www.occ.gov/rss/occ_news.xml",
+   "domain": "occ.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "ft_occ_publications": {
+   "name": "OCC: publications",
+   "kind": "rss",
+   "url": "https://www.occ.gov/rss/occ-publications.xml",
+   "domain": "occ.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "ft_occ_speeches": {
+   "name": "OCC: speeches",
+   "kind": "rss",
+   "url": "https://www.occ.gov/rss/occ-speeches.xml",
+   "domain": "occ.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "ft_ofac_actions": {
+   "name": "OFAC: recent actions",
+   "kind": "static_url",
+   "url": "https://ofac.treasury.gov/recent-actions",
+   "domain": "ofac.treasury.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "type": "static_url"
+  },
+  "ft_openbanking_uk": {
+   "name": "Open Banking Limited (UK): news",
+   "kind": "rss",
+   "url": "https://www.openbanking.org.uk/news/feed/",
+   "domain": "openbanking.org.uk",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Payments & Open Banking",
+   "newest": "2026-11-19",
+   "type": "rss"
+  },
+  "ft_openbankingexpo": {
+   "name": "Open Banking Expo",
+   "kind": "rss",
+   "url": "https://www.openbankingexpo.com/feed/",
+   "domain": "openbankingexpo.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Payments & Open Banking",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_paymentexpert": {
+   "name": "Payment Expert",
+   "kind": "rss",
+   "url": "https://paymentexpert.com/feed/",
+   "domain": "paymentexpert.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Payments & Open Banking",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_payments_association": {
+   "name": "The Payments Association (UK)",
+   "kind": "rss",
+   "url": "https://thepaymentsassociation.org/feed/",
+   "domain": "thepaymentsassociation.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Payments & Open Banking",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_paymentsdive": {
+   "name": "Payments Dive",
+   "kind": "rss",
+   "url": "https://www.paymentsdive.com/feeds/news/",
+   "domain": "paymentsdive.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Payments & Open Banking",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "ft_paymentsjournal": {
+   "name": "Payments Journal",
+   "kind": "rss",
+   "url": "https://www.paymentsjournal.com/feed/",
+   "domain": "paymentsjournal.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Payments & Open Banking",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "ft_paymentsnext": {
+   "name": "Payments Next",
+   "kind": "rss",
+   "url": "https://paymentsnext.com/feed/",
+   "domain": "paymentsnext.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Payments & Open Banking",
+   "newest": "2026-03-03",
+   "type": "rss"
+  },
+  "ft_pcm": {
+   "name": "Payments Cards & Mobile",
+   "kind": "rss",
+   "url": "https://www.paymentscardsandmobile.com/feed/",
+   "domain": "paymentscardsandmobile.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Payments & Open Banking",
+   "newest": "2026-11-24",
+   "type": "rss"
+  },
+  "ft_philly_fed_cfi": {
+   "name": "Philadelphia Fed: Consumer Finance Institute",
+   "kind": "static_url",
+   "url": "https://www.philadelphiafed.org/consumer-finance",
+   "domain": "philadelphiafed.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Analyst & Research",
+   "type": "static_url"
+  },
+  "ft_plaid_blog": {
+   "name": "Plaid: blog",
+   "kind": "static_url",
+   "url": "https://plaid.com/blog/",
+   "domain": "plaid.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Company Newsrooms",
+   "type": "static_url"
+  },
+  "ft_popularfintech": {
+   "name": "Popular Fintech",
+   "kind": "rss",
+   "url": "https://www.popularfintech.com/feed",
+   "domain": "popularfintech.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Newsletters & Independent Analysis",
+   "newest": "2026-04-19",
+   "type": "rss"
+  },
+  "ft_protos": {
+   "name": "Protos",
+   "kind": "rss",
+   "url": "https://protos.com/feed/",
+   "domain": "protos.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Crypto, Digital Assets & Stablecoins",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_psr": {
+   "name": "Payment Systems Regulator (UK): news",
+   "kind": "static_url",
+   "url": "https://www.psr.org.uk/news-and-updates/latest-news/",
+   "domain": "psr.org.uk",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "type": "static_url"
+  },
+  "ft_pymnts": {
+   "name": "PYMNTS",
+   "kind": "rss",
+   "url": "https://www.pymnts.com/feed/",
+   "domain": "pymnts.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "ft_qed_blog": {
+   "name": "QED Investors: blog",
+   "kind": "static_url",
+   "url": "https://www.qedinvestors.com/blog",
+   "domain": "qedinvestors.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Analyst & Research",
+   "type": "static_url"
+  },
+  "ft_ramp_blog": {
+   "name": "Ramp: blog",
+   "kind": "static_url",
+   "url": "https://ramp.com/blog",
+   "domain": "ramp.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Company Newsrooms",
+   "type": "static_url"
+  },
+  "ft_rba_media": {
+   "name": "Reserve Bank of Australia: media releases",
+   "kind": "rss",
+   "url": "https://www.rba.gov.au/rss/rss-cb-media-releases.xml",
+   "domain": "rba.gov.au",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-06",
+   "type": "rss"
+  },
+  "ft_rbi_notifications": {
+   "name": "Reserve Bank of India: notifications",
+   "kind": "rss",
+   "url": "https://www.rbi.org.in/notifications_rss.xml",
+   "domain": "rbi.org.in",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_rbi_press": {
+   "name": "Reserve Bank of India: press releases",
+   "kind": "rss",
+   "url": "https://www.rbi.org.in/pressreleases_rss.xml",
+   "domain": "rbi.org.in",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_ripple_insights": {
+   "name": "Ripple: insights",
+   "kind": "static_url",
+   "url": "https://ripple.com/insights/",
+   "domain": "ripple.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Crypto, Digital Assets & Stablecoins",
+   "type": "static_url"
+  },
+  "ft_robinhood_newsroom": {
+   "name": "Robinhood: newsroom",
+   "kind": "static_url",
+   "url": "https://robinhood.com/newsroom/",
+   "domain": "robinhood.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Company Newsrooms",
+   "type": "static_url"
+  },
+  "ft_sec_efts": {
+   "name": "SEC EDGAR: full-text search API",
+   "kind": "api",
+   "url": "https://efts.sec.gov/LATEST/search-index?q={q}",
+   "domain": "efts.sec.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Discovery Templates & APIs",
+   "type": "api"
+  },
+  "ft_sec_press": {
+   "name": "SEC: press releases",
+   "kind": "rss",
+   "url": "https://www.sec.gov/news/pressreleases.rss",
+   "domain": "sec.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "newest": "2026-11-25",
+   "type": "rss"
+  },
+  "ft_sifted_fintech": {
+   "name": "Sifted: fintech",
+   "kind": "rss",
+   "url": "https://sifted.eu/sector/fintech/feed",
+   "domain": "sifted.eu",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_square_press": {
+   "name": "Square: press",
+   "kind": "static_url",
+   "url": "https://squareup.com/us/en/press",
+   "domain": "squareup.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Company Newsrooms",
+   "type": "static_url"
+  },
+  "ft_starling_news": {
+   "name": "Starling Bank: news",
+   "kind": "rss",
+   "url": "https://www.starlingbank.com/rss-news.xml",
+   "domain": "starlingbank.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Company Newsrooms",
+   "newest": "2026-11-26",
+   "type": "rss"
+  },
+  "ft_stripe_blog": {
+   "name": "Stripe: blog",
+   "kind": "rss",
+   "url": "https://stripe.com/blog/feed.rss",
+   "domain": "stripe.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Company Newsrooms",
+   "newest": "2026-11-23",
+   "type": "rss"
+  },
+  "ft_tch": {
+   "name": "The Clearing House: RTP network",
+   "kind": "static_url",
+   "url": "https://www.theclearinghouse.org/payment-systems/rtp",
+   "domain": "theclearinghouse.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Payments & Open Banking",
+   "type": "static_url"
+  },
+  "ft_tearsheet": {
+   "name": "Tearsheet",
+   "kind": "rss",
+   "url": "https://tearsheet.co/feed/",
+   "domain": "tearsheet.co",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-24",
+   "type": "rss"
+  },
+  "ft_techcabal_fintech": {
+   "name": "TechCabal: fintech (Africa)",
+   "kind": "rss",
+   "url": "https://techcabal.com/category/fintech/feed/",
+   "domain": "techcabal.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-19",
+   "type": "rss"
+  },
+  "ft_techcrunch_fintech": {
+   "name": "TechCrunch: fintech",
+   "kind": "rss",
+   "url": "https://techcrunch.com/category/fintech/feed/",
+   "domain": "techcrunch.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "newest": "2026-11-23",
+   "type": "rss"
+  },
+  "ft_theblock": {
+   "name": "The Block",
+   "kind": "rss",
+   "url": "https://www.theblock.co/rss.xml",
+   "domain": "theblock.co",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Crypto, Digital Assets & Stablecoins",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "ft_thedefiant": {
+   "name": "The Defiant",
+   "kind": "rss",
+   "url": "https://thedefiant.io/api/feed",
+   "domain": "thedefiant.io",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Crypto, Digital Assets & Stablecoins",
+   "newest": "2026-11-28",
+   "type": "rss"
+  },
+  "ft_thepaypers": {
+   "name": "The Paypers",
+   "kind": "static_url",
+   "url": "https://thepaypers.com/",
+   "domain": "thepaypers.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Fintech Trade Press",
+   "type": "static_url"
+  },
+  "ft_treasury_press": {
+   "name": "US Treasury: press releases",
+   "kind": "static_url",
+   "url": "https://home.treasury.gov/news/press-releases",
+   "domain": "home.treasury.gov",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Regulators & Central Banks",
+   "type": "static_url"
+  },
+  "ft_unchained": {
+   "name": "Unchained",
+   "kind": "rss",
+   "url": "https://unchainedcrypto.com/feed/",
+   "domain": "unchainedcrypto.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Crypto, Digital Assets & Stablecoins",
+   "newest": "2026-11-27",
+   "type": "rss"
+  },
+  "ft_visa_newsroom": {
+   "name": "Visa: newsroom",
+   "kind": "static_url",
+   "url": "https://usa.visa.com/about-visa/newsroom.html",
+   "domain": "usa.visa.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Company Newsrooms",
+   "type": "static_url"
+  },
+  "ft_wise_blog": {
+   "name": "Wise: blog",
+   "kind": "static_url",
+   "url": "https://wise.com/gb/blog/",
+   "domain": "wise.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Company Newsrooms",
+   "type": "static_url"
+  },
+  "ft_worldbank_fintech": {
+   "name": "World Bank: financial infrastructure and fintech",
+   "kind": "static_url",
+   "url": "https://www.worldbank.org/ext/en/topic/financial-sector/financial-infrastructure",
+   "domain": "worldbank.org",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Analyst & Research",
+   "type": "static_url"
+  },
+  "ft_zelle_press": {
+   "name": "Zelle (Early Warning): newsroom",
+   "kind": "static_url",
+   "url": "https://www.zelle.com/newsroom",
+   "domain": "zelle.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Company Newsrooms",
+   "type": "static_url"
+  },
+  "mh_yt_manmedicine": {
+   "name": "YouTube: Man Medicine",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC9wmcScNFV4HmYbLLbgZfLg",
+   "domain": "youtube.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UC9wmcScNFV4HmYbLLbgZfLg",
+   "handle": "ManMedicine",
+   "focus": "erectile dysfunction and sexual health",
+   "newest": "2026-11-15",
+   "from": "HiC Suggest"
+  },
+  "mh_yt_trtcommunity": {
+   "name": "YouTube: TRT Community",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCbbC4cZVF4dlrqL4DJP4Apg",
+   "domain": "youtube.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCbbC4cZVF4dlrqL4DJP4Apg",
+   "handle": "TRTCommunity",
+   "focus": "testosterone and hormones",
+   "newest": "2026-03-23",
+   "from": "HiC Suggest"
+  },
+  "mh_yt_peterattiamd": {
+   "name": "YouTube: Peter Attia MD",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC8kGsMa0LygSX9nkBcBH1Sg",
+   "domain": "youtube.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UC8kGsMa0LygSX9nkBcBH1Sg",
+   "handle": "PeterAttiaMD",
+   "focus": "testosterone and hormones",
+   "newest": "2026-11-23",
+   "from": "HiC Suggest"
+  },
+  "mh_yt_forhims": {
+   "name": "YouTube: hims",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCH5P78PeOn_5mnbDK-tl8mw",
+   "domain": "youtube.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCH5P78PeOn_5mnbDK-tl8mw",
+   "handle": "forhims",
+   "focus": "direct-to-consumer telehealth",
+   "newest": "2026-11-18",
+   "from": "HiC Suggest"
+  },
+  "mh_yt_drgarylinkov": {
+   "name": "YouTube: Doctor Gary Linkov",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCXHS7RSRMGcVp4-MMbEDW6g",
+   "domain": "youtube.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCXHS7RSRMGcVp4-MMbEDW6g",
+   "handle": "DrGaryLinkov",
+   "focus": "hair loss",
+   "newest": "2026-11-28",
+   "from": "HiC Suggest"
+  },
+  "mh_yt_drsamrobbins": {
+   "name": "YouTube: Dr Sam Robbins",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCur0XAO4UAzFgDPTq2dEQnA",
+   "domain": "youtube.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCur0XAO4UAzFgDPTq2dEQnA",
+   "handle": "DrSamRobbins",
+   "focus": "testosterone and hormones",
+   "newest": "2026-11-27",
+   "from": "HiC Suggest"
+  },
+  "mh_yt_urologycarefoundation": {
+   "name": "YouTube: Urology Care Foundation",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCHCZ1sbVTYhpM1qmKFiOJJQ",
+   "domain": "youtube.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCHCZ1sbVTYhpM1qmKFiOJJQ",
+   "handle": "UrologyCareFoundation",
+   "focus": "prostate and urology",
+   "newest": "2026-11-23",
+   "from": "HiC Suggest"
+  },
+  "mh_yt_keeps": {
+   "name": "YouTube: KeePs",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCZTAOURnY-GPUdaRCg8KQ2Q",
+   "domain": "youtube.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCZTAOURnY-GPUdaRCg8KQ2Q",
+   "handle": "Keeps",
+   "focus": "hair loss",
+   "newest": "2026-09-21",
+   "from": "HiC Suggest"
+  },
+  "mh_yt_drrachelrubin": {
+   "name": "YouTube: Dr. Rachel Rubin",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCBTGoMOd2prIYSzVzMOKPMA",
+   "domain": "youtube.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCBTGoMOd2prIYSzVzMOKPMA",
+   "handle": "DrRachelRubin",
+   "focus": "erectile dysfunction and sexual health",
+   "newest": "2026-04-09",
+   "from": "HiC Suggest"
+  },
+  "mh_yt_moreplatesmoredates": {
+   "name": "YouTube: More Plates More Dates",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCoR7CHkMETs3ByOv74OAbFw",
+   "domain": "youtube.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCoR7CHkMETs3ByOv74OAbFw",
+   "handle": "MorePlatesMoreDates",
+   "focus": "hair loss and testosterone",
+   "newest": "2026-03-21",
+   "from": "HiC Suggest (round 2)"
+  },
+  "mh_yt_drtracygapin": {
+   "name": "YouTube: Dr. Tracy Gapin",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCJ8U-xLrHqccWvnVYU2Ci_A",
+   "domain": "youtube.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCJ8U-xLrHqccWvnVYU2Ci_A",
+   "handle": "DrTracyGapin",
+   "focus": "testosterone and hormones",
+   "newest": "2026-11-10",
+   "from": "HiC Suggest (round 2)"
+  },
+  "mh_yt_hairtransplantnetwork": {
+   "name": "YouTube: Hair Transplant Network",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCh2IST384h8BxFbCysez11w",
+   "domain": "youtube.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCh2IST384h8BxFbCysez11w",
+   "handle": "HairTransplantNetwork",
+   "focus": "hair loss",
+   "newest": "2026-11-23",
+   "from": "HiC Suggest (round 2)"
+  },
+  "mh_yt_zeroprostatecancer": {
+   "name": "YouTube: ZERO Prostate Cancer",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC5TTkqc3lQcej4XnTXz4MqQ",
+   "domain": "youtube.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UC5TTkqc3lQcej4XnTXz4MqQ",
+   "handle": "ZEROProstateCancer",
+   "focus": "prostate and urology",
+   "newest": "2026-11-24",
+   "from": "HiC Suggest (round 2)"
+  },
+  "mh_yt_bernsteinmedical": {
+   "name": "YouTube: Bernstein Medical - Center for Hair Restoration",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCLAkPa9vdU-CHQKn9hGc8Ug",
+   "domain": "youtube.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCLAkPa9vdU-CHQKn9hGc8Ug",
+   "handle": "BernsteinMedical",
+   "focus": "hair loss",
+   "newest": "2026-07-28",
+   "from": "domain knowledge"
+  },
+  "mh_yt_urologytimes": {
+   "name": "YouTube: Urology Times",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCEcq8mZYDtQVXW6H0fivq9g",
+   "domain": "youtube.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCEcq8mZYDtQVXW6H0fivq9g",
+   "handle": "UrologyTimes",
+   "focus": "prostate and urology",
+   "newest": "2026-11-27",
+   "from": "domain knowledge"
+  },
+  "mh_yt_mayoclinic": {
+   "name": "YouTube: Mayo Clinic",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC8fQzKHIhSoZeSq3bwQx4mw",
+   "domain": "youtube.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UC8fQzKHIhSoZeSq3bwQx4mw",
+   "handle": "MayoClinic",
+   "focus": "clinical explainers",
+   "newest": "2026-11-25",
+   "from": "domain knowledge"
+  },
+  "mh_yt_clevelandclinic": {
+   "name": "YouTube: Cleveland Clinic",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCxyiSz4m161Z6frOsFxJpgw",
+   "domain": "youtube.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCxyiSz4m161Z6frOsFxJpgw",
+   "handle": "ClevelandClinic",
+   "focus": "clinical explainers",
+   "newest": "2026-11-27",
+   "from": "domain knowledge"
+  },
+  "mh_yt_headsupguys": {
+   "name": "YouTube: HeadsUpGuys",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCUmcO_39ekD1Uhw8aB4yzNg",
+   "domain": "youtube.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCUmcO_39ekD1Uhw8aB4yzNg",
+   "handle": "HeadsUpGuys",
+   "focus": "men's mental health",
+   "newest": "2026-05-05",
+   "from": "domain knowledge"
+  },
+  "ft_yt_thegrahamstephanshow": {
+   "name": "YouTube: The Graham Stephan Show",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCa-ckhlKL98F8YXKQ-BALiw",
+   "domain": "youtube.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCa-ckhlKL98F8YXKQ-BALiw",
+   "handle": "TheGrahamStephanShow",
+   "focus": "digital banking and neobanks",
+   "newest": "2026-11-25",
+   "from": "HiC Suggest"
+  },
+  "ft_yt_andreijikh": {
+   "name": "YouTube: Andrei Jikh",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCGy7SkBjcIAgTiwkXEtPnYg",
+   "domain": "youtube.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCGy7SkBjcIAgTiwkXEtPnYg",
+   "handle": "AndreiJikh",
+   "focus": "digital banking and neobanks",
+   "newest": "2026-11-27",
+   "from": "HiC Suggest"
+  },
+  "ft_yt_cnbc": {
+   "name": "YouTube: CNBC",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCvJJ_dzjViJCoLf5uKUTwoA",
+   "domain": "youtube.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCvJJ_dzjViJCoLf5uKUTwoA",
+   "handle": "CNBC",
+   "focus": "fintech industry, startups and funding",
+   "newest": "2026-11-28",
+   "from": "HiC Suggest"
+  },
+  "ft_yt_stripe": {
+   "name": "YouTube: Stripe",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCM1guA1E-RHLO2OyfQPOkEQ",
+   "domain": "youtube.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCM1guA1E-RHLO2OyfQPOkEQ",
+   "handle": "Stripe",
+   "focus": "payments and wallets",
+   "newest": "2026-11-10",
+   "from": "HiC Suggest"
+  },
+  "ft_yt_plaidtech": {
+   "name": "YouTube: Plaid Tech",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCIFlOlIXR6bSEW1S8jJ7TSQ",
+   "domain": "youtube.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCIFlOlIXR6bSEW1S8jJ7TSQ",
+   "handle": "PlaidTech",
+   "focus": "fintech industry, startups and funding",
+   "newest": "2026-11-27",
+   "from": "HiC Suggest"
+  },
+  "ft_yt_coindesk": {
+   "name": "YouTube: CoinDesk",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC7TghOL755nBk7HelHoi9LQ",
+   "domain": "youtube.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UC7TghOL755nBk7HelHoi9LQ",
+   "handle": "CoinDesk",
+   "focus": "crypto and stablecoins",
+   "newest": "2026-11-28",
+   "from": "HiC Suggest"
+  },
+  "ft_yt_bankless": {
+   "name": "YouTube: Bankless",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAl9Ld79qaZxp9JzEOwd3aA",
+   "domain": "youtube.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCAl9Ld79qaZxp9JzEOwd3aA",
+   "handle": "Bankless",
+   "focus": "crypto and stablecoins",
+   "newest": "2026-11-26",
+   "from": "HiC Suggest"
+  },
+  "ft_yt_coinbureau": {
+   "name": "YouTube: Coin Bureau",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCqK_GSMbpiV8spgD3ZGloSw",
+   "domain": "youtube.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCqK_GSMbpiV8spgD3ZGloSw",
+   "handle": "CoinBureau",
+   "focus": "crypto and stablecoins",
+   "newest": "2026-11-28",
+   "from": "HiC Suggest"
+  },
+  "ft_yt_ycombinator": {
+   "name": "YouTube: Y Combinator",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCcefcZRL2oaA_uBNeo5UOWg",
+   "domain": "youtube.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCcefcZRL2oaA_uBNeo5UOWg",
+   "handle": "YCombinator",
+   "focus": "fintech industry, startups and funding",
+   "newest": "2026-11-28",
+   "from": "HiC Suggest"
+  },
+  "ft_yt_techcrunch": {
+   "name": "YouTube: TechCrunch",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCCjyq_K1Xwfg8Lndy7lKMpA",
+   "domain": "youtube.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCCjyq_K1Xwfg8Lndy7lKMpA",
+   "handle": "TechCrunch",
+   "focus": "fintech industry, startups and funding",
+   "newest": "2026-11-11",
+   "from": "HiC Suggest"
+  },
+  "ft_yt_revolut": {
+   "name": "YouTube: Revolut",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC_sHnpELbPQfhwG4_TyXBNQ",
+   "domain": "youtube.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UC_sHnpELbPQfhwG4_TyXBNQ",
+   "handle": "Revolut",
+   "focus": "digital banking and neobanks",
+   "newest": "2026-11-25",
+   "from": "HiC Suggest"
+  },
+  "ft_yt_monzobank": {
+   "name": "YouTube: Monzo",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCNDTPIw62jC_qxtgje-b28g",
+   "domain": "youtube.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCNDTPIw62jC_qxtgje-b28g",
+   "handle": "MonzoBank",
+   "focus": "digital banking and neobanks",
+   "newest": "2026-09-28",
+   "from": "HiC Suggest"
+  },
+  "ft_yt_chime": {
+   "name": "YouTube: Chime",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCJKHRNXwJsaNIqnMTENngUQ",
+   "domain": "youtube.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCJKHRNXwJsaNIqnMTENngUQ",
+   "handle": "Chime",
+   "focus": "digital banking and neobanks",
+   "newest": "2026-11-24",
+   "from": "HiC Suggest"
+  },
+  "ft_yt_wise": {
+   "name": "YouTube: Wise",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCm4E1b5TjstT8UUIk7mb-MA",
+   "domain": "youtube.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCm4E1b5TjstT8UUIk7mb-MA",
+   "handle": "Wise",
+   "focus": "payments and wallets",
+   "newest": "2026-11-15",
+   "from": "HiC Suggest"
+  },
+  "ft_yt_federalreserve": {
+   "name": "YouTube: Federal Reserve",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAzhpt9DmG6PnHXjmJTvRGQ",
+   "domain": "youtube.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCAzhpt9DmG6PnHXjmJTvRGQ",
+   "handle": "FederalReserve",
+   "focus": "fintech regulation, risk and compliance",
+   "newest": "2026-11-27",
+   "from": "HiC Suggest"
+  },
+  "ft_yt_nerdwallet": {
+   "name": "YouTube: NerdWallet",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCTTYccSBNghxcxULTGaO1bA",
+   "domain": "youtube.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UCTTYccSBNghxcxULTGaO1bA",
+   "handle": "NerdWallet",
+   "focus": "digital banking and neobanks",
+   "newest": "2026-11-25",
+   "from": "HiC Suggest"
+  },
+  "ft_yt_asksebby": {
+   "name": "YouTube: AskSebby",
+   "kind": "youtube_channel",
+   "type": "youtube_channel",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC2cC48A261pBVKztLyzOAnA",
+   "domain": "youtube.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "YouTube channels",
+   "channel_id": "UC2cC48A261pBVKztLyzOAnA",
+   "handle": "AskSebby",
+   "focus": "lending, BNPL and credit",
+   "newest": "2026-11-23",
+   "from": "HiC Suggest"
+  },
+  "gdelt_doc": {
+   "name": "GDELT DOC 2.0",
+   "kind": "api",
+   "type": "api",
+   "url": "https://api.gdeltproject.org/api/v2/doc/doc?query={q}&mode=artlist&format=json&maxrecords=25&timespan=3months&sort=datedesc",
+   "domain": "api.gdeltproject.org",
+   "packs": [
+    "mens_health",
+    "fintech"
+   ],
+   "section": "Discovery Aggregators & Templates",
+   "note": "one request every 6 s or more on this machine, cached; paused 15 minutes after a 429 (localpacks._gdelt_wait)"
+  },
+  "mh_gn_sites_1": {
+   "name": "Men's Health publishers via Google News (Sexual Medicine Reviews (OUP), International Journal of Trichology and others)",
+   "kind": "news_sites",
+   "type": "news_sites",
+   "url": "https://news.google.com/rss/search?q={sites}+{q}+when%3A90d&hl=en-US&gl=US&ceid=US%3Aen",
+   "sites": [
+    {
+     "host": "academic.oup.com",
+     "name": "Sexual Medicine Reviews (OUP)"
+    },
+    {
+     "host": "journals.lww.com",
+     "name": "International Journal of Trichology"
+    },
+    {
+     "host": "karger.com",
+     "name": "Skin Appendage Disorders (Karger)"
+    },
+    {
+     "host": "urologyhealth.org",
+     "name": "Urology Care Foundation: urology A-Z"
+    },
+    {
+     "host": "menshealthnetwork.org",
+     "name": "Men's Health Network: news"
+    },
+    {
+     "host": "mensfitness.co.uk",
+     "name": "Men's Fitness (UK)"
+    }
+   ],
+   "domain": "news.google.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Publishers read through Google News (their sites refuse this machine)"
+  },
+  "mh_gn_sites_2": {
+   "name": "Men's Health publishers via Google News (The Good Men Project: health, The Manual and others)",
+   "kind": "news_sites",
+   "type": "news_sites",
+   "url": "https://news.google.com/rss/search?q={sites}+{q}+when%3A90d&hl=en-US&gl=US&ceid=US%3Aen",
+   "sites": [
+    {
+     "host": "goodmenproject.com",
+     "name": "The Good Men Project: health"
+    },
+    {
+     "host": "themanual.com",
+     "name": "The Manual"
+    },
+    {
+     "host": "mensjournal.com",
+     "name": "Men's Journal: health"
+    },
+    {
+     "host": "newsnetwork.mayoclinic.org",
+     "name": "Mayo Clinic News Network"
+    },
+    {
+     "host": "hub.jhu.edu",
+     "name": "Johns Hopkins: Hub"
+    },
+    {
+     "host": "fiercepharma.com",
+     "name": "Fierce Pharma"
+    }
+   ],
+   "domain": "news.google.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Publishers read through Google News (their sites refuse this machine)"
+  },
+  "mh_gn_sites_3": {
+   "name": "Men's Health publishers via Google News (Fierce Biotech, PharmaTimes and others)",
+   "kind": "news_sites",
+   "type": "news_sites",
+   "url": "https://news.google.com/rss/search?q={sites}+{q}+when%3A90d&hl=en-US&gl=US&ceid=US%3Aen",
+   "sites": [
+    {
+     "host": "fiercebiotech.com",
+     "name": "Fierce Biotech"
+    },
+    {
+     "host": "pharmatimes.com",
+     "name": "PharmaTimes"
+    },
+    {
+     "host": "apnews.com",
+     "name": "AP News: health"
+    },
+    {
+     "host": "globenewswire.com",
+     "name": "GlobeNewswire: pharmaceuticals"
+    },
+    {
+     "host": "businesswire.com",
+     "name": "Business Wire: pharmaceuticals"
+    },
+    {
+     "host": "clinicaltrialsarena.com",
+     "name": "Clinical Trials Arena"
+    }
+   ],
+   "domain": "news.google.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Publishers read through Google News (their sites refuse this machine)"
+  },
+  "mh_gn_sites_4": {
+   "name": "Men's Health publishers via Google News (Hair Restoration Network, Hims and others)",
+   "kind": "news_sites",
+   "type": "news_sites",
+   "url": "https://news.google.com/rss/search?q={sites}+{q}+when%3A90d&hl=en-US&gl=US&ceid=US%3Aen",
+   "sites": [
+    {
+     "host": "hairrestorationnetwork.com",
+     "name": "Hair Restoration Network"
+    },
+    {
+     "host": "hims.com",
+     "name": "Hims"
+    },
+    {
+     "host": "investors.hims.com",
+     "name": "Hims & Hers: press releases"
+    },
+    {
+     "host": "ro.co",
+     "name": "Ro: health guide"
+    },
+    {
+     "host": "medscape.com",
+     "name": "Medscape: erectile dysfunction"
+    },
+    {
+     "host": "healthcentral.com",
+     "name": "HealthCentral: erectile dysfunction"
+    }
+   ],
+   "domain": "news.google.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Publishers read through Google News (their sites refuse this machine)"
+  },
+  "mh_gn_sites_5": {
+   "name": "Men's Health publishers via Google News (Verywell Health: sexual health, TRT Nation: blog and others)",
+   "kind": "news_sites",
+   "type": "news_sites",
+   "url": "https://news.google.com/rss/search?q={sites}+{q}+when%3A90d&hl=en-US&gl=US&ceid=US%3Aen",
+   "sites": [
+    {
+     "host": "verywellhealth.com",
+     "name": "Verywell Health: sexual health"
+    },
+    {
+     "host": "trtnation.com",
+     "name": "TRT Nation: blog"
+    },
+    {
+     "host": "renalandurologynews.com",
+     "name": "Renal & Urology News"
+    },
+    {
+     "host": "examine.com",
+     "name": "Examine.com"
+    },
+    {
+     "host": "startingstrength.com",
+     "name": "Starting Strength: articles"
+    },
+    {
+     "host": "api.gdeltproject.org",
+     "name": "GDELT"
+    }
+   ],
+   "domain": "news.google.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Publishers read through Google News (their sites refuse this machine)"
+  },
+  "mh_gn_sites_6": {
+   "name": "Men's Health publishers via Google News (OpenAlex and others)",
+   "kind": "news_sites",
+   "type": "news_sites",
+   "url": "https://news.google.com/rss/search?q={sites}+{q}+when%3A90d&hl=en-US&gl=US&ceid=US%3Aen",
+   "sites": [
+    {
+     "host": "api.openalex.org",
+     "name": "OpenAlex"
+    }
+   ],
+   "domain": "news.google.com",
+   "packs": [
+    "mens_health"
+   ],
+   "section": "Publishers read through Google News (their sites refuse this machine)"
+  },
+  "ft_gn_sites_1": {
+   "name": "FinTech publishers via Google News (Affirm: press releases, Bain: financial services and others)",
+   "kind": "news_sites",
+   "type": "news_sites",
+   "url": "https://news.google.com/rss/search?q={sites}+{q}+when%3A90d&hl=en-US&gl=US&ceid=US%3Aen",
+   "sites": [
+    {
+     "host": "investors.affirm.com",
+     "name": "Affirm: press releases"
+    },
+    {
+     "host": "bain.com",
+     "name": "Bain: financial services"
+    },
+    {
+     "host": "bankautomationnews.com",
+     "name": "Bank Automation News"
+    },
+    {
+     "host": "bcg.com",
+     "name": "BCG: fintech"
+    },
+    {
+     "host": "bankunderground.co.uk",
+     "name": "Bank of England: Bank Underground"
+    },
+    {
+     "host": "consumerfinance.gov",
+     "name": "CFPB"
+    }
+   ],
+   "domain": "news.google.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Publishers read through Google News (their sites refuse this machine)"
+  },
+  "ft_gn_sites_2": {
+   "name": "FinTech publishers via Google News (Chime: newsroom, Circle: investor relations and others)",
+   "kind": "news_sites",
+   "type": "news_sites",
+   "url": "https://news.google.com/rss/search?q={sites}+{q}+when%3A90d&hl=en-US&gl=US&ceid=US%3Aen",
+   "sites": [
+    {
+     "host": "chime.com",
+     "name": "Chime: newsroom"
+    },
+    {
+     "host": "investor.circle.com",
+     "name": "Circle: investor relations"
+    },
+    {
+     "host": "coinbase.com",
+     "name": "Coinbase"
+    },
+    {
+     "host": "investor.coinbase.com",
+     "name": "Coinbase: investor relations"
+    },
+    {
+     "host": "investor.dlocal.com",
+     "name": "dLocal: investor relations"
+    },
+    {
+     "host": "europeanpaymentscouncil.eu",
+     "name": "European Payments Council: news"
+    }
+   ],
+   "domain": "news.google.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Publishers read through Google News (their sites refuse this machine)"
+  },
+  "ft_gn_sites_3": {
+   "name": "FinTech publishers via Google News (Electronic Payments International, FATF: publications and others)",
+   "kind": "news_sites",
+   "type": "news_sites",
+   "url": "https://news.google.com/rss/search?q={sites}+{q}+when%3A90d&hl=en-US&gl=US&ceid=US%3Aen",
+   "sites": [
+    {
+     "host": "electronicpaymentsinternational.com",
+     "name": "Electronic Payments International"
+    },
+    {
+     "host": "fatf-gafi.org",
+     "name": "FATF: publications"
+    },
+    {
+     "host": "thefinancialbrand.com",
+     "name": "The Financial Brand"
+    },
+    {
+     "host": "finextra.com",
+     "name": "Finextra"
+    },
+    {
+     "host": "finhealthnetwork.org",
+     "name": "Financial Health Network: insights"
+    },
+    {
+     "host": "finra.org",
+     "name": "FINRA: news releases"
+    }
+   ],
+   "domain": "news.google.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Publishers read through Google News (their sites refuse this machine)"
+  },
+  "ft_gn_sites_4": {
+   "name": "FinTech publishers via Google News (FinTech Futures, FinTech Magazine and others)",
+   "kind": "news_sites",
+   "type": "news_sites",
+   "url": "https://news.google.com/rss/search?q={sites}+{q}+when%3A90d&hl=en-US&gl=US&ceid=US%3Aen",
+   "sites": [
+    {
+     "host": "fintechfutures.com",
+     "name": "FinTech Futures"
+    },
+    {
+     "host": "fintechmagazine.com",
+     "name": "FinTech Magazine"
+    },
+    {
+     "host": "fintechnews.am",
+     "name": "Fintech News Americas"
+    },
+    {
+     "host": "fintechnews.ch",
+     "name": "Fintech News Switzerland"
+    },
+    {
+     "host": "fintechnews.hk",
+     "name": "Fintech News Hong Kong"
+    },
+    {
+     "host": "fintechnews.sg",
+     "name": "Fintech News Singapore"
+    }
+   ],
+   "domain": "news.google.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Publishers read through Google News (their sites refuse this machine)"
+  },
+  "ft_gn_sites_5": {
+   "name": "FinTech publishers via Google News (Fiserv: newsroom, GDELT and others)",
+   "kind": "news_sites",
+   "type": "news_sites",
+   "url": "https://news.google.com/rss/search?q={sites}+{q}+when%3A90d&hl=en-US&gl=US&ceid=US%3Aen",
+   "sites": [
+    {
+     "host": "newsroom.fiserv.com",
+     "name": "Fiserv: newsroom"
+    },
+    {
+     "host": "api.gdeltproject.org",
+     "name": "GDELT"
+    },
+    {
+     "host": "imf.org",
+     "name": "IMF: fintech"
+    },
+    {
+     "host": "mastercard.com",
+     "name": "Mastercard: newsroom"
+    },
+    {
+     "host": "api.openalex.org",
+     "name": "OpenAlex"
+    },
+    {
+     "host": "investor.payoneer.com",
+     "name": "Payoneer: investor news"
+    }
+   ],
+   "domain": "news.google.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Publishers read through Google News (their sites refuse this machine)"
+  },
+  "ft_gn_sites_6": {
+   "name": "FinTech publishers via Google News (Retail Banker International, Revolut: news and others)",
+   "kind": "news_sites",
+   "type": "news_sites",
+   "url": "https://news.google.com/rss/search?q={sites}+{q}+when%3A90d&hl=en-US&gl=US&ceid=US%3Aen",
+   "sites": [
+    {
+     "host": "retailbankerinternational.com",
+     "name": "Retail Banker International"
+    },
+    {
+     "host": "revolut.com",
+     "name": "Revolut: news"
+    },
+    {
+     "host": "sec.gov",
+     "name": "SEC: litigation releases"
+    },
+    {
+     "host": "investors.sofi.com",
+     "name": "SoFi: news"
+    },
+    {
+     "host": "ssrn.com",
+     "name": "SSRN: fintech papers"
+    },
+    {
+     "host": "swift.com",
+     "name": "Swift: news"
+    }
+   ],
+   "domain": "news.google.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Publishers read through Google News (their sites refuse this machine)"
+  },
+  "ft_gn_sites_7": {
+   "name": "FinTech publishers via Google News (Tech Funding News: fintech, Upstart: investor news and others)",
+   "kind": "news_sites",
+   "type": "news_sites",
+   "url": "https://news.google.com/rss/search?q={sites}+{q}+when%3A90d&hl=en-US&gl=US&ceid=US%3Aen",
+   "sites": [
+    {
+     "host": "techfundingnews.com",
+     "name": "Tech Funding News: fintech"
+    },
+    {
+     "host": "ir.upstart.com",
+     "name": "Upstart: investor news"
+    }
+   ],
+   "domain": "news.google.com",
+   "packs": [
+    "fintech"
+   ],
+   "section": "Publishers read through Google News (their sites refuse this machine)"
+  }
+ }
+}

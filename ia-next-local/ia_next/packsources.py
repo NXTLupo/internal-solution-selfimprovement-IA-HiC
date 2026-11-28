@@ -41,6 +41,12 @@ def registry():
                 _CACHE["reg"] = (json.load(fh) or {}).get("sources") or {}
         except (OSError, ValueError):
             _CACHE["reg"] = {}
+        try:                                      # (28 Nov) the packs that live in IA Next Local (localpacks.py)
+            from . import localpacks
+            for sid, s in localpacks.sources().items():
+                _CACHE["reg"].setdefault(sid, s)
+        except Exception:
+            pass
     return _CACHE["reg"]
 
 
@@ -169,12 +175,17 @@ def feed_items(xml, base=""):
                     f.setdefault("url", urljoin(base, href.strip()))
             elif name in ("title", "pubdate", "published", "updated", "date", "description", "summary", "content", "encoded"):
                 f.setdefault(name, " ".join("".join(ch.itertext()).split()))
+            elif name == "source" and ch.get("url"):          # an aggregator's item names its outlet (Google News)
+                f.setdefault("source", (" ".join("".join(ch.itertext()).split()), ch.get("url")))
         url = f.get("url") or ""
         if not url.startswith("http"):
             continue
-        out.append({"title": f.get("title") or "", "url": url,
-                    "date": currency.parse_date(f.get("pubdate") or f.get("published") or f.get("updated") or f.get("date") or "") or "",
-                    "content": re.sub(r"<[^>]+>", " ", f.get("encoded") or f.get("content") or f.get("description") or f.get("summary") or "")[:4000]})
+        row = {"title": f.get("title") or "", "url": url,
+               "date": currency.parse_date(f.get("pubdate") or f.get("published") or f.get("updated") or f.get("date") or "") or "",
+               "content": re.sub(r"<[^>]+>", " ", f.get("encoded") or f.get("content") or f.get("description") or f.get("summary") or "")[:4000]}
+        if f.get("source"):
+            row["outlet"], row["outlet_url"] = f["source"]
+        out.append(row)
     return out
 
 

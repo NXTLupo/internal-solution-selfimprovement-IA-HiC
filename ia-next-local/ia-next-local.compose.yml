@@ -35,6 +35,9 @@ services:
       - HF_HUB_OFFLINE=1
       - REDDIT_CLIENT_ID=${REDDIT_CLIENT_ID:-}
       - REDDIT_CLIENT_SECRET=${REDDIT_CLIENT_SECRET:-}
+      # (28 Nov, owner) optional search key slots: off while empty; IA Next never writes them (websources.py)
+      - MARGINALIA_API_KEY=${MARGINALIA_API_KEY:-}
+      - BRAVE_API_KEY=${BRAVE_API_KEY:-}
     ports:
       - "127.0.0.1:9460:9460"
     volumes:

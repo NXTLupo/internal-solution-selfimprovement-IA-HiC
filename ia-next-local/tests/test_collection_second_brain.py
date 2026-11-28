@@ -86,7 +86,10 @@ def test_reuse_never_breaks_collection(monkeypatch):
     assert secondbrain.reuse(store.create_engagement("e", "o"), "goal") == []
 
 
-def test_research_reuses_names_publications_drops_redirects_and_archives(monkeypatch):
+def test_research_names_publications_drops_redirects_and_files_new_pages_locally(monkeypatch):
+    """(27 Nov, owner) No second-brain page joins on its own any more, and new pages are filed in IA Next Local's
+    Library during the run; HiC receives them afterwards in the background (off under test), so no write-article call
+    happens inside the run."""
     calls = []
     named = [{"name": "Hunt Scanlon", "status": "found", "host": "huntscanlon.com",
               "registry": [{"id": "exs_hunt_scanlon", "name": "Hunt Scanlon Media"}],
@@ -105,15 +108,17 @@ def test_research_reuses_names_publications_drops_redirects_and_archives(monkeyp
              "publications": ["Hunt Scanlon", "Nursing Times"]}
     path, summary, sources = studio.research_lead(eid, brief, providers.Ledger(limit_usd=1))
     urls = [s["url"] for s in sources]
-    assert urls == ["https://huntscanlon.com/ai-sourcing", "https://huntscanlon.com/agents", "https://news.example/a"]
-    assert sources[0]["reused"] and sources[0]["publisher"] == "Hunt Scanlon Media"
-    assert sources[1]["title"].startswith("Hunt Scanlon Media: ") and sources[1]["requested"] == "Hunt Scanlon"
-    assert "Hunt Scanlon 1 page" in summary and "Nursing Times nothing found" in summary and "1 reused from the second brain" in summary
+    assert urls == ["https://huntscanlon.com/agents", "https://news.example/a"]        # nothing joined unticked
+    assert sources[0]["title"].startswith("Hunt Scanlon Media: ") and sources[0]["requested"] == "Hunt Scanlon"
+    assert "Hunt Scanlon 1 page" in summary and "Nursing Times nothing found" in summary and "reused" not in summary
+    assert not any(p == "/api/manifest/chunks-by-goal" for m, p, kw in calls)          # the second brain was not searched
     data = json.load(open(path, encoding="utf-8"))
     assert [r["status"] for r in data["requested_publications"]] == ["found", "unresolved"]
     writes = [kw["json"]["url"] for m, p, kw in calls if p == "/api/wiki/write-article"]
-    assert writes == ["https://news.example/a"]               # reused and HiC-archived pages are not written again
-    assert data["archived"] == {"new": 1, "in_second_brain": 1}
+    assert writes == []                                       # HiC gets new pages after the run, not inside it
+    assert data["archived"] == {"new": 1, "in_second_brain": 1}                         # filed in the Library
+    entry = secondbrain._map(eid)[sources[1]["id"]]
+    assert entry["wiki_path"].startswith("lib/") and entry["chunks"][0]["pointer"].startswith("lib/")
 
 
 def test_one_publisher_cannot_fill_the_pack_share(monkeypatch):

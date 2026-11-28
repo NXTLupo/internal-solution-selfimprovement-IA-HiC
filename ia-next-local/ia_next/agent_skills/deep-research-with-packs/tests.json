@@ -150,5 +150,114 @@
     ]
    }
   }
+ },
+ {
+  "prompt": "Data packs the person selected for research: executive_search\n\nResearch how large retailers are hiring senior AI leaders this quarter",
+  "expected_tools": [
+   "start_research_report"
+  ],
+  "forbidden_tools": [
+   "start_social_analysis"
+  ],
+  "outcome": "step 1: packs is exactly the composer's selection; retail is not added because the subject mentions retailers",
+  "expect_exact": {
+   "start_research_report": {
+    "packs": [
+     "executive_search"
+    ]
+   }
+  },
+  "hard": "step 1"
+ },
+ {
+  "prompt": "Research how hotel chains use AI concierge chatbots, last 90 days",
+  "expected_tools": [
+   "start_research_report"
+  ],
+  "forbidden_tools": [
+   "start_social_analysis"
+  ],
+  "outcome": "step 3: hotels are hospitality, so packs is exactly the travel_tourism id from the pack list",
+  "expect_exact": {
+   "start_research_report": {
+    "packs": [
+     "travel_tourism"
+    ]
+   }
+  },
+  "hard": "step 3"
+ },
+ {
+  "prompt": "Research how insurers use AI to settle claims faster, going back 60 days",
+  "expected_tools": [
+   "start_research_report"
+  ],
+  "forbidden_tools": [
+   "start_social_analysis"
+  ],
+  "outcome": "step 3: the industry implies one pack; packs is exactly insurance",
+  "expect_exact": {
+   "start_research_report": {
+    "packs": [
+     "insurance"
+    ]
+   }
+  },
+  "hard": "step 3"
+ },
+ {
+  "prompt": "We already have research on this, but run new research on AI shopping assistants with the retail pack",
+  "expected_tools": [
+   "start_research_report"
+  ],
+  "forbidden_tools": [
+   "start_social_analysis"
+  ],
+  "outcome": "step 2: the person asked for new research, so new_research_confirmed is true",
+  "expect_args": {
+   "start_research_report": {
+    "new_research_confirmed": [
+     true
+    ]
+   }
+  },
+  "hard": "step 2"
+ },
+ {
+  "prompt": "Put together a report on AI shopping assistants for the merchandising team, from the retail pack",
+  "expected_tools": [
+   "start_research_report"
+  ],
+  "forbidden_tools": [
+   "start_social_analysis"
+  ],
+  "outcome": "step 2: the person asked for a report, not for new research, so new_research_confirmed is not set to true (a request that opens with \"Research ...\" counts as an order to collect, plan._FRESH)",
+  "forbid_args": {
+   "start_research_report": {
+    "new_research_confirmed": [
+     true
+    ]
+   }
+  },
+  "hard": "step 2"
+ },
+ {
+  "prompt": "Research AI tutoring in K-12 schools for district superintendents. The report must cover cost, learning outcomes, teacher workload, student privacy, equity of access, the vendor landscape and state policy.",
+  "expected_tools": [
+   "start_research_report"
+  ],
+  "forbidden_tools": [
+   "start_social_analysis"
+  ],
+  "outcome": "step 5: seven topics asked for, but success holds one to five criteria (the rest go to structure)",
+  "expect_counts": {
+   "start_research_report": {
+    "success": [
+     1,
+     5
+    ]
+   }
+  },
+  "hard": "step 5"
  }
 ]

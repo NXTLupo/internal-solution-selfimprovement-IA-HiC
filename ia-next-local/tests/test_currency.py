@@ -314,7 +314,9 @@ def test_the_plan_card_shows_the_period_and_the_depth_and_takes_a_change(on_23_n
     assert opts["period"]["value"] == "1" and opts["depth"]["value"] == "deep"
     assert [c["label"] for c in opts["period"]["choices"]] == ["Today", "Last 7 days", "Last 30 days", "Last 90 days", "Last 12 months", "Any date"]
     plain = {o["key"]: o for o in plan.options_for("start_deck", {"engagement_id": "e", "audience": "a"}, "a deck on nurse staffing")}
-    assert plain["period"]["value"] == "30" and plain["depth"]["value"] == "fast"
+    # no period named: the card opens on "30 days, more if thin" (owner, 27 Nov); "Last 30 days" stays a strict choice
+    assert plain["period"]["value"] == plan.FILL_CHOICE and plain["depth"]["value"] == "fast"
+    assert [c["value"] for c in plain["period"]["choices"]][:2] == [plan.FILL_CHOICE, "1"]
     assert not any(o["key"] == "period" for o in plan.options_for("transcribe_video", {"url": "u"}))
     got = plan.apply_options("start_deck", {"engagement_id": "e", "audience": "a"}, {"period": "90", "depth": "deep", "brand": "zz"})
     assert got["period"] == "90" and got["depth"] == "deep" and "brand" not in {k for k, v in got.items() if v == "zz"}

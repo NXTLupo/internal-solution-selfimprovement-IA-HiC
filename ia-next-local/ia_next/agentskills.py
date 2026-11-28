@@ -252,7 +252,10 @@ def _norm(v):
 def check_case(case, calls):
     """(Trajectory grading) whether the tool calls of a turn meet a test case: the expected tools appear in order, no
     forbidden tool appears, and each list the case expects in a tool's arguments is contained in that tool's last call
-    (case and spacing ignored). `calls` are tool names or (name, arguments) pairs. Returns (passed, reason)."""
+    (case and spacing ignored). Three stricter forms (27 Nov, so a case can fail a skill that only half-follows a step):
+    `expect_exact` (the field holds exactly these values, nothing added), `forbid_args` (the field must not hold any of
+    these values) and `expect_counts` (the field's list length lies in [min, max]). `calls` are tool names or (name,
+    arguments) pairs. Returns (passed, reason)."""
     pairs = [c if isinstance(c, tuple) else (c, {}) for c in calls]
     pairs = [(n, a or {}) for n, a in pairs if n != "use_skill"]
     names_ = [n for n, _ in pairs]
@@ -272,6 +275,36 @@ def check_case(case, calls):
             lost = [x for x in items if _norm(x) not in have]
             if lost:
                 return False, f"{tool} {field} lacks {lost[0]}"
+
+    def values(args, field):
+        v = args.get(field)
+        vals = v if isinstance(v, list) else ([] if v in (None, "", False) else [v])
+        return {_norm(x) for x in vals if _norm(x)}
+
+    def last_call(tool):
+        return next((a for n, a in reversed(pairs) if n == tool), None)
+    for tool, want in (case.get("expect_exact") or {}).items():
+        got = last_call(tool)
+        if got is None:
+            return False, f"{tool} was not called"
+        for field, items in want.items():
+            have, need = values(got, field), {_norm(x) for x in items if _norm(x)}
+            if have != need:
+                return False, f"{tool} {field} is {sorted(have) or 'empty'}, expected exactly {sorted(need) or 'empty'}"
+    for tool, bad in (case.get("forbid_args") or {}).items():
+        got = last_call(tool) or {}
+        for field, items in bad.items():
+            hit = [x for x in items if _norm(x) in values(got, field)]
+            if hit:
+                return False, f"{tool} {field} holds {hit[0]}, which this case forbids"
+    for tool, rng in (case.get("expect_counts") or {}).items():
+        got = last_call(tool)
+        if got is None:
+            return False, f"{tool} was not called"
+        for field, (lo, hi) in rng.items():
+            n = len(got.get(field) or []) if isinstance(got.get(field), list) else (1 if got.get(field) else 0)
+            if not lo <= n <= hi:
+                return False, f"{tool} {field} has {n} items, expected {lo} to {hi}"
     return True, "the right tools in the right order, with the expected arguments"
 
 

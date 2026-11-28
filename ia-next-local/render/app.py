@@ -526,6 +526,9 @@ _WINDOWS_JS = r"""
     clip.appendChild(off); win.appendChild(clip); holder.appendChild(win);
   }
   for (const n of kids) n.remove();
+  // 27 Nov, the owner: "the first page of them is always blank". The spacer added so the last page could scroll to the
+  // top for its picture stayed in the body ahead of the windows, one page tall, so every PDF opened on a blank page.
+  const spacer = document.getElementById('ia-spacer'); if (spacer) spacer.remove();
   body.style.margin = '0'; body.style.padding = '0'; body.style.display = 'block';
   body.appendChild(holder);
   const st = document.createElement('style');

@@ -155,3 +155,23 @@ def test_the_research_tool_passes_known_packs_into_the_brief(monkeypatch):
     assert started[0]["packs"] == ["healthcare"]
     spec = next(t for t in agent.TOOLS if t["name"] == "start_research_report")
     assert "packs" in spec["input_schema"]["required"] and "healthcare" in spec["description"]
+
+
+def test_a_pack_whose_items_are_all_on_the_subject_still_returns_them(monkeypatch):
+    # 28 Nov: every FinTech item named "stablecoin", "payments" and "banks", so no query word was "distinctive", every
+    # score was 0 and the pack returned nothing; an item may also name its own outlet (a Google News site search)
+    def call(method, path, timeout, **kw):
+        if path.startswith("/api/source-packs/"):
+            return {"sourceIds": ["hc_a", "hc_b"]}
+        if path == "/api/multi-search":
+            return {"results": [
+                {"source": "Publishers via Google News", "credibilityTier": 2, "items": [
+                    {"title": f"Banks test stablecoin payments {i}", "url": f"https://news.example/{i}", "date": "2026-11-2{i}",
+                     "content": "stablecoin payments banks", "publisher": "Finextra Research"} for i in range(4)]},
+                {"source": "B", "credibilityTier": 2, "items": [
+                    {"title": "Stablecoin payments reach banks", "url": "https://news.example/b", "date": "2026-11-20",
+                     "content": "stablecoin payments banks"}]}]}
+        raise AssertionError(path)
+    monkeypatch.setattr(hic, "_call", call)
+    items = hic.pack_items(["healthcare"], "stablecoin payments banks", keep=10)
+    assert len(items) == 5 and {i["publisher"] for i in items} == {"Finextra Research", "B"}

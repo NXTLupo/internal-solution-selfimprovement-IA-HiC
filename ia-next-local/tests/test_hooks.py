@@ -67,7 +67,8 @@ def test_the_rules_in_force_are_listed():
     assert d["floor"] == ["no secrets in tool arguments"] and "owner rules" in d["handlers"]["PreToolUse"]
     # the policies that lived inline in the loop are handlers now, in order
     assert d["handlers"]["PreToolUse"][:4] == ["owner rules", "repeat cap", "memory from the person", "known workarounds"]
-    assert d["handlers"]["Stop"] == ["verify on stop", "the hashtag's tool was called"]
+    assert d["handlers"]["Stop"] == ["web answers are written by code", "a self-correction is not shown", "verify on stop",
+                                     "the hashtag's tool was called"]
     assert d["handlers"]["PreStep"] == ["finish within the step limit", "the plan so far"]
 
 

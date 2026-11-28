@@ -47,6 +47,14 @@ def _no_live_hic(monkeypatch, tmp_path):
     # IA Next Local: no test reaches the model server, the search service or the image engine on this machine
     monkeypatch.setattr(config, "OLLAMA_URL", "http://127.0.0.1:9")
     monkeypatch.setattr(config, "SEARCH_URL", "http://127.0.0.1:9")
+    from ia_next import wikipedia                                          # nor Wikipedia's API (a test passes get=)
+    monkeypatch.setattr(wikipedia, "API", "http://127.0.0.1:9/w/api.php")
+    wikipedia._CACHE.clear()
+    from ia_next import websources                                         # nor Wiby, Hacker News, the Archive, DuckDuckGo,
+    monkeypatch.setattr(websources, "OFFLINE", True)                       # Reddit search or the key-slot APIs
+    websources._CACHE.clear()
+    websources._HEALTH.clear()
+    websources._GAP["next"] = 0.0
     monkeypatch.setattr(config, "COMFY_URL", "http://127.0.0.1:9")
     monkeypatch.setenv("IA_NEXT_KEEP_READY", "0")                          # no test loads a model in the background
     from ia_next import pagetext                                           # nor the open web, through the deep reader

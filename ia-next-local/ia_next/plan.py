@@ -58,7 +58,19 @@ KINDS = {
                                               ("Archivist", "Stores it as a source in the second brain, in chunks with manifest pointers", None)]),
     "start_social_analysis": ("Reddit listening", [("Social Collector", "Collects the posts", None),
                                                    ("Social Analyst", "Groups the posts and reads their sentiment", None)]),
+    # (28 Nov, owner) resumes, cover letters and portfolios from the person's own material (career.py)
+    "start_career_doc": ("Career document", [("Career Parser", "Reads your material into a JSON Resume record", None),
+                                             ("Job Analyst", "Lists the job posting's keywords, when a posting is given", None),
+                                             ("Career Writer", "Drafts, then revises from the review", None),
+                                             ("Recruiter Reviewer", "Reads it as a recruiter for the role would", None),
+                                             ("Auditor", "Checks keyword coverage, that nothing was added, voice and format", None),
+                                             ("Renderer", "Makes the PDF, Word, Markdown, text and JSON Resume files", None)]),
 }
+# (28 Nov, owner: "Build a job finder") a career task in mode find_jobs runs these instead (career._find_jobs)
+JOB_STEPS = [("Career Parser", "Reads your resume into a JSON Resume record", None),
+             ("Job Finder", "Searches the web for open postings with your job titles, top skills and city", None),
+             ("Posting Reader", "Reads each posting on this machine", None),
+             ("Fit Scorer", "Scores each posting 1 to 5 against your resume, with the reasons and the gaps", None)]
 # Tools whose artifact is built from the engagement's evidence, so research may have to come first.
 NEEDS_EVIDENCE = ("start_diagram", "start_deck", "start_journey_map", "start_artifact", "start_themes", "start_datatable",
                   "start_audio_overview")
@@ -164,11 +176,15 @@ def expected(specialist, fallback, depth=None):
         rows = _db().execute(
             "SELECT n.started, n.finished FROM nodes n JOIN tasks t ON t.id = n.task_id WHERE n.specialist = ? AND n.state IN "
             "('available', 'published', 'acknowledged') AND n.finished IS NOT NULL AND "
-            "COALESCE(json_extract(t.brief, '$.depth'), 'fast') = ? ORDER BY n.finished DESC LIMIT 3", (specialist, depth)).fetchall()
+            "COALESCE(json_extract(t.brief, '$.depth'), 'fast') = ? ORDER BY n.finished DESC LIMIT 9", (specialist, depth)).fetchall()
     if not rows:
         rows = _db().execute("SELECT started, finished FROM nodes WHERE specialist = ? AND state IN ('available', 'published', "
-                             "'acknowledged') AND finished IS NOT NULL ORDER BY finished DESC LIMIT 3", (specialist,)).fetchall()
+                             "'acknowledged') AND finished IS NOT NULL ORDER BY finished DESC LIMIT 9", (specialist,)).fetchall()
     took = [r["finished"] - r["started"] for r in rows if r["finished"] and r["started"] and r["finished"] > r["started"]]
+    # (28 Nov, live card) a step that reused work already done ("53 sources already collected; no new search") takes a
+    # hundredth of a second; two of those among the last three made the card say "about 0 s" for a 4-minute step. The
+    # last three steps that did the work are the measure; a step that never takes long (rules in code) keeps its own.
+    took = [t for t in took if t >= 2][:3] or took[:3]
     try:
         from . import providers
         slow = providers.slow_factor()          # the card's rate right now, against its normal rate
@@ -258,6 +274,8 @@ def reddit_query(request, args=None):
 def build_steps(tool, args, turn):
     """The ordered steps for one request. Returns (steps, note)."""
     label, specialists = KINDS[tool]
+    if tool == "start_career_doc" and args.get("mode") == "find_jobs":       # (28 Nov) the job finder's own steps
+        label, specialists = "Job search", JOB_STEPS
     eid = str(args.get("engagement_id") or "")
     request = (turn or {}).get("request") or args.get("request") or args.get("goal") or args.get("topic") or ""
     request = str(request).strip().splitlines()[-1] if str(request).strip() else ""
@@ -373,13 +391,21 @@ def build_steps(tool, args, turn):
 OPTION_LABELS = {"mode": "Kind", "orientation": "Shape", "density": "Detail", "format": "Format", "length": "Length",
                  "render_mode": "Layout", "brand": "Brand", "time_window": "Period", "sort": "Order"}
 VALUE_LABELS = {"nxt": "NXT", "nu": "Northeastern", "deciem": "DECIEM", "diagram": "One picture", "infographic": "Infographic",
-                "deep-dive": "Deep dive", "document": "Document", "slides": "Slides", "all": "All time"}
+                "deep-dive": "Deep dive", "document": "Document", "slides": "Slides", "all": "All time",
+                # career documents (28 Nov)
+                "resume": "Resume", "cover_letter": "Cover letter", "portfolio": "Portfolio", "improve": "Improve it",
+                "tailor": "Tailor it to the job", "write": "Write it", "reformat": "New layout, same words",
+                "humanize": "In my own voice", "review": "Review only", "find_jobs": "Find jobs that fit it",
+                "one_page": "One page", "two_pages": "Two pages"}
+# (28 Nov) the career task's choices: its own labels, since "mode" there is the work to do, not a diagram's kind
+CAREER_OPTIONS = [("kind", "Document", "resume"), ("mode", "Work", "improve"), ("length", "Length", "one_page")]
 OPTION_DEFAULTS = {"mode": "diagram", "orientation": "landscape", "density": "standard", "format": "deep-dive", "length": "default",
                    "render_mode": "document", "brand": "nxt", "time_window": "year", "sort": "relevance"}
 
 
 PLAN_LABELS = {"1": "Today", "7": "Last 7 days", "30": "Last 30 days", "90": "Last 90 days", "365": "Last 12 months",
-               "any": "Any date", "fast": "Fast", "deep": "Deep"}
+               "any": "Any date", "fast": "Fast", "deep": "Deep", "30+": "30 days, more if thin"}
+FILL_CHOICE = "30+"        # (owner, 27 Nov) no period named: the last 30 days first, up to 90 only to meet the floor
 
 
 def own_packs(eid):
@@ -429,13 +455,17 @@ def _evidence_options(tool, args, request=""):
     own = (store.get_engagement(args.get("engagement_id") or "") or {}).get("settings") or {}
     w = currency.window(said)
     named = "no period" not in str(w.get("why") or "")
-    period = (str(args.get("period")) if str(args.get("period") or "") in currency.PERIOD_CHOICES
+    choices = list(currency.PERIOD_CHOICES)
+    fill_ok = not named and getattr(studio, "FILL_DAYS", 0) > 0
+    if fill_ok:                                  # offered only when the request names no period
+        choices = [FILL_CHOICE] + choices
+    period = (str(args.get("period")) if str(args.get("period") or "") in choices
               else own["period"] if own.get("period") in currency.PERIOD_CHOICES and not named
-              else (not named and engagement_period(args.get("engagement_id") or "")) or currency.choice_of(w))
+              else (not named and engagement_period(args.get("engagement_id") or "")) or (FILL_CHOICE if fill_ok else currency.choice_of(w)))
     depth = (args.get("depth") if args.get("depth") in ("fast", "deep")
              else own["depth"] if own.get("depth") in ("fast", "deep") and not studio._DEEP.search(said) else studio.depth_of({"request": said}))
     return _pack_option(args, said) + [{"key": "period", "label": "Evidence from", "value": period,
-             "choices": [{"value": c, "label": PLAN_LABELS[c]} for c in currency.PERIOD_CHOICES]},
+             "choices": [{"value": c, "label": PLAN_LABELS[c]} for c in choices]},
             {"key": "depth", "label": "Depth", "value": depth,
              "choices": [{"value": c, "label": PLAN_LABELS[c]} for c in ("fast", "deep")]}]
 
@@ -485,6 +515,15 @@ def options_for(tool, args, request=""):
     spec = next((s for s in agent.TOOLS if s["name"] == tool), None)
     props = (spec or {}).get("input_schema", {}).get("properties", {})
     out = []
+    if tool == "start_career_doc":
+        for key, label, default in CAREER_OPTIONS:
+            enum = [v for v in (props.get(key) or {}).get("enum") or [] if v]
+            if key == "length" and args.get("kind") not in (None, "", "resume"):
+                continue                         # only a resume has a page count to choose
+            value = args.get(key) if args.get(key) in enum else default
+            out.append({"key": key, "label": label, "value": value,
+                        "choices": [{"value": v, "label": VALUE_LABELS.get(v) or v.capitalize()} for v in enum]})
+        return out
     for key, label in OPTION_LABELS.items():
         enum = [v for v in (props.get(key) or {}).get("enum") or [] if v]
         if len(enum) < 2:
@@ -528,6 +567,22 @@ def understood(tool, args, request, eid):
     that did not come from this request. The person reads it before Start and can correct it there."""
     from . import router
     last = request.splitlines()[-1] if request else ""
+    if tool == "start_career_doc":           # (28 Nov) the person's own document: what will be done to which material
+        what = VALUE_LABELS.get(args.get("mode"), "Improve it")
+        basis = ("the files attached" if args.get("source_ids") else "the text in your message" if args.get("text")
+                 else "your latest uploaded resume")
+        if args.get("github"):
+            basis = ((basis + " and ") if (args.get("source_ids") or args.get("text")) else "") + f"github.com/{args['github']}"
+        job = " against the job posting" if (args.get("job") or args.get("job_url") or args.get("job_source_ids")) else ""
+        rows = [{"label": "Understood as", "value": f"{VALUE_LABELS.get(args.get('kind'), 'Resume')}: {what.lower()}, from {basis}{job}"[:260]}]
+        eng = store.get_engagement(eid) if eid else None
+        rows.append({"label": "Filed in", "value": eng["title"] if eng else "A new engagement"})
+        if args.get("mode") == "find_jobs":      # (28 Nov) the one career task that searches the web: say what leaves
+            rows.append({"label": "Leaves this machine", "value": "Only search words: your job titles, top skills and city. "
+                                                                    "Your resume is read and scored here and never sent; nothing is applied for"})
+        else:
+            rows.append({"label": "Stays on this machine", "value": "Read and written by the local model; nothing is sent anywhere"})
+        return rows
     subj = router.subject_of(last, eid, outputs=True) or subject(last, args)
     rows = [{"label": "Subject understood as", "value": subj[:260]}]
     aud = router.presentation_free(last)[1]
@@ -563,11 +618,86 @@ def understood(tool, args, request, eid):
             pass
     else:
         rows.append({"label": "Filed in", "value": "A new engagement"})
-    if tool in NEEDS_EVIDENCE or tool == "start_research_report":
-        carried.append("pages on this subject already in the second brain, when research runs")
     if carried:
         rows.append({"label": "Carried over", "items": carried})
     return rows
+
+
+LIBRARY_OFFER = 5            # pages offered at most
+LIBRARY_WAIT = 5.0           # seconds a card waits for the Library before it is shown without suggestions
+
+
+def library_offer(args, turn):
+    """Up to five Library pages from the run's period that match the subject, shown on the plan card as unticked boxes
+    (owner, 27 Nov: earlier Library data is used only when the person checks it; the suggestion lets them see what they
+    already hold). [{"id", "title", "publisher", "date"}]; [] when the Library is empty, nothing matches, or it does not
+    answer within LIBRARY_WAIT."""
+    from concurrent.futures import ThreadPoolExecutor
+    from . import currency, librarysearch
+    try:
+        if not librarysearch.ensure_schema().execute("SELECT 1 FROM library_meta LIMIT 1").fetchone():
+            return []
+    except Exception:
+        return []
+    request = str(turn.get("request") or args.get("goal") or "").strip()
+    q = (subject(request, args) or request).strip()
+    if not q:
+        return []
+    period = str(args.get("period") or "")
+    w = currency.for_choice(period) if period in currency.PERIOD_CHOICES else currency.window(request)
+    ex = ThreadPoolExecutor(max_workers=1)
+    try:
+        got = ex.submit(librarysearch.reuse_pages, q, (), LIBRARY_OFFER, 0.5, w).result(timeout=LIBRARY_WAIT)
+    except Exception:
+        return []
+    finally:
+        ex.shutdown(wait=False)
+    return [{"id": str(p["evidence_id"]), "title": str(p.get("title") or "")[:140], "publisher": str(p.get("publisher") or ""),
+             "date": str(p.get("date") or "")[:10]} for p in got if p.get("evidence_id")]
+
+
+VIDEO_DAYS = 90              # no period named: videos from the last 30 days first, back to this many days only to fill
+VIDEO_PICKS_ON = os.environ.get("IA_NEXT_VIDEO_PICKS", "1") != "0"
+
+
+def video_offer(args, turn, find=None):
+    """Up to ten YouTube videos on the subject, recommended on the plan card with thumbnail, headline, channel and run
+    time; nothing is transcribed until the person ticks it (owner, 28 Nov). [{"id", "url", "title", "channel",
+    "duration", "date", "thumb", "from"}]; [] when YouTube is refusing or nothing fits."""
+    from . import currency, hic, youtube
+    request = str(turn.get("request") or args.get("goal") or "").strip()
+    q = youtube.topic_query(subject(request, args) or request).strip()     # the subject's words, not the request sentence
+    if not q:
+        return []
+    period = str(args.get("period") or "")
+    named = "no period" not in str(currency.window(request).get("why") or "")
+    if period in currency.PERIOD_CHOICES or named:      # the period the person chose or named is always the one used
+        w = currency.for_choice(period) if period in currency.PERIOD_CHOICES else currency.window(request)
+        fresh = None
+    else:                                               # (owner: data stays current) the last 30 days, back to 90 only to fill
+        w, fresh = currency.window(f"the last {VIDEO_DAYS} days"), currency.window("the last 30 days")
+    packs = [p for p in (turn.get("packs") or args.get("packs") or hic.quick_packs(request)) if p in hic.PACKS][:3]
+    queries = [q] + [youtube.pack_query(p, hic.PACKS[p], q) for p in packs]
+    got = (find or youtube.candidates)(queries, w, youtube.PICKS * (2 if fresh else 1), objective=q, packs=packs)
+    if fresh and fresh.get("since"):
+        got = sorted(got, key=lambda v: 0 if str(v.get("date") or "") >= fresh["since"] else 1)    # stable: meaning order kept
+    return got[:youtube.PICKS]
+
+
+def _find_videos_later(pid, args, turn):
+    """The video offer, found after the card is shown (a YouTube search takes seconds; the card appears at once)."""
+    def work():
+        try:
+            got = video_offer(args, turn)
+        except Exception:
+            got = []
+        r = _db().execute("SELECT args_json FROM plans WHERE id = ?", (pid,)).fetchone()
+        if not r:
+            return
+        cur = json.loads(r["args_json"])
+        cur["_video_offer"], cur["_video_status"] = got, ("ready" if got else "none")
+        _set(pid, args_json=json.dumps(cur, ensure_ascii=False))
+    threading.Thread(target=work, daemon=True, name=f"videos-{pid}").start()
 
 
 def apply_options(tool, args, chosen):
@@ -581,6 +711,15 @@ def apply_options(tool, args, chosen):
     # card named Healthcare, the choice was not touched, and the run searched with no pack)
     if "pack_choice" in allowed and "pack_choice" not in out:
         out["pack_choice"] = "auto"
+    offered = {str(o.get("id")) for o in (args.get("_library_offer") or []) if isinstance(o, dict)}
+    picks = (chosen or {}).get("library_picks")
+    if isinstance(picks, list):                  # (27 Nov) only pages the card offered can be ticked
+        out["library_picks"] = [str(x) for x in picks if str(x) in offered][:12]
+    vids = {str(o.get("id")) for o in (args.get("_video_offer") or []) if isinstance(o, dict)}
+    if vids:                                     # (28 Nov) the videos ticked for transcription; the rest are skipped
+        vpicks = (chosen or {}).get("video_picks")
+        out["video_picks"] = [str(x) for x in vpicks if str(x) in vids][:10] if isinstance(vpicks, list) else []
+        out["video_offered"] = True
     if (chosen or {}).get("files_set") in allowed.get("files_set", ()):       # the set chosen on the card is the set used
         ids = next((c[2] for c in _files_choices(str(out.get("engagement_id") or "")) if c[0] == chosen["files_set"]), None)
         if ids:
@@ -597,7 +736,10 @@ _ASKS = re.compile(r"(?i)^\s*(why|what|how|who|whom|when|where|which|is|are|was|
 _MAKES = re.compile(r"(?i)#\w+|\b(make|draw|build|create|write|draft|map|generate|produce|design|prepare|compose|chart|"
                     r"visuali[sz]e|turn (this|it|that) into|put together|research|listen|analy[sz]e|prototype|record|render)\b|"
                     r"\b(deck|slides?|mind ?map|infographic|diagram|journey map|report|brief|quiz|flashcards?|study guide|faq|"
-                    r"timeline|data table|audio overview|podcast|video|prototype|roadmap|personas?|blueprint)\b")
+                    r"timeline|data table|audio overview|podcast|video|prototype|roadmap|personas?|blueprint)\b|"
+                    # (28 Nov) "can you tailor my resume to this job?" asks for work on a career document
+                    r"\b(improve|tailor|rewrite|polish|proofread|humani[sz]e|reformat|tighten)\b[^.?!]{0,40}"
+                    r"\b(r[eé]sum[eé]|cv|cover letter|portfolio)\b")
 
 
 # a digest of the person's own data asked for in the chat ("summarize the transcripts", "give me the key themes from the
@@ -684,11 +826,19 @@ def gate(tool, args, conversation):
         if k == "depth" or (enum and v in enum):
             args[k] = v
     steps, label = build_steps(tool, args, turn)
+    if tool == "start_research_report" or any(s.get("key") == "research" for s in steps):
+        try:                                     # (27 Nov) matching Library pages, offered unticked on the card
+            args["_library_offer"] = library_offer(args, turn)
+        except Exception:
+            args["_library_offer"] = []
+        args["_video_status"] = "finding"        # (28 Nov) ten videos to choose from, found after the card is shown
     pid = store.new_id("plan")
     now = time.time()
     _db().execute("INSERT INTO plans VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                   (pid, conversation, eid, tool, json.dumps(args, ensure_ascii=False), json.dumps(turn, ensure_ascii=False),
                    json.dumps(steps, ensure_ascii=False), "proposed", "", "", "", now, now))
+    if args.get("_video_status") == "finding" and VIDEO_PICKS_ON:
+        _find_videos_later(pid, args, turn)
     store.event("plan_proposed", {"plan": pid, "tool": tool, "label": label, "conversation": conversation}, eid or None)
     return {"plan": "proposed", "plan_id": pid, "started": False,
             "message": ("Nothing has started. A plan card now shows the person each step, which steps are required, and the "
@@ -745,7 +895,13 @@ def get(pid):
             "brief": understood(p["tool"], args, request, p["engagement_id"]) + brief_for(args),
             "request": request.splitlines()[-1][:300] if request else "", "steps": steps, "note": p["note"],
             "research_task": p["research_task"] or None, "task_id": p["task_id"] or None, "created": p["created"],
-            "updated": p["updated"]}
+            "updated": p["updated"],
+            "library": [o for o in (args.get("_library_offer") or []) if isinstance(o, dict)],     # offered, unticked
+            "library_picks": list(args.get("library_picks") or []),
+            # (28 Nov) videos recommended for transcription: "finding", then the list; only ticked ones are transcribed
+            "video_status": str(args.get("_video_status") or ""),
+            "videos": [o for o in (args.get("_video_offer") or []) if isinstance(o, dict)],
+            "video_picks": list(args.get("video_picks") or [])}
 
 
 def _set(pid, **kw):
@@ -796,7 +952,9 @@ def _research_args(args, turn, request, label="", new_title="", rivals=False):
             "evidence_only": True,              # a plan's research step feeds its artifact; a report is its own request
             "collect_only": label == "Themes",  # themes read passages, not findings: collection is all they wait for
             "period": args.get("period") or "", "depth": args.get("depth") or "",      # the plan card's choices
-            "required_sources": list(turn.get("required_sources") or args.get("required_sources") or [])}
+            "required_sources": list(turn.get("required_sources") or args.get("required_sources") or []),
+            "library_picks": list(args.get("library_picks") or []),            # (27 Nov) ticked Library pages only
+            "video_picks": list(args.get("video_picks") or []), "video_offered": bool(args.get("video_offered"))}
 
 
 def _wait(tid, check=5.0, limit=4 * 3600):

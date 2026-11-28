@@ -171,6 +171,52 @@ def _top_comments(token, ua, post_id):
     return out
 
 
+_IMAGE_URL = re.compile(r"(?i)\.(jpe?g|png|gif|webp)(\?|$)")
+
+
+def post_media(d):
+    """The pictures and video a Reddit post carries, from the fields Reddit's API already returns (owner, 28 Nov: "media
+    contained in reddit posts"): a gallery's images, an image post, Reddit-hosted video with its poster frame, and the
+    thumbnail of a linked page or embedded video. [{"type": image|video|link, "url", "thumb"}], at most ten; a promoted
+    post (an advertisement) has none."""
+    import html as _html
+    if d.get("promoted") or d.get("is_created_from_ads_ui"):
+        return []
+    out = []
+
+    def add(kind, url, thumb=""):
+        url, thumb = _html.unescape(str(url or "")), _html.unescape(str(thumb or ""))
+        if url.startswith("https://") and url not in {m["url"] for m in out}:
+            out.append({"type": kind, "url": url, "thumb": thumb if thumb.startswith("https://") else ""})
+
+    imgs = ((d.get("preview") or {}).get("images") or [{}])
+    res = imgs[0].get("resolutions") or []
+    preview_src = (imgs[0].get("source") or {}).get("url") or ""
+    preview_thumb = (res[min(2, len(res) - 1)] or {}).get("url") if res else preview_src
+    if d.get("is_gallery") and isinstance(d.get("media_metadata"), dict):
+        order = [g.get("media_id") for g in ((d.get("gallery_data") or {}).get("items") or [])] or list(d["media_metadata"])
+        for mid in order[:10]:
+            m = d["media_metadata"].get(mid) or {}
+            s = m.get("s") or {}
+            small = (m.get("p") or [{}])[min(2, len(m.get("p") or [{}]) - 1)].get("u") if m.get("p") else ""
+            add("image", s.get("u") or s.get("gif"), small or s.get("u"))
+    media = d.get("secure_media") or d.get("media") or {}
+    rv = media.get("reddit_video") or {}
+    if rv.get("fallback_url"):
+        add("video", rv["fallback_url"], preview_thumb)
+    dest = str(d.get("url_overridden_by_dest") or "")
+    if (_IMAGE_URL.search(dest) or "i.redd.it" in dest) and not out:
+        add("image", dest, preview_thumb or dest)
+    emb = media.get("oembed") or {}
+    if dest and not out and (emb.get("thumbnail_url") or preview_thumb):
+        add("link", dest, emb.get("thumbnail_url") or preview_thumb)
+    if not out and preview_src:
+        add("image", preview_src, preview_thumb)
+    if not out and str(d.get("thumbnail") or "").startswith("https://"):
+        add("link" if dest else "image", dest or d["thumbnail"], d["thumbnail"])
+    return out[:10]
+
+
 def _post_text(d, comments):
     parts = [str(d.get("title") or "").strip()]
     body = (d.get("selftext") or "").strip()
@@ -242,7 +288,7 @@ def collect(eid, query, subreddits=None, limit=DEFAULT_POSTS, time_window="year"
                             # structure for Social Research's method (2026-11-18): body, comments, link, author
                             "reddit_id": d.get("id"), "permalink": d.get("permalink"), "author": d.get("author") or "",
                             "content": "" if body in ("[deleted]", "[removed]") else body[:SELFTEXT_CHARS],
-                            "comment_bodies": list(comments)})
+                            "comment_bodies": list(comments), "media": post_media(d)})
         path = _write(eid, "results/social_sources.json", {"query": query, "subreddits": subs, "collected": time.time(),
                                                            "time_window": time_window, "sort": sort, "start": start, "end": end,
                                                            "engine": "local",
@@ -656,17 +702,27 @@ def render_html(result, sources, brand="nxt"):
                    if tmap else "")
     # Every post, grouped by sentiment and newest first (the page carries no script, so grouping replaces sorting
     # controls; the CSV download sorts any way the person likes).
+    def pic(s):
+        # (28 Nov, owner) the post's own picture or video frame, linked to the media itself
+        m = next((m for m in (s.get("media") or []) if str(m.get("thumb") or m.get("url") or "").startswith("https://")), None)
+        if not m:
+            return ""
+        src = m.get("thumb") or m.get("url")
+        badge = '<span class="play">&#9654;</span>' if m.get("type") == "video" else ""
+        return (f'<a class="pic" href="{e(m["url"])}" rel="noopener noreferrer"><img src="{e(src)}" alt="" loading="lazy" '
+                f'referrerpolicy="no-referrer">{badge}</a>')
+
     def rows(group):
         items = sorted(group, key=lambda s: -(float(s.get("created_utc") or 0)))
         return "".join(f'<tr><td class="mono">{e(_date(s.get("created_utc")))}</td><td>r/{e(s.get("subreddit") or "")}</td>'
                        f'<td class="num">{e(s.get("score") if s.get("score") is not None else "")}</td><td class="num">{e(s.get("num_comments") if s.get("num_comments") is not None else "")}</td>'
-                       f'<td>{_link_title(s)}</td></tr>' for s in items)
+                       f'<td>{pic(s)}</td><td>{_link_title(s)}</td></tr>' for s in items)
     groups = []
     for k in SENTIMENTS + ("unclassified",):
         g = [s for s in sources if labels.get(s["id"], "unclassified") == k]
         if g:
             groups.append(f'<details class="posts {k}"{" open" if k == "negative" else ""}><summary>{k.title()} &middot; {len(g)} posts</summary>'
-                          f'<table><thead><tr><th>Date</th><th>Subreddit</th><th>Score</th><th>Comments</th><th>Post</th></tr></thead>'
+                          f'<table><thead><tr><th>Date</th><th>Subreddit</th><th>Score</th><th>Comments</th><th>Media</th><th>Post</th></tr></thead>'
                           f'<tbody>{rows(g)}</tbody></table></details>')
     browser = (f'<section class="section"><p class="kicker">All posts</p><h2 class="h2">Every post read, by sentiment</h2>{"".join(groups)}</section>'
                if groups else "")
@@ -714,7 +770,7 @@ blockquote{{margin:8px 0;padding-left:10px;border-left:3px solid var(--cool);fon
 .mix{{display:flex;height:6px;margin-top:5px;gap:1px}} .mseg.positive{{background:var(--teal)}} .mseg.mixed{{background:var(--accent)}} .mseg.negative{{background:var(--warn)}}
 .posts{{border-top:1px solid var(--line);padding:10px 0}} .posts summary{{cursor:pointer;font:500 12px/1.4 {pagestyle.MONO};letter-spacing:.08em;text-transform:uppercase}}
 .posts table{{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}} .posts th{{text-align:left;font:500 11px/1.3 {pagestyle.MONO};color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}}
-.posts td{{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}} .posts .num{{text-align:right;font-variant-numeric:tabular-nums}} .mono{{font-family:{pagestyle.MONO};white-space:nowrap}}
+.posts td{{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}} .pic{{position:relative;display:block;width:72px;aspect-ratio:4/3;border-radius:3px;overflow:hidden;background:var(--line)}} .pic img{{width:100%;height:100%;object-fit:cover;display:block}} .pic .play{{position:absolute;left:4px;bottom:4px;font-size:10px;color:#fff;background:rgba(13,13,13,.7);border-radius:50%;width:18px;height:18px;display:grid;place-items:center}} .posts .num{{text-align:right;font-variant-numeric:tabular-nums}} .mono{{font-family:{pagestyle.MONO};white-space:nowrap}}
 @media (max-width:820px){{.cols{{grid-template-columns:1fr}}}}
 </style></head><body><div class="page">
 <header class="masthead"><span class="k">IA Next</span>{kit['mark']}</header>

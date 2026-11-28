@@ -278,8 +278,13 @@ def propose(pats, person):
         held = _norm(memory._read("MEMORY.md")) + " " + _norm(memory._read("USER.md"))
         forgotten = memory._forgotten()
         mem_hash = memory.current_hash("MEMORY.md")
+    # (27 Nov, live: two passes put the same papercut on two cards) a proposal whose card is still waiting is not made again
+    waiting = [json.loads(a["args_json"] or "{}") for a in control.pending() if a["tool"] == "apply_dream"]
     for p in pats:
         if p["type"] == "memory" and (_norm(p["note"]) in held or any(f in p["note"].lower() for f in forgotten)):
+            continue
+        if any(w.get("type") == p["type"] and ((p.get("papercut") and w.get("papercut") == p.get("papercut"))
+                                               or _norm(w.get("note")) == _norm(p["note"])) for w in waiting):
             continue
         args = {"person": person, "type": p["type"], "note": p["note"], "kind": p["kind"], "occurrences": p["occurrences"],
                 "turns": p["turns"], "evidence": p["evidence"], "memory_hash": mem_hash, "papercut": p.get("papercut"),

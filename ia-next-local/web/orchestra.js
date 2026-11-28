@@ -52,6 +52,8 @@ const TOOL_WORDS = {
   start_diagram: ['Picture', 'Planning a picture'],
   start_datatable: ['Data table', 'Planning a data table'],
   start_audio_overview: ['Audio overview', 'Planning an audio overview'],
+  start_career_doc: ['Career document', 'Planning a career document'],
+  edit_copy: ['Copy edit', 'Editing your text'],
   render_audio_overview: ['Voices', 'Asking for the voices'],
   analyze_uploads: ['Your files', 'Reading your files'],
   generate_image: ['Image', 'Making an image'],
@@ -68,6 +70,8 @@ const TOOL_WORDS = {
   list_engagements: ['Engagements', 'Looking through your engagements'],
   schedule_task: ['Schedule', 'Setting up a schedule'],
   use_skill: ['Skill', 'Loading a skill'],
+  web_search: ['Web search', 'Searching the web'],
+  web_answer: ['Web search', 'Searching the web'],
 };
 function toolWords(tool) {
   return TOOL_WORDS[tool] || [cap1(words(tool).replace(/^start /, '')), `Using ${words(tool)}`];
@@ -109,7 +113,7 @@ function link() {
 // that appears as its event arrives; a branch opens to show what went in and what came back. The finished reply keeps
 // the scene, still, under "Steps".
 const HARNESS = new Set(['args_coerced', 'agent_repeat_noted', 'agent_repeat_stopped', 'agent_grace', 'models_released_for_load',
-  'model_load_waiting', 'routed_in_code', 'conversation_compacted', 'agent_reply', 'model_window_grown', 'tool_result_fitted', 'hook_denied', 'hook_rewrite', 'hook_context', 'hook_continue', 'hook_replace', 'plan_autostarted', 'context_overflow_recovered', 'turn_plan', 'subagent_started', 'subagent_finished']);
+  'model_load_waiting', 'routed_in_code', 'conversation_compacted', 'agent_reply', 'model_window_grown', 'tool_result_fitted', 'hook_denied', 'hook_rewrite', 'hook_context', 'hook_continue', 'hook_replace', 'plan_autostarted', 'context_overflow_recovered', 'turn_plan', 'subagent_started', 'subagent_finished', 'routing_examples']);
 
 function detailLines(detail) {
   const { h } = kit;
@@ -262,6 +266,10 @@ export function turnScene() {
     } else if (e.kind === 'model_load_waiting') {
       add({ name: 'Waiting for the model server', state: 'fixed', meta: shortModel(d.model),
         detail: { Model: d.model, Resident: (d.resident || []).map((m) => `${m.name} (${m.gb} GB)`) } });
+    } else if (e.kind === 'routing_examples') {
+      add({ name: 'Matched similar requests', state: 'done', meta: `${(d.ids || []).length} examples`,
+        detail: { Examples: d.requests, Tools: d.tools,
+          Why: 'The closest of the 100 routing examples were shown to the model with this message, so it picks the right tool.' } });
     } else if (e.kind === 'routed_in_code') {
       const tools = Array.isArray(d.tool) ? d.tool : [d.tool];
       add({ name: 'Routed in code', state: 'done', meta: tools.map((t) => toolWords(t)[0]).join(', '), detail: { Why: d.why, Tools: tools } });

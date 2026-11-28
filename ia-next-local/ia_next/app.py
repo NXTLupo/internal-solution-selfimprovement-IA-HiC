@@ -58,8 +58,16 @@ def _startup():
             media.recover(agent.execute_tool)
         except Exception:
             pass
+    def _warm_routing():                     # (27 Nov) the 250 routing examples' vectors, so the first turn matches by meaning
+        time.sleep(30)                       # after the conversation model is back on the card
+        try:
+            from . import routing
+            routing._vectors(routing.load())
+        except Exception:
+            pass
     if os.environ.get("IA_NEXT_KEEP_READY", "1") != "0":       # not under test: a late thread on a database being reset crashes the run
         threading.Thread(target=_resume_media, daemon=True, name="resume-media").start()
+        threading.Thread(target=_warm_routing, daemon=True, name="warm-routing").start()
 
 
 @app.get("/health")
@@ -107,6 +115,7 @@ class NewMessage(BaseModel):
     attachments: list[dict] = []          # optional: files attached in this conversation, {engagement_id, source_id, fresh} (C2)
     selected_sources: dict | None = None  # optional: the Sources panel's checked sources, {engagement_id, source_ids} (Part 6 C2)
     packs: list[str] = []                 # optional: the HiC data packs the person selected for research (2026-11-19)
+    web: bool = False                     # optional: the composer's Web search toggle is on (2026-11-27)
 
 
 @app.get("/api/packs")
@@ -172,6 +181,8 @@ def post_message(cid: str, m: NewMessage):
         text = f"(Focused engagement: {title} [{eng['id']}]. {agent.focus_context(eng['id'])})\n{text}"
     try:
         extra = {"packs": m.packs} if m.packs else {}      # the data packs the person chose, when they chose any
+        if m.web:
+            extra["web"] = True                            # the Web search toggle (27 Nov)
         said = agent.SAID.set(m.text.strip())      # what the person typed, apart from the page's context note
         try:
             return agent.turn(cid, text, attachments=m.attachments, selection=m.selected_sources, focus=m.engagement_id or "",
@@ -239,6 +250,99 @@ def dreaming_run():
     return {"started": True}
 
 
+def _career_task(tid):
+    t = store.get_task(tid)
+    if not t or t["kind"] != "career_doc":
+        raise HTTPException(404, "no such career document")
+    if t["status"] != "done":
+        raise HTTPException(409, "the document is not finished yet")
+    return t
+
+
+class CareerFields(BaseModel):
+    form: dict
+
+
+class CareerApproval(BaseModel):
+    accepted: list[str] = []
+
+
+@app.get("/api/tasks/{tid}/career-fields")
+def career_fields(tid: str):
+    """(Owner, 28 Nov) a finished career document as plain fields for the form editor."""
+    from . import career
+    t = _career_task(tid)
+    try:
+        return career.fields(t["engagement_id"], tid)
+    except (ValueError, FileNotFoundError) as e:
+        raise HTTPException(400, str(e)[:300])
+
+
+@app.put("/api/tasks/{tid}/career-fields")
+def career_fields_save(tid: str, body: CareerFields):
+    """Save the form editor's fields: the checks run again and every file (Word, PDF, ...) is made again."""
+    from . import career
+    t = _career_task(tid)
+    try:
+        return career.save_fields(t["engagement_id"], tid, body.form)
+    except (ValueError, FileNotFoundError) as e:
+        raise HTTPException(400, str(e)[:300])
+
+
+@app.get("/api/tasks/{tid}/career-jobs")
+def career_jobs(tid: str):
+    """(Owner, 28 Nov: "Build a job finder") the postings a job search found, scored against the resume."""
+    import json as _json
+    t = _career_task(tid)
+    try:
+        with open(store.safe_path(t["engagement_id"], f"results/tasks/{tid}/career.json"), encoding="utf-8") as fh:
+            c = _json.load(fh)
+    except (OSError, ValueError):
+        raise HTTPException(404, "no job search here")
+    return {"queries": c.get("queries") or [], "jobs": c.get("jobs") or []}
+
+
+@app.get("/api/tasks/{tid}/career-changes")
+def career_changes(tid: str):
+    """(Owner, 28 Nov) the advice on a resume's writing and layout, and each proposed change with the person's original."""
+    from . import career
+    t = _career_task(tid)
+    try:
+        return career.changes(t["engagement_id"], tid)
+    except FileNotFoundError as e:
+        raise HTTPException(400, str(e)[:300])
+
+
+@app.post("/api/tasks/{tid}/career-changes")
+def career_changes_apply(tid: str, body: CareerApproval):
+    """Make the approved version: only the accepted changes, then Word, PDF and the other files made again."""
+    from . import career
+    t = _career_task(tid)
+    try:
+        return career.apply_changes(t["engagement_id"], tid, body.accepted[:200])
+    except (ValueError, FileNotFoundError) as e:
+        raise HTTPException(400, str(e)[:300])
+
+
+@app.get("/api/search-health")
+def search_health():
+    """(Owner, 28 Nov: "does web search even work?") every search source's state: answering, cooling down after a
+    refusal (and for how long, and why), and which key slots are switched on."""
+    from . import websources
+    return {"sources": websources.status(), "engines_asked": websources.searx_engines(), "key_slots": websources.keys()}
+
+
+@app.get("/api/tasks/{tid}/process")
+def task_process(tid: str):
+    """How the work was made (owner, 28 Nov: full transparency in the UI): stages and models, each model call in its
+    step, the web queries, data packs, Reddit, YouTube, Library picks, period, skills and the plan card's choices."""
+    from . import process
+    got = process.account(tid)
+    if got is None:
+        raise HTTPException(404, "no such task")
+    return got
+
+
 @app.get("/api/tasks/{tid}/timeline")
 def task_timeline(tid: str):
     """Where a task's time went: each step's lines with their seconds (harness WS-H18)."""
@@ -257,6 +361,13 @@ def hooks_in_force():
     from data/hooks.json, and the handlers in order."""
     from . import hooks
     return hooks.describe()
+
+
+@app.get("/api/judge/calibration")
+def judge_calibration():
+    """(harness WS-H15) how often the judge agrees with the owner's accept and reject on finished work."""
+    from . import verify
+    return verify.judge_calibration()
 
 
 @app.get("/api/harness")
@@ -515,8 +626,41 @@ def hide_engagement(eid: str, h: Hidden):
 
 
 @app.get("/api/tasks")
-def tasks(engagement_id: str = None):
-    return {"tasks": store.list_tasks(engagement_id)}
+def tasks(engagement_id: str = None, deleted: bool = False):
+    """Work, newest first; deleted=true lists Recently deleted instead."""
+    return {"tasks": store.list_tasks(engagement_id, 200 if deleted else 50, deleted=deleted)}
+
+
+class TaskEdit(BaseModel):
+    title: str = ""
+
+
+@app.patch("/api/tasks/{tid}")
+def task_edit(tid: str, body: TaskEdit):
+    """(Owner, 28 Nov: manage outputs) rename an output; an empty name goes back to the automatic one."""
+    try:
+        return store.rename_task(tid, body.title)
+    except KeyError:
+        raise HTTPException(404, "no such task")
+
+
+@app.delete("/api/tasks/{tid}")
+def task_delete(tid: str, forever: bool = False):
+    """Delete an output (kept in Recently deleted), or, with forever=true, delete one already there for good."""
+    try:
+        return store.purge_task(tid) if forever else store.delete_task(tid)
+    except KeyError:
+        raise HTTPException(404, "no such task")
+    except ValueError as e:
+        raise HTTPException(409, str(e)[:300])
+
+
+@app.post("/api/tasks/{tid}/restore")
+def task_restore(tid: str):
+    try:
+        return store.restore_task(tid)
+    except KeyError:
+        raise HTTPException(404, "no such task")
 
 
 @app.get("/api/tasks/{tid}")
@@ -717,7 +861,13 @@ def forget(f: Forget):
 
 class PlanStart(BaseModel):
     skip: list[str] = []
-    options: dict[str, str] = {}
+    # a choice is one value, or a short list (the Library pages and videos ticked on the card). 28 Nov: lists were refused
+    # here (dict[str, str]), so a card with any Library page ticked could not start.
+    options: dict[str, str | list[str]] = {}
+
+
+def _card_option(v):
+    return [str(x)[:80] for x in v[:12]] if isinstance(v, list) else str(v)[:40]
 
 
 @app.get("/api/plans/{pid}")
@@ -734,7 +884,7 @@ def plan_start(pid: str, body: PlanStart):
     from . import plan
     try:
         return plan.start(pid, [str(k)[:40] for k in body.skip[:12]],
-                          options={str(k)[:40]: str(v)[:40] for k, v in list(body.options.items())[:12]})
+                          options={str(k)[:40]: _card_option(v) for k, v in list(body.options.items())[:14]})
     except KeyError:
         raise HTTPException(404, "no such plan")
 
@@ -810,7 +960,9 @@ def busy():
     from . import plan
     plans = [r["id"] for r in plan._db().execute("SELECT id FROM plans WHERE status = 'running'").fetchall()]
     vids = media.inflight()
-    return {"busy": bool(tasks or plans or vids), "tasks": tasks, "plans": plans, "media": vids}
+    from . import studio                           # (28 Nov) a report's independent review runs after delivery
+    reviews = studio.reviews_running()
+    return {"busy": bool(tasks or plans or vids or reviews), "tasks": tasks, "plans": plans, "media": vids, "reviews": reviews}
 
 
 @app.get("/api/approvals")

@@ -35,13 +35,69 @@ def test_the_idle_pass_reads_more_of_each_feed_for_the_packs_work_uses(db):
             return {"name": "Higher Ed", "sourceIds": ["s1", "s2"]}
         return {"results": [{"source": "Feed One", "credibilityTier": 2, "items": [
             {"title": "A", "url": "https://one.example/a", "date": "2026-11-21", "content": "advising and students"}]}, {"source": "Feed Two", "items": []}]}
-    assert packindex.maybe_ingest(call, now=1000.0) is None                      # nothing uses a pack yet
+    assert packindex.maybe_ingest(call, now=1000.0, all_packs=[]) is None         # nothing uses a pack yet
     packindex.used(["higher_ed"])
-    out = packindex.maybe_ingest(call, now=10_000_000.0)
-    assert out["items"] == 1 and out["sources"] == 2 and ("/api/multi-search", packindex.PER_SOURCE) in calls
-    assert packindex.maybe_ingest(call, now=10_000_100.0) is None                # not again within six hours
-    assert packindex.maybe_ingest(call, now=10_100_000.0, idle=lambda: False) is None      # nor while work is running
+    out = packindex.maybe_ingest(call, now=10_000_000.0, all_packs=[])
+    assert out["items"] == 1 and out["sources"] == 3 and ("/api/multi-search", packindex.PER_SOURCE) in calls   # the silent feed is asked again with a topic word
+    assert packindex.maybe_ingest(call, now=10_000_100.0, all_packs=[]) is None                # not again within six hours
+    assert packindex.maybe_ingest(call, now=10_100_000.0, idle=lambda: False, all_packs=[]) is None      # nor while work is running
     assert packindex.search(["higher_ed"], "advising")[0]["publisher"] == "Feed One"
+
+
+def test_the_idle_pass_also_rotates_through_packs_nobody_has_used(db):
+    # 28 Nov audit: only the four packs anyone had used were ever read into the index; Agriculture held nothing
+    read = []
+
+    def call(method, path, timeout, **kw):
+        if path.startswith("/api/source-packs/"):
+            read.append(path.rsplit("/", 1)[1])
+            return {"name": "Pack", "sourceIds": ["s1"]}
+        return {"results": [{"source": "Feed", "items": []}]}
+    every = ["agriculture", "energy", "fintech", "higher_ed", "mens_health"]
+    packindex.used(["higher_ed"])
+    packindex.maybe_ingest(call, now=20_000_000.0, all_packs=every)
+    assert read == ["agriculture", "energy", "fintech", "higher_ed"]        # the used pack and the three never read
+    read.clear()
+    packindex.maybe_ingest(call, now=20_100_000.0, all_packs=every)
+    assert read == ["agriculture", "energy", "higher_ed", "mens_health"]    # the never-read pack first, then the oldest
+
+
+def test_sources_silent_for_the_pack_name_are_asked_again_with_its_topic_words(db):
+    # 28 Nov fill: the Academic pack's 56 sources gave nothing for "Academic Analyst"
+    asked = []
+
+    def call(method, path, timeout, **kw):
+        if path.startswith("/api/source-packs/"):
+            return {"name": "Academic & Analyst", "sourceIds": ["s1", "s2"]}
+        q, srcs = kw["params"]["q"], kw["params"]["sources"].split(",")
+        asked.append((q, srcs))
+        return {"results": [{"source": s, "items": ([{"title": f"{q} paper", "url": f"https://x.example/{q.replace(' ', '-')}/{s}",
+                                                      "date": "2026-11-20", "content": q}] if q == "academic" and s == "s1" else [])}
+                            for s in srcs]}
+    out = packindex.ingest(["academic"], call, batch=2)
+    assert asked[0] == ("Academic Analyst", ["s1", "s2"]) and asked[1] == ("academic", ["s1", "s2"])
+    assert asked[2] == ("scholarly", ["s2"])                   # only the source still silent
+    assert out["items"] == 1
+
+
+def test_a_silent_source_is_read_straight_from_its_own_feed(db, monkeypatch):
+    # 28 Nov pack audit: HiC's search keeps only items holding the query's words; a weekly think-tank feed gave nothing
+    from ia_next import packsources
+    monkeypatch.setattr(packsources, "registry", lambda: {
+        "f1": {"kind": "rss", "url": "https://think.example/feed", "name": "Think Tank", "packs": ["academic"]},
+        "r1": {"kind": "reddit_feed", "url": "https://www.reddit.com/r/x/.rss", "name": "r/x", "packs": ["academic"]},
+        "s1": {"kind": "static_url", "url": "https://site.example", "name": "Site", "packs": ["academic"]}})
+    asked = []
+
+    def read(url):
+        asked.append(url)
+        return [{"title": "New paper on tutoring", "url": "https://think.example/a", "date": "2026-11-20", "content": "x"},
+                {"title": "Old note", "url": "https://think.example/old", "date": "2020-01-01", "content": "y"}]
+    import datetime as _dt
+    now = _dt.datetime(2026, 11, 28).timestamp()
+    assert packindex.direct_feeds("academic", ["f1", "r1", "s1"], read=read, now=now) == 1
+    assert asked == ["https://think.example/feed"]                      # no reddit.com, no site
+    assert packindex.search(["academic"], "tutoring")[0]["publisher"] == "Think Tank"
 
 
 def test_a_pack_search_adds_local_hits_and_answers_when_hic_is_down(db, monkeypatch):

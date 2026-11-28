@@ -49,6 +49,11 @@ def _headers():
 
 
 def _call(method, path, timeout, **kw):
+    # (28 Nov) data packs that live in IA Next Local (Men's Health, FinTech) are answered here (localpacks)
+    from . import localpacks
+    packs = localpacks.intercept(method, path, timeout, kw, _forward)
+    if packs is not None:
+        return packs
     # IA Next Local: a route that can reach a paid model inside HiC is answered on this machine or refused (localhic)
     from . import localhic
     try:
@@ -126,6 +131,11 @@ PACKS = {"fundraising": "Advancement & Fundraising", "agriculture": "Agriculture
          "insurance": "Insurance", "retail": "Retail & Commerce", "social_clubs": "Social Clubs & Membership Organizations",
          "travel_tourism": "Travel, Tourism & Museums", "workforce": "Workforce & Careers", "ai_trends": "AI Trends",
          "academic": "Academic & Analyst", "creative_ai": "Creative AI", "social_listening": "Social Listening"}
+try:                                    # (28 Nov) packs that live in IA Next Local itself (local_packs.json)
+    from . import localpacks as _lp
+    PACKS.update({k: v for k, v in _lp.names().items() if k not in PACKS})
+except Exception:
+    pass
 # Every source of the chosen packs is searched (2026-11-19: the old cap of 120 left 379 of the retail pack's 499
 # sources, and most of every large pack, unsearched). Batches of 25 run three at a time; a batch that fails or stalls is
 # counted and skipped, never allowed to discard the rest of the pack (a single 240-second timeout once dropped all 72
@@ -229,7 +239,7 @@ PACK_WORDS = {
     "healthcare": "hospital hospitals nurse nurses nursing patient patients clinical clinician health healthcare physician physicians medical pharma",
     "ai_trends": "ai artificial-intelligence llm llms generative chatgpt openai anthropic gemini agents agentic chatbot chatbots machine-learning",
     "retail": "retail retailer retailers shopper shoppers store stores ecommerce e-commerce grocery merchandising checkout",
-    "financial_services": "bank banks banking fintech lending payments wealth brokerage credit mortgage",
+    "financial_services": "bank banks banking lending payments wealth brokerage credit mortgage",
     "insurance": "insurance insurer insurers claims underwriting policyholder policyholders actuarial",
     "government": "government federal agency agencies regulation regulator public-sector municipal legislature policy",
     "workforce": "workforce hiring jobs career careers employer employers skills labor talent upskilling internship internships",
@@ -240,6 +250,15 @@ PACK_WORDS = {
     "executive_search": "executive-search recruiting recruiter recruiters headhunter succession ceo board",
     "social_clubs": "club clubs membership member members association associations",
     "creative_ai": "image images video design creative illustration art music",
+    # (28 Nov) the local packs; "fintech" leaves the Financial Services words so the narrower pack wins it
+    "mens_health": "mens-health erectile impotence hair-loss alopecia baldness balding finasteride minoxidil "
+                   "testosterone trt prostate urology urologist andrology sildenafil tadalafil viagra cialis hims",
+    "fintech": "fintech fintechs neobank neobanks payments stablecoin stablecoins crypto open-banking embedded-finance bnpl "
+               "regtech insurtech wallet wallets remittance remittances",
+    # (28 Nov pack audit) the two theme packs had no words, so the card never picked them from a request; only words
+    # that name the theme itself (never "research" or "youtube", which most requests use as a source)
+    "academic": "academic scholarly peer-reviewed journal journals arxiv preprint preprints think-tank",
+    "social_listening": "social-media sentiment tiktok instagram influencer influencers",
 }
 _PACK_WORDS = {p: set(w.split()) for p, w in PACK_WORDS.items()}
 
@@ -255,7 +274,9 @@ def quick_packs(text, limit=2):
         pass
     t = " " + re.sub(r"[^a-z0-9\-]+", " ", str(text or "").lower()) + " "
     t = t.replace(" higher education ", " higher-ed ").replace(" higher ed ", " higher-ed ").replace(" artificial intelligence ", " ai ")
+    t = t.replace(" men s health ", " mens-health ").replace(" mens health ", " mens-health ").replace(" hair loss ", " hair-loss ").replace(" open banking ", " open-banking ").replace(" embedded finance ", " embedded-finance ")
     t = t.replace(" machine learning ", " machine-learning ").replace(" public sector ", " public-sector ").replace(" executive search ", " executive-search ")
+    t = t.replace(" social media ", " social-media ").replace(" peer reviewed ", " peer-reviewed ").replace(" think tank ", " think-tank ").replace(" think tanks ", " think-tank ")
     words = t.split()
     hits = {p: sum(1 for w in words if w in ws) for p, ws in _PACK_WORDS.items() if p in PACKS}
     ranked = sorted((p for p, n in hits.items() if n), key=lambda p: (-hits[p], list(_PACK_WORDS).index(p)))
@@ -396,7 +417,8 @@ def pack_items(pack_ids, query, keep=12, report=None, extra_ids=None, loose=(), 
                     continue
                 seen.add(url)
                 items.append({"title": str(it.get("title") or "").strip(), "url": url, "date": _iso_date(it.get("date")),
-                              "content": str(it.get("content") or ""), "publisher": str(res.get("source") or sid),
+                              "content": str(it.get("content") or ""),
+                              "publisher": str(it.get("publisher") or res.get("source") or sid),     # an item may name its outlet
                               "pack": owner.get(sid, ""), "tier": int(res.get("credibilityTier") or 3),
                               "_terms": _terms(f"{it.get('title', '')} {it.get('content', '')}") & want})
     try:
@@ -417,7 +439,10 @@ def pack_items(pack_ids, query, keep=12, report=None, extra_ids=None, loose=(), 
     n = len(items) or 1
     df = {w: sum(1 for x in items if w in x["_terms"]) for w in want}
     weight = {w: math.log((n + 1) / (df[w] + 0.5)) for w in want if df[w]}
-    distinctive = {w for w in weight if df[w] <= max(1, 0.3 * n)}
+    # (28 Nov) when every query word is common because every item is on the subject (the FinTech pack with its
+    # publishers read by site search: "stablecoin", "payments" and "banks" in most items), none was "distinctive",
+    # every score was 0 and the pack returned nothing. Then all the query words count.
+    distinctive = {w for w in weight if df[w] <= max(1, 0.3 * n)} or set(weight)
     for x in items:
         x["score"] = round(sum(weight.get(w, 0) for w in x["_terms"]), 3) if x["_terms"] & distinctive else 0
         del x["_terms"]

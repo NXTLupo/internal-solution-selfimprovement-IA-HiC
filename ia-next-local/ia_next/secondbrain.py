@@ -525,6 +525,81 @@ def adopt(eid, src, wiki_path, chunks):
         _save_map(eid, m)
 
 
+def file_locally(eid, sources):
+    """(Speed, owner's choice 27 Nov) File a run's new sources in IA Next Local's own Library instead of waiting for HiC:
+    each page is cut into passages on this machine (chunking.py, seconds for a whole run) and adopted with "lib/" pointers,
+    so the Analyst reads exact passages and every citation opens its passage. Their vectors follow on the Library's own
+    embedding pass. Returns {source_id: "lib/<evidence id>" or ""}."""
+    from . import librarysearch
+    out = {}
+    c = store.conn()
+    for s in sources:
+        try:
+            if len(s.get("text") or "") < 40:
+                out[s["id"]] = ""
+                continue
+            q = "SELECT id FROM evidence WHERE engagement_id = ? AND source_id = ? ORDER BY added DESC LIMIT 1"
+            row = c.execute(q, (eid, s["id"])).fetchone()
+            if not row:                          # a source never indexed (a Reddit post read in this run): index it now
+                store.add_evidence(eid, s["id"], s.get("url") or "", s.get("title") or s["id"], s.get("text") or "")
+                row = c.execute(q, (eid, s["id"])).fetchone()
+            if not row:
+                out[s["id"]] = ""
+                continue
+            librarysearch.index_page(row["id"], s.get("title") or s["id"], s.get("text") or "")
+            chunks = librarysearch.page_chunks(row["id"])
+            if not chunks:
+                out[s["id"]] = ""
+                continue
+            path = chunks[0][0].split("#")[0]
+            adopt(eid, s, path, chunks)
+            out[s["id"]] = path
+        except Exception as e:                  # material() falls back to HiC or to plain local chunks for this one
+            store.event("library_file_skipped", {"source": s.get("id"), "error": str(e)[:200]}, eid)
+            out[s["id"]] = ""
+    return out
+
+
+def archive_hic_later(eid, sources, workers=2):
+    """Send a run's new sources to HiC's wiki after the run, in the background, so HiC's second brain keeps growing
+    without holding the run up (it took 162 s of a 29.7-minute deep run on 27 Nov). The pages' Library pointers stay
+    as they are; HiC's path is kept beside them. A failure is logged and left."""
+    items = [s for s in sources if len(s.get("text") or "") >= 40]
+    if not items:
+        return None
+
+    def one(s):
+        try:
+            upload = not s.get("url")
+            digest = _sha(s.get("text") or "")
+            body = {"url": s.get("url") or f"ia-next://{eid}/{s['id']}/{digest[:16]}", "content": s.get("text") or "",
+                    "title": s.get("title") or s["id"], "kind": "upload" if upload else "article", "engagement": eid,
+                    "method": "upload" if upload else "api",
+                    "source": "IA Next upload" if upload else (s.get("publisher") or "web")}
+            from . import currency
+            if currency.parse_date(s.get("date")):
+                body["date"] = currency.parse_date(s["date"])
+            got = hic._call("POST", "/api/wiki/write-article", 180, json=body)
+            path = got.get("canonicalPath") or got.get("wikiPath") or ""
+            if path:
+                with _LOCK:
+                    m = _map(eid)
+                    if s["id"] in m:
+                        m[s["id"]]["hic_path"] = path
+                        _save_map(eid, m)
+        except Exception as e:
+            store.event("second_brain_archive_skipped", {"source": s.get("id"), "error": str(e)[:200], "background": True}, eid)
+
+    def run():
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=max(1, workers), thread_name_prefix="hic-archive") as ex:
+            list(ex.map(one, items))
+        store.event("second_brain_archived_later", {"sources": len(items)}, eid)
+    t = threading.Thread(target=run, daemon=True, name=f"hic-archive-{eid}")
+    t.start()
+    return t
+
+
 def archive_all(eid, sources, workers=3):
     """Archive every collected source now (Unified Vision phase 2: knowledge compounds across runs), a few at a time so
     HiC's proxy is never flooded. Returns {source_id: wiki_path or ""}; a source HiC cannot take is left for the next
@@ -650,6 +725,20 @@ def _social_row(eid):
             "guide": {"status": "group", "summary": summary}}
 
 
+def source_media(s):
+    """The pictures a source carries, for the Sources panel (28 Nov, owner): a Reddit post's images and video, a YouTube
+    video's thumbnail, a page's own picture. [{"type", "url", "thumb"}], at most four."""
+    out = [m for m in (s.get("media") or []) if isinstance(m, dict) and str(m.get("url") or "").startswith("https://")]
+    if not out:
+        from . import youtube
+        vid = youtube.video_id(s.get("url") or "")
+        if vid:
+            out = [{"type": "video", "url": youtube.watch_url(vid), "thumb": youtube.thumb(vid)}]
+        elif str(s.get("image") or "").startswith("https://"):
+            out = [{"type": "image", "url": s["image"], "thumb": s["image"]}]
+    return out[:4]
+
+
 def overview(eid):
     """The Sources panel: [{id, title, url, origin, publisher, date, chars, in_second_brain, guide, same_as}] in source
     order, then the engagement's Reddit listening as one grouped row."""
@@ -665,7 +754,7 @@ def overview(eid):
         out.append({"id": s["id"], "title": _readable_title(s), "url": s.get("url") or "", "origin": s["origin"],
                     "publisher": s.get("publisher") or "", "date": s.get("date") or "", "chars": len(s.get("text") or ""),
                     "in_second_brain": bool(entry.get("wiki_path")), "guide": guides.get(s["id"]) or {"status": "none"},
-                    "same_as": same or ""})
+                    "same_as": same or "", "media": source_media(s)})
     row = _social_row(eid)
     return out + ([row] if row else [])
 

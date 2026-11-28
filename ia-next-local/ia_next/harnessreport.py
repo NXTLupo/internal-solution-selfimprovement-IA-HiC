@@ -33,7 +33,7 @@ def report(days=7):
     calls = c.execute("SELECT model, COUNT(*) AS n, SUM(load_seconds) AS load_s, SUM(CASE WHEN load_seconds > 5 THEN 1 ELSE 0 END) AS loads, "
                       "AVG(prompt_seconds) AS prefill_s, SUM(output_tokens) AS out_tok, SUM(seconds) AS secs FROM spend WHERE ts >= ? "
                       "GROUP BY model ORDER BY secs DESC", (since,)).fetchall()
-    from . import papercuts, skills
+    from . import papercuts, skills, verify
     cuts = papercuts.grouped()
     pending = [a for a in control.pending() if a["tool"] == "apply_dream"]
     tasks = [dict(r) for r in c.execute("SELECT id, kind, status, created, updated FROM tasks WHERE created >= ? AND status IN "
@@ -56,7 +56,8 @@ def report(days=7):
                      "papercuts_open": sum(1 for p in cuts if p["state"] != "fixed"),
                      "papercuts_top": [{"area": p["area"], "happened": p["happened"], "count": p["count"], "state": p["state"]}
                                        for p in cuts[:5]],
-                     "skills": {name: skills.quality(name) for name in sorted(skills.REGISTRY)}},
+                     "skills": {name: skills.quality(name) for name in sorted(skills.REGISTRY)},
+                     "judge_calibration": verify.judge_calibration()},
         "recent_tasks": tasks,
         "trajectory": _trajectory(since),
         "skill_cost": _skill_cost(c, since),

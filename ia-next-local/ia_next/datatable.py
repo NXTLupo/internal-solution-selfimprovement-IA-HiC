@@ -55,7 +55,7 @@ def check_rows(raw, by_ptr, all_text):
         if c and c not in cols:
             cols.append(c)
     cols = cols[:MAX_COLUMNS]
-    rows, kept, emptied, dropped_rows = [], 0, 0, 0
+    rows, kept, emptied, dropped_rows, unnamed = [], 0, 0, 0, 0
     seen = set()
     for r in raw.get("rows") or []:
         if not isinstance(r, dict):
@@ -67,6 +67,7 @@ def check_rows(raw, by_ptr, all_text):
         named = key in all_text or any(len(w) >= 4 and w in all_text for w in sorted(key.split(), key=len, reverse=True)[:1])
         if not named:
             dropped_rows += 1
+            unnamed += 1              # an entity no passage names (skills._table_score counts these apart)
             continue
         cells = {}
         for c in r.get("cells") or []:
@@ -90,7 +91,7 @@ def check_rows(raw, by_ptr, all_text):
         rows.append({"entity": entity, "cells": cells})
         if len(rows) >= MAX_ROWS:
             break
-    return cols, rows, {"cells": kept, "emptied": emptied, "dropped_rows": dropped_rows}
+    return cols, rows, {"cells": kept, "emptied": emptied, "dropped_rows": dropped_rows, "unnamed_rows": unnamed}
 
 
 def row_sources(row):

@@ -1,5 +1,12 @@
 # Plan: serve HiC's embedder from the local Ollama server (2026-11-23)
 
+> **Closed 27 Nov 2026, owner's decision: retired, not built.** The 22 Nov failure was a container that did not come
+> back after Docker restarted (restart policy "no"), not a bad embedder. Fixed instead: `docker update --restart
+> unless-stopped` on `nxt-humans_ai_cx_workbench-social-research-backend-1` (live, no restart) and `restart:
+> unless-stopped` on `social-research-backend` in `docker-compose-all.yml` (uncommitted). IA Next Local searches its
+> own Library index (qwen3-embedding, 126,473 passages), and under the owner's source rule of the same day it no longer
+> pulls HiC pages into research runs. Nothing in HiC changed. The text below is kept as the record.
+
 Owner's decision, 23 Nov: write this plan; change nothing in HiC until the owner approves it. HiC changes never run
 during the owner's HiC session, and restarting `research-proxy` needs an idle check first.
 

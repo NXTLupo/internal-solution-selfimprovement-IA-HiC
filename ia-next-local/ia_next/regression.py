@@ -141,7 +141,7 @@ CHECKS = {"research_report": check_research, "journey_map": check_journey, "deck
 
 def run():
     results = {k: [] for k in APPS}
-    for t in store.conn().execute("SELECT * FROM tasks WHERE status = 'done' ORDER BY created").fetchall():
+    for t in store.conn().execute("SELECT * FROM tasks WHERE status = 'done' AND COALESCE(deleted, 0) = 0 ORDER BY created").fetchall():
         t = store.get_task(t["id"])
         fn = CHECKS.get(t["kind"])
         if not fn:

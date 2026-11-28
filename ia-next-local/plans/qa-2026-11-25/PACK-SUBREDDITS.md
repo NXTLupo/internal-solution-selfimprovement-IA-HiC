@@ -1466,3 +1466,198 @@ Audience: brand, insights and marketing teams listening to consumers and communi
 | r/branding | 98,928 | pack feed | followed by the pack as a feed in HiC |
 
 Left out after Reddit's check: r/artificialintelligence (not served (HTTP 404)); r/myreplika (not served (HTTP 302)); r/workplace (not served (HTTP 403)); r/modnews (restricted); r/highereducation (restricted).
+
+## IA Next Local's own packs (28 Nov 2026)
+
+Men's Health and FinTech live in IA Next Local (ia_next/local_packs.json), not in HiC. Their lists were made by the
+same four steps, with two differences the owner asked for: the questions are written as an expert market researcher
+and, for Men's Health, a clinical investigator would scope the program (not AI in the industry), and the Men's Health
+list is filtered to the pack's focus areas from the instructions file (erectile dysfunction and hair loss first, then
+testosterone and hormones, prostate and urology, and men's mental health as it relates to them). HiC's recommender ran
+through scripts/pack_market_queries.LOCAL_PACKS (50 names each); each pack's own Reddit feeds were added; Reddit's
+check ran as above. Each pack also has YouTube channels proposed through HiC's Gemini, resolved on YouTube to channel
+ids and kept only with an upload in the last year (Men's Health 18, FinTech 17).
+
+### Men's Health
+
+Audience: men managing hair loss, erectile dysfunction, low testosterone, prostate and urinary conditions and men's mental health; their partners; the urologists, dermatologists, primary care and telehealth clinicians who treat them; and the brands and clinics that sell to them.
+
+#### Questions
+
+1. Why do men choose telehealth brands like Hims, Ro and Keeps over seeing a doctor for ED or hair loss?
+2. What side effects do men report from finasteride and dutasteride, and how often do they stop treatment?
+3. How do men compare oral and topical minoxidil in real-world results and side effects?
+4. What do patients say about topical finasteride and other new hair-loss treatments coming to market?
+5. How do men decide between a hair transplant (FUE or FUT) and medication, and what drives their choice of clinic?
+6. What do hair transplant patients report about cost, results and regret, including clinics abroad?
+7. How do men experience sildenafil versus tadalafil, including daily tadalafil, side effects and cost?
+8. What do men say about shockwave therapy, PRP and other ED procedures sold by men's clinics?
+9. How do men find and evaluate testosterone replacement clinics, and what do they pay?
+10. What symptoms lead men to start TRT, and what benefits and side effects do they report over time?
+11. How do men on TRT handle fertility concerns, hematocrit and estrogen management?
+12. What do men newly diagnosed with prostate cancer ask about surgery, radiation and active surveillance?
+13. What continence and erectile outcomes do prostate cancer survivors describe after treatment?
+14. How do men with BPH weigh medication against procedures such as UroLift and Rezum?
+15. What do men with chronic prostatitis or pelvic pain report about diagnosis and the treatments that helped?
+16. How do stigma and embarrassment delay men from seeking care for ED, hair loss or urinary symptoms?
+17. How do men talk about the anxiety and depression that come with hair loss and ED?
+18. How do partners discuss ED and its effect on the relationship?
+19. What do men say about vasectomy decisions, recovery and regret?
+20. Which supplements and over-the-counter products for testosterone or ED do men try, and what do they report?
+21. How do men react to FDA warnings and recalls of supplements spiked with sildenafil or tadalafil?
+22. What do men think of compounded medications and subscription pricing from direct-to-consumer brands?
+23. How do men under 35 approach hair loss and ED differently from older men?
+24. What do people with alopecia areata say about JAK inhibitors such as baricitinib and ritlecitinib?
+25. Which clinical trials for hair loss, ED or low testosterone are men aware of and willing to join?
+26. How do primary care doctors and urologists respond when men bring up TRT or ED medication?
+27. How do men use AI chatbots and symptom checkers for sexual and urological health questions?
+28. How do fitness, weight loss and GLP-1 drugs figure in how men manage testosterone and ED?
+29. How do men judge the trustworthiness of men's health influencers and online clinics?
+30. What do men want from a men's health service that current clinics and telehealth brands do not provide?
+
+#### Subreddits crawled (21)
+
+| Subreddit | Members | Focus | From |
+|---|---|---|---|
+| r/tressless | 568,754 | hair loss | HiC Suggest from goal and the pack's own feeds |
+| r/HairTransplants | 84,413 | hair loss | HiC Suggest from goal and the pack's own feeds |
+| r/Hairloss | 70,930 | hair loss | HiC Suggest from goal |
+| r/HairlossResearch | 20,032 | hair loss | the pack's own feeds |
+| r/alopecia | 4,886 | hair loss | the pack's own feeds |
+| r/alopecia_areata | 18,671 | hair loss | HiC Suggest from goal and the pack's own feeds |
+| r/Dermatology | 82,855 | hair loss | HiC Suggest from goal |
+| r/erectiledysfunction | 65,485 | erectile dysfunction and sexual health | HiC Suggest from goal and the pack's own feeds |
+| r/Hard_Flaccid_Syndrome | 4,786 | erectile dysfunction and sexual health | HiC Suggest from goal |
+| r/PelvicFloor | 63,569 | erectile dysfunction and sexual health | HiC Suggest from goal |
+| r/HIMS | 5,336 | direct-to-consumer telehealth | HiC Suggest from goal |
+| r/Testosterone | 252,004 | testosterone and hormones | HiC Suggest from goal and the pack's own feeds |
+| r/TRThelp | 4,396 | testosterone and hormones | HiC Suggest from goal |
+| r/moreplatesmoredates | 231,141 | testosterone and hormones | the pack's own feeds |
+| r/ProstateCancer | 22,500 | prostate, urology and fertility | HiC Suggest from goal and the pack's own feeds |
+| r/Prostatitis | 24,531 | prostate, urology and fertility | HiC Suggest from goal and the pack's own feeds |
+| r/bph | 2,553 | prostate, urology and fertility | HiC Suggest from goal and the pack's own feeds |
+| r/Vasectomy | 25,768 | prostate, urology and fertility | HiC Suggest from goal and the pack's own feeds |
+| r/maleinfertility | 20,679 | prostate, urology and fertility | HiC Suggest from goal |
+| r/malementalhealth | 66,486 | men's mental health | the pack's own feeds |
+| r/MensLib | 257,841 | men's mental health | the pack's own feeds |
+
+Left out by Reddit's check (19): r/anaboliconcology, r/familypractice, r/getmenough, r/hairlosstalk, r/menshealth, r/mensmentalhealth, r/nopropecia, r/noreststillness, r/nursepractitioners, r/ped_s, r/peds, r/pelvichealth, r/peyroniesdisease, r/postfinasteridesyndrome, r/primarycare, r/steroids, r/supplementscience, r/trt, r/urology.
+Left out as outside the pack's focus (16): r/askmen, r/askwomen, r/biohacking, r/cancerfamilysupport, r/deadbedrooms, r/healthanxiety, r/marriage, r/medicalschool, r/medicine, r/nootropics, r/nursing, r/ozempic, r/pharmacy, r/relationships, r/residency, r/semaglutide.
+
+#### YouTube channels (18)
+
+- Man Medicine (@ManMedicine): erectile dysfunction and sexual health
+- TRT Community (@TRTCommunity): testosterone and hormones
+- Peter Attia MD (@PeterAttiaMD): testosterone and hormones
+- hims (@forhims): direct-to-consumer telehealth
+- Doctor Gary Linkov (@DrGaryLinkov): hair loss
+- Dr Sam Robbins (@DrSamRobbins): testosterone and hormones
+- Urology Care Foundation (@UrologyCareFoundation): prostate and urology
+- KeePs (@Keeps): hair loss
+- Dr. Rachel Rubin (@DrRachelRubin): erectile dysfunction and sexual health
+- More Plates More Dates (@MorePlatesMoreDates): hair loss and testosterone
+- Dr. Tracy Gapin (@DrTracyGapin): testosterone and hormones
+- Hair Transplant Network (@HairTransplantNetwork): hair loss
+- ZERO Prostate Cancer (@ZEROProstateCancer): prostate and urology
+- Bernstein Medical - Center for Hair Restoration (@BernsteinMedical): hair loss
+- Urology Times (@UrologyTimes): prostate and urology
+- Mayo Clinic (@MayoClinic): clinical explainers
+- Cleveland Clinic (@ClevelandClinic): clinical explainers
+- HeadsUpGuys (@HeadsUpGuys): men's mental health
+
+### FinTech
+
+Audience: consumers, small businesses and finance teams who use fintech apps; fintech founders, product, risk and compliance teams; banks and credit unions that partner with fintechs; and crypto and payments users.
+
+#### Questions
+
+1. How are consumers using AI-powered budgeting and personal finance apps, and which do they trust?
+2. Why do people switch from traditional banks to neobanks such as Chime, Revolut, Monzo or SoFi?
+3. What complaints do neobank customers raise about frozen accounts, support and fees?
+4. How do small businesses choose payment processors such as Stripe, Square and Adyen, and what makes them switch?
+5. How do consumers feel about buy now, pay later services such as Klarna, Affirm and Afterpay?
+6. How are stablecoins used for payments and remittances, and what holds adoption back?
+7. What do merchants say about accepting crypto or stablecoin payments?
+8. How is open banking changing how people connect bank accounts to apps, and what are their privacy worries?
+9. How do banks and fintechs use AI for fraud detection, and what do customers experience when they are flagged?
+10. What scams and account takeovers do fintech users report, and how do the apps respond?
+11. How do product teams evaluate embedded finance and banking-as-a-service providers?
+12. What happened to customers in fintech and bank partnership failures such as Synapse, and how did they react?
+13. How are credit unions and community banks adopting fintech and AI tools?
+14. How do consumers use AI chatbots for financial advice, and how far do they trust them?
+15. How do users see robo-advisors and investing apps such as Robinhood and Wealthfront?
+16. What do users say about payment apps such as Venmo, Cash App, Zelle and PayPal?
+17. How do users compare cross-border payment and remittance apps such as Wise and Remitly?
+18. How do lenders use AI and alternative data in credit decisions, and what do applicants report?
+19. What do fintech compliance teams discuss about KYC, AML and regulatory change?
+20. How are regulators such as the CFPB, OCC and SEC changing fintech rules, and how does the industry respond?
+21. How do credit card rewards programs and fintech cards compete for customers?
+22. What do freelancers and creators want from business banking and invoicing apps?
+23. How are crypto exchanges and wallets trying to regain trust after failures and hacks?
+24. How do employers and workers adopt payroll, earned wage access and expense management apps?
+25. Which fintech features do Gen Z and millennials value most?
+26. How do fintech startups talk about funding, layoffs and pressure to become profitable?
+27. How is AI changing customer service in banking apps, and what do users think of AI agents?
+28. What do people say about tax, insurance and mortgage fintech tools?
+29. How are digital wallets such as Apple Pay and Google Pay changing card and checkout habits?
+30. What risks do consumers see in keeping money in fintech apps rather than insured banks?
+
+#### Subreddits crawled (32)
+
+| Subreddit | Members | Focus | From |
+|---|---|---|---|
+| r/payments | 3,467 | payments and wallets | the pack's own feeds |
+| r/stripe | 29,999 | payments and wallets | HiC Suggest from goal and the pack's own feeds |
+| r/paypal | 110,527 | payments and wallets | HiC Suggest from goal and the pack's own feeds |
+| r/venmo | 30,121 | payments and wallets | HiC Suggest from goal |
+| r/CashApp | 195,337 | payments and wallets | HiC Suggest from goal |
+| r/zelle | 7,249 | payments and wallets | HiC Suggest from goal |
+| r/googlepay | 8,737 | payments and wallets | HiC Suggest from goal |
+| r/wise | 1,035 | payments and wallets | HiC Suggest from goal |
+| r/ecommerce | 691,860 | payments and wallets | HiC Suggest from goal |
+| r/smallbusiness | 2,573,108 | payments and wallets | HiC Suggest from goal |
+| r/QuickBooks | 43,268 | payments and wallets | HiC Suggest from goal |
+| r/Banking | 186,151 | digital banking | HiC Suggest from goal and the pack's own feeds |
+| r/creditunions | 8,636 | digital banking | HiC Suggest from goal and the pack's own feeds |
+| r/Revolut | 132,652 | digital banking | HiC Suggest from goal and the pack's own feeds |
+| r/monzo | 42,881 | digital banking | HiC Suggest from goal |
+| r/sofi | 78,683 | digital banking | HiC Suggest from goal and the pack's own feeds |
+| r/povertyfinance | 2,966,214 | digital banking | HiC Suggest from goal |
+| r/personalfinance | 21,907,171 | digital banking | HiC Suggest from goal and the pack's own feeds |
+| r/ynab | 224,336 | digital banking | HiC Suggest from goal |
+| r/CreditCards | 1,566,246 | lending and credit | HiC Suggest from goal and the pack's own feeds |
+| r/klarna | 8,960 | lending and credit | HiC Suggest from goal |
+| r/Affirm | 18,248 | lending and credit | HiC Suggest from goal |
+| r/RobinHood | 1,047,880 | investing apps | HiC Suggest from goal and the pack's own feeds |
+| r/wealthfront | 27,375 | investing apps | HiC Suggest from goal |
+| r/StableCoins | 4,850 | crypto and stablecoins | the pack's own feeds |
+| r/Bitcoin | 8,207,457 | crypto and stablecoins | HiC Suggest from goal and the pack's own feeds |
+| r/CryptoCurrency | 10,176,929 | crypto and stablecoins | HiC Suggest from goal and the pack's own feeds |
+| r/fintech | 100,237 | fintech industry, risk and regulation | HiC Suggest from goal and the pack's own feeds |
+| r/fintechdev | 5,817 | fintech industry, risk and regulation | the pack's own feeds |
+| r/Compliance | 10,228 | fintech industry, risk and regulation | HiC Suggest from goal |
+| r/Scams | 1,448,207 | fintech industry, risk and regulation | HiC Suggest from goal |
+| r/InsurTech | 2,085 | fintech industry, risk and regulation | HiC Suggest from goal |
+
+Left out by Reddit's check (15): r/applepay, r/boombanking, r/chime, r/chimebank, r/commercialfinance, r/digitalcurrency, r/ebikes_and_loans, r/expensify, r/experian, r/financialservices, r/neobanks, r/openbanking, r/remittance, r/square, r/syndicatedfinance.
+Left out as outside the pack's focus (8): r/accounting, r/b2bsaas, r/cybersecurity, r/entrepreneur, r/financialplanning, r/freelance, r/startups, r/tax.
+
+#### YouTube channels (17)
+
+- The Graham Stephan Show (@TheGrahamStephanShow): digital banking and neobanks
+- Andrei Jikh (@AndreiJikh): digital banking and neobanks
+- CNBC (@CNBC): fintech industry, startups and funding
+- Stripe (@Stripe): payments and wallets
+- Plaid Tech (@PlaidTech): fintech industry, startups and funding
+- CoinDesk (@CoinDesk): crypto and stablecoins
+- Bankless (@Bankless): crypto and stablecoins
+- Coin Bureau (@CoinBureau): crypto and stablecoins
+- Y Combinator (@YCombinator): fintech industry, startups and funding
+- TechCrunch (@TechCrunch): fintech industry, startups and funding
+- Revolut (@Revolut): digital banking and neobanks
+- Monzo (@MonzoBank): digital banking and neobanks
+- Chime (@Chime): digital banking and neobanks
+- Wise (@Wise): payments and wallets
+- Federal Reserve (@FederalReserve): fintech regulation, risk and compliance
+- NerdWallet (@NerdWallet): digital banking and neobanks
+- AskSebby (@AskSebby): lending, BNPL and credit

@@ -68,7 +68,8 @@ def test_the_agent_lists_skills_and_use_skill_loads_the_body():
         got = agent.execute_tool("use_skill", {"name": "deep-research-with-packs"})
     finally:
         store.TURN.reset(tok)
-    assert got["version"] == "3" and got["instructions"].startswith("# Deep research with data packs")
+    assert got["version"] == str(agentskills.package("deep-research-with-packs")["front"]["version"])
+    assert got["instructions"].startswith("# Deep research with data packs")
     ev = store.conn().execute("SELECT data FROM events WHERE kind = 'skill_used' ORDER BY id DESC LIMIT 1").fetchone()
     d = json.loads(ev["data"])
     assert d["skill"] == "deep-research-with-packs" and d["chosen_by"] == "agent" and d["conversation"] == "conv_skills_1"
@@ -99,7 +100,10 @@ def test_specialist_skills_are_marked_chosen_by_code_and_metrics_report_both(mon
     assert r["deck_composer"]["used_with"].get("deep-research-with-packs", 0) >= 1
     assert r["deep-research-with-packs"]["lint"] == []
     listed = TestClient(app_module.app).get("/api/skills/agent").json()["skills"]
-    assert listed[0]["name"] == "deep-research-with-packs" and listed[0]["lint"] == []
+    # (28 Nov) career-documents and copy-editing joined the packages: find the research skill by name, and every
+    # package passes the linter
+    research = next(s for s in listed if s["name"] == "deep-research-with-packs")
+    assert research["lint"] == [] and all(s["lint"] == [] for s in listed), [(s["name"], s["lint"]) for s in listed]
 
 
 def test_references_load_on_demand_and_must_exist():
@@ -123,3 +127,30 @@ def test_a_tier_is_named_and_core_is_earned_by_a_trial(tmp_path, monkeypatch):
     (tmp_path / "skill_trials.json").write_text(json.dumps({"at": 1, "rows": rows}), encoding="utf-8")
     g = agentskills.graduation("deep-research-with-packs")
     assert g["tier"] == "core" and g["earned"] and "9 of 9 with the skill, 8 without" in g["why"]
+
+
+def test_stricter_case_forms_exact_forbidden_and_counts():
+    """27 Nov (Uber: evals passing 70-90% of runs reveal more than ones passing 100%): the research skill's cases
+    saturated, so cases can now demand an exact list, forbid a value and bound a list's length."""
+    exact = {"expected_tools": ["start_research_report"], "expect_exact": {"start_research_report": {"packs": ["executive_search"]}}}
+    assert agentskills.check_case(exact, [("start_research_report", {"packs": ["executive_search"]})])[0]
+    ok, why = agentskills.check_case(exact, [("start_research_report", {"packs": ["executive_search", "retail"]})])
+    assert not ok and "expected exactly" in why                      # containment would have passed this
+    empty = {"expected_tools": ["start_research_report"], "expect_exact": {"start_research_report": {"packs": []}}}
+    assert agentskills.check_case(empty, [("start_research_report", {"packs": []})])[0]
+    assert agentskills.check_case(empty, [("start_research_report", {})])[0]
+    forbid = {"expected_tools": ["start_research_report"], "forbid_args": {"start_research_report": {"new_research_confirmed": [True]}}}
+    assert agentskills.check_case(forbid, [("start_research_report", {"new_research_confirmed": False})])[0]
+    assert agentskills.check_case(forbid, [("start_research_report", {})])[0]
+    assert not agentskills.check_case(forbid, [("start_research_report", {"new_research_confirmed": True})])[0]
+    counts = {"expected_tools": ["start_research_report"], "expect_counts": {"start_research_report": {"success": [1, 5]}}}
+    assert agentskills.check_case(counts, [("start_research_report", {"success": ["a", "b", "c"]})])[0]
+    ok, why = agentskills.check_case(counts, [("start_research_report", {"success": list("abcdefg")})])
+    assert not ok and "7 items" in why
+    assert not agentskills.check_case(counts, [("start_research_report", {"success": []})])[0]
+
+
+def test_the_research_skill_has_cases_for_its_hard_steps():
+    cases = agentskills.package("deep-research-with-packs")["tests"]
+    hard = {c.get("hard") for c in cases if c.get("hard")}
+    assert {"step 1", "step 2", "step 3", "step 5"} <= hard

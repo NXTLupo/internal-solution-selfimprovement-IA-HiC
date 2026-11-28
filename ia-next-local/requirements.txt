@@ -4,6 +4,8 @@ httpx>=0.27
 pydantic>=2.7
 pytest>=8.0
 python-pptx==1.0.2
+# career documents (career.py, 28 Nov): the Word download of a resume, cover letter or portfolio
+python-docx==1.1.2
 python-multipart>=0.0.9
 PyJWT[crypto]>=2.8
 # IA Next Local: speech and theme clustering on this machine (no paid API anywhere in this build)

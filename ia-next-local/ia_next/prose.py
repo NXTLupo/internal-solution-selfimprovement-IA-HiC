@@ -74,8 +74,15 @@ def scrub(text):
             t = rx.sub(lambda m, s=sub: _keep_case(m.group(0), s), t)
     t = re.sub(r"[ \t]{2,}", " ", t)
     t = re.sub(r" ([,.;:!?])", r"\1", t)
-    t = re.sub(r"(^|[.!?]\s+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), t)
+    # a sentence start is capitalised, but not the word after an abbreviation (28 Nov: "a B.S. in Statistics" came out
+    # as "a B.S. In Statistics" in a portfolio)
+    t = re.sub(r"(^|[.!?]\s+)([a-z])",
+               lambda m: m.group(0) if _ABBREV.search(t[max(0, m.start(2) - 12):m.start(2)]) else m.group(1) + m.group(2).upper(), t)
     return t.strip()
+
+
+_ABBREV = re.compile(r"(?:\b[A-Za-z]|\b(?:e\.g|i\.e|etc|vs|approx|no|dr|mr|mrs|ms|st|inc|ltd|co|jr|sr|dept|fig|vol|ca))\.\s+$",
+                     re.I)
 
 
 def found(text):

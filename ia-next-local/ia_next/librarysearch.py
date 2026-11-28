@@ -376,7 +376,24 @@ def reuse_pages(goal, known_urls=(), max_pages=6, min_cosine=0.5, window=None):
         path = it["pointer"].split("#")[0]
         out.append({"title": it["title"], "url": it["url"], "text": e["text"], "publisher": it["publisher"], "date": it["date"],
                     "wiki_path": path, "chunks": page_chunks(it["evidence_id"]), "score": it["cosine"],
+                    "evidence_id": it["evidence_id"],
                     "why": f"already in the Library; its best passage matches the goal at {it['cosine']:.2f}"})
+    return out
+
+
+def pages_by_evidence(ids):
+    """The Library pages the person ticked on a plan card (owner, 27 Nov: earlier Library data enters a run only when the
+    person checked it), in reuse_pages' shape and in the order given. Unknown ids are skipped."""
+    c = ensure_schema()
+    out = []
+    for ev in list(dict.fromkeys(str(i) for i in ids or []))[:12]:
+        r = c.execute("SELECT e.id, e.url, e.title, e.text, m.publisher, m.date, m.wiki_path FROM evidence e "
+                      "LEFT JOIN library_meta m ON m.evidence_id = e.id WHERE e.id = ?", (ev,)).fetchone()
+        if not r or not (r["url"] or "").startswith("http") or len(r["text"] or "") < 200:
+            continue
+        out.append({"title": r["title"], "url": r["url"], "text": r["text"], "publisher": r["publisher"] or "",
+                    "date": r["date"] or "", "wiki_path": r["wiki_path"] or "", "chunks": page_chunks(r["id"]),
+                    "evidence_id": r["id"], "why": "you ticked it in the Library on the plan card"})
     return out
 
 

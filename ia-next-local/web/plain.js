@@ -55,7 +55,14 @@ export const KINDS = {
     steps: ["Fetcher: the video's sound", 'Transcriber: Whisper large-v3 on this machine', 'Writer: transcript files',
       'Archivist: chunks into the second brain'],
   },
+  // 28 Nov (owner): resumes, cover letters and portfolios from the person's own material, on this machine
+  career_doc: {
+    label: 'Career document', noun: 'This document', ready: 'Document ready', icon: 'report',
+    steps: ['Career Parser', 'Job Analyst', 'Career Writer', 'Recruiter Reviewer', 'Auditor', 'Renderer'],
+  },
 };
+const CAREER_WORDS = { resume: 'Resume', cover_letter: 'Cover letter', portfolio: 'Portfolio' };
+export function careerLabel(b) { return CAREER_WORDS[(b || {}).kind] || 'Resume'; }
 
 export function kindOf(kind) {
   return KINDS[kind] || { label: 'Work', noun: 'This work', ready: 'Ready', icon: 'report', steps: [] };
@@ -135,8 +142,10 @@ export function taskTitle(task, eng) {
     transcript: b.objective, prototype: b.experience, artifact: b.goal, themes: b.goal,
     diagram: b.goal, datatable: b.goal, audio_overview: b.goal,
   }[task.kind];
+  if (clean(task.title)) return clean(task.title);       // (28 Nov) the person's own name for it
   // a transcript is named for its recording: three recordings attached together showed three cards with one name
   if (task.kind === 'video_transcript' && clean(b.title)) return clean(b.title);
+  if (task.kind === 'career_doc') return b.mode === 'find_jobs' ? 'Jobs that fit your resume' : `${careerLabel(b)}${b.mode === 'review' ? ' review' : ''}`;
   return engTitle || clean(fromBrief) || kindOf(task.kind).label;
 }
 
@@ -279,6 +288,12 @@ export function outcome(task) {
       if (r == null) break;
       return `${plural(r, 'row')}${c != null ? ` by ${plural(c, 'column')}` : ''}, every filled cell checked against its passage. A CSV is ready to download.`;
     }
+    case 'career_doc': {
+      const used = s.match(/(\d+) of (\d+) job keywords used/);
+      const out = /claims? beyond your material taken out/.test(s) ? 'Wording that went beyond your material was taken out.'
+        : 'Nothing was added beyond your material.';
+      return `${used ? `${used[1]} of ${used[2]} job keywords used. ` : ''}${out} PDF and Word files are ready to download.`;
+    }
     case 'audio_overview': {
       if (/^Audio ready/.test(s)) return 'The voices are ready to play, with a transcript that cites each passage.';
       const m = num(s, /about (\d+) minutes?/);
@@ -335,6 +350,7 @@ export function retryRequest(task) {
     case 'diagram': return `Draw this ${b.mode === 'infographic' ? 'infographic' : 'diagram'} again: ${clean(b.goal)}`;
     case 'datatable': return `Build this data table again: ${clean(b.goal)}`;
     case 'audio_overview': return `Write this audio overview again as a ${clean(b.format) || 'deep dive'}: ${clean(b.goal)}`;
+    case 'career_doc': return `Do the ${careerLabel(b).toLowerCase()} again from the same material. #${b.kind === 'cover_letter' ? 'coverletter' : b.kind || 'resume'}`;
     default: return 'Please run that again.';
   }
 }
@@ -405,6 +421,14 @@ export function nextAfterTask(task) {
       { label: 'Make it a debate', text: 'Write a debate audio overview of the same material. #audio' },
       { label: 'Draw an infographic', text: 'Draw an infographic of the same material. #infographic' },
     ];
+    case 'career_doc': return b.kind === 'resume' ? [
+      { label: 'Write a cover letter', text: 'Write a cover letter from my resume for this job: [paste the posting] #coverletter' },
+      { label: 'Tailor it to a job', text: 'Tailor my resume to this job: [paste the posting] #resume' },
+      { label: 'Make a portfolio page', text: 'Make a portfolio page from my resume. #portfolio' },
+    ] : [
+      { label: 'Tailor my resume', text: 'Tailor my resume to the same job. #resume' },
+      { label: 'Review it', text: `Review my ${careerLabel(b).toLowerCase()} as a recruiter would. #${b.kind === 'cover_letter' ? 'coverletter' : 'portfolio'}` },
+    ];
     default: return [];
   }
 }
@@ -441,6 +465,8 @@ export function nextAfterReply(rec, asked) {
 // ---- tool activity -------------------------------------------------------------------------------
 const TOOL_WORDS = {
   answer_from_sources: ["Answered from the engagement's sources", 'Could not read the sources'],
+  web_answer: ['Searched the web', 'The web search found nothing'],          // (27 Nov) toggle or wording
+  web_search: ['Searched the web', 'The web search found nothing'],
   start_research_report: ['Started a research report', 'Could not start the report'],
   start_journey_map: ['Started a journey map', 'Could not start the journey map'],
   start_deck: ['Started a deck', 'Could not start the deck'],
@@ -454,6 +480,8 @@ const TOOL_WORDS = {
   start_diagram: ['Started drawing the picture', 'Could not start the picture'],
   start_datatable: ['Started the data table', 'Could not start the data table'],
   start_audio_overview: ['Started the audio overview script', 'Could not start the audio overview'],
+  start_career_doc: ['Started the career document', 'Could not start the career document'],
+  edit_copy: ['Edited the text', 'Could not edit the text'],
   render_audio_overview: ['Rendered the voices', 'Could not render the voices'],
   generate_image: ['Made an image', 'Could not make the image'],
   generate_video: ['Made a video', 'Could not make the video'],
@@ -504,7 +532,7 @@ const TOOL_NAMES = {
   start_deck: 'a deck', start_prototype: 'a prototype', analyze_uploads: 'an analysis of your files',
   generate_image: 'an image', generate_video: 'a video', start_artifact: 'a document', start_themes: 'themes',
   start_diagram: 'a picture', start_datatable: 'a data table', start_audio_overview: 'an audio overview script',
-  render_audio_overview: 'the voices of an audio overview',
+  render_audio_overview: 'the voices of an audio overview', start_career_doc: 'a career document',
 };
 
 export function approvalText(a, threshold) {

@@ -43,3 +43,17 @@ def test_a_deep_runs_estimate_comes_from_deep_runs(monkeypatch):
     assert plan.expected("Analyst", 540, "deep") == (1280, 1)
     assert plan.expected("Analyst", 540, "fast") == (310, 3)
     assert plan.expected("Analyst", 540)[0] in (310, 320, 1280)         # no depth: the last three runs of any depth
+
+
+def test_a_step_that_reused_earlier_work_is_not_a_timing(monkeypatch):
+    # 28 Nov, live card: two of the last three Research Lead steps reused sources already collected (0.01 s), so the
+    # card said "about 0 s" for a step that takes four minutes
+    from ia_next import providers
+    monkeypatch.setattr(providers, "slow_factor", lambda: 1.0)
+    _run("deep", 229, "Reuse Probe Lead")
+    _run("deep", 0.01, "Reuse Probe Lead")
+    _run("deep", 0.02, "Reuse Probe Lead")
+    assert plan.expected("Reuse Probe Lead", 240, "deep") == (229, 1)
+    for _ in range(3):
+        _run("fast", 0.03, "Rules Probe Lead")                             # a step that never takes long keeps its own measure
+    assert plan.expected("Rules Probe Lead", 20, "fast") == (0, 3)

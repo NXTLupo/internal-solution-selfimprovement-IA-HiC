@@ -190,3 +190,13 @@ def test_a_merge_must_keep_the_names_and_the_newest_numbers():
     assert not [p for p in dropped["patterns"] if p["type"] == "merge"]
     kept = dreaming.run(since=0, call=_merge_call('Keep decks to 15 slides for "Retail leadership"'))       # newer number wins
     assert [p for p in kept["patterns"] if p["type"] == "merge"]
+
+
+def test_a_waiting_proposal_is_not_made_again():
+    """27 Nov, live: two dreaming passes put the same papercut on two approval cards."""
+    for _ in range(3):
+        papercuts.file("page reader", "read a page", "its text", "the site answered 402")
+    dreaming.run(since=0, call=_fake([]))
+    dreaming.run(since=0, call=_fake([]))
+    cards = [json.loads(a["args_json"]) for a in control.pending() if a["tool"] == "apply_dream"]
+    assert len([c for c in cards if c["type"] == "papercut"]) == 1

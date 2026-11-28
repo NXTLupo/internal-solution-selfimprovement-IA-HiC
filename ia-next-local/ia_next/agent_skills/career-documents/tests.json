@@ -1,0 +1,36 @@
+[
+ {
+  "prompt": "Improve my resume, it's attached.",
+  "expected_tools": ["start_career_doc"],
+  "forbidden_tools": ["edit_copy", "start_artifact"],
+  "outcome": "one plan card; kind resume, mode improve",
+  "expect_args": {"start_career_doc": {"kind": "resume", "mode": "improve"}}
+ },
+ {
+  "prompt": "Tailor my CV to the attached job posting for a senior analytics engineer.",
+  "expected_tools": ["start_career_doc"],
+  "forbidden_tools": ["start_research_report"],
+  "outcome": "one plan card; kind resume, mode tailor",
+  "expect_args": {"start_career_doc": {"kind": "resume", "mode": "tailor"}}
+ },
+ {
+  "prompt": "Write a cover letter for the product manager role at Fabrikam from my resume.",
+  "expected_tools": ["start_career_doc"],
+  "forbidden_tools": ["start_artifact"],
+  "outcome": "one plan card; kind cover_letter",
+  "expect_args": {"start_career_doc": {"kind": "cover_letter"}}
+ },
+ {
+  "prompt": "Review my resume like a recruiter and tell me what to fix.",
+  "expected_tools": ["start_career_doc"],
+  "forbidden_tools": ["edit_copy"],
+  "outcome": "one plan card; mode review",
+  "expect_args": {"start_career_doc": {"mode": "review"}}
+ },
+ {
+  "prompt": "Analyse the product portfolio of Unilever in personal care.",
+  "expected_tools": ["start_research_report"],
+  "forbidden_tools": ["start_career_doc"],
+  "outcome": "a company's product portfolio is research, not a career document"
+ }
+]

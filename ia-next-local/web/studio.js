@@ -161,8 +161,16 @@ function sourceRow(eid, r, off, open, paintCount) {
         refreshStudio(eid);
       } }, label));
   }
+  // 28 Nov (owner): a Reddit post's pictures and video, a YouTube video's thumbnail, shown when the row is opened
+  const media = (r.media || []).filter((m) => /^https:\/\//.test(m.thumb || m.url || ''));
+  const mediaEl = media.length ? h('div', { class: 'found found--src' }, media.map((m) => h('figure', { class: `found__item found__item--${m.type === 'video' ? 'video' : 'image'}` },
+    h('a', { href: m.url, target: '_blank', rel: 'noopener noreferrer' },
+      h('img', { src: m.thumb || m.url, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer',
+        onerror: (e) => { const f = e.target.closest('figure'); if (f) f.remove(); } }),
+      m.type === 'video' ? h('span', { class: 'found__play', 'aria-hidden': 'true', text: '▶' }) : null)))) : null;
   const det = h('details', { class: 'src', 'data-id': r.id },
     h('summary', { class: 'src__sum' }, h('span', { class: 'src__title', text: r.title }), h('span', { class: 'src__meta', text: meta })),
+    mediaEl,
     guideEl,
     h('div', { class: 'src__links' },
       h('button', { class: 'linkbtn', type: 'button', onclick: () => openCitation(eid, r.id) }, 'Quotes and passages'),

@@ -33,6 +33,12 @@ def lists():
                 _CACHE["lists"] = (json.load(fh) or {}).get("packs") or {}
         except (OSError, ValueError):
             _CACHE["lists"] = {}
+        try:                                      # (28 Nov) the local packs' subreddits (localpacks.py)
+            from . import localpacks
+            for pid, subs in localpacks.subreddits().items():
+                _CACHE["lists"].setdefault(pid, subs)
+        except Exception:
+            pass
     return _CACHE["lists"]
 
 
@@ -125,7 +131,7 @@ def search_names(subs, query, window=None, limit=POSTS_PER_PACK, objective="", k
         out.append({"url": "https://www.reddit.com" + d["permalink"], "title": str(d.get("title") or "").strip()[:300],
                     "text": social._post_text(d, comments), "subreddit": d.get("subreddit") or "", "date": day,
                     "score": d.get("score"), "num_comments": d.get("num_comments"), "comments": len(comments),
-                    "author": d.get("author") or "", "reddit_id": d.get("id")})
+                    "author": d.get("author") or "", "reddit_id": d.get("id"), "media": social.post_media(d)})
     report["kept"] = len(out)
     return out, report
 

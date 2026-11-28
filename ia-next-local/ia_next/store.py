@@ -70,6 +70,12 @@ def _migrate(c):
                       ("merged_into", "TEXT DEFAULT ''"), ("updated", "REAL DEFAULT 0")):
         if col not in have:
             c.execute(f"ALTER TABLE engagements ADD COLUMN {col} {kind}")
+    # (owner, 28 Nov: "I need a way to manage outputs, like renaming, deleting") an output can carry the person's own
+    # name, and a deleted one is kept, marked, until it is restored or deleted for good
+    have_t = {r[1] for r in c.execute("PRAGMA table_info(tasks)")}
+    for col, kind in (("title", "TEXT DEFAULT ''"), ("deleted", "REAL DEFAULT 0")):
+        if col not in have_t:
+            c.execute(f"ALTER TABLE tasks ADD COLUMN {col} {kind}")
 
 
 def reset_for_tests(path):
@@ -354,7 +360,8 @@ def list_engagements(include_hidden=False):
     # field test 23 Nov (U5): the page counted work from the newest 50 tasks, so an engagement's count fell as work was
     # added elsewhere (46, 45, 43, 38 in one day). The count comes from the table.
     counts, last = {}, {}
-    for r in conn().execute("SELECT engagement_id, COUNT(*) AS n, MAX(updated) AS u FROM tasks GROUP BY engagement_id"):
+    for r in conn().execute("SELECT engagement_id, COUNT(*) AS n, MAX(updated) AS u FROM tasks WHERE COALESCE(deleted, 0) = 0 "
+                            "GROUP BY engagement_id"):
         counts[r["engagement_id"]], last[r["engagement_id"]] = int(r["n"]), r["u"] or 0
     srcs = {r["engagement_id"]: int(r["n"]) for r in conn().execute("SELECT engagement_id, COUNT(*) AS n FROM evidence GROUP BY engagement_id")}
     merged = {}
@@ -710,15 +717,79 @@ def get_task(tid):
     return t
 
 
-def list_tasks(engagement_id=None, limit=50):
-    q = "SELECT id, engagement_id, kind, status, summary, spent_usd, created, updated, error FROM tasks"
-    args = ()
+def list_tasks(engagement_id=None, limit=50, deleted=False):
+    """Work, newest first. Deleted work is left out (the page, the agent, counts); deleted=True lists only it."""
+    q = "SELECT id, engagement_id, kind, status, summary, spent_usd, created, updated, error, title, deleted FROM tasks"
+    where, args = ["COALESCE(deleted, 0) > 0" if deleted else "COALESCE(deleted, 0) = 0"], []
     if engagement_id:
         ids = family(engagement_id)                    # an engagement shows the work of those merged into it
-        q += f" WHERE engagement_id IN ({','.join('?' * len(ids))})"
-        args = tuple(ids)
-    q += " ORDER BY created DESC LIMIT ?"
+        where.append(f"engagement_id IN ({','.join('?' * len(ids))})")
+        args += ids
+    q += " WHERE " + " AND ".join(where) + (" ORDER BY deleted DESC" if deleted else " ORDER BY created DESC") + " LIMIT ?"
     return [dict(r) for r in conn().execute(q, (*args, limit))]
+
+
+TITLE_CAP = 120
+
+
+def rename_task(tid, title):
+    """The person's own name for an output; an empty name goes back to the automatic one."""
+    title = " ".join(str(title or "").split())[:TITLE_CAP]
+    t = get_task(tid)
+    if not t:
+        raise KeyError(tid)
+    with _LOCK:
+        conn().execute("UPDATE tasks SET title = ? WHERE id = ?", (title, tid))
+    event("task_renamed", {"title": title}, t["engagement_id"], tid)
+    return {"id": tid, "title": title}
+
+
+def delete_task(tid):
+    """Mark an output deleted: out of every list, kept for restore. Running work must be stopped first."""
+    t = get_task(tid)
+    if not t:
+        raise KeyError(tid)
+    if t["status"] in ("queued", "running", "stopping"):
+        raise ValueError("this work is still running; stop it first")
+    with _LOCK:
+        # the request key is released, so asking for the same work again makes it again instead of returning this
+        conn().execute("UPDATE tasks SET deleted = ?, idem_key = CASE WHEN idem_key IS NULL THEN NULL ELSE idem_key || ':deleted:' || id END "
+                       "WHERE id = ?", (_now(), tid))
+    event("task_deleted", {"title": t.get("title") or t["kind"]}, t["engagement_id"], tid)
+    return {"id": tid, "deleted": True}
+
+
+def restore_task(tid):
+    t = get_task(tid)
+    if not t:
+        raise KeyError(tid)
+    with _LOCK:
+        conn().execute("UPDATE tasks SET deleted = 0 WHERE id = ?", (tid,))
+    event("task_restored", {}, t["engagement_id"], tid)
+    return {"id": tid, "deleted": False}
+
+
+def purge_task(tid):
+    """Delete an output for good: its files, its steps and its row. Only an output already deleted can be."""
+    import shutil
+    t = get_task(tid)
+    if not t:
+        raise KeyError(tid)
+    if not (t.get("deleted") or 0):
+        raise ValueError("delete it first; an output is deleted for good only from Recently deleted")
+    try:
+        folder = safe_path(t["engagement_id"], f"results/tasks/{tid}")
+        if os.path.isdir(folder):
+            shutil.rmtree(folder)
+    except (OSError, PermissionError) as e:
+        raise ValueError(f"its files could not be removed: {e}")
+    with _LOCK:
+        c = conn()
+        c.execute("DELETE FROM nodes WHERE task_id = ?", (tid,))
+        c.execute("DELETE FROM conversation_tasks WHERE task_id = ?", (tid,))
+        c.execute("DELETE FROM tasks WHERE id = ?", (tid,))
+    event("task_purged", {"kind": t["kind"]}, t["engagement_id"])
+    return {"id": tid, "purged": True}
 
 
 _WORK = threading.local()          # the task this thread is working on, so a skill load can say whose work it served

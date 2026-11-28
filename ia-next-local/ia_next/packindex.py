@@ -113,35 +113,134 @@ def search(pack_ids, query, since="", limit=60):
     return [dict(r, local=True) for r in map(dict, rows)]
 
 
+FEED_DAYS = 120                   # items a feed read directly may be at most this old
+
+
+DIRECT_FEEDS = 60                 # feeds read directly in one pass, at most (the rest come round on the next)
+
+
+def direct_feeds(pid, source_ids, read=None, now=None, limit=DIRECT_FEEDS, workers=6):
+    """The pack's own feeds read straight from their addresses on this machine, for sources that answered nothing to
+    HiC's search (28 Nov pack audit: HiC's multi-search keeps only items holding the query's words, so a think-tank
+    feed gave nothing to "Academic Analyst" though it publishes weekly). Every item from the last FEED_DAYS is kept,
+    with its publisher and date. reddit.com feeds are skipped (this machine is refused; the subreddits are read through
+    the Reddit app access instead). Returns the items kept."""
+    import datetime as _dt
+    from . import localpacks, packsources
+    reg = packsources.registry()
+    read = read or localpacks._feed
+    since = ((_dt.date.fromtimestamp(now) if now else _dt.date.today()) - _dt.timedelta(days=FEED_DAYS)).isoformat()
+    feeds = []
+    for sid in source_ids:
+        s = reg.get(sid) or {}
+        url = str(s.get("url") or "")
+        if (s.get("kind") or s.get("type")) in ("rss", "reddit_feed") and url.startswith("http") and "reddit.com" not in url:
+            feeds.append((sid, s, url))
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(f):
+        try:
+            return f, read(f[2]) or []
+        except Exception:
+            return f, []
+    items = []
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        results = list(ex.map(one, feeds[:limit]))
+    for (sid, s, url), got in results:
+        for it in got:
+            day = _iso(it.get("date"))
+            if day and day < since:
+                continue
+            items.append({"title": it.get("title"), "url": it.get("url"), "date": day, "content": it.get("content"),
+                          "publisher": s.get("name") or sid, "pack": pid, "tier": int(s.get("tier") or 2)})
+    return remember(items)
+
+
+REDDIT_FILL_BELOW = 10            # a pack whose sources gave fewer items than this also reads its own subreddits
+THIN_PACK = 60                    # ... and so does a pack holding fewer items than this in all
+REDDIT_FILL_POSTS = 25
+
+
+def reddit_fill(pid, query, search=None):
+    """The pack's own subreddits, searched through IA Next's Reddit app access, into the index (28 Nov pack audit: the
+    Social Listening pack held nothing, because its 26 Reddit feeds time out from this machine; reddit.com refuses
+    plain fetches here, and the app's own access is how research runs read Reddit). Returns the items kept."""
+    from . import packsocial
+    if not packsocial.subreddits(pid):
+        return 0
+    try:
+        posts, _rep = (search or packsocial.search_pack)(pid, query, limit=REDDIT_FILL_POSTS)
+    except Exception:
+        return 0
+    return remember([{"title": p.get("title"), "url": p.get("url"), "date": _iso(p.get("date")),
+                      "content": str(p.get("text") or "")[:4000], "publisher": f"Reddit r/{p.get('subreddit') or ''}".strip(),
+                      "pack": pid, "tier": 3} for p in posts or [] if p.get("url")])
+
+
+def topic_queries(pid, n=2):
+    """Single topic words of a pack (hic.PACK_WORDS), as further fill queries: one word each, since research APIs treat
+    several words as all required."""
+    try:
+        from . import hic
+        words = [w.replace("-", " ") for w in str(hic.PACK_WORDS.get(pid) or "").split()]
+    except Exception:
+        words = []
+    return list(dict.fromkeys(w for w in words if len(w) >= 4))[:n]
+
+
 def ingest(pack_ids, call, per_source=PER_SOURCE, budget_seconds=INGEST_BUDGET_SECONDS, batch=3):
     """Read more of each feed of the packs into the index. `call(method, path, timeout, **kw)` is hic._call. Stops at
     the time budget; a batch that fails is skipped. Returns {"packs", "sources", "items", "seconds"}."""
     t0 = time.time()
     kept = seen = 0
     for pid in pack_ids:
+        from_here = kept
         try:
             pack = call("GET", f"/api/source-packs/{pid}", 20)
         except Exception:
             continue
         ids = pack.get("sourceIds") or []
-        words = " ".join(re.findall(r"[A-Za-z]{4,}", str(pack.get("name") or pid)))[:80] or pid
-        for i in range(0, len(ids), batch):
-            if time.time() - t0 > budget_seconds:
+        # the pack's name first, then its own topic words for the sources that answered nothing (28 Nov fill: the
+        # Academic pack's 56 sources gave nothing for "Academic Analyst"; OpenAlex and its feeds answer a real subject)
+        queries = [" ".join(re.findall(r"[A-Za-z]{4,}", str(pack.get("name") or pid)))[:80] or pid] + topic_queries(pid)
+        silent = list(ids)
+        for words in queries:
+            todo, answered = silent, set()
+            for i in range(0, len(todo), batch):
+                if time.time() - t0 > budget_seconds:
+                    break
+                part = todo[i:i + batch]
+                try:
+                    out = call("GET", "/api/multi-search", 40, params={"q": words, "sources": ",".join(part), "limit": per_source})
+                except Exception:
+                    continue
+                seen += len(part)
+                productive([sid for res, sid in zip(out.get("results") or [], part) if res.get("items")])
+                items = []
+                for res, sid in zip(out.get("results") or [], part):
+                    if res.get("items"):
+                        answered.add(sid)
+                    for it in res.get("items") or []:
+                        items.append({"title": it.get("title"), "url": it.get("url"), "date": _iso(it.get("date")), "content": it.get("content"),
+                                      "publisher": res.get("source") or sid, "pack": pid, "tier": res.get("credibilityTier") or 3})
+                kept += remember(items)
+            silent = [s for s in todo if s not in answered]
+            if not silent or time.time() - t0 > budget_seconds:
                 break
-            part = ids[i:i + batch]
-            try:
-                out = call("GET", "/api/multi-search", 40, params={"q": words, "sources": ",".join(part), "limit": per_source})
-            except Exception:
-                continue
-            seen += len(part)
-            productive([sid for res, sid in zip(out.get("results") or [], part) if res.get("items")])
-            items = []
-            for res, sid in zip(out.get("results") or [], part):
-                for it in res.get("items") or []:
-                    items.append({"title": it.get("title"), "url": it.get("url"), "date": _iso(it.get("date")), "content": it.get("content"),
-                                  "publisher": res.get("source") or sid, "pack": pid, "tier": res.get("credibilityTier") or 3})
-            kept += remember(items)
+        if silent and time.time() - t0 <= budget_seconds:
+            kept += direct_feeds(pid, silent)
+        if kept - from_here < REDDIT_FILL_BELOW or count([pid]) < THIN_PACK:
+            # (28 Nov) a pack whose sources answer only a specific question (Academic, Financial Services) or have gone
+            # quiet (some Workforce feeds) stays thin; its subreddits fill it, one topic word at a time
+            for q in (topic_queries(pid, 2) or [queries[0]]):
+                kept += reddit_fill(pid, q)
+                if count([pid]) >= THIN_PACK:
+                    break
     out = {"packs": list(pack_ids), "sources": seen, "items": kept, "seconds": round(time.time() - t0, 1), "held": count()}
+    stamps = _get("ingested", {}) or {}
+    for pid in pack_ids:
+        stamps[pid] = time.time()
+    _set("ingested", stamps)
     store.event("pack_index_ingested", out)
     return out
 
@@ -255,15 +354,31 @@ def _iso(raw):
     return currency.parse_date(raw) or ""
 
 
-def maybe_ingest(call, now=None, idle=lambda: True):
+ROTATE = 3                        # packs nobody has used yet, read on each idle pass beside the used ones
+
+
+def rotation(all_packs, used, k=ROTATE):
+    """The k packs outside `used` read longest ago, never-read first (28 Nov audit: only the four packs anyone had used
+    were ever read into the index; Agriculture and twelve other HiC packs, and the two local packs, held nothing)."""
+    stamps = _get("ingested", {}) or {}
+    rest = [p for p in all_packs if p not in used]
+    return sorted(rest, key=lambda p: (float(stamps.get(p) or 0), p))[:k]
+
+
+def maybe_ingest(call, now=None, idle=lambda: True, all_packs=None):
     """The idle pass: at most every INGEST_HOURS, only when no work is running, for the packs people's work uses
-    (their engagements' default packs and the packs of recent runs). Returns the ingest result, or None."""
+    (their engagements' default packs and the packs of recent runs) and, in rotation, every other pack, so each pack's
+    index fills whether or not it has been used yet. Returns the ingest result, or None."""
     now = now or time.time()
     if now - float(_get("last_ingest", 0) or 0) < INGEST_HOURS * 3600 or not idle():
         return None
     packs = set((_get("packs", {}) or {}).keys())
     for e in store.list_engagements(include_hidden=False):
         packs.update((e.get("settings") or {}).get("packs") or [])
+    if all_packs is None:
+        from . import hic
+        all_packs = list(hic.PACKS)
+    packs.update(rotation(all_packs, packs))
     if not packs:
         return None
     _set("last_ingest", now)

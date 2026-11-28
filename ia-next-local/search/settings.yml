@@ -9,3 +9,7 @@ search:
   formats:
     - html
     - json
+# (28 Nov) Bing was tried as an extra web engine while Brave and Google CSE answered "too many requests" and DuckDuckGo and
+# Startpage asked for a CAPTCHA. It answered, but matched only the first word of a question ("release date next iPhone"
+# gave dictionary pages for "release"), as its own RSS feed did from this machine, so it stays off. Qwant ("access
+# denied") and Yahoo (protocol error) did not answer. Lookups fall back to the news feeds (webanswer.gather).

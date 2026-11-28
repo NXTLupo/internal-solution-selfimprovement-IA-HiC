@@ -18,6 +18,7 @@ HASHTAG_TOOLS = [(r"#(transcribe|transcript|transcription)\b", "transcribe_video
                  (r"#(slides|deck)\b", "start_deck"), (r"#journey\b", "start_journey_map"), (r"#themes\b", "start_themes"),
                  (r"#(datatable|table)\b", "start_datatable"), (r"#(audio|podcast)\b", "start_audio_overview"),
                  (r"#(proto|prototype)\b", "start_prototype"), (r"#(report|research)\b", "start_research_report"),
+                 (r"#(resume|cv|coverletter|cover-letter|portfolio)\b", "start_career_doc"),
                  (r"#(quiz|faq|flashcards|studyguide|chronology|timeline|brief|prd|roadmap|strategy|personas|blueprint|"
                   r"competitive|gap|architecture|arch|org|audit|whitepaper|explainer|recs|recommendations|case-study|persona)\b", "start_artifact")]
 
@@ -93,8 +94,13 @@ def route(said):
     tag = hashtag_tool(text)
     if tag:
         tool = tag[1]
-        kind = (hashtag_kind(text) or ("", ""))[1] if tool == "start_artifact" else ""
+        kind = ((hashtag_kind(text) or ("", ""))[1] if tool == "start_artifact"
+                else career_ask(text) or "resume" if tool == "start_career_doc" else "")
         return {"tool": tool, "kind": kind, "confidence": "high", "why": f"the hashtag {tag[0]}"}
+    career = career_ask(text)
+    if career:
+        return {"tool": "start_career_doc", "kind": career, "confidence": "high",
+                "why": f"the request asks for work on a {career.replace('_', ' ')}"}
     if plan.is_question(text):
         return {"tool": None, "kind": "", "confidence": "high", "why": "a question that asks for nothing to be made"}
     if not _MAKE.search(text):
@@ -111,6 +117,62 @@ def route(said):
     if re.search(r"\breports?\b", text, re.I):
         return {"tool": "start_research_report", "kind": "", "confidence": "high", "why": "the request asks for a report"}
     return None
+
+
+# ---- career documents (28 Nov, owner: resumes, cover letters and portfolios) --------------------------------------------
+# "Improve my resume" names no output the other routes know, and its verb is not one _MAKE lists. A request that puts an
+# action on the person's resume, CV, cover letter or portfolio is placed here. A portfolio is the person's own only when
+# the words say so ("my portfolio", "a portfolio site"): "the product portfolio of" and "portfolio companies" are market
+# research subjects, and a question ("how should I format my resume?") is advice for the model, not a document.
+_CAREER_VERB = re.compile(r"(?i)\b(improve|tailor|rewrite|re-write|polish|fix|update|edit|humani[sz]e|review|critique|score|find|search|match|"
+                          r"check|audit|write|draft|make|build|create|format|reformat|tighten|proofread|redo|refresh|upgrade|"
+                          r"optimi[sz]e|turn|convert|prepare|strengthen)\b")
+_CAREER_DOC = re.compile(r"(?i)\b(?:my|a|an|the|this|her|his|their|our|your|new)\s+(?:[\w-]+\s+){0,2}?"
+                         r"(r[eé]sum[eé]|cv|curriculum vitae|cover letter|portfolio(?:\s+(?:site|page|website))?)\b"
+                         r"(?!\s+(?:of|companies|company|management|strategy|managers?|holdings|review of|allocation)\b)"
+                         r"|\b(cover letter)\b")
+_ADVICE = re.compile(r"(?i)^\W*(how|what|why|which|when|where|should|is|are|does|do)\b")
+
+
+def career_ask(text):
+    """resume, cover_letter or portfolio when a request asks for work on one of the person's career documents. A
+    hashtag decides; otherwise a cover letter or portfolio named beside the resume is the output and the resume its
+    material (28 Nov, live: "Turn my resume into a portfolio page #portfolio" made a resume)."""
+    t = str(text or "")
+    tag = re.search(r"(?i)#(resume|cv|coverletter|cover-letter|portfolio)\b", t)
+    if tag:
+        w = tag.group(1).lower()
+        return "cover_letter" if w.startswith("cover") else "portfolio" if w == "portfolio" else "resume"
+    found = [(m.group(1) or m.group(2) or "").lower() for m in _CAREER_DOC.finditer(t)]
+    if not found or not _CAREER_VERB.search(t) or _ADVICE.search(t):
+        return ""
+    if any("cover" in w for w in found):
+        return "cover_letter"
+    if any(w.startswith("portfolio") for w in found):
+        return "portfolio"
+    return "resume"
+
+
+def career_mode(text):
+    """improve, tailor, write, reformat, humanize or review, from the request's words."""
+    t = str(text or "").lower()
+    # (28 Nov, owner: "Build a job finder") "find jobs that fit my resume", "search for roles matching my CV"
+    if re.search(r"\b(find|search|look for|show me|get me|match)\b[^.?!]{0,40}\b(jobs?|roles?|openings?|positions?|postings?|vacancies)\b"
+                 r"|\bjob (search|hunt)\b|\b(jobs?|roles?|openings?) (that|which) (fit|match)\b", t):
+        return "find_jobs"
+    if re.search(r"\b(review|critique|score|rate|audit|check|feedback|what do you think)\b", t) and not re.search(
+            r"\b(rewrite|improve|tailor|write|fix|update|polish)\b", t):
+        return "review"
+    if re.search(r"\b(humani[sz]e|sound (more )?(human|natural|like me)|less (robotic|ai)|in my (own )?voice)\b", t):
+        return "humanize"
+    if re.search(r"\b(reformat|format|layout|template|redesign)\b", t) and not re.search(r"\b(improve|tailor|rewrite)\b", t):
+        return "reformat"
+    if re.search(r"\b(tailor|for (this|the|a) (job|role|position|posting)|job (description|posting|ad)|match(es|ing)? (the|this)|"
+                 r"apply(ing)? (for|to))\b", t):
+        return "tailor"
+    if re.search(r"\b(write|draft|create|build|make|turn|convert)\b", t) and not re.search(r"\b(improve|polish|fix|update)\b", t):
+        return "write"
+    return "improve"
 
 
 # ---- fill -----------------------------------------------------------------------------------------------------------------
@@ -182,6 +244,22 @@ def fill(r, focus, said):
         return dict(base, kind=kind, goal=goal, brand=brand) if kind else None
     if tool in ("start_themes", "start_datatable"):
         return dict(base, goal=goal, brand=brand)
+    if tool == "start_career_doc":
+        kind = r.get("kind") or career_ask(whole) or "resume"
+        if kind not in ("resume", "cover_letter", "portfolio"):
+            kind = "resume"
+        args = dict(base, kind=kind, mode=career_mode(whole))
+        if args["mode"] == "find_jobs":          # (28 Nov) "in Chicago" or "remote" shapes the searches (jobsearch.queries)
+            args.update(kind="resume", notes=" ".join(whole.split())[:300])
+        else:                                    # (28 Nov) "Tailor my resume to this job posting: <link>" (the job finder's
+            link = re.search(r"https?://[^\s<>\"']+", whole)      # button): the link is the posting to read and tailor to
+            if link:
+                args["job_url"] = link.group(0).rstrip(").,;:!?")
+                if args["mode"] == "improve":
+                    args["mode"] = "tailor"
+        if re.search(r"(?i)\btwo pages?\b|\b2 pages?\b", whole):
+            args["length"] = "two_pages"
+        return args
     if tool == "start_diagram":
         mode = "infographic" if re.search(r"infographic", text, re.I) else "diagram"
         return dict(base, goal=goal, mode=mode, brand=brand)
@@ -216,7 +294,12 @@ MULTI = [(r"\bjourney ?maps?\b|\bmap (?:the|a) journey\b", "start_journey_map", 
          (r"\b(?:slide )?decks?\b|\bslides\b|\bpresentation\b|\bpowerpoint\b", "start_deck", "a deck"),
          (r"\bprototypes?\b", "start_prototype", "a prototype"),
          (r"\bdata ?tables?\b", "start_datatable", "a data table"),
-         (r"\b(?:research )?reports?\b|\bbriefing\b", "start_research_report", "a research report"),
+         # "report" names an output only as a noun ("a report", "the research report", "write a report"); in "what
+         # retailers report about adoption" it is a verb (28 Nov: an infographic request was split into two plans)
+         (r"\b(?:a|an|the|my|our|this|that|one|short|full|detailed|written|cited|deep|new|research)\s+(?:research\s+)?reports?\b|"
+          r"\b(?:a|an|the|my|our|this|one)\s+(?:[\w-]+\s+){1,2}reports?\b(?!\s+(?:about|that|how|what|seeing|having)\b)|"
+          r"\b(?:write|make|create|draft|produce|prepare|build|give me)\s+(?:me\s+)?(?:a\s+)?(?:research\s+)?reports?\b|"
+          r"#report\b|\bbriefing\b", "start_research_report", "a research report"),
          # "themes" names an output only when a verb asks for them ("find the main themes", "exhaustive themes on ...");
          # in "a deck on the main AI themes and trends" it is the subject (24 Nov: that request was split in two)
          (r"\b(?:find|extract|pull out|identify|surface|generate|produce|run|create|build|make|give me|exhaustive|comprehensive)\b"

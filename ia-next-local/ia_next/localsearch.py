@@ -39,25 +39,42 @@ def _video(url):
 def search(query, limit=10, time_range=""):
     """Results for one query from SearXNG: [{"url", "title", "snippet", "date"}]. time_range (day, week, month, year)
     asks the engines for pages published in that period. Raises ProviderError when it is down."""
-    from . import currency, providers
+    from . import currency, providers, websources
+
+    def other_web():
+        # (28 Nov, owner) when the search service's engines are all cooling down or return nothing: the open web through
+        # sources that do not depend on them (the Brave and Marginalia key slots when keys exist, then Wiby)
+        return [{"url": x["url"], "title": x["title"], "snippet": x["snippet"], "date": x["date"]}
+                for x in websources.general(query, None)][:limit]
     params = {"q": query, "format": "json", "language": "en", "safesearch": 1}
     if time_range:
         params["time_range"] = time_range
-    try:
-        r = httpx.get(config.SEARCH_URL + "/search", params=params,
-                      timeout=40, headers={"User-Agent": "ia-next-local/0.1"})
-    except httpx.HTTPError as e:
-        raise providers.ProviderError(f"the local search service is not answering ({type(e).__name__}); "
-                                      "start ia-next-local-search") from e
-    if r.status_code != 200:
-        raise providers.ProviderError(f"the local search service returned {r.status_code}")
+    engines = websources.searx_engines()                 # only the engines that are not cooling down after a refusal
+    if not engines:
+        return other_web()
+    params["engines"] = ",".join(engines)
+
+    def run():
+        websources.searx_pace()
+        try:
+            r = httpx.get(config.SEARCH_URL + "/search", params=params,
+                          timeout=40, headers={"User-Agent": "ia-next-local/0.1"})
+        except httpx.HTTPError as e:
+            raise providers.ProviderError(f"the local search service is not answering ({type(e).__name__}); "
+                                          "start ia-next-local-search") from e
+        if r.status_code != 200:
+            raise providers.ProviderError(f"the local search service returned {r.status_code}")
+        data = r.json()
+        websources.searx_report(data)
+        return data.get("results") or []
+    rows = websources._cached(("research-searx", query, time_range, params["engines"]), run)
     out = []
-    for it in (r.json().get("results") or [])[:limit * 2]:
+    for it in rows[:limit * 2]:
         url = str(it.get("url") or "")
         if url.startswith(("http://", "https://")):
             out.append({"url": url, "title": str(it.get("title") or "")[:200], "snippet": str(it.get("content") or "")[:400],
                         "date": currency.parse_date(it.get("publishedDate"))})
-    return out[:limit]
+    return out[:limit] or other_web()
 
 
 def _dated_news(query, window):

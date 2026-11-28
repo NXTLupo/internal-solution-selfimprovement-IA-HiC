@@ -621,3 +621,97 @@ PACKS = {
         ],
     },
 }
+
+
+# (28 Nov 2026) IA Next Local's own packs (ia_next/local_packs.json). Owner: the subreddit research for the new packs must
+# follow the same method, "acting as an expert market researcher or clinical investigator". These are not AI-in-the-
+# industry programs: Men's Health is scoped as a clinical evidence and consumer program (treatments, outcomes, side
+# effects, care pathways, the direct-to-consumer market), FinTech as a market program (adoption, trust, switching,
+# risk, regulation, with AI where it matters). Each carries its own research goal for HiC's Suggest from goal.
+LOCAL_PACKS = {
+    "mens_health": {
+        "name": "Men's Health",
+        "audience": ("men managing hair loss, erectile dysfunction, low testosterone, prostate and urinary conditions and "
+                     "men's mental health; their partners; the urologists, dermatologists, primary care and telehealth "
+                     "clinicians who treat them; and the brands and clinics that sell to them"),
+        "goal": ("A standing market research and clinical evidence program on men's health: how men experience hair loss, "
+                 "erectile dysfunction, low testosterone, prostate and urinary conditions, and the mental health side of "
+                 "them; which treatments, procedures, devices and services they choose, what results and side effects "
+                 "they report, how they find and judge clinicians and direct-to-consumer brands, and what stops them "
+                 "seeking care."),
+        "queries": [
+            "Why do men choose telehealth brands like Hims, Ro and Keeps over seeing a doctor for ED or hair loss?",
+            "What side effects do men report from finasteride and dutasteride, and how often do they stop treatment?",
+            "How do men compare oral and topical minoxidil in real-world results and side effects?",
+            "What do patients say about topical finasteride and other new hair-loss treatments coming to market?",
+            "How do men decide between a hair transplant (FUE or FUT) and medication, and what drives their choice of clinic?",
+            "What do hair transplant patients report about cost, results and regret, including clinics abroad?",
+            "How do men experience sildenafil versus tadalafil, including daily tadalafil, side effects and cost?",
+            "What do men say about shockwave therapy, PRP and other ED procedures sold by men's clinics?",
+            "How do men find and evaluate testosterone replacement clinics, and what do they pay?",
+            "What symptoms lead men to start TRT, and what benefits and side effects do they report over time?",
+            "How do men on TRT handle fertility concerns, hematocrit and estrogen management?",
+            "What do men newly diagnosed with prostate cancer ask about surgery, radiation and active surveillance?",
+            "What continence and erectile outcomes do prostate cancer survivors describe after treatment?",
+            "How do men with BPH weigh medication against procedures such as UroLift and Rezum?",
+            "What do men with chronic prostatitis or pelvic pain report about diagnosis and the treatments that helped?",
+            "How do stigma and embarrassment delay men from seeking care for ED, hair loss or urinary symptoms?",
+            "How do men talk about the anxiety and depression that come with hair loss and ED?",
+            "How do partners discuss ED and its effect on the relationship?",
+            "What do men say about vasectomy decisions, recovery and regret?",
+            "Which supplements and over-the-counter products for testosterone or ED do men try, and what do they report?",
+            "How do men react to FDA warnings and recalls of supplements spiked with sildenafil or tadalafil?",
+            "What do men think of compounded medications and subscription pricing from direct-to-consumer brands?",
+            "How do men under 35 approach hair loss and ED differently from older men?",
+            "What do people with alopecia areata say about JAK inhibitors such as baricitinib and ritlecitinib?",
+            "Which clinical trials for hair loss, ED or low testosterone are men aware of and willing to join?",
+            "How do primary care doctors and urologists respond when men bring up TRT or ED medication?",
+            "How do men use AI chatbots and symptom checkers for sexual and urological health questions?",
+            "How do fitness, weight loss and GLP-1 drugs figure in how men manage testosterone and ED?",
+            "How do men judge the trustworthiness of men's health influencers and online clinics?",
+            "What do men want from a men's health service that current clinics and telehealth brands do not provide?",
+        ],
+    },
+    "fintech": {
+        "name": "FinTech",
+        "audience": ("consumers, small businesses and finance teams who use fintech apps; fintech founders, product, risk "
+                     "and compliance teams; banks and credit unions that partner with fintechs; and crypto and payments "
+                     "users"),
+        "goal": ("A standing market research program on fintech: why consumers and businesses adopt, trust, switch or "
+                 "leave digital banks, payment apps, lenders, investing apps, crypto and stablecoin services, how AI is "
+                 "changing fraud, credit and customer service, and how founders, risk and compliance teams handle "
+                 "funding, partners and regulation."),
+        "queries": [
+            "How are consumers using AI-powered budgeting and personal finance apps, and which do they trust?",
+            "Why do people switch from traditional banks to neobanks such as Chime, Revolut, Monzo or SoFi?",
+            "What complaints do neobank customers raise about frozen accounts, support and fees?",
+            "How do small businesses choose payment processors such as Stripe, Square and Adyen, and what makes them switch?",
+            "How do consumers feel about buy now, pay later services such as Klarna, Affirm and Afterpay?",
+            "How are stablecoins used for payments and remittances, and what holds adoption back?",
+            "What do merchants say about accepting crypto or stablecoin payments?",
+            "How is open banking changing how people connect bank accounts to apps, and what are their privacy worries?",
+            "How do banks and fintechs use AI for fraud detection, and what do customers experience when they are flagged?",
+            "What scams and account takeovers do fintech users report, and how do the apps respond?",
+            "How do product teams evaluate embedded finance and banking-as-a-service providers?",
+            "What happened to customers in fintech and bank partnership failures such as Synapse, and how did they react?",
+            "How are credit unions and community banks adopting fintech and AI tools?",
+            "How do consumers use AI chatbots for financial advice, and how far do they trust them?",
+            "How do users see robo-advisors and investing apps such as Robinhood and Wealthfront?",
+            "What do users say about payment apps such as Venmo, Cash App, Zelle and PayPal?",
+            "How do users compare cross-border payment and remittance apps such as Wise and Remitly?",
+            "How do lenders use AI and alternative data in credit decisions, and what do applicants report?",
+            "What do fintech compliance teams discuss about KYC, AML and regulatory change?",
+            "How are regulators such as the CFPB, OCC and SEC changing fintech rules, and how does the industry respond?",
+            "How do credit card rewards programs and fintech cards compete for customers?",
+            "What do freelancers and creators want from business banking and invoicing apps?",
+            "How are crypto exchanges and wallets trying to regain trust after failures and hacks?",
+            "How do employers and workers adopt payroll, earned wage access and expense management apps?",
+            "Which fintech features do Gen Z and millennials value most?",
+            "How do fintech startups talk about funding, layoffs and pressure to become profitable?",
+            "How is AI changing customer service in banking apps, and what do users think of AI agents?",
+            "What do people say about tax, insurance and mortgage fintech tools?",
+            "How are digital wallets such as Apple Pay and Google Pay changing card and checkout habits?",
+            "What risks do consumers see in keeping money in fintech apps rather than insured banks?",
+        ],
+    },
+}

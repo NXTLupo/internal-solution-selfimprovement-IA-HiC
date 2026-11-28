@@ -82,7 +82,7 @@ def prompt_cases(skill, limit=5):            # uplift plan WS-1 step 4: at least
     """Recorded messages of finished tasks for `skill`, oldest first: the held-out split for a candidate."""
     import os
     out = []
-    for r in store.conn().execute("SELECT id, engagement_id FROM tasks WHERE status = 'done' ORDER BY created").fetchall():
+    for r in store.conn().execute("SELECT id, engagement_id FROM tasks WHERE status = 'done' AND COALESCE(deleted, 0) = 0 ORDER BY created").fetchall():
         try:
             p = store.safe_path(r["engagement_id"], f"results/tasks/{r['id']}/prompts/{skill}.json")
         except Exception:
@@ -93,6 +93,55 @@ def prompt_cases(skill, limit=5):            # uplift plan WS-1 step 4: at least
         if len(out) >= limit:
             break
     return out
+
+
+PASSAGE_RE = re.compile(r'<passage pointer="([^"]*)" source="([^"]*)" title="([^"]*)">(.*?)</passage>', re.S)
+
+
+def _passages(msg):
+    """The passages a recorded message showed the model, by pointer (exactly the text it saw)."""
+    import html
+    out = {}
+    for m in PASSAGE_RE.finditer(msg or ""):
+        p = html.unescape(m.group(1))
+        out[p] = {"pointer": p, "source_id": html.unescape(m.group(2)), "title": html.unescape(m.group(3)), "text": m.group(4)}
+    return out
+
+
+def _table_score(raw, msg):
+    """A data table scored only by its own check in code (datatable.check_rows): the share of cells whose quote is in its
+    passage and whose number the quote carries, times the share of rows about an entity the passages name (an invented entity costs its row). 27 Nov, two
+    root causes found on the same case: the prose rules counted every number in every cell as a naked number (123 of
+    124 findings), and the prose judge failed all five of its criteria on the better table (90 of 90 cells supported)
+    because its checklist asks for an opening paragraph and it reads only the first 30,000 characters of a 70,000-character
+    table. Neither instrument measures a table; the cell check is the table's contract."""
+    from . import datatable, studiokit
+    by_ptr = _passages(msg)
+    try:
+        data = providers.parse_json(raw)
+    except Exception:
+        return 0.0
+    all_text = " ".join(studiokit.norm(c["text"]) for c in by_ptr.values())
+    _, rows, n = datatable.check_rows(data if isinstance(data, dict) else {}, by_ptr, all_text)
+    tried = n["cells"] + n["emptied"]
+    cells = n["cells"] / tried if tried else 0.0
+    seen = len(rows) + n["dropped_rows"]
+    named = (seen - n.get("unnamed_rows", 0)) / seen if seen else 0.0
+    return round(cells * named, 4)
+
+
+# skills whose output has its own check in code; every other prompt skill goes through the prose rules and the judge
+CODE_SCORED = {"table_analyst": _table_score}
+
+
+def score_reply(skill, raw, case, sources, model, ledger):
+    """One number for a prompt skill's reply: a skill with its own check in code is scored by that check alone; every
+    other prompt skill by the prose rules and the cross-vendor judge."""
+    if skill in CODE_SCORED:
+        return CODE_SCORED[skill](raw, case.get("msg") or "")
+    text = _reply_text(raw)
+    verdict = verify.judge(text, {"goal": f"the {skill.replace('_', ' ')}'s output"}, sources, model, ledger)
+    return verify.score(verify.deterministic(text, sources), verdict)
 
 
 def _reply_text(raw):
@@ -234,7 +283,7 @@ def held_out_cases(limit=2, exclude=()):
     """Finished research tasks, oldest first, as the held-out split: never the tasks whose failures the candidate was
     drafted from (harness WS-H10: the split used to include them, so a candidate was scored on its own training work)."""
     skip = set(exclude or ())
-    rows = store.conn().execute("SELECT * FROM tasks WHERE kind = 'research_report' AND status = 'done' ORDER BY created").fetchall()
+    rows = store.conn().execute("SELECT * FROM tasks WHERE kind = 'research_report' AND status = 'done' AND COALESCE(deleted, 0) = 0 ORDER BY created").fetchall()
     return [dict(r) for r in rows if r["id"] not in skip][:limit]
 
 
@@ -248,6 +297,9 @@ def drafted_from(cand):
 # the mean difference between its two scores is the noise band; a candidate passes only when it is never worse on a case
 # and better on average by more than that band. Without it, a candidate could pass on run-to-run noise alone.
 NOISE_RUNS = True
+# (27 Nov) raise when the way a reply is scored changes (2: the judge's verdict on code-checkable criteria is the code's),
+# so a re-check never compares scores made two different ways; an evaluation from an older scorer becomes a new baseline
+SCORER_VERSION = 2
 
 
 def _verdict(results):
@@ -291,6 +343,7 @@ def evaluate(candidate_id, writer_fn, cases=None, ledger=None):
         results.append(row)
     passed, noise, gain = _verdict(results)
     ev = {"cases": results, "passed": passed, "noise_band": noise, "mean_gain": gain, "spent_usd": ledger.spent_usd, "at": time.time(),
+          "scorer": SCORER_VERSION,
           "model": config.SEATS["artifact"]["primary"]}             # (WS-H9) the model this version was judged on
     _db().execute("UPDATE skill_versions SET eval_json = ? WHERE id = ?", (json.dumps(ev), candidate_id))
     store.event("skill_evaluated", {"id": candidate_id, "passed": passed})
@@ -318,12 +371,11 @@ def _evaluate_replay(cand, cases=None, ledger=None):
                 raw, _, _ = providers.claude(c["model"], system, [{"role": "user", "content": c["msg"]}], ledger,
                                              max_tokens=int(c.get("max_tokens") or 16000), effort=c.get("effort") or "medium",
                                              json_schema=schema)
-            text = _reply_text(raw)
-            row[label] = verify.score(verify.deterministic(text, sources),
-                                      verify.judge(text, {"goal": f"the {skill.replace('_', ' ')}'s output"}, sources, c["model"], ledger))
+            row[label] = score_reply(skill, raw, c, sources, c["model"], ledger)
         results.append(row)
     passed, noise, gain = _verdict(results)
     ev = {"cases": results, "passed": passed, "noise_band": noise, "mean_gain": gain, "spent_usd": ledger.spent_usd, "at": time.time(),
+          "scorer": SCORER_VERSION,
           "model": max(set(models), key=models.count) if models else "",
           "note": "" if results else "no finished work of this kind has a recorded message yet"}
     _db().execute("UPDATE skill_versions SET eval_json = ? WHERE id = ?", (json.dumps(ev), cand["id"]))
@@ -463,22 +515,21 @@ def recheck(skill, cases=None, ledger=None, idle=lambda: True, writer_fn=None, s
                     raw, _, _ = providers.claude(now or c["model"], act["text"], [{"role": "user", "content": c["msg"]}], ledger,
                                                  max_tokens=int(c.get("max_tokens") or 16000), effort=c.get("effort") or "medium",
                                                  json_schema=schema)
-                row[label] = verify.score(verify.deterministic(_reply_text(raw), sources),
-                                          verify.judge(_reply_text(raw), {"goal": f"the {skill.replace('_', ' ')}'s output"},
-                                                       sources, now or c["model"], ledger))
+                row[label] = score_reply(skill, raw, c, sources, now or c["model"], ledger)
             rows.append(row)
             say(f"case {len(rows)}: scored {row['now']:.2f}, then {row['now_again']:.2f} on the second run")
     if not rows:
         return {"skipped": "no held-out work to score"}
     score_now = round(sum(r["now"] for r in rows) / len(rows), 4)
     noise = round(sum(abs(r["now"] - r["now_again"]) for r in rows) / len(rows), 4)
-    judged = ev.get("cases") or []
+    judged = (ev.get("cases") or []) if ev.get("scorer", 1) == SCORER_VERSION else []
     score_before = round(sum(c.get("candidate", 0) for c in judged) / len(judged), 4) if judged else None
     holds = score_before is None or score_now >= score_before - noise
     say(f"{score_now:.2f} on {now}" + (f" against {score_before:.2f} when judged, noise band {noise:.2f}: "
                                          + ("holds" if holds else "dropped") if score_before is not None
                                          else f", recorded as this version's baseline (noise band {noise:.2f})"))
     rec = {"model": now, "against": before, "score": score_now, "score_before": score_before, "noise_band": noise,
+           "scorer": SCORER_VERSION,
            "holds": holds, "baseline": score_before is None, "at": time.time(), "cases": rows}
     ev.setdefault("model_checks", []).append(rec)
     if holds:

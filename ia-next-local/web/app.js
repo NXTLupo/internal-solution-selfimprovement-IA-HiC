@@ -537,7 +537,8 @@ async function openEngagement(eid, tab = 'work') {
     if (id === 'work') {
       const items = workItems().filter((i) => !eid || engagementOfItem(i) === eid);
       pane.replaceChildren(items.length ? h('div', { class: 'workgrid' }, items.map(workCard))
-        : h('div', { class: 'empty' }, h('p', { text: 'No work yet. Ask for a report, a deck or a map and it appears here.' })));
+        : h('div', { class: 'empty' }, h('p', { text: 'No work yet. Ask for a report, a deck or a map and it appears here.' })),
+      recentlyDeletedEl(eid));                    // (28 Nov) restore, or delete for good
     } else if (id === 'chats') {
       pane.replaceChildren(h('p', { class: 'panel__sub', text: 'Loading.' }));
       pane.replaceChildren(await chatsPane(eid));
@@ -915,7 +916,7 @@ function thumbFor(t) {
   if (t.kind === 'diagram') {
     // the picture itself, never a page: a diagram shows in the conversation as drawn (plan Part 6, S8 and S4)
     box.append(h('img', { class: 'thumb__img thumb__img--contain', src: taskFile(t, pictureName(t)), alt: '', loading: 'lazy' }));
-  } else if (['journey_map', 'deck', 'social', 'themes', 'datatable', 'audio_overview', 'video_transcript'].includes(t.kind)) {
+  } else if (['journey_map', 'deck', 'social', 'themes', 'datatable', 'audio_overview', 'video_transcript', 'career_doc'].includes(t.kind)) {
     box.append(h('iframe', { class: 'thumb__frame', src: view, sandbox: '', loading: 'lazy', tabindex: '-1', title: `${k.label} preview`, referrerpolicy: 'no-referrer' }));
     thumbObserver.observe(box);
   } else if (t.kind === 'artifact') {
@@ -951,6 +952,110 @@ function thumbFor(t) {
   return box;
 }
 
+// Managing outputs (owner, 28 Nov: "I need a way to manage outputs, like renaming, deleting, etc."). Each card has a small
+// menu: Rename (the person's own name, shown everywhere) and Delete (kept in Recently deleted, with Undo on the card).
+document.addEventListener('click', (ev) => {          // one listener closes any open output menu on a click elsewhere
+  for (const m of document.querySelectorAll('.omenu:not([hidden])')) if (!m.parentElement.contains(ev.target)) m.hidden = true;
+});
+function setTaskTitle(tid, title) {
+  const row = S.tasks.find((x) => x.id === tid);
+  if (row) row.title = title;
+  if (S.full.has(tid)) S.full.get(tid).title = title;
+}
+function outputMenu(tid, card, t) {
+  const running = ['queued', 'running', 'stopping'].includes(t.status);
+  const menu = h('div', { class: 'omenu', role: 'menu', hidden: true });
+  const btn = h('button', { class: 'btn btn--quiet omenu__btn', type: 'button', 'aria-haspopup': 'menu', 'aria-label': 'More actions', title: 'Rename or delete',
+    onclick: (ev) => { ev.stopPropagation(); menu.hidden = !menu.hidden; } }, '⋯');
+  const close = () => { menu.hidden = true; };
+  const rename = () => {
+    close();
+    const title = card.querySelector('.card__title');
+    if (!title) return;
+    const was = title.textContent;
+    const input = h('input', { class: 'cv__in card__rename', 'aria-label': 'New name', maxlength: '120' });
+    input.value = was;
+    let done = false;
+    const finish = async (save) => {
+      if (done) return;
+      done = true;
+      const name = input.value.trim();
+      const back = h('h3', { class: 'card__title', text: save && name ? name : was });
+      input.replaceWith(back);
+      if (!save || name === was) return;
+      try {
+        const r = await api(`/api/tasks/${encodeURIComponent(tid)}`, { method: 'PATCH', json: { title: name } });
+        setTaskTitle(tid, r.title);
+        if (!r.title) back.textContent = P.taskTitle({ ...(S.full.get(tid) || S.tasks.find((x) => x.id === tid) || {}), title: '' }, S.engById.get(t.engagement_id));
+        S.recentSig = null;
+        if (homeVisible()) updateRecent();
+      } catch (e) { back.textContent = was; toast(`Could not rename: ${e.message || e}`); }
+    };
+    input.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') finish(true); if (ev.key === 'Escape') finish(false); });
+    input.addEventListener('blur', () => finish(true));
+    title.replaceWith(input);
+    input.focus();
+    input.select();
+  };
+  const del = async () => {
+    close();
+    try {
+      await api(`/api/tasks/${encodeURIComponent(tid)}`, { method: 'DELETE' });
+    } catch (e) { toast(`Could not delete: ${e.message || e}`); return; }
+    S.tasks = S.tasks.filter((x) => x.id !== tid);
+    S.recentSig = null;
+    card.classList.add('card--deleted');
+    card.replaceChildren(h('p', { class: 'card__detail', text: 'Deleted. It stays in Recently deleted until you delete it for good.' }),
+      h('button', { class: 'btn btn--quiet', type: 'button', text: 'Undo', onclick: async () => {
+        try {
+          await api(`/api/tasks/${encodeURIComponent(tid)}/restore`, { method: 'POST' });
+          const r = await api('/api/tasks');
+          S.tasks = r.tasks || [];
+          card.replaceWith(workCard({ type: 'task', key: tid }));
+          S.recentSig = null;
+          if (homeVisible()) updateRecent();
+        } catch (e) { toast(`Could not restore: ${e.message || e}`); }
+      } }));
+  };
+  menu.append(h('button', { class: 'omenu__item', type: 'button', role: 'menuitem', text: 'Rename', onclick: rename }),
+    h('button', { class: 'omenu__item omenu__item--warn', type: 'button', role: 'menuitem', text: running ? 'Delete (stop it first)' : 'Delete',
+      disabled: running || null, onclick: del }));
+  return h('div', { class: 'omenu__wrap' }, btn, menu);
+}
+function recentlyDeletedEl(eid) {
+  const box = h('div', { class: 'proc' });
+  const d = h('details', { class: 'task__time deleted' }, h('summary', { text: 'Recently deleted' }), box);
+  const load = async () => {
+    try {
+      const r = await api(`/api/tasks?deleted=true${eid ? `&engagement_id=${encodeURIComponent(eid)}` : ''}`);
+      const rows = r.tasks || [];
+      if (!rows.length) { box.replaceChildren(h('p', { class: 'task__tnone', text: 'Nothing deleted.' })); return; }
+      box.replaceChildren(h('ul', { class: 'deleted__list' }, rows.map((t) => {
+        const forever = h('button', { class: 'btn btn--quiet omenu__item--warn', type: 'button', text: 'Delete for good' });
+        forever.addEventListener('click', async () => {
+          if (!forever.dataset.sure) { forever.dataset.sure = '1'; forever.textContent = 'Click again: its files are removed'; return; }
+          try { await api(`/api/tasks/${encodeURIComponent(t.id)}?forever=true`, { method: 'DELETE' }); load(); } catch (e) { toast(`Could not delete: ${e.message || e}`); }
+        });
+        return h('li', { class: 'deleted__row' },
+          h('span', { class: 'deleted__name', text: `${P.taskTitle(rowAsTask(t), S.engById.get(t.engagement_id))} · ${P.kindOfTask(t).label} · deleted ${P.ago(t.deleted)}` }),
+          h('button', { class: 'btn btn--quiet', type: 'button', text: 'Restore', onclick: async () => {
+            try {
+              await api(`/api/tasks/${encodeURIComponent(t.id)}/restore`, { method: 'POST' });
+              const all = await api('/api/tasks');
+              S.tasks = all.tasks || [];
+              S.recentSig = null;
+              if (homeVisible()) updateRecent();
+              load();
+              toast('Restored: it is back in Work.');
+            } catch (e) { toast(`Could not restore: ${e.message || e}`); }
+          } }), forever);
+      })));
+    } catch { box.replaceChildren(h('p', { class: 'task__tnone', text: 'Could not load Recently deleted.' })); }
+  };
+  d.addEventListener('toggle', () => { if (d.open) load(); });
+  return d;
+}
+
 function workCard(item) {
   if (item.type === 'media') return mediaCard(item);
   const tid = item.key;
@@ -966,6 +1071,9 @@ function workCard(item) {
     if (shown && shown.status === t.status) {
       const d = card.querySelector('.card__detail');
       if (d && detail) d.textContent = detail;
+      // (28 Nov) a card painted from the short list row says "Report"; its full task names it ("Deep research on ...")
+      const ti = card.querySelector('h3.card__title');
+      if (ti && title && ti.textContent !== title) ti.textContent = title;
       return;
     }
     shown = { status: t.status };
@@ -976,7 +1084,8 @@ function workCard(item) {
       h('p', { class: 'card__detail', text: detail }),
       h('div', { class: 'card__foot' },
         h('span', { class: `pill pill--${st.key}`, text: t.status === 'done' ? `${st.word}, ${P.ago(t.updated || t.created)}` : st.word }),
-        h('button', { class: 'btn card__open', type: 'button', 'aria-label': `Open ${k.label.toLowerCase()}: ${title}`, onclick: () => openTask(tid) }, 'Open')));
+        h('div', { class: 'card__acts' }, outputMenu(tid, card, t),
+          h('button', { class: 'btn card__open', type: 'button', 'aria-label': `Open ${k.label.toLowerCase()}: ${title}`, onclick: () => openTask(tid) }, 'Open'))));
   };
   if (S.full.has(tid)) paint(S.full.get(tid));
   else if (row) paint(rowAsTask(row));
@@ -1043,6 +1152,322 @@ function timeEl(t) {
     }
   });
   return d;
+}
+
+// 28 Nov (owner): "full transparency with each deep research stage and model handling each tool call and skill ... in
+// the ui". How a piece of work was made, from the run's own records: stages and models, every model call in the step it
+// ran in, web queries, data packs and how each was read, Reddit, YouTube, Library picks, period, skills, the card's
+// choices. Closed until opened; while open it refreshes with the card, from a cache so it never blanks.
+const PROCESS = new Map();
+const fmtN = (n) => Number(n || 0).toLocaleString('en-US');
+function callChip(c) {
+  const bits = [modelName(c.model), `${fmtN(c.input_tokens)} in`, `${fmtN(c.output_tokens)} out`,
+    c.seconds ? P.duration(c.seconds) : '', c.load_seconds > 1 ? `load ${P.duration(c.load_seconds)}` : ''].filter(Boolean);
+  return h('span', { class: 'proc__call mono', title: 'A model call made in this step', text: bits.join(' · ') });
+}
+const KIND_PLURAL = { 'data pack source': 'data pack sources', 'YouTube video (transcribed)': 'YouTube videos (transcribed)',
+  'Reddit post': 'Reddit posts', 'web or news page': 'web or news pages', 'your file': 'your files',
+  'Library page you ticked': 'Library pages you ticked' };                // process._kind's labels
+const modelName = (m) => (m === 'rules' ? 'rules in code, no model' : String(m || '').replace(/^hf\.co\/[^/]+\//, ''));
+function procParts(a) {
+  const out = [h('p', { class: 'proc__head', text: `${(a.models || []).map(modelName).join(', ') || 'no model'} · ${fmtN(a.calls)} model call${a.calls === 1 ? "" : "s"} · `
+    + `${fmtN(a.tokens_in)} tokens in, ${fmtN(a.tokens_out)} out` })];
+  out.push(h('h4', { class: 'proc__h', text: 'Stages' }), h('ol', { class: 'proc__stages' }, (a.stages || []).map((s) => h('li', { class: 'proc__stage', 'data-state': s.state || '' },
+    h('p', { class: 'proc__sname' }, h('strong', { text: s.specialist }), h('span', { class: 'proc__model mono', text: ` ${modelName(s.model)}` }),
+      s.seconds != null ? h('span', { class: 'proc__sec mono', text: ` · ${P.duration(s.seconds)}` }) : null),
+    s.summary ? h('p', { class: 'proc__sum', text: s.summary }) : null,
+    (s.steps || []).length ? h('ul', { class: 'proc__steps' }, s.steps.map((x) => h('li', null,
+      h('span', { class: 'proc__doing', text: x.doing }), h('span', { class: 'proc__sec mono', text: ` ${P.duration(x.seconds)}` }),
+      (x.calls || []).length ? h('div', { class: 'proc__calls' }, x.calls.map(callChip)) : null))) : null))));
+  if ((a.unplaced_calls || []).length) out.push(h('div', { class: 'proc__calls' }, a.unplaced_calls.map(callChip)));
+  const r = a.research;
+  if (r) {
+    out.push(h('h4', { class: 'proc__h', text: 'Sources' }));
+    const kinds = Object.entries(r.sources_by_kind || {});
+    out.push(h('p', { class: 'proc__line', text: `${r.sources} sources kept: ` + kinds.map(([k, n]) => plural(n, k, KIND_PLURAL[k] || k)).join(', ') }));
+    if (r.window) out.push(h('p', { class: 'proc__line', text: `Period: ${r.window.label || ''} (${r.window.since || ''} to ${r.window.until || ''}). ${String(r.window.why || '').replace(/^./, (c) => c.toUpperCase())}` }));
+    if ((r.queries || []).length) out.push(h('p', { class: 'proc__k', text: 'Web searches' }), h('ul', { class: 'proc__list' }, r.queries.map((q) => h('li', { class: 'mono', text: q }))));
+    const pk = r.packs || {};
+    if ((pk.chosen || []).length) {
+      const cov = (pk.coverage || {}).other_kinds || {};
+      const routes = Object.entries(cov.by_route || {}).map(([k, n]) => `${n} ${({ multi: 'through HiC search', crawl: 'sites crawled', channel: 'YouTube channels', site: 'site searches', reddit: 'Reddit feeds' })[k] || k}`);
+      out.push(h('p', { class: 'proc__k', text: 'Data packs' }),
+        h('p', { class: 'proc__line', text: `${pk.chosen.map((p) => (pk.names || {})[p] || p).join(', ')} (chosen by ${pk.chosen_by || 'the request'})${pk.query ? `, searched for "${pk.query}"` : ''}` }),
+        routes.length ? h('p', { class: 'proc__line', text: `Sources reached: ${routes.join(', ')}; ${fmtN(cov.kept)} items kept from them` }) : null);
+    }
+    if (r.reddit) out.push(h('p', { class: 'proc__k', text: 'Reddit' }), h('p', { class: 'proc__line', text: `${r.reddit.kept || 0} posts kept`
+      + Object.entries(r.reddit.by_pack || {}).map(([k, n]) => `; ${n} from ${((r.packs || {}).names || {})[k] || k}`).join('') }));
+    if (r.youtube) {
+      const pick = ((r.youtube.searches || {}).picked) || null;
+      out.push(h('p', { class: 'proc__k', text: 'YouTube' }), h('p', { class: 'proc__line', text: pick
+        ? `${pick.kept} of the ${pick.asked} videos you picked were transcribed` + ((pick.failed || []).length ? `; not readable: ${pick.failed.map((f) => f.id).join(', ')}` : '')
+        : `${r.youtube.kept || 0} videos read as transcripts by the automatic search` }));
+    }
+    if ((r.publishers || []).length) out.push(h('details', { class: 'proc__more' }, h('summary', { text: `${r.publishers.length} publishers` }),
+      h('p', { class: 'proc__line', text: r.publishers.join(' · ') })));
+  }
+  out.push(h('h4', { class: 'proc__h', text: 'Skills' }), (a.skills || []).length
+    ? h('ul', { class: 'proc__list' }, a.skills.map((s) => h('li', { text: `${s.skill} v${s.version} (${s.kind}, chosen by ${s.chosen_by})` })))
+    : h('p', { class: 'proc__line', text: 'No governed skill in this work: each stage used its built-in instructions.' }));
+  if ((a.notes || []).length) out.push(h('h4', { class: 'proc__h', text: 'Decisions recorded' }), h('ul', { class: 'proc__list' },
+    a.notes.map((n) => h('li', { text: `${n.what}: ${Object.entries(n.detail || {}).map(([k, v]) => `${k.replace(/_/g, ' ')} ${Array.isArray(v) ? v.join('; ') : typeof v === 'object' ? JSON.stringify(v) : v}`).join(', ')}` }))));
+  const ch = Object.entries(a.choices || {});
+  if (ch.length) out.push(h('h4', { class: 'proc__h', text: 'Your choices' }), h('dl', { class: 'proc__dl' },
+    ch.flatMap(([k, v]) => [h('dt', { text: k.replace(/_/g, ' ') }), h('dd', { text: Array.isArray(v) ? v.join(', ') : String(v) })])));
+  return out;
+}
+function processEl(t, extras = []) {
+  const box = h('div', { class: 'proc' });
+  // (28 Nov, owner: elegant and minimal) the timeline and the raw details sit inside this one panel, not as more rows
+  const d = h('details', { class: 'task__time task__proc' }, h('summary', { text: 'How this was made' }), box,
+    extras.length ? h('div', { class: 'proc__extras' }, extras) : null);
+  const render = (a) => box.replaceChildren(...procParts(a).filter(Boolean));
+  if (PROCESS.has(t.id)) render(PROCESS.get(t.id)); else box.append(h('p', { class: 'task__tnone', text: 'Loading.' }));
+  d.addEventListener('toggle', async () => {
+    if (!d.open) return;
+    try {
+      const a = await api(`/api/tasks/${encodeURIComponent(t.id)}/process`);
+      PROCESS.set(t.id, a);
+      render(a);
+    } catch { if (!PROCESS.has(t.id)) box.replaceChildren(h('p', { class: 'task__tnone', text: 'Could not load how this was made.' })); }
+  });
+  return d;
+}
+
+// How a chat answer was made (28 Nov): the turn's own trace, loaded when opened: how it was routed, each tool call with
+// what went in and what came back, every model call, skills and routing examples, and the work it started. The turn's
+// own step view (the live steps, kept still) sits at the top of the same panel: one place, not two.
+function turnProcessEl(trace, steps = null, extras = []) {
+  const box = h('div', { class: 'proc' });
+  const d = h('details', { class: 'turnsteps' }, h('summary', { text: 'How this answer was made' }), steps, box,
+    extras.length ? h('div', { class: 'proc__extras' }, extras) : null);
+  d.addEventListener('toggle', async () => {
+    if (!d.open || box.dataset.loaded) return;
+    box.dataset.loaded = '1';
+    try {
+      const tr = await api(`/api/traces/${encodeURIComponent(trace)}`);
+      const parts = [];
+      const calls = tr.model_calls || [];
+      parts.push(h('p', { class: 'proc__head', text: `${[...new Set(calls.map((c) => c.model))].join(', ') || 'no model call (answered by code)'} · `
+        + `${calls.length} model call${calls.length === 1 ? "" : "s"} · ${fmtN(calls.reduce((n, c) => n + (c.input_tokens || 0), 0))} tokens in` }));
+      const note = { routed_in_code: 'Routed in code', routing_examples: 'Routing examples shown to the model', skill_used: 'Skill used',
+        web_answer: 'Web search', copy_edited: 'Copy edited', plan_proposed: 'Plan card made', agent_tool: 'Tool', agent_step: 'Model step',
+        turn_plan: 'Plan for this turn', web_answer_filed: 'Kept in the Library' };
+      const evs = (tr.events || []).filter((e) => note[e.kind] && !(e.kind === 'agent_tool' && e.data.state === 'start'));
+      if (evs.length) parts.push(h('h4', { class: 'proc__h', text: 'What happened, in order' }), h('ol', { class: 'proc__list' }, evs.map((e) => {
+        const d2 = e.data || {};
+        const txt = e.kind === 'agent_tool' ? `${d2.tool}${d2.ok === false ? ' (failed)' : ''}`
+          : e.kind === 'agent_step' ? `step ${d2.step} on ${d2.model || 'code'}`
+          : e.kind === 'routed_in_code' ? `${[].concat(d2.tool).join(', ')}: ${d2.why || ''}`
+          : e.kind === 'skill_used' ? `${d2.skill} v${d2.version}`
+          : e.kind === 'routing_examples' ? `${(d2.ids || d2.examples || []).length || d2.count || ''} examples`
+          : e.kind === 'web_answer' ? `${d2.found || 0} results read, ${d2.kept || 0} kept, ${d2.seconds || ''} s`
+            + (d2.sources ? ` (${Object.entries(d2.sources).map(([k, n]) => `${n} ${k}`).join(', ')})` : '')
+          : e.kind === 'web_answer_filed' ? `${d2.filed} pages filed (${d2.read_in_full} read in full)${d2.already ? `, ${d2.already} already there` : ''}, with a note in the engagement's memory`
+          : e.kind === 'plan_proposed' ? `${d2.label || d2.tool}`
+          : e.kind === 'turn_plan' ? (d2.steps || []).map((x) => (typeof x === 'string' ? x : x.step || x.text || '')).join('; ')
+          : e.kind === 'copy_edited' ? `${d2.words_before} words to ${d2.words_after}${d2.reverted ? `, ${d2.reverted} changes put back` : ''}`
+          : JSON.stringify(d2).slice(0, 140);
+        return h('li', { text: `${note[e.kind]}: ${txt}` });
+      })));
+      const steps = ((tr.transcript || {}).steps) || [];
+      if (steps.length) parts.push(h('h4', { class: 'proc__h', text: 'Tool calls' }), h('ol', { class: 'proc__list' }, steps.map((s) => h('li', null,
+        h('strong', { text: s.tool }), h('pre', { class: 'proc__pre', text: `in: ${JSON.stringify(s.input || {}).slice(0, 600)}\nout: ${(() => { const o = s.output ?? s.result ?? ''; return typeof o === 'string' ? o : JSON.stringify(o); })().slice(0, 600)}` })))));
+      if (calls.length) parts.push(h('h4', { class: 'proc__h', text: 'Model calls' }), h('div', { class: 'proc__calls' }, calls.map(callChip)));
+      if ((tr.tasks || []).length) parts.push(h('p', { class: 'proc__line', text: `Work started: ${tr.tasks.map((x) => `${x.kind} (${x.status})`).join(', ')}` }));
+      box.replaceChildren(...parts);
+    } catch {
+      delete box.dataset.loaded;
+      box.replaceChildren(h('p', { class: 'task__tnone', text: 'Could not load how this answer was made.' }));
+    }
+  });
+  return d;
+}
+
+// A finished resume, cover letter or portfolio (owner, 28 Nov: "upload a resume, get advice on its writing and layout, have
+// the system make recommended changes for me, have me able to approve them, and then output a word doc and pdf version
+// of the approved resume, in addition to the form editor options"). Three disclosures, closed until opened.
+const CV_LABEL = { name: 'Name', label: 'Title', email: 'Email', phone: 'Phone', location: 'Location', url: 'Website', summary: 'Summary',
+  competencies: 'Core competencies', work: 'Roles', position: 'Title', company: 'Company', start: 'Start', end: 'End',
+  highlights: 'Bullets, one per line', education: 'Education', institution: 'School', area: 'Field', studyType: 'Degree',
+  skills: 'Skills', keywords: 'Skills, separated by commas', projects: 'Projects', description: 'Description', basics: 'Contact and summary',
+  greeting: 'Greeting', paragraphs: 'Paragraphs, a blank line between them', closing: 'Closing', headline: 'Headline', intro: 'Introduction',
+  about: 'About', cases: 'Case studies', title: 'Title', problem: 'Problem', approach: 'Approach', outcome: 'Outcome' };
+const CV_LONG = new Set(['summary', 'description', 'intro', 'about', 'problem', 'approach', 'outcome']);
+function cvField(key, val, kind) {
+  // { el, read, shape }: shape "short" sits in the two-column grid, "long" spans it, "section" is a group of its own
+  if (key === 'ref' || key === 'kind') return { el: null, read: () => val, shape: 'none' };
+  const comma = key === 'keywords' || (key === 'skills' && kind === 'portfolio');
+  if (Array.isArray(val) && (!val.length || typeof val[0] === 'string')) {
+    const el = h(comma ? 'input' : 'textarea', { class: 'cv__in', rows: key === 'paragraphs' ? 10 : Math.min(8, Math.max(2, val.length + 1)) });
+    el.value = val.join(comma ? ', ' : key === 'paragraphs' ? '\n\n' : '\n');
+    return { el, shape: 'long', read: () => (comma ? el.value.split(',') : key === 'paragraphs' ? el.value.split(/\n\s*\n/) : el.value.split('\n'))
+      .map((x) => x.trim()).filter(Boolean) };
+  }
+  if (Array.isArray(val)) {
+    const items = val.map((v) => cvGroup(v, v.position ? [v.position, v.company].filter(Boolean).join(', ') : v.institution || v.name || v.title || '', kind));
+    return { el: h('div', { class: 'cv__list' }, items.map((i) => i.el)), read: () => items.map((i) => i.read()), shape: 'section', heading: true };
+  }
+  if (val && typeof val === 'object') return { ...cvGroup(val, CV_LABEL[key] || key, kind), shape: 'section' };
+  const long = CV_LONG.has(key);
+  const el = h(long ? 'textarea' : 'input', { class: 'cv__in', rows: long ? 4 : null });
+  el.value = val == null ? '' : String(val);
+  return { el, read: () => el.value.trim(), shape: long ? 'long' : 'short' };
+}
+function cvGroup(obj, legend, kind, top = false) {
+  // (28 Nov, owner: elegant) labels above their fields, short fields two to a row, one heading per section, no outer frame
+  const parts = Object.entries(obj).map(([k, v]) => [k, cvField(k, v, kind)]);
+  const cells = parts.filter(([, f]) => f.el).map(([k, f]) => {
+    if (f.shape === 'section') {
+      return h('div', { class: 'cv__section' }, f.heading ? h('h4', { class: 'cv__sechead', text: CV_LABEL[k] || k }) : null, f.el);
+    }
+    return h('label', { class: `cv__field cv__field--${f.shape}` }, h('span', { class: 'cv__fk', text: CV_LABEL[k] || k }), f.el);
+  });
+  const el = top ? h('div', { class: 'cv__top' }, cells)
+    : h('fieldset', { class: 'cv__group' }, legend ? h('legend', { text: legend }) : null, cells);
+  return { el, read: () => Object.fromEntries(parts.map(([k, f]) => [k, f.read()])) };
+}
+function cvRefreshLinks(card) {
+  const v = Date.now();                                   // the files were made again: the browser must not show the old ones
+  for (const a of card.querySelectorAll('a[href*="/files/results/tasks/"]')) a.href = `${a.href.split('?')[0]}?v=${v}`;
+}
+function cvMade(out) {
+  const got = ['pdf', 'docx'].filter((k) => (out.files || {})[k]).map((k) => ({ pdf: 'PDF', docx: 'Word' })[k]);
+  return `Made again: ${got.join(' and ') || 'the files'}${(out.files || {}).pdf_error ? ' (the PDF could not be made: the page renderer did not answer)' : ''}.`
+    + ((out.notes || []).length ? ` Checks: ${out.notes.slice(0, 3).join('; ')}.` : '');
+}
+function jobsEl(t) {
+  // (owner, 28 Nov: "Build a job finder") open postings scored 1 to 5 against the resume; each can be tailored to
+  const box = h('div', { class: 'proc' });
+  const d = h('details', { class: 'task__time cv__d', open: true }, h('summary', { text: 'Jobs that fit your resume' }), box);
+  api(`/api/tasks/${encodeURIComponent(t.id)}/career-jobs`).then((r) => {
+    const jobs = r.jobs || [];
+    if (!jobs.length) { box.replaceChildren(h('p', { class: 'task__tnone', text: 'No open posting was found for these searches.' })); return; }
+    box.replaceChildren(h('p', { class: 'proc__line', text: `Searched for: ${(r.queries || []).join('; ')}. Nothing was applied for.` }),
+      h('ol', { class: 'jobs' }, jobs.map((j) => h('li', { class: 'job' },
+        h('p', { class: 'job__fit', 'aria-label': `Fit ${j.fit} of 5` }, h('span', { class: 'job__meter', 'aria-hidden': 'true' },
+          [1, 2, 3, 4, 5].map((n) => h('i', { class: n <= j.fit ? 'on' : '' }))), h('span', { class: 'mono', text: `Fit ${j.fit} of 5` })),
+        h('a', { class: 'job__title', href: j.url, target: '_blank', rel: 'noopener', text: j.title || 'A posting' }),
+        h('p', { class: 'job__where', text: [j.company, j.location].filter(Boolean).join(' · ') }),
+        (j.reasons || []).length ? h('div', { class: 'adv adv--good' }, h('ul', { class: 'adv__list' }, j.reasons.map((x) => h('li', { text: x })))) : null,
+        (j.gaps || []).length ? h('div', { class: 'adv adv--fix' }, h('h4', { class: 'proc__h', text: 'What it asks for that your resume does not show' }),
+          h('ul', { class: 'adv__list' }, j.gaps.map((x) => h('li', { text: x })))) : null,
+        j.read ? null : h('p', { class: 'task__tnone', text: 'Scored from the search summary: the page did not let this machine read it.' }),
+        h('button', { class: 'btn', type: 'button', text: 'Tailor my resume to this one',
+          onclick: () => send(`Tailor my resume to this job posting: ${j.url}`) })))));
+  }).catch(() => box.replaceChildren(h('p', { class: 'task__tnone', text: 'Could not load the jobs.' })));
+  return d;
+}
+function cvItems(items) {
+  if (items.length === 1) return h('p', { class: 'cv__para', text: items[0] });     // one paragraph is not a list
+  // short items (skills, tools) read better as tags than as a tall list of one-word bullets
+  const short = items.length >= 3 && items.every((x) => String(x).length <= 34 && !/[.;:]/.test(String(x)));
+  return short ? h('div', { class: 'cvchips' }, items.map((x) => h('span', { class: 'cvchip', text: x })))
+    : h('ul', { class: 'cvlist' }, items.map((x) => h('li', { text: x })));
+}
+function careerEls(t) {
+  if (t.kind === 'career_doc' && t.status === 'done' && (t.brief || {}).mode === 'find_jobs') return [jobsEl(t)];
+  if (!(t.kind === 'career_doc' && t.status === 'done') || (t.brief || {}).mode === 'review') return [];
+  // (28 Nov, owner: "make sure the ui is amazing and elegant and intuitive and on brand") one strip, three tabs, closed
+  // until a tab is chosen; a second click on the open tab closes it
+  const tid = encodeURIComponent(t.id);
+  let changesP = null;
+  const changes = () => (changesP = changesP || api(`/api/tasks/${tid}/career-changes`));
+  const tabs = [['advice', 'Advice'], ...((t.brief || {}).kind === 'resume' ? [['changes', 'Changes to approve']] : []), ['fields', 'Edit fields']];
+  const loaders = { advice: loadAdvice, changes: loadChanges, fields: loadFields };
+  const pane = h('div', { class: 'cvtabs__pane', role: 'tabpanel', hidden: true });
+  const cache = {};
+  let open = '';
+  const btns = tabs.map(([key, label]) => h('button', { class: 'cvtabs__tab', type: 'button', role: 'tab', 'aria-selected': 'false', 'data-key': key, text: label }));
+  btns.forEach((b) => b.addEventListener('click', () => {
+    const key = b.dataset.key;
+    if (open === key) { open = ''; pane.hidden = true; btns.forEach((x) => x.setAttribute('aria-selected', 'false')); return; }
+    open = key;
+    btns.forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    if (!cache[key]) { cache[key] = h('div', { class: 'cvtabs__body' }, h('p', { class: 'task__tnone', text: 'Loading.' })); loaders[key](cache[key]); }
+    pane.replaceChildren(cache[key]);
+    pane.hidden = false;
+  }));
+  return [h('section', { class: 'cvtabs', 'aria-label': 'Review and edit' },
+    h('div', { class: 'cvtabs__bar', role: 'tablist' }, h('span', { class: 'cvtabs__k', text: 'Review and edit' }), btns), pane)];
+
+  async function loadAdvice(box) {
+    try {
+      const a = (await changes()).advice || {};
+      const sec = (title, list, tone) => ((list || []).length ? h('div', { class: `adv adv--${tone}` }, h('h4', { class: 'proc__h', text: title }),
+        h('ul', { class: 'adv__list' }, list.map((s) => h('li', { text: s })))) : null);
+      const parts = [sec('What works', a.strengths, 'good'), sec('Writing', a.writing, 'fix'), sec('Layout and length', a.layout, 'fix')].filter(Boolean);
+      box.replaceChildren(...(parts.length ? parts : [h('p', { class: 'task__tnone', text: 'No advice was recorded for this document.' })]));
+    } catch { box.replaceChildren(h('p', { class: 'task__tnone', text: 'Could not load the advice.' })); }
+  }
+
+  async function loadChanges(box) {
+    try {
+      const g = await changes();
+      const list = g.changes || [];
+      if (!list.length) { box.replaceChildren(h('p', { class: 'task__tnone', text: 'No change was proposed: the resume reads as you wrote it.' })); return; }
+      const progress = h('span', { class: 'cv__progress mono', role: 'status' });
+      const status = h('p', { class: 'cv__status', role: 'status' });
+      const make = h('button', { class: 'btn btn--accent', type: 'button', text: 'Make Word and PDF' });
+      const rows = list.map((c) => {
+        const start = g.approved ? (g.approved.includes(c.id) ? 'use' : 'keep') : '';
+        const row = h('article', { class: 'cvchange', 'data-id': c.id, 'data-pick': start });
+        const opt = (v, label) => h('button', { class: 'cvseg__b', type: 'button', role: 'radio', 'aria-checked': String(start === v), 'data-v': v, text: label,
+          onclick: () => { row.dataset.pick = v; row.querySelectorAll('.cvseg__b').forEach((x) => x.setAttribute('aria-checked', String(x.dataset.v === v))); sync(); } });
+        row.append(h('header', { class: 'cvchange__head' }, h('h4', { class: 'cvchange__where', text: c.where }),
+          h('div', { class: 'cvseg', role: 'radiogroup', 'aria-label': `Choose for ${c.where}` }, opt('keep', 'Keep mine'), opt('use', 'Use the change'))),
+        h('div', { class: 'cv__cols' },
+          h('div', { class: 'cv__side cv__was' }, h('p', { class: 'cv__label', text: 'Yours' }), c.before.length ? cvItems(c.before) : h('p', { class: 'task__tnone', text: 'Not in your resume' })),
+          h('div', { class: 'cv__side cv__now' }, h('p', { class: 'cv__label', text: 'Proposed' }), cvItems(c.after))));
+        return row;
+      });
+      function sync() {
+        const done = rows.filter((r) => r.dataset.pick).length;
+        make.disabled = done < rows.length;
+        progress.textContent = `${done} of ${rows.length} chosen`;
+        status.textContent = done < rows.length ? 'Choose Keep mine or Use the change for each.' : '';
+      }
+      const all = (v) => { rows.forEach((r) => r.querySelector(`.cvseg__b[data-v="${v}"]`).click()); };
+      make.addEventListener('click', async () => {
+        make.disabled = true;
+        status.textContent = 'Making the approved version.';
+        const accepted = rows.filter((r) => r.dataset.pick === 'use').map((r) => r.dataset.id);
+        try {
+          const res = await api(`/api/tasks/${tid}/career-changes`, { method: 'POST', json: { accepted } });
+          status.textContent = `${res.approved.length} of ${res.approved.length + res.kept.length} changes used. ${cvMade(res)}`;
+          cvRefreshLinks(box.closest('.task') || document);
+          changesP = null;
+        } catch (e) { status.textContent = `Could not make it: ${e.message || e}`; }
+        make.disabled = false;
+      });
+      box.replaceChildren(h('p', { class: 'proc__line', text: 'Your own wording stays wherever you choose Keep mine.' }), ...rows,
+        h('div', { class: 'cv__bar cv__bar--sticky' }, progress,
+          h('button', { class: 'btn btn--quiet', type: 'button', text: 'Accept all', onclick: () => all('use') }),
+          h('button', { class: 'btn btn--quiet', type: 'button', text: 'Keep all mine', onclick: () => all('keep') }), make), status);
+      sync();
+    } catch { box.replaceChildren(h('p', { class: 'task__tnone', text: 'Could not load the changes.' })); }
+  }
+
+  async function loadFields(box) {
+    try {
+      const f = await api(`/api/tasks/${tid}/career-fields`);
+      const form = cvGroup(Object.fromEntries(Object.entries(f).filter(([k]) => k !== 'kind')), '', f.kind, true);
+      const status = h('p', { class: 'cv__status', role: 'status' });
+      const save = h('button', { class: 'btn btn--accent', type: 'button', text: 'Save and make Word and PDF' });
+      save.addEventListener('click', async () => {
+        save.disabled = true;
+        status.textContent = 'Saving.';
+        try {
+          const res = await api(`/api/tasks/${tid}/career-fields`, { method: 'PUT', json: { form: { kind: f.kind, ...form.read() } } });
+          status.textContent = `Saved. ${cvMade(res)}`;
+          cvRefreshLinks(box.closest('.task') || document);
+          changesP = null;
+        } catch (e) { status.textContent = `Could not save: ${e.message || e}`; }
+        save.disabled = false;
+      });
+      box.replaceChildren(h('div', { class: 'cvform' }, form.el), h('div', { class: 'cv__bar cv__bar--sticky' }, save), status);
+    } catch (e) { box.replaceChildren(h('p', { class: 'task__tnone', text: `Could not load the fields: ${e.message || e}` })); }
+  }
 }
 
 function taskCard(tid, opts = {}) {
@@ -1182,9 +1607,10 @@ function paintTask(el, t, opts) {
     } }, icon('retry', 'ic--sm'), 'Try again');
     kids.push(h('div', { class: 'task__fail' }, h('p', { text: P.failure(t) }), retryBtn));
   }
-  if (P.isTerminal(t.status)) kids.push(timeEl(t));
+  kids.push(...careerEls(t));                    // 28 Nov: advice, changes to approve, the form editor
   const det = detailsEl('Details', rawTask(t));
-  kids.push(det);
+  // 28 Nov: how this was made, live while it runs, with where the time went and the raw details inside it
+  kids.push(processEl(t, [P.isTerminal(t.status) ? timeEl(t) : null, det].filter(Boolean)));
   el.replaceChildren(...kids);
   el.querySelectorAll('details > summary').forEach((s) => { if (wasOpen.has(s.textContent)) s.parentElement.open = true; });
   el._parts = liveNow ? { title: titleEl, detail: detailEl, spend: spendEl, pipe, sig: stepsSig(t), pre: det.querySelector('pre') } : null;
@@ -1230,6 +1656,7 @@ function liveEl(t) {
   };
   const eid = t.engagement_id;
   let subjectsSig = '';
+  let themesSig = '';
   const poll = async () => {
     const cur = S.full.get(t.id) || t;
     if (!el.isConnected && seen.size) { if (P.isTerminal(cur.status)) { clearInterval(timer); liveEls.delete(t.id); } return; }
@@ -1247,6 +1674,22 @@ function liveEl(t) {
           let note = el.querySelector('.livefeed__note');
           if (!note) { note = h('p', { class: 'livefeed__note' }); el.prepend(note); }
           setText(note, d.note);
+        }
+        // (28 Nov, owner) the themes so far: findings grouped by meaning as they are pulled, each titled by its most
+        // central finding; open one to read its quotes and sources and ask about it while the run carries on
+        const tsig = JSON.stringify((d.themes || []).map((x) => [x.name, x.passages]));
+        if ((d.themes || []).length && tsig !== themesSig) {
+          themesSig = tsig;
+          const fresh = !el.querySelector('[data-live="themes"]');
+          const box = section('themes', '');
+          setText(box.querySelector('.livefeed__head'), 'Themes so far');
+          box.querySelector('ul').replaceChildren(...d.themes.map((th) => h('li', {
+            class: 'livefeed__row livefeed__row--open livefeed__theme', role: 'button', tabindex: '0', title: 'Open to read its quotes and sources, and ask about it',
+            onclick: () => openTheme(eid, th),
+            onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTheme(eid, th); } } },
+            h('b', { text: th.name }),
+            h('span', { text: ` ${th.passages} finding${th.passages === 1 ? '' : 's'}, ${(th.sources || []).length} source${(th.sources || []).length === 1 ? '' : 's'}` }))));
+          if (fresh) el.prepend(box);
         }
         const sig = JSON.stringify(d.subjects || []);
         if ((d.subjects || []).length && sig !== subjectsSig) {   // drawn again only when the subjects changed
@@ -1452,7 +1895,7 @@ function resultEl(t, opts) {
     wrap.append(h('a', { class: 'picture', href: src, target: '_blank', rel: 'noopener noreferrer', title: 'Open the picture full size' },
       h('img', { src: `${src}?v=${encodeURIComponent(t.updated || '')}`, alt: P.taskTitle(t, S.engById.get(t.engagement_id)), loading: 'lazy' })));
     wrap.append(mindTree(t.id));           // a mind map can also be explored: branches, sentences, the passages behind them
-  } else if (['journey_map', 'deck', 'social', 'themes', 'datatable', 'audio_overview', 'video_transcript'].includes(t.kind)) {
+  } else if (['journey_map', 'deck', 'social', 'themes', 'datatable', 'audio_overview', 'video_transcript', 'career_doc'].includes(t.kind)) {
     if (t.kind === 'audio_overview') wrap.append(audioEl(t));
     // the version stamp makes a re-rendered deck (a brand switch) load fresh instead of from the cache
     // A journey map's page is laid out by code from escaped text and carries its own small script (lanes on and off,
@@ -1494,7 +1937,7 @@ const OPEN_WORDS = {
   research_report: 'Read the full report', journey_map: 'Open the journey map', deck: 'Open the deck',
   social: 'Open the analysis', transcript: 'See all findings', prototype: 'Open the prototype full size',
   artifact: 'Open the document', themes: 'Open the themes', diagram: 'Open the picture and its sources',
-  datatable: 'Open the table', audio_overview: 'Open the transcript', video_transcript: 'Open the transcript',
+  datatable: 'Open the table', career_doc: 'Open the document', audio_overview: 'Open the transcript', video_transcript: 'Open the transcript',
 };
 
 // Files a studio output keeps in its task folder (served by the engagement files route).
@@ -1576,7 +2019,7 @@ function checksEl(t, opts) {
 // on the server (the first time can take a minute for a long page), so the button says it is working until it arrives.
 const EXPORTS = [['png', 'Image'], ['pdf', 'PDF'], ['pptx', 'PowerPoint']];
 const EXPORT_KINDS = ['research_report', 'journey_map', 'deck', 'social', 'transcript', 'prototype', 'artifact', 'themes',
-  'diagram', 'datatable', 'audio_overview', 'video_transcript'];
+  'diagram', 'datatable', 'audio_overview', 'video_transcript', 'career_doc'];
 async function downloadExport(t, fmt, word, btn) {
   btn.disabled = true;
   btn.setAttribute('aria-busy', 'true');
@@ -1642,7 +2085,7 @@ function actionsEl(t, opts) {
   }
   if (!opts.full) row.append(h('button', { class: 'btn', type: 'button', onclick: () => openTask(t.id) },
     P.isEvidence(t) ? 'See all findings' : (OPEN_WORDS[t.kind] || 'Open')));
-  if (['journey_map', 'deck', 'social', 'prototype', 'artifact', 'themes', 'diagram', 'datatable', 'audio_overview', 'video_transcript'].includes(t.kind)) {
+  if (['journey_map', 'deck', 'social', 'prototype', 'artifact', 'themes', 'diagram', 'datatable', 'audio_overview', 'video_transcript', 'career_doc'].includes(t.kind)) {
     row.append(h('a', { class: 'btn btn--quiet', href: view, target: '_blank', rel: 'noopener noreferrer' }, icon('external', 'ic--sm'), 'Open in a new tab'));
   }
   if (t.status === 'done' && t.kind === 'video_transcript') {
@@ -1666,6 +2109,18 @@ function actionsEl(t, opts) {
   }
   if (t.status === 'done' && t.kind === 'datatable') {
     row.append(h('a', { class: 'btn btn--quiet', href: taskFile(t, 'datatable.csv'), download: 'datatable.csv' }, icon('download', 'ic--sm'), 'Download CSV'));
+  }
+  // 28 Nov: a resume, cover letter or portfolio downloads as Word, Markdown, text and (a resume) JSON Resume; the PDF is
+  // the export button's. A review has no document, so it offers none of these.
+  if (t.status === 'done' && t.kind === 'career_doc' && !['review', 'find_jobs'].includes((t.brief || {}).mode)) {
+    const stem = P.careerLabel(t.brief).toLowerCase().replace(/\s+/g, '-');
+    const files = [['document.docx', 'Word', 'docx'], ['document.pdf', 'PDF', 'pdf'], ['document.md', 'Markdown', 'md'], ['document.txt', 'Text', 'txt']];
+    if ((t.brief || {}).kind === 'resume') {
+      files.push(['resume.json', 'JSON Resume', 'json'], ['resume.tex', 'LaTeX', 'tex'], ['resume_cv.yaml', 'rendercv', 'yaml']);
+    }
+    for (const [file, word, ext] of files) {
+      row.append(h('a', { class: 'btn btn--quiet', href: taskFile(t, file), download: `${stem}.${ext}` }, icon('download', 'ic--sm'), word));
+    }
   }
   if (t.status === 'done' && t.kind === 'audio_overview' && audioReady(t)) {
     row.append(h('a', { class: 'btn btn--quiet', href: taskFile(t, 'audio.mp3'), download: 'audio-overview.mp3' }, icon('download', 'ic--sm'), 'Download the audio'));
@@ -1723,7 +2178,8 @@ function detailsEl(summary, text) {
 
 // ---- conversation ---------------------------------------------------------------------------------
 function normalizeTurn(r) {
-  const rec = { reply: r.reply || '', chips: [], tasks: [], approvals: [], plans: [], media: [], work: [], changed: [], started: [], raw: '' };
+  const rec = { reply: r.reply || '', chips: [], tasks: [], approvals: [], plans: [], media: [], found: [], work: [], changed: [], started: [], raw: '',
+    trace: /^tr_[0-9a-f]{12}$/.test(r.trace_id || '') ? r.trace_id : '' };
   const listed = [];
   for (const tr of r.trace || []) {
     const out = tr.output && typeof tr.output === 'object' ? tr.output : {};
@@ -1735,6 +2191,10 @@ function normalizeTurn(r) {
     if (out.approval === 'pending' && typeof out.approval_id === 'string') rec.approvals.push(out.approval_id);
     if (out.plan === 'proposed' && typeof out.plan_id === 'string' && !rec.plans.includes(out.plan_id)) rec.plans.push(out.plan_id);
     if (isView(out.view)) rec.media.push({ kind: out.video ? 'video' : 'image', view: out.view });
+    // 28 Nov (owner): the pictures and videos a web answer found come with it
+    if ((tr.tool === 'web_answer' || tr.tool === 'web_search') && Array.isArray(out.media)) {
+      for (const m of out.media) if (m && /^https:\/\//.test(m.src || '') && /^https?:\/\//.test(m.url || '')) rec.found.push(m);
+    }
     if (tr.tool === 'list_engagements' && Array.isArray(out.engagements)) {
       for (const e of out.engagements) for (const t of e.tasks || []) if (t && t.id && (!S.focus || e.id === S.focus)) listed.push(t);
     }
@@ -1747,6 +2207,27 @@ function normalizeTurn(r) {
   return rec;
 }
 
+// The pictures and videos found with a web answer (28 Nov, owner): each links to its page; a YouTube video can be sent
+// to the transcriber, which asks first on its own plan card. Pictures load with no referrer, straight from their hosts.
+function foundEl(items) {
+  const yt = (u) => /(?:youtube\.com\/watch|youtu\.be\/|youtube\.com\/shorts\/)/.test(u || '');
+  return h('div', { class: 'found', 'aria-label': 'Pictures and videos found' }, items.slice(0, 18).map((m) => {
+    const fig = h('figure', { class: `found__item found__item--${m.type === 'video' ? 'video' : 'image'}` },
+      h('a', { href: m.url, target: '_blank', rel: 'noopener noreferrer', title: m.title || m.publisher || '' },
+        h('img', { src: m.src, alt: m.title || '', loading: 'lazy', referrerpolicy: 'no-referrer',
+          onerror: (e) => { const f = e.target.closest('figure'); if (f) f.remove(); } }),
+        m.type === 'video' ? h('span', { class: 'found__play', 'aria-hidden': 'true', text: '▶' }) : null,
+        m.duration ? h('span', { class: 'found__time', text: m.duration }) : null),
+      h('figcaption', {}, h('span', { class: 'found__title', text: m.title || m.publisher || '' }),
+        h('span', { class: 'found__src', text: m.publisher || '' })));
+    if (m.type === 'video' && yt(m.url)) {
+      fig.append(h('button', { class: 'btn btn--quiet found__go', type: 'button', title: 'Transcribe this video (its plan card asks first)',
+        onclick: () => send(`Transcribe ${m.url}`) }, 'Transcribe'));
+    }
+    return fig;
+  }));
+}
+
 function agentEl(item) {
   const rec = item.rec;
   const body = h('div', { class: 'msg__body' });
@@ -1757,6 +2238,7 @@ function agentEl(item) {
       ? h('video', { src: m.view, controls: true, preload: 'metadata', playsinline: true })
       : h('img', { src: m.view, alt: 'Image made for this engagement', loading: 'lazy' })))));
   }
+  if ((rec.found || []).length) body.append(foundEl(rec.found));
   for (const aid of rec.approvals) body.append(approvalSlot(aid));
   for (const pid of rec.plans || []) body.append(planCard(pid));
   if (!S.focus && (rec.plans || []).length && !rec._focused) {       // "New engagement" became a real one (E9)
@@ -1769,10 +2251,13 @@ function agentEl(item) {
   }
   for (const tid of rec.tasks) body.append(taskCard(tid, { ask: item.ask }));
   if (rec.work.length) body.append(h('div', { class: 'workgrid workgrid--inline' }, rec.work.map((id) => workCard({ type: 'task', key: id }))));
-  if (item.steps && item.steps.branches && item.steps.branches.length) {     // every step of the turn, still and inspectable
-    body.append(h('details', { class: 'turnsteps' }, h('summary', { text: 'Steps' }), turnSteps(item.steps)));
+  const stepsNode = item.steps && item.steps.branches && item.steps.branches.length ? turnSteps(item.steps) : null;
+  const rawEl = rec.raw && rec.raw !== '[]' ? detailsEl('Details', rec.raw) : null;
+  if (rec.trace) body.append(turnProcessEl(rec.trace, stepsNode, rawEl ? [rawEl] : []));   // 28 Nov: one panel per reply
+  else {
+    if (stepsNode) body.append(h('details', { class: 'turnsteps' }, h('summary', { text: 'Steps' }), stepsNode));
+    if (rawEl) body.append(rawEl);
   }
-  if (rec.raw && rec.raw !== '[]') body.append(detailsEl('Details', rec.raw));
   return h('div', { class: 'msg msg--agent' }, h('div', { class: 'msg__avatar' }, presenceEl({ still: true })), body);
 }
 
@@ -1984,6 +2469,7 @@ async function send(text, opts = {}) {
     if (picked && picked.engagement_id === S.focus) body.selected_sources = picked;
     const packs = selectedPacks();                            // the data packs the person chose for research
     if (packs.length) body.packs = packs;
+    if (S.web) body.web = true;                               // the Web search toggle (27 Nov)
     const r = await api(`/api/conversations/${encodeURIComponent(S.conv)}/messages`, { method: 'POST', json: body });
     if (body.notes) { S.notes = []; LS.del('notes'); }   // the agent has them now
     if (files.some((f) => f.fresh)) { files.forEach((f) => { f.fresh = false; }); saveConversation(); }   // sent with this message
@@ -3135,6 +3621,23 @@ async function init() {
     api(`/api/engagements/${encodeURIComponent(S.focus)}/settings`, { method: 'POST', json: { settings: { packs: ev.detail.ids } } }).catch(() => {});
   });
   initMake({ h, icon, fillComposer, openSheet, closeSheet, detail: capDetail });
+  // (27 Nov, owner) Web search: on, every question is answered from live web results until it is switched off; the
+  // wording ("search the web", "latest news") still triggers it when it is off. Remembered in this browser.
+  const webBtn = $('#webBtn');
+  const paintWeb = () => {
+    webBtn.setAttribute('aria-pressed', String(!!S.web));
+    webBtn.title = S.web ? 'Web search is on: questions are answered from live web results. Click to switch it off.'
+      : 'Web search: answer questions from live web results';
+  };
+  S.web = !!LS.get('web', false);
+  paintWeb();
+  webBtn.addEventListener('click', () => {
+    S.web = !S.web;
+    LS.set('web', S.web);
+    paintWeb();
+    toast(S.web ? 'Web search is on: your questions are answered from live web results.' : 'Web search is off.');
+    $('#input').focus();
+  });
   $('#engBtn').addEventListener('click', openEngagementPicker);           // the engagement a request is for                                  // everything IA Next makes, from the composer
   document.addEventListener('ia:packs', () => updateCoach());            // chosen packs count as naming the data
   $('#menuBtn').addEventListener('click', openRail);

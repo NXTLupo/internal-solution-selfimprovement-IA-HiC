@@ -404,6 +404,69 @@ def _figures(text):
     return [n for n in studiokit.numbers(text) if not re.fullmatch(r"(19|20)\d\d", n)]
 
 
+# ---- the storyline is checked in code before any slide is written (papercut 10, owner 27 Nov) ----------------------
+# A held-out re-check found one storyline stating 27 figures outside quotes ("rates above 80 percent", "only 17
+# percent") and a writing instruction ("Open by naming the gap directly"). A prompt fix was tried on 27 Nov and failed its
+# held-out test, so code finds each such line and the model rewrites only those lines.
+WRITER_NOTE = re.compile(
+    r"(?i)\b(?:open|lead|start|begin|close|end)\s+(?:by|with)\b|"
+    r"\b(?:the|this)\s+(?:deck|slide|report|section|presentation|narrative|story)\s+(?:should|must|needs? to|will)\b|"
+    r"\bsection order\b|\bpositioning guide\b|\banchor(?:s|ing)?\s+the\s+messag|\bname the \w+ promise\b|"
+    r"\bframe the (?:story|narrative)\b|\bset(?:ting)? up the narrative\b")
+_QUOTED = re.compile("[\"“][^\"”]{3,}[\"”]")
+
+
+def plan_line_problems(text):
+    """Why a storyline line (deck title, answer, slide title, slide purpose) fails: a figure stated outside a quotation,
+    in digits or in words (a year is not a figure), or an instruction to the writer instead of a claim about the
+    subject. Text inside quotation marks is a source's words and is not judged."""
+    bare = _QUOTED.sub(" ", str(text or ""))
+    out = []
+    if _figures(bare):
+        out.append("states a figure outside a cited quote")
+    if WRITER_NOTE.search(bare):
+        out.append("an instruction to the writer, not a claim about the subject")
+    return out
+
+
+def fix_story(story, ask_small):
+    """One targeted rewrite of the storyline lines plan_line_problems flags; a line that still fails loses the sentence
+    that fails (a title that still fails is left empty, so the slide writer titles it and the title checks judge it).
+    Nothing flagged reaches the slides. Returns (rewritten, removed): counts."""
+    fields = [(story, "deck_title"), (story, "answer")] + [(p, k) for p in story.get("slides") or [] if isinstance(p, dict)
+                                                          for k in ("title", "purpose")]
+    bad = [(box, key, plan_line_problems(box.get(key))) for box, key in fields if isinstance(box.get(key), str)]
+    bad = [b for b in bad if b[2]]
+    if not bad:
+        return 0, 0
+    lines = "\n".join(f"{n}. [{'; '.join(p)}] {box[key]}" for n, (box, key, p) in enumerate(bad, 1))
+    system = ("You edit lines of a consulting deck's plan. Each line has its problem in brackets. A figure outside a quote "
+              "becomes the pattern in plain words with no number at all, in digits or spelled out (most, a majority, about "
+              "half, few, far more often). An instruction to the writer becomes the claim about the subject that the "
+              "slide makes. Keep the meaning, the actor and any words inside quotation marks exactly; add no fact. No "
+              "em-dash characters.")
+    done = 0
+    try:
+        got = ask_small(system, "Rewrite each line, by its number, without the bracketed problem.\n\n" + lines,
+                        FIGURE_FIX_SCHEMA, 3000)
+        for item in (got or {}).get("lines") or []:
+            n, new = item.get("n"), clean(item.get("text"))
+            if isinstance(n, int) and 1 <= n <= len(bad) and new and not plan_line_problems(new):
+                box, key, _ = bad[n - 1]
+                box[key] = new
+                done += 1
+    except (providers.ProviderError, ValueError):
+        pass
+    removed = 0
+    for box, key, _ in bad:
+        if not plan_line_problems(box[key]):
+            continue
+        removed += 1
+        keep = [x for x in re.split(r"(?<=[.!?])\s+", box[key]) if x.strip() and not plan_line_problems(x)]
+        box[key] = "" if key == "title" else " ".join(keep)
+    return done, removed
+
+
 def _own_lines(slides):
     """Every line of a slide that is the deck's own words (never the quote): [(get, set, text)]."""
     out = []
@@ -1625,6 +1688,14 @@ def compose_in_steps(eid, tid, system, head, outline, chunks, sources, ask_small
                     pass
                 if story_problems(story["slides"], cases):
                     story["slides"] = repair_story(story["slides"], cases)
+            try:                               # papercut 10: figures outside quotes and writer notes, fixed in code
+                fixed, removed = fix_story(story, ask_small)
+                if fixed or removed:
+                    store.event("deck_story_checked", {"rewritten": fixed, "removed": removed}, task_id=tid)
+                    store.say(f"checked the storyline: {fixed} line{'s' if fixed != 1 else ''} rewritten without a "
+                              f"figure or a writer's note" + (f", {removed} cut" if removed else ""))
+            except Exception as e:
+                store.event("deck_story_check_skipped", {"error": str(e)[:200]}, task_id=tid)
         state.update(story=story, slides=[])
         save()
     story = state["story"]

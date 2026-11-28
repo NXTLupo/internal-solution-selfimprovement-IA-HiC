@@ -139,6 +139,30 @@ h1{font:600 var(--h1,64px)/.98 var(--font-display);letter-spacing:-.01em;margin:
 """
 
 
+# (28 Nov, read on a detailed landscape poster) two cards cut their caption mid-line and one its numeral: a card's words
+# can outgrow its cell. Each card that overflows sets its words a step smaller until they fit (at most 14 steps, about
+# 64 percent of the size); if it still overflows, its supporting quotation box leaves (the idea and its caption stay).
+# The renderer draws after fonts are ready, so the fitted page is the one drawn and exported.
+# A card "overflows" when its content runs past its box or when two of its parts overlap: a quotation box set at the
+# foot of a card grows upward over the caption without making the card any taller (second read, 28 Nov).
+_FIT_JS = ("<script>(function(){function over(c){if(c.scrollHeight>c.clientHeight+1)return true;var r=c.getBoundingClientRect();"
+           "var k=[].slice.call(c.children).map(function(x){return x.getBoundingClientRect();}).filter(function(b){return b.height>0;});"
+           "for(var i=0;i<k.length;i++){if(k[i].top<r.top-1||k[i].bottom>r.bottom+1)return true;"
+           "for(var j=i+1;j<k.length;j++){if(k[j].top<k[i].bottom-1&&k[i].top<k[j].bottom-1&&k[j].left<k[i].right-1&&k[i].left<k[j].right-1)return true;}}"
+           "return false;}"
+           # third read, 28 Nov: shrinking the words first took a short landscape card's type to an unreadable size
+           # before its quotation box went. Now: the supporting quotation box leaves first (each idea's quotation is
+           # listed in full on the page under "What each part rests on"), then the picture shrinks, and the words go
+           # down at most about a fifth.
+           "function fit(){document.querySelectorAll('#stage .card').forEach(function(c){"
+           "if(over(c)&&!c.classList.contains('hero')){var p=c.querySelector('blockquote.proof');if(p)p.remove();}"
+           "var n=0;while(over(c)&&n<8){var pic=c.querySelector('.pic');if(pic){var w=pic.getBoundingClientRect().width*0.92;"
+           "pic.style.width=w+'px';pic.style.height=w+'px';}"
+           "c.querySelectorAll('.cap,.big,.proof,h2,.num,.tag').forEach("
+           "function(el){el.style.fontSize=(parseFloat(getComputedStyle(el).fontSize)*0.975)+'px';});n++;}});}"
+           "fit();if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fit);}})();</script>")
+
+
 def _headline_px(title, wide):
     """The headline's size from its length: short headlines are set very large, long ones still lead the page."""
     n = len(str(title or ""))
@@ -162,23 +186,58 @@ def canvas(orientation, n, caps=False):
     return w, h
 
 
+PER_SOURCE = 2
+
+
+def _source_key(node):
+    """Which source an idea rests on: its first evidence's source id, else its passage's page, else its title."""
+    ev = (node.get("evidence") or [{}])[0] or {}
+    return str(ev.get("source_id") or str(ev.get("pointer") or "").split("#")[0] or ev.get("title") or "")
+
+
 def pick(sections, density):
     """The nodes of the canvas from the checked sections: up to the density's count, at most two groups, a label of at
     most six words and one caption sentence each. A node keeps the evidence it was checked against."""
     limit = NODES.get(density, 6)
     groups = []
-    for sec in sections:
+    live = [sec for sec in sections if any(it.get("label") for it in sec.get("items") or [])]
+    # (28 Nov) a section split into its two named groups only while every section still fits on the canvas: three
+    # sections split in two made five groups, the canvas kept four, and "where the two sides disagree" fell off
+    split_ok = sum(2 if len([g for g in dict.fromkeys(it.get("group") or "" for it in sec.get("items") or []) if g]) == 2 else 1
+                   for sec in live) <= (2 if limit <= 4 else 4)
+    for sec in live:
         items = [it for it in sec.get("items") or [] if it.get("label")]
-        if not items:
-            continue
         named = [g for g in dict.fromkeys(it.get("group") or "" for it in items) if g]
-        buckets = [(g, [it for it in items if (it.get("group") or "") == g]) for g in named] if len(named) == 2 else [(sec.get("heading") or "", items)]
+        buckets = ([(g, [it for it in items if (it.get("group") or "") == g]) for g in named] if len(named) == 2 and split_ok
+                   else [(sec.get("heading") or "", items)])
         for heading, its in buckets:
             nodes = [{"label": " ".join(str(it["label"]).split()[:7]), "caption": _one_sentence(it.get("detail") or ""),
                       "evidence": it.get("evidence") or [], "proof": proof(it.get("evidence") or [])} for it in its]
             # an infographic states patterns: an idea that carries a figure, in digits or in words, is left off the canvas
             groups.append({"heading": heading, "nodes": [n for n in nodes if len(n["caption"].split()) >= 6
                                                           and not _has_figure(n["label"] + " " + n["caption"])]})
+    # (28 Nov, read on a detailed poster: one blog carried five of nine ideas) at most PER_SOURCE ideas from one source,
+    # unless that would leave fewer ideas than the canvas holds; a group keeps its first idea whatever its source
+    counts, spare = {}, []
+    for g in groups:
+        keep, held = [], []
+        for nd in g["nodes"]:
+            k = _source_key(nd)
+            if k and counts.get(k, 0) >= PER_SOURCE:
+                held.append(nd)
+                continue
+            counts[k] = counts.get(k, 0) + 1
+            keep.append(nd)
+        if not keep and held:                    # a named part of the request never leaves the canvas
+            keep.append(held.pop(0))
+        spare += [(g, nd) for nd in held]
+        g["nodes"] = keep
+    have = sum(len(g["nodes"]) for g in groups)
+    for g, nd in spare:                          # back in, in order, only to fill the canvas
+        if have >= limit:
+            break
+        g["nodes"].append(nd)
+        have += 1
     groups = [g for g in groups if g["nodes"]][:(2 if limit <= 4 else 4)] if len(groups) > 1 else groups
     total, out = 0, []
     per = max(2, -(-limit // max(1, len(groups))))
@@ -383,7 +442,8 @@ def page(spec, brand, orientation="landscape"):
     inner = f'<div class="side">{lead}{point}</div>{grid}' if wide else f"{lead}{point}{grid}"
     return (f'<!doctype html><html lang="en" data-brand="{e(kit["brand"])}"><head><meta charset="utf-8">'
             f'<title>{e(spec.get("title") or "Infographic")}</title><style>{kit["fonts_css"]}\n{kit["css"]}\n{_CSS}</style></head>'
-            f'<body><div id="stage" class="{e(orientation)} n{n}{" caps" if caps else ""}" style="width:{w}px;height:{h}px">{inner}</div></body></html>')
+            f'<body><div id="stage" class="{e(orientation)} n{n}{" caps" if caps else ""}" style="width:{w}px;height:{h}px">{inner}</div>'
+            + _FIT_JS + '</body></html>')
 
 
 def draw(spec, brand, orientation="landscape"):
