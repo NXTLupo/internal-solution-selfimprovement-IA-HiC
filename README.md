@@ -14,7 +14,7 @@
   <a href="#other-systems-in-this-repository">Other systems in this repository</a>
 </p>
 
-IA Next Local is the research and deliverables assistant NXT Humans consultants run on their own computers. A consultant asks a client question in plain language and gets back a deck, journey map, persona set or prototype built from industry news, public research and the client's own files. Every AI model it uses is installed on the machine, so client files never go to an outside AI provider and there are no per-use fees. Before anything reaches the client, every quote is checked against the source it came from.
+IA Next Local is the research and deliverables assistant NXT Humans consultants run on their own computers. A consultant asks a client question in plain language and gets back a report, deck, journey map, persona set or prototype, researched across industry data packs, news, Reddit, YouTube and the client's own files. It also improves resumes, cover letters and portfolios, and finds open jobs that fit a resume. Every AI model it uses is installed on the machine, so client files never go to an outside AI provider and there are no per-use fees. Before anything reaches the client, every quote is checked against the source it came from, and every answer shows how it was made.
 
 It runs at **http://127.0.0.1:9460**, on the consultant's machine only. Setup is [below](#get-started) and in full in the [IA Next Local guide](ia-next-local/README.md).
 
@@ -23,6 +23,18 @@ It runs at **http://127.0.0.1:9460**, on the consultant's machine only. Setup is
 <p align="center"><img src="docs/readme/request-flow.svg" alt="Six steps: a consultant asks; the plan is approved; sources are gathered; the deliverable is drafted; every claim is checked, with a loop that fixes and rechecks anything that fails; and the work is ready for the client." width="100%"></p>
 
 The consultant stays in charge at the two points that matter. Before any research starts, they see a short plan (which sources will be read, what will be delivered, in which brand, and how long each step should take) and approve it. At the end, they review the finished work and download it as editable PowerPoint or PDF. In between, IA Next Local gathers the sources, drafts the deliverable and checks every quote word for word against its source; anything it cannot confirm is fixed or flagged.
+
+## Every question is researched across every kind of source
+
+<p align="center"><img src="docs/readme/deep-research.svg" alt="Industry data packs, news from many outlets, Reddit, YouTube videos the consultant chooses and the open web, including Wikipedia and archives, feed one research desk. It keeps only sources on the subject and inside the period, reads them in full and pulls exact quotes. The deliverable links every quote to its source, and every page is kept in the Library for the next question." width="100%"></p>
+
+A research run reads 19 industry data packs, from health and finance to retail and higher education, plus news from many outlets, the Reddit communities that discuss the subject, the YouTube videos the consultant picks on the plan, and the open web. It keeps only what is on the subject and inside the period, and files every page in the Library, so a later question in chat can draw on it. Pictures and videos come back with web and Reddit results. Every piece of work and every chat answer has a "How this was made" panel: which sources were read, which model did each step, and what each step decided.
+
+## Resumes, cover letters and job searches
+
+<p align="center"><img src="docs/readme/career.svg" alt="A resume is uploaded, advice on its writing and layout follows, each proposed change is approved or kept as written, and Word and PDF files are made from the approved version. A job search scores open postings 1 to 5 against the resume, and any posting can be tailored to through the same approval. Nothing is applied for." width="100%"></p>
+
+IA Next Local reads a resume and explains what works and what to fix: stock phrases, weak opening verbs, bullets with no result, and length. It proposes changes, and each one sits beside the person's own wording; they keep theirs or use the change, and Word and PDF files are made from the version they approved. A job search finds open postings from the resume's titles, skills and city, scores each one from 1 to 5 with the reasons and the gaps, and tailors the resume to any posting the person picks. Cover letters and portfolios follow the same steps, and nothing beyond the person's own material is added.
 
 ## Client work stays on your own computer
 
@@ -64,13 +76,13 @@ Each pair is the same request on the same computer: first during the November 20
 
 ## Example deliverables
 
-<p align="center"><a href="https://claude.ai/artifact/PPxmfEKTDSxeE7ruxB9C7V"><img src="docs/readme/work-gallery.jpg" alt="Six deliverables produced by IA Next Local: a journey map, an architecture map, an illustrated infographic, personas, a mind map and a competitive gap analysis." width="100%"></a></p>
+<p align="center"><a href="https://claude.ai/artifact/PPxmfEKTDSxeE7ruxB9C7V"><img src="docs/readme/work-gallery.jpg" alt="Nine deliverables produced by IA Next Local: a journey map, an architecture map, an illustrated infographic, personas, a mind map, a competitive gap analysis, a resume approved change by change, jobs that fit a resume, and a research report." width="100%"></a></p>
 
-Each type of deliverable has its own format: journey maps are maps, architectures are diagrams and infographics are illustrated posters. IA Next Local also produces research reports, slide decks, executive briefs, audio overviews, prototypes, study guides and quizzes. **[Open the IA Next Local artifact](https://claude.ai/artifact/PPxmfEKTDSxeE7ruxB9C7V)** for all 23 examples and the audio overview, or page through six of them on the [overview site](https://nxtlupo.github.io/internal-solution-selfimprovement-IA-HiC/#work).
+Each type of deliverable has its own format: journey maps are maps, architectures are diagrams and infographics are illustrated posters. IA Next Local also produces slide decks, executive briefs, audio overviews, prototypes, cover letters, portfolios, study guides and quizzes. The resume and job search examples use a fictional candidate and public job postings. **[Open the IA Next Local artifact](https://claude.ai/artifact/PPxmfEKTDSxeE7ruxB9C7V)** for all 25 examples and the audio overview, or page through nine of them on the [overview site](https://nxtlupo.github.io/internal-solution-selfimprovement-IA-HiC/#work).
 
 ## Get started
 
-IA Next Local needs Windows with Docker Desktop, [Ollama](https://ollama.com) and a 24 GB graphics card. It needs no API keys. Pictures and video also need the ComfyUI picture engine described in the guide.
+IA Next Local needs Windows with Docker Desktop, [Ollama](https://ollama.com) and a 24 GB graphics card. It needs no AI model keys. Two free web search keys (Brave Search and Marginalia) are optional and widen web search. Pictures and video also need the ComfyUI picture engine described in the guide.
 
 ```powershell
 cd ia-next-local
