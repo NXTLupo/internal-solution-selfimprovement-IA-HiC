@@ -1859,18 +1859,28 @@ def jobs_page(rec, qs, jobs):
     esc = html_mod.escape
     rows = []
     for j in jobs:
-        rows.append(f"<article class='job'><p class='fit'>Fit {j['fit']} of 5</p><h2><a href='{esc(j['url'])}'>{esc(j['title'] or 'A posting')}</a></h2>"
+        meter = "".join(f"<i class='{'on' if n <= j['fit'] else ''}'></i>" for n in range(1, 6))
+        rows.append(f"<article class='job'><p class='fit'><span class='meter' aria-hidden='true'>{meter}</span>Fit {j['fit']} of 5</p>"
+                    f"<h2><a href='{esc(j['url'])}'>{esc(j['title'] or 'A posting')}</a></h2>"
                     f"<p class='where'>{esc(' · '.join(x for x in (j['company'], j['location']) if x))}</p>"
-                    + (f"<h3>Why it fits</h3><ul>{''.join(f'<li>{esc(r)}</li>' for r in j['reasons'])}</ul>" if j["reasons"] else "")
-                    + (f"<h3>What it asks for that your resume does not show</h3><ul>{''.join(f'<li>{esc(g)}</li>' for g in j['gaps'])}</ul>" if j["gaps"] else "")
+                    + (f"<ul class='good'>{''.join(f'<li>{esc(r)}</li>' for r in j['reasons'])}</ul>" if j["reasons"] else "")
+                    + (f"<h3>What it asks for that your resume does not show</h3><ul class='fix'>{''.join(f'<li>{esc(g)}</li>' for g in j['gaps'])}</ul>" if j["gaps"] else "")
                     + ("" if j["read"] else "<p class='note'>Scored from the search summary: the page did not let this machine read it.</p>")
                     + "</article>")
     name = esc((rec.get("basics") or {}).get("name") or "your resume")
-    css = ("body{font-family:Archivo,Arial,sans-serif;color:#0D0D0D;max-width:820px;margin:32px auto;padding:0 20px;line-height:1.45}"
-           "h1{font-size:26px;margin:0 0 6px}.sub{color:#62675F;margin:0 0 24px}.job{border-top:1px solid #E7E9E3;padding:16px 0}"
-           ".fit{font-family:'IBM Plex Mono',monospace;font-size:13px;margin:0;color:#115054}h2{font-size:18px;margin:4px 0}"
-           "h2 a{color:#0D0D0D}.where{color:#62675F;margin:0 0 8px}h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;"
-           "color:#62675F;margin:10px 0 4px}ul{margin:0;padding-left:20px}.note{color:#8F3F22;font-size:13px}")
+    # (28 Nov, owner: "elegant and on brand") the same marks as the app: a five-square fit meter, reasons marked in the
+    # accent and gaps in rust
+    css = ("body{font-family:'Archivo','Liberation Sans',Arial,Helvetica,sans-serif;color:#0D0D0D;max-width:820px;margin:40px auto;"
+           "padding:0 24px;line-height:1.5;background:#FFFFFF}h1{font:600 30px 'Saira Condensed','Archivo',Arial,sans-serif;margin:0 0 6px}"
+           ".sub{color:#62675F;margin:0 0 28px;font-size:14px}.job{border-top:1px solid #E7E9E3;padding:18px 0}"
+           ".fit{display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',Consolas,monospace;font-size:12px;margin:0;color:#62675F}"
+           ".meter{display:inline-flex;gap:3px}.meter i{width:10px;height:10px;border-radius:1px;background:#E7E9E3}.meter i.on{background:#B8B800}"
+           "h2{font-size:18px;margin:6px 0 2px}h2 a{color:#0D0D0D;text-decoration:none}h2 a:hover{text-decoration:underline;"
+           "text-decoration-color:#B8B800;text-underline-offset:3px}.where{color:#62675F;margin:0 0 10px;font-size:14px}"
+           "h3{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#8A8F86;margin:12px 0 6px}"
+           "ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}li{position:relative;padding-left:18px}"
+           "li::before{content:'';position:absolute;left:0;top:.6em;width:8px;height:8px;border-radius:1px;background:#B8B800}"
+           "ul.fix li::before{background:#CC6644}.note{color:#8F3F22;font-size:13px;margin-top:10px}")
     body = "".join(rows) or "<p>No posting that reads as a single open job was found.</p>"
     return (f"<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Jobs that fit {name}</title><style>{css}</style></head>"
             f"<body><h1>Jobs that fit {name}</h1><p class='sub'>Searched for: {esc('; '.join(qs))}. Nothing was applied for.</p>{body}</body></html>")
