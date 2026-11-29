@@ -18,7 +18,7 @@ a constant named here may have moved since; each one names the function or const
 | Language models | Ollama on the host, `http://host.docker.internal:11434` | `IA_NEXT_OLLAMA_URL` |
 | Pictures and video | a dedicated ComfyUI on the host, port 8189 | `IA_NEXT_COMFY_URL`, `scripts/start_image_engine.ps1` |
 | Agent tools | 26, fixed when the app starts | `ia_next/agent.py` and the specialist modules |
-| Git | nothing in this folder is committed | `git status` shows the folder as untracked |
+| Git | committed with the workbench on branch `ia-next-local-2026-11-19` | `git log -- ia-next-local` |
 
 ## Contents
 
@@ -34,10 +34,12 @@ a constant named here may have moved since; each one names the function or const
 10. [How downloads are made](#how-downloads-are-made)
 11. [The craft standard and where it is injected](#the-craft-standard-and-where-it-is-injected)
 12. [Safety and honesty rules that code enforces](#safety-and-honesty-rules-that-code-enforces)
-13. [What was measured on this machine](#what-was-measured-on-this-machine)
-14. [The uplift of 23 Nov 2026](#the-uplift-of-23-nov-2026)
-15. [Known limits](#known-limits)
-16. [Map of the folder](#map-of-the-folder)
+13. [Memory and personalization](#memory-and-personalization)
+14. [Scheduled work](#scheduled-work)
+15. [What was measured on this machine](#what-was-measured-on-this-machine)
+16. [The uplift of 23 Nov 2026](#the-uplift-of-23-nov-2026)
+17. [Known limits](#known-limits)
+18. [Map of the folder](#map-of-the-folder)
 
 ## What differs from the paid IA Next and from HiC
 
@@ -719,6 +721,149 @@ Layout, type and colour are code: brand tokens (`brand_tokens.json`, `deck.brand
 | The HiC token is never logged or returned | `hic._token` reads it on every call from the read-only mount of HiC's runtime config. |
 | A video clip is what was asked for | `localmedia.video` decodes it and checks picture, sound and length. |
 
+## Memory and personalization
+
+Written 29 Nov 2026 from the code. The plan, the research behind it and the build log are in
+`plans/memory-2026-11-29/MEMORY-PLAN.md`.
+
+**What is kept.** Memory about the person is a table of beliefs (`ia_next/beliefs.py`). Each row holds the claim in the
+person's own words, its evidence, whether it was told or noticed, its scope (everything, one engagement, one client or
+one kind of work), its status (proposed, active, superseded, retracted or stale), what it supersedes, and a usefulness
+score built from the person's own signals. Forgetting a belief leaves a marker that stops anything from proposing it
+again; the marker never shows the words. Only the person's own words become beliefs: the remember tool, the memory
+panel, a kept note and the "get to know me" answers. Notes the system writes (a transcript is ready, a research task's
+findings, a web answer) stay workspace facts.
+
+**How it grows.**
+
+- "Remember that ..." is kept by code, with no model call, under the scope its words name. The reply shows where it
+  applies and a Forget button.
+- "Get to know me" asks five questions: what they do, who they do it for, what they make most often, how they like
+  things written and anything to never do. Each answer is kept in their words, and a changed answer supersedes the old.
+- A plan-card choice changed from what was offered (brand, length, density, shape, format, layout, depth, period) is
+  noticed as a proposed belief for that kind of work. One noticed belief is offered at the end of a reply that started
+  no work, once per conversation, and nothing noticed is used until the person says yes.
+
+**Where it is used.**
+
+| Place | What happens | Code |
+|---|---|---|
+| Every turn | The beliefs that apply (this engagement, its client, the kind of work named) ride with the message, never stored in history | `agent.py`, `personal.py` |
+| Plan cards | A kept choice presets that picker on the next card for the same kind of work, unless the request names it. Every other belief that applies shows under "From your memory" as a switch, on by default | `plan.py`, `web/plan.js` |
+| Writers | The fixed header of the deck composer, report writer, documents and journey maps carries the preferences | `deckstudio.py`, `studio.py`, `localartifact.py`, `journeymap.py` |
+| Voice | Up to three passages per audience (client, internal, personal). Code measures sentence length, pronouns, contractions, questions and lists; the local model writes four to six rules about form. Used only after the person approves it, for work whose audience matches. A code check drops any rewritten sentence that adds a date, number, deadline or request | `voice.py` |
+| Small talk | "How are you?" is answered personally in about a second from the standing context: what finished, what waits, what changed | `smalltalk.py`, `personal.py` |
+
+**How the person sees and corrects it.** "What do you remember about me?" is answered by code in about 0.2 seconds with
+the ledger: the setting, what they told IA Next Local (each line opens to change its scope, edit its words or forget
+it), what it noticed and waits on a yes for, and what the workspace holds. "How this answer was made" lists the memory a
+reply used, each line with Not here (stop using it in this engagement or for this kind of work) and Wrong (forget it).
+The Memory flyout is the memory studio: Remembered, Notes, Voice and History, with export and import as local files and
+a choice of how long suggestions wait (30 days, 90 days or until answered).
+
+**The setting.** Personal (the default), Light (only what the person told directly) or Off (no personal memory in
+answers: the prompt's memory is left out, small talk does not use the name, no "For you" stories, no noticing). It is
+set per person and per engagement, so one confidential client can be Off. "Remember that" still keeps a note when Off
+and says it will not be used until memory is on.
+
+**Blind pairs.** Opt-in, inside the ledger: the newest question is answered twice on the local model, with and without
+the person's memory, in random order. The person picks, and the tally ("You preferred the answer that used your memory
+3 of 4 times") is the measure; no model judges it. Voice pairs are counted apart from memory pairs (`blindpairs.py`).
+
+**Change detection.** A newer told or accepted preference on the same choice and place makes the older one stale, and
+so does picking something else over a preset on two cards. A stale belief is not used, shows in the ledger as "May be
+out of date", and small talk asks about it once. Unanswered suggestions expire in the idle pass.
+
+Routes: `GET /api/memory/ledger`, `/api/beliefs` (list, add, scope, accept, decline, edit, forget, `not_here`, `wrong`,
+keep), `POST /api/personalization` and `/api/personalization/compare`, `/api/voice` (add, approve, retire, compare),
+`/api/memory/export`, `/api/memory/import`, `/api/memory/retention`. Tests: `test_beliefs.py`,
+`test_ledger_and_setting.py`, `test_memory_step4.py`, `test_smalltalk_and_stories.py`.
+
+## Scheduled work
+
+Written 29 Nov 2026 from the code. The research, the market comparison, the plan and the build log, including a real
+night run end to end, are in `plans/schedule-2026-11-29/SCHEDULE-PLAN.md`.
+
+**What can be scheduled.**
+
+| Kind | What a run does |
+|---|---|
+| `topic_watch` | Deep research on a topic with the data packs chosen when it was set up; the topic gets its own engagement |
+| `research_refresh` | Deep research again for an engagement's brief, reading only what is new |
+| `listening_refresh` | The engagement's Reddit listening study again (needs an earlier listening run) |
+| `reminder` | A notice at the time asked for; no model call |
+| `tool` | The older path: a tool call the agent proposed, which needs the person's approval first |
+
+A schedule is made in plain words in chat, routed in code before any model sees it (`agent._schedule_from_words`,
+`schedparse.parse`): "research retail AI news every Monday and Thursday at 2 AM while I sleep", "refresh this
+engagement's research every week", "remind me every weekday at 9am to check the pack". The reply says when it runs and
+when it runs next. The Scheduled work panel does the same with a form, and lists every schedule with Run now, Pause,
+Edit, History and Delete. Tools that send, forget or delete are never scheduled (`schedule.NEVER_SCHEDULED`).
+
+**Rules and time.** A rule is data: once, daily, weekdays, weekly (any days), monthly (a day of the month) or every N
+hours (`schedparse.py`). It runs in the person's time zone, which the page sends on load; the container itself runs in
+UTC. A 2 AM rule stays at 2 AM across daylight-saving changes. "While you sleep" moves a run into the sleep window.
+
+**Settings** (Scheduled work panel, `GET`/`POST /api/schedules/settings`):
+
+| Setting | Default | What it decides |
+|---|---|---|
+| Sleep window | 11:00 PM to 7:00 AM | When "while you sleep" runs may start |
+| Only when the computer is free | on | Whether runs wait for the checks below |
+| Away for | 10 minutes | How long since the person's last message counts as away |
+| Graphics card busy limit | 60% | Above it, a run waits |
+| Graphics card temperature limit | 85 C | Above it, a run waits |
+| Processor busy limit | 85% | Above it, a run waits |
+| Run on battery | off | Whether a run may start on battery |
+| Missed runs | catch up in the next window | Or once at the next chance, or skip |
+| Night depth | deep | Research depth for runs while asleep; daytime runs are fast |
+| Give up after | 6 hours of waiting | A run that waited this long is skipped with a notice |
+| Time limit | 120 minutes | A run past it is stopped |
+| Browser notifications | off | A desktop notice when a run finishes and the page is in the background |
+| Quiet notices at night | on | No desktop notice inside the sleep window |
+
+**Before a run starts** (`governor.check`), IA Next Local reads: IA Next's own work (running tasks and plans, media
+jobs, background model calls), the picture engine's queue, which models Ollama has loaded, the processor, the person's
+last message, and the host's graphics card and power from the probe file. Readings are cached for 20 seconds. If a
+check fails, the run waits and the panel shows the reason in words ("the GPU is 72% busy (llama-server 92%)", "you
+sent a message in the last 10 minutes"), checking again every five minutes. A source it cannot read is named instead
+of guessed ("the host GPU (start scripts/gpu_probe.ps1 to let IA Next see it)"). Only one heavy run goes at a time.
+
+**A run** (`schedule_runs`) moves through pending, waiting, running and one exit: done, nothing new, stopped (time
+limit), skipped (still running from last time, or waited too long), failed (backs off; the schedule pauses after five
+failures) or needs approval. A research run reads the period since the last good run (30 days for a first run, then
+the days elapsed plus two) and goes through the same pipeline as any research: pages filed in the Library as they
+arrive, the relevance gate, HiC's wiki when HiC is up, themes and an engagement memory note. Its outcome records the
+sources, the pages read and filed, the themes and the verdict, and becomes a notice: in the panel, as a toast, as a
+browser notification when allowed, and in the next small talk ("Scheduled work that finished since you last looked").
+
+**Host helpers** (Windows, optional). The container cannot see the host's graphics card or keep the computer awake,
+so three scripts in `scripts/` do it:
+
+- `gpu_probe.ps1` reads `nvidia-smi` every 20 seconds (three samples, averaged), the processes using the graphics card
+  and the power state, and writes `gpu.json` to `D:\ia-next-local-models\host-probe`, mounted read-only at `/host-probe`.
+  A reading older than 180 seconds is ignored.
+- `keep_awake_for_schedules.ps1` asks `GET /api/schedules/awake` every 60 seconds and holds the computer awake
+  (`SetThreadExecutionState`) while a run wants it and the computer is plugged in, then releases it. It writes
+  `awake.json` beside the probe file, which the panel reads to show whether the helper is holding the computer.
+- `register_schedule_helpers.ps1` registers both as logon tasks under `\IA Next\` in Task Scheduler. `-WakeAt 00:55`
+  adds a daily task that wakes the computer from sleep at that time (plugged in, with wake timers allowed in the power
+  plan); `-Unregister` removes all three. The panel shows the command with this folder's full path:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\register_schedule_helpers.ps1 -WakeAt 00:55
+```
+
+**The idle pass.** While nothing is running, `schedule.idle_pass` runs eleven named steps (Library dates, the pack
+feed probe and index, dreaming, skill canaries and re-checks, scorecard rescoring, judge calibration, conversation
+notes, expiring suggestions and the model server check). Each step is guarded on its own, so one failure no longer stops the
+steps after it; `GET /api/schedules/idle` shows the last pass step by step.
+
+Routes: `GET`/`POST /api/schedules`, `/api/schedules/{id}` (with its runs), `/api/schedules/{id}/edit`,
+`/api/schedules/{id}/pause|resume|run|delete`, `/api/schedules/settings`, `/api/schedules/resources`,
+`/api/schedules/notices`, `/api/schedules/awake`, `/api/schedules/idle`. Tests: `test_schedparse.py`,
+`test_scheduled_work.py`, `test_library_unfile.py`.
+
 ## What was measured on this machine
 
 All figures in this section are copied from `PLAN-COMPLETION-2026-11-19.md` (sections 5 and 7) and `LOCAL.md`. They
@@ -820,7 +965,10 @@ These are current as of 20 Nov 2026. Each was checked against the code.
 - **A local reply ends when a field reaches its length limit.** Step schemas are bounded, so a reply stops at the
   limit instead of running on. Steps therefore write the fields an artifact cannot do without first and free
   description last (`journeymap.FRAME`, the persona detail step in `localartifact._steps`).
-- **Nothing in this folder is committed to git.** The whole folder is untracked.
+- **Scheduled work has host limits.** Browser notifications appear only while an IA Next Local tab is open; the
+  processor reading is the container's view; the graphics card is visible only while `gpu_probe.ps1` runs; the
+  computer wakes for a night run only when it is plugged in and wake timers are allowed; a listening refresh needs an
+  earlier listening run.
 - **Reddit listening uses the local method.** The shared Social Research engine is not reachable in this compose
   setup, so every run shows a failed shared-engine step before the local steps and is labelled not comparable.
 - **No model reviews a kit-built prototype.** The browser check is the gate. `prototype.json` records `review` as
@@ -906,7 +1054,19 @@ These are current as of 20 Nov 2026. Each was checked against the code.
 | `regression.py` | Regression cases per absorbed application. |
 | `reviewer.py` | The background memory reviewer, every fourth turn, from the person's own words. |
 | `router.py` | Routing in code (23 Nov): the tool a request names, its arguments, and the guards that check a model's choice. |
-| `schedule.py` | Scheduled tool calls. |
+| `schedule.py` | Scheduled work: schedules, runs and their exits, settings, notices, the idle pass, the helper command. |
+| `schedparse.py` | Schedule rules in the person's time zone, the sleep window, and requests in plain words. |
+| `governor.py` | Whether the computer is free: IA Next's own work, the picture queue, Ollama, the processor, the person's last message, the host probe. |
+| `beliefs.py` | Beliefs about the person: scope, status, the ledger, the setting, preferences on plan cards, change detection. |
+| `blindpairs.py` | Opt-in blind pairs: answers with and without memory or voice, and the person's tally. |
+| `voice.py` | The person's voice per audience: passages, measured form, form-only rules, approval. |
+| `personal.py` | The standing context about the person that small talk and replies draw on. |
+| `smalltalk.py` | Small talk answered personally in about a second, and today's stories as cards. |
+| `relevance.py` | One relevance gate for everything research keeps: floors by meaning, the local model on the borderline. |
+| `librarydownload.py` | Library sources as text, Markdown, Word, PDF or a zip. |
+| `webfiling.py` | Web answers filed into the Library and the second brain. |
+| `packsources.py`, `packsocial.py` | Every kind of source a data pack holds, and its subreddits on every deep run. |
+| `career.py` | Resumes, cover letters, portfolios and the job finder. |
 | `scorecard.py` | The code-computed scorecard on every finished task (23 Nov) and the "Needs review" mark. |
 | `secondbrain.py` | Archiving sources in HiC's wiki, reading them back as chunks, reuse, source guides, passages. |
 | `skills.py` | Versioned creator skills and the held-out evaluation gate. |
@@ -962,6 +1122,9 @@ These are current as of 20 Nov 2026. Each was checked against the code.
 | `calibrate_tokens.py` | Measures characters per token for each model; writes `/data/token_calibration.json`. |
 | `builder_golden.py` | Records what the stepped builders send to the model, for `tests/test_builder.py`. |
 | `css_collisions.py` | Renders every page type and reports a class defined twice with different values. |
+| `gpu_probe.ps1` | Host only: writes the graphics card's load, temperature, top processes and power state for the scheduler. |
+| `keep_awake_for_schedules.ps1` | Host only: keeps the computer awake while a scheduled run wants it, on mains power. |
+| `register_schedule_helpers.ps1` | Registers the two helpers at logon; `-WakeAt` adds a nightly wake; `-Unregister` removes them. |
 
 ### `tests/`
 

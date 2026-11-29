@@ -163,6 +163,21 @@ def _weekday_of(text):
     return None
 
 
+# (29 Nov) the days of a weekly rule come only from the timing phrase ("every Monday and Thursday", "on Mon, Wed and
+# Fri"); before, any word starting like a day counted, so "SAT scores", "satisfaction" or "monitor" added a day
+_DAY = r"(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tues?|wed|thu(?:rs?)?|fri|sat|sun)s?"
+_DAY_LIST = re.compile(r"(?i)\b(?:every|each|on)\s+(" + _DAY + r"(?:\s*(?:,\s*(?:and\s+)?|and\s+|&\s*)(?:on\s+)?"
+                       + _DAY + r")*)\b")
+
+
+def _list_days(t):
+    m = _DAY_LIST.search(t)
+    if not m:
+        return set()
+    heads = [d[:3] for d in DAYS]
+    return {heads.index(x.lower()[:3]) for x in re.findall(r"(?i)\b" + _DAY + r"\b", m.group(1)) if x.lower()[:3] in heads}
+
+
 def rule_from(text, tz, now_ts, sleep_start="23:00"):
     """(rule, asleep) for the timing words in a request; None when it names no recurrence or day."""
     t = str(text or "")
@@ -180,14 +195,12 @@ def rule_from(text, tz, now_ts, sleep_start="23:00"):
         if word in ("weekday", "weekdays", "on weekdays", "every weekday"):
             return {"freq": "weekdays", "time": hm or "08:00"}, asleep
         if word in ("week", "weekly"):
-            wd = _weekday_of(t)
-            return {"freq": "weekly", "days": [wd if wd is not None else 0], "time": hm or ("01:00" if asleep else "08:00")}, asleep
+            return {"freq": "weekly", "days": sorted(_list_days(t)) or [0], "time": hm or ("01:00" if asleep else "08:00")}, asleep
         if word in ("month", "monthly"):
             return {"freq": "monthly", "day": 1, "time": hm or ("01:00" if asleep else "08:00")}, asleep
         wd = _weekday_of(word)
         if wd is not None:
-            days = sorted({SHORT[k.lower()[:4] if k.lower()[:4] in SHORT else k.lower()[:3]] for k in
-                           re.findall(r"(?i)\b(mon|tues?|wed|thur?s?|fri|sat|sun)[a-z]*\b", t)} or {wd})
+            days = sorted(_list_days(t) or {wd})
             return {"freq": "weekly", "days": days, "time": hm or ("01:00" if asleep else "08:00")}, asleep
         default = "07:00" if word == "morning" else "18:00" if word == "evening" else ("01:00" if asleep else "08:00")
         return {"freq": "daily", "time": hm or default}, asleep
@@ -219,11 +232,17 @@ def rule_from(text, tz, now_ts, sleep_start="23:00"):
     return None
 
 
+# (29 Nov) the days after the first in "every Monday and Thursday" stayed in the subject, so a watch researched
+# "retail AI news Thursday"; full day names never name a subject, abbreviations can ("SAT scores", "Sun care")
+_DAY_WORDS = re.compile(r"(?i)\b(?:on\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b")
+
+
 def _subject(text):
     t = str(text or "")
     t = re.sub(r"(?i)^\s*(?:please\s+|can you\s+|could you\s+)", "", t)
     for rx in (_EVERY.pattern, _ASLEEP.pattern, _ONCE_DAY.pattern):
         t = re.sub(rx, " ", t, flags=re.I)
+    t = _DAY_WORDS.sub(" ", t)
     t = re.sub(r"(?i)\b(at\s+)?(\d{1,2}(:\d{2})?\s*(a\.?m\.?|p\.?m\.?)|\d{1,2}:\d{2}|midnight|noon)\b", " ", t)
     t = re.sub(r"(?i)\b(schedule|set up|set|a|an|the|run|start|do|go|and|then|for me|me|my|research on|research into|research about|"
                r"research|refresh|re-?run|update|watch|monitor|track|check (?:for|on)|look for|news on|news about|new|latest|"
@@ -244,7 +263,11 @@ def parse(said, tz, now_ts, focus_title=""):
             return None
         rule, asleep = got
         what = re.sub(r"(?i)\b(tomorrow|tonight|today|every \w+|daily|weekly|monthly|at \S+(?:\s*(?:am|pm))?|on \w+day)\b", " ", rm.group("what"))
-        what = " ".join(what.split()).strip(" ,.") or "the thing you asked to be reminded of"
+        what = _DAY_WORDS.sub(" ", what)
+        what = " ".join(what.split()).strip(" ,.")
+        for _ in range(3):                       # "every weekday at 9am to check ..." left "to check ..."
+            what = re.sub(r"(?i)^(?:and|to|that|about|of)\s+", "", what).strip(" ,.")
+        what = what or "the thing you asked to be reminded of"
         return {"kind": "reminder", "rule": rule, "asleep": False, "text": what[:200], "title": f"Reminder: {what[:80]}"}
     if not _WORK.search(s):
         return None

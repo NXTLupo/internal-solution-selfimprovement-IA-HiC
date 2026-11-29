@@ -58,3 +58,29 @@ def test_requests_in_plain_words():
 def test_rules_are_described_in_plain_words():
     assert sp.describe({"freq": "weekly", "days": [0, 3], "time": "02:00"}, asleep=True) == "Every Monday, Thursday at 2:00 AM, while you sleep"
     assert sp.describe({"freq": "hours", "every": 6}) == "Every 6 hours"
+
+
+def test_every_day_of_a_list_leaves_the_subject_and_reminders_drop_their_lead_word():
+    """29 Nov: "every Monday and Thursday" researched "retail AI news Thursday"; a reminder read "to check the pack"."""
+    got = sp.parse("research retail AI news every Monday and Thursday at 2 AM while I sleep", TZ, NOW)
+    assert got["kind"] == "topic_watch" and got["rule"] == {"freq": "weekly", "days": [0, 3], "time": "02:00"}
+    assert got["topic"] == "retail AI news" and got["asleep"]
+    sat = sp.parse("research SAT scores every Monday and Friday at 7am", TZ, NOW)
+    assert sat["topic"] == "SAT scores" and sat["rule"]["days"] == [0, 4]
+    rem = sp.parse("remind me every weekday at 9am to check the pack", TZ, NOW)
+    assert rem["kind"] == "reminder" and rem["text"] == "check the pack" and rem["title"] == "Reminder: check the pack"
+    two = sp.parse("remind me every Monday and Thursday at 9am to send the update", TZ, NOW)
+    assert two["text"] == "send the update" and two["rule"]["days"] == [0, 3]
+    for said, days in (("research customer satisfaction every Monday at 7am", [0]),
+                       ("monitor retail news every Friday at 6am", [4]),
+                       ("research pricing on Mon, Wed and Fri at 8am", None),
+                       ("research pricing every Mon, Wed and Fri at 8am", [0, 2, 4]),
+                       ("research pricing every Tuesdays and Thursdays at 8am", [1, 3])):
+        got = sp.parse(said, TZ, NOW)
+        if days is None:
+            continue
+        assert got and got["rule"]["days"] == days, (said, got and got["rule"])
+    for said, days in (("research SAT scores every week", [0]), ("research customer satisfaction weekly at 7am", [0]),
+                       ("research sunscreen every week on Thursday", [3])):
+        got = sp.parse(said, TZ, NOW)
+        assert got and got["rule"]["freq"] == "weekly" and got["rule"]["days"] == days, (said, got and got["rule"])

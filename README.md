@@ -14,7 +14,7 @@
   <a href="#other-systems-in-this-repository">Other systems in this repository</a>
 </p>
 
-IA Next Local is the research and deliverables assistant NXT Humans consultants run on their own computers. A consultant asks a client question in plain language and gets back a report, deck, journey map, persona set or prototype, researched across industry data packs, news, Reddit, YouTube and the client's own files. It also improves resumes, cover letters and portfolios, and finds open jobs that fit a resume. Every AI model it uses is installed on the machine, so client files never go to an outside AI provider and there are no per-use fees. Before anything reaches the client, every quote is checked against the source it came from, and every answer shows how it was made.
+IA Next Local is the research and deliverables assistant NXT Humans consultants run on their own computers. A consultant asks a client question in plain language and gets back a report, deck, journey map, persona set or prototype, researched across industry data packs, news, Reddit, YouTube and the client's own files. It also improves resumes, cover letters and portfolios, finds open jobs that fit a resume, remembers how each person likes their work and runs research on a schedule while they sleep. Every AI model it uses is installed on the machine, so client files never go to an outside AI provider and there are no per-use fees. Before anything reaches the client, every quote is checked against the source it came from, and every answer shows how it was made.
 
 It runs at **http://127.0.0.1:9460**, on the consultant's machine only. Setup is [below](#get-started) and in full in the [IA Next Local guide](ia-next-local/README.md).
 
@@ -28,13 +28,29 @@ The consultant stays in charge at the two points that matter. Before any researc
 
 <p align="center"><img src="docs/readme/deep-research.svg" alt="Industry data packs, news from many outlets, Reddit, YouTube videos the consultant chooses and the open web, including Wikipedia and archives, feed one research desk. It keeps only sources on the subject and inside the period, reads them in full and pulls exact quotes. The deliverable links every quote to its source, and every page is kept in the Library for the next question." width="100%"></p>
 
-A research run reads 19 industry data packs, from health and finance to retail and higher education, plus news from many outlets, the Reddit communities that discuss the subject, the YouTube videos the consultant picks on the plan, and the open web. It keeps only what is on the subject and inside the period, and files every page in the Library, so a later question in chat can draw on it. Pictures and videos come back with web and Reddit results. Every piece of work and every chat answer has a "How this was made" panel: which sources were read, which model did each step, and what each step decided.
+A research run reads 19 industry data packs, from health and finance to retail and higher education, plus news from many outlets, the Reddit communities that discuss the subject, the YouTube videos the consultant picks on the plan, and the open web. It keeps only what is on the subject and inside the period, and files every page in the Library, so a later question in chat can draw on it. Pictures and videos come back with web and Reddit results. Every piece of work and every chat answer has a "How this was made" panel: which sources were read, which model did each step, and what each step decided. When a data pack and Web search are both selected, the web answer comes first and the deep research with the pack starts right after.
 
 ## Resumes, cover letters and job searches
 
 <p align="center"><img src="docs/readme/career.svg" alt="A resume is uploaded, advice on its writing and layout follows, each proposed change is approved or kept as written, and Word and PDF files are made from the approved version. A job search scores open postings 1 to 5 against the resume, and any posting can be tailored to through the same approval. Nothing is applied for." width="100%"></p>
 
 IA Next Local reads a resume and explains what works and what to fix: stock phrases, weak opening verbs, bullets with no result, and length. It proposes changes, and each one sits beside the person's own wording; they keep theirs or use the change, and Word and PDF files are made from the version they approved. A job search finds open postings from the resume's titles, skills and city, scores each one from 1 to 5 with the reasons and the gaps, and tailors the resume to any posting the person picks. Cover letters and portfolios follow the same steps, and nothing beyond the person's own material is added.
+
+## It remembers how you work, in your own words
+
+<p align="center"><img src="docs/readme/memory.svg" alt="Memory in your own words: what you say, answer and choose is kept as you said it, with where it applies (everything, one client, one engagement or one kind of work). It shows on plan cards as switches, shapes the writing in your voice for each audience, and every answer that used it carries a receipt with Not here and Wrong. You set it to Personal, Light or Off." width="100%"></p>
+
+Say "remember that my decks put the answer on the first slide" and IA Next Local keeps that sentence as written, with where it applies: all of your work, one client, one engagement or one kind of document. Five short "get to know me" questions cover what you do, who you do it for, what you make most often, how you like things written and anything to avoid. When you change a choice on a plan card, such as the brand or the length, it offers to keep the new choice once, and it keeps nothing without a yes.
+
+Saved preferences show on the next plan card as switches, so one can be turned off for a single piece of work, and the writers of decks, reports, documents and journey maps follow them. A few passages you wrote for clients or for your own team become your voice for that audience, used only after you approve it. Every answer that used your memory lists it, with Not here and Wrong beside each line. Ask "what do you remember about me?" to see everything it keeps, then edit, move or forget any line, or set personalization to Personal, Light or Off, for yourself or for one confidential client. An optional blind test shows two answers, one with your memory and one without, and your picks decide how much memory is used.
+
+## Research runs on a schedule, while you sleep
+
+<p align="center"><img src="docs/readme/scheduled-research.svg" alt="Scheduled research while you sleep: a timeline from 11 PM to 7 AM with the computer waking at 12:55 AM and a research run at 2:30 AM. You ask in plain words; the run waits for your sleep window and a free computer; it reads only what is new since the last run, files its pages and themes in the Library and leaves a notice for the morning. If the computer is busy, the run waits and says why." width="100%"></p>
+
+Ask "research retail AI news every Monday and Thursday at 2 AM while I sleep", or set it up in the Scheduled work panel. A schedule can refresh an engagement's research, watch a new topic with chosen data packs, refresh a Reddit listening study or set a reminder, and every rule runs in your own time zone.
+
+A night run starts inside your sleep window, and only once the computer is free: the graphics card and processor are not busy, the laptop is plugged in, nothing else in IA Next Local is using the model and you have not sent a message in the last ten minutes. If a check fails, the run waits and the panel says why. Only one heavy run goes at a time, and each run reads only what is new since the last good one. Its pages go into the Library like any other research, its themes are named, and a notice waits in the panel and in your next chat. You choose the sleep hours, how busy the computer may be, whether runs may use the battery, how missed runs catch up and how long a night run may take. Two optional Windows helpers let IA Next Local see the graphics card and keep the computer awake for a run; one command in the panel registers both.
 
 ## Client work stays on your own computer
 
@@ -90,10 +106,12 @@ cd ia-next-local
 powershell -File scripts\pull_models.ps1
 # start Ollama, the picture engine and the app, in order
 powershell -ExecutionPolicy Bypass -File scripts\start_all.ps1
+# optional: let night runs see the graphics card and keep the computer awake
+powershell -ExecutionPolicy Bypass -File scripts\register_schedule_helpers.ps1 -WakeAt 00:55
 # then open http://127.0.0.1:9460
 ```
 
-The [IA Next Local guide](ia-next-local/README.md) covers rebuilding, tests, the model seats and how each request is handled.
+The [IA Next Local guide](ia-next-local/README.md) covers rebuilding, tests, the model seats, memory, scheduled work and how each request is handled.
 
 ## Other systems in this repository
 
