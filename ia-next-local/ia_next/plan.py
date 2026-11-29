@@ -640,7 +640,7 @@ def library_offer(args, turn):
     except Exception:
         return []
     request = str(turn.get("request") or args.get("goal") or "").strip()
-    q = (subject(request, args) or request).strip()
+    q = (video_subject(args, turn) or request).strip()      # the request's subject, as research states it (28 Nov)
     if not q:
         return []
     period = str(args.get("period") or "")
@@ -660,49 +660,131 @@ VIDEO_DAYS = 90              # no period named: videos from the last 30 days fir
 VIDEO_PICKS_ON = os.environ.get("IA_NEXT_VIDEO_PICKS", "1") != "0"
 
 
-def video_offer(args, turn, find=None):
-    """Up to ten YouTube videos on the subject, recommended on the plan card with thumbnail, headline, channel and run
-    time; nothing is transcribed until the person ticks it (owner, 28 Nov). [{"id", "url", "title", "channel",
-    "duration", "date", "thumb", "from"}]; [] when YouTube is refusing or nothing fits."""
-    from . import currency, hic, youtube
+def video_subject(args, turn):
+    """What the videos must be about: the request's subject as the research step states it (router.subject_of), never
+    the words that ordered the work (28 Nov: plan.subject gave "A detailed slide deck trends in incoming student usage
+    of AI", and "slide deck" went to YouTube)."""
+    from . import relevance
     request = str(turn.get("request") or args.get("goal") or "").strip()
-    q = youtube.topic_query(subject(request, args) or request).strip()     # the subject's words, not the request sentence
+    about = relevance.subject_of(request, args.get("engagement_id") or "") or subject(request, args) or request
+    return re.sub(r"[\[\]]", "", about).strip()
+
+
+def video_packs(args, turn, request, choice=None):
+    """The packs whose channels the offer may search: the person's own, the engagement's, else the card's "Data packs"
+    choice ("No data pack" means none; 28 Nov: the code's guessed packs were searched although the card said none)."""
+    from . import hic
+    if turn.get("packs"):
+        return [p for p in turn["packs"] if p in hic.PACKS][:3]
+    own = own_packs(args.get("engagement_id"))
+    if own:
+        return [p for p in own if p in hic.PACKS][:3]
+    packs, none = hic.packs_for_choice(choice or args.get("pack_choice") or "auto", request, args.get("packs"))
+    return [] if none else [p for p in packs if p in hic.PACKS][:3]
+
+
+def video_offer(args, turn, find=None, choices=None):
+    """Up to ten YouTube videos on the subject, recommended on the plan card with thumbnail, headline, channel and run
+    time; nothing is transcribed until the person ticks it (owner, 28 Nov). `choices` are the card's current period and
+    "Data packs" choice. Only videos whose titles fit the subject are offered (youtube.relevant), so fewer than ten, or
+    none, is a normal answer. [{"id", "url", "title", "channel", "duration", "date", "thumb", "from"}]."""
+    from . import currency, hic, youtube
+    choices = choices or {}
+    request = str(turn.get("request") or args.get("goal") or "").strip()
+    about = video_subject(args, turn)
+    q = youtube.topic_query(about or request).strip()     # the subject's words, not the request sentence
     if not q:
         return []
-    period = str(args.get("period") or "")
+    period = str(choices.get("period") or args.get("period") or "")
     named = "no period" not in str(currency.window(request).get("why") or "")
     if period in currency.PERIOD_CHOICES or named:      # the period the person chose or named is always the one used
         w = currency.for_choice(period) if period in currency.PERIOD_CHOICES else currency.window(request)
         fresh = None
     else:                                               # (owner: data stays current) the last 30 days, back to 90 only to fill
         w, fresh = currency.window(f"the last {VIDEO_DAYS} days"), currency.window("the last 30 days")
-    packs = [p for p in (turn.get("packs") or args.get("packs") or hic.quick_packs(request)) if p in hic.PACKS][:3]
+    packs = video_packs(args, turn, request, choices.get("pack_choice"))
     queries = [q] + [youtube.pack_query(p, hic.PACKS[p], q) for p in packs]
-    got = (find or youtube.candidates)(queries, w, youtube.PICKS * (2 if fresh else 1), objective=q, packs=packs)
+    got = (find or youtube.candidates)(queries, w, youtube.PICKS * (2 if fresh else 1), objective=about or q, packs=packs)
     if fresh and fresh.get("since"):
         got = sorted(got, key=lambda v: 0 if str(v.get("date") or "") >= fresh["since"] else 1)    # stable: meaning order kept
     return got[:youtube.PICKS]
 
 
-def _find_videos_later(pid, args, turn):
-    """The video offer, found after the card is shown (a YouTube search takes seconds; the card appears at once)."""
+def _video_key(choices):
+    return f"{(choices or {}).get('period') or ''}|{(choices or {}).get('pack_choice') or ''}"
+
+
+def _request_of(turn, args):
+    request = str((turn or {}).get("request") or args.get("request") or args.get("goal") or "").strip()
+    return request.splitlines()[-1] if request else ""
+
+
+def card_choices(tool, args, turn):
+    """The card's period and "Data packs" values as the card shows them (what the page sends back when left alone)."""
+    shown = {o["key"]: o["value"] for o in options_for(tool, args, _request_of(turn, args))}
+    return {k: shown[k] for k in ("period", "pack_choice") if k in shown}
+
+
+def _find_videos_later(pid, args, turn, choices=None):
+    """The video offer, found after the card is shown (a YouTube search takes seconds; the card appears at once). Kept
+    per period and pack choice, so going back to an earlier choice asks YouTube nothing; a result for a choice the
+    card has since left is stored but not shown."""
+    key = _video_key(choices)
+
     def work():
         try:
-            got = video_offer(args, turn)
+            got = video_offer(args, turn, choices=choices)
         except Exception:
             got = []
-        r = _db().execute("SELECT args_json FROM plans WHERE id = ?", (pid,)).fetchone()
-        if not r:
-            return
-        cur = json.loads(r["args_json"])
-        cur["_video_offer"], cur["_video_status"] = got, ("ready" if got else "none")
-        _set(pid, args_json=json.dumps(cur, ensure_ascii=False))
+        with _VIDEO_LOCK:
+            r = _db().execute("SELECT args_json, status FROM plans WHERE id = ?", (pid,)).fetchone()
+            if not r:
+                return
+            cur = json.loads(r["args_json"])
+            cur.setdefault("_video_cache", {})[key] = got
+            if cur.get("_video_key", key) == key and cur.get("_video_status") != "off":
+                cur["_video_offer"], cur["_video_status"] = got, ("ready" if got else "none")
+            _set(pid, args_json=json.dumps(cur, ensure_ascii=False))
     threading.Thread(target=work, daemon=True, name=f"videos-{pid}").start()
 
 
-def apply_options(tool, args, chosen):
-    """args with the person's choices applied; a choice the tool does not take is ignored."""
-    allowed = {o["key"]: {c["value"] for c in o["choices"]} for o in options_for(tool, args)}
+_VIDEO_LOCK = threading.Lock()
+
+
+def refresh_videos(pid, choices=None, research=True):
+    """(28 Nov) the card's video offer follows its choices: research switched off shows none (nothing would be read);
+    a changed period or "Data packs" choice finds the videos for that choice. Returns the plan as get() does."""
+    choices = {k: v for k, v in (choices or {}).items() if k in ("period", "pack_choice") and isinstance(v, str)}
+    with _VIDEO_LOCK:
+        r = _db().execute("SELECT * FROM plans WHERE id = ?", (pid,)).fetchone()
+        if not r:
+            raise KeyError(pid)
+        if r["status"] != "proposed":
+            return get(pid)
+        args, turn = json.loads(r["args_json"]), json.loads(r["turn_json"] or "{}")
+        if "_video_status" not in args:                  # this card never offers videos (no research step)
+            return get(pid)
+        key = _video_key(choices)
+        args["_video_key"] = key
+        cache = args.get("_video_cache") or {}
+        if not research:
+            args["_video_status"], args["_video_offer"] = "off", []
+        elif key in cache:
+            args["_video_offer"] = cache[key]
+            args["_video_status"] = "ready" if cache[key] else "none"
+        else:
+            args["_video_status"], args["_video_offer"] = "finding", []
+        _set(pid, args_json=json.dumps(args, ensure_ascii=False))
+    if args["_video_status"] == "finding" and VIDEO_PICKS_ON:
+        _find_videos_later(pid, args, turn, choices)
+    return get(pid)
+
+
+def apply_options(tool, args, chosen, request=""):
+    """args with the person's choices applied; a choice the tool does not take is ignored. `request` is the one the
+    card was built from: 28 Nov, without it the "Data packs" row (made from the request's words) was not recognised at
+    Start, so "No data pack" or "Higher Ed only" chosen on the card was dropped."""
+    allowed = {o["key"]: {c["value"] for c in o["choices"]} for o in options_for(tool, args, request)}
     out = dict(args)
     for k, v in (chosen or {}).items():
         if k in allowed and v in allowed[k]:
@@ -821,24 +903,36 @@ def gate(tool, args, conversation):
     # written in the request and the card opened on Landscape and Standard).
     from . import agent as _ag, router as _router
     props = (next((s for s in _ag.TOOLS if s["name"] == tool), None) or {}).get("input_schema", {}).get("properties", {})
-    for k, v in _router.stated(turn.get("request") or "").items():
+    stated = _router.stated(turn.get("request") or "")
+    for k, v in stated.items():
         enum = (props.get(k) or {}).get("enum")
         if k == "depth" or (enum and v in enum):
             args[k] = v
+    try:                                         # (29 Nov, memory plan approach 6) the person's preferences for this work
+        from . import beliefs
+        args = beliefs.apply_to_plan(tool, args, eid, stated.keys(), props, turn.get("request") or "")
+    except Exception as e:
+        store.event("preferences_skipped", {"tool": tool, "error": f"{type(e).__name__}: {str(e)[:160]}"})
     steps, label = build_steps(tool, args, turn)
+    video_choices = None
     if tool == "start_research_report" or any(s.get("key") == "research" for s in steps):
         try:                                     # (27 Nov) matching Library pages, offered unticked on the card
             args["_library_offer"] = library_offer(args, turn)
         except Exception:
             args["_library_offer"] = []
-        args["_video_status"] = "finding"        # (28 Nov) ten videos to choose from, found after the card is shown
+        # (28 Nov) videos to choose from, found after the card is shown, for the card's own period and pack choice; none
+        # while research is off (a deck "from this engagement": nothing would read them), until it is switched on
+        research_on = tool == "start_research_report" or any(s.get("key") == "research" and s.get("on") for s in steps)
+        video_choices = card_choices(tool, args, turn)
+        args["_video_key"] = _video_key(video_choices)
+        args["_video_status"] = "finding" if research_on else "off"
     pid = store.new_id("plan")
     now = time.time()
     _db().execute("INSERT INTO plans VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                   (pid, conversation, eid, tool, json.dumps(args, ensure_ascii=False), json.dumps(turn, ensure_ascii=False),
                    json.dumps(steps, ensure_ascii=False), "proposed", "", "", "", now, now))
     if args.get("_video_status") == "finding" and VIDEO_PICKS_ON:
-        _find_videos_later(pid, args, turn)
+        _find_videos_later(pid, args, turn, video_choices)
     store.event("plan_proposed", {"plan": pid, "tool": tool, "label": label, "conversation": conversation}, eid or None)
     return {"plan": "proposed", "plan_id": pid, "started": False,
             "message": ("Nothing has started. A plan card now shows the person each step, which steps are required, and the "
@@ -901,7 +995,12 @@ def get(pid):
             # (28 Nov) videos recommended for transcription: "finding", then the list; only ticked ones are transcribed
             "video_status": str(args.get("_video_status") or ""),
             "videos": [o for o in (args.get("_video_offer") or []) if isinstance(o, dict)],
-            "video_picks": list(args.get("video_picks") or [])}
+            "video_picks": list(args.get("video_picks") or []),
+            # (29 Nov, memory plan approach 6) from the person's memory: listed on the card, on unless switched off
+            "preferences": [p for p in (args.get("_preferences") or []) if isinstance(p, dict)],
+            "prefs_applied": [p for p in (args.get("_prefs_applied") or []) if isinstance(p, dict)],
+            "prefs_off": list(args.get("_prefs_off") or []),
+            "voice": {k: v for k, v in (args.get("_voice") or {}).items() if k in ("id", "claim")} or None}
 
 
 def _set(pid, **kw):
@@ -1228,7 +1327,32 @@ def start(pid, skip=(), background=True, wait=_wait, options=None):
     skip = set(skip or ())
     for s in steps:
         s["on"] = True if s["required"] else s["key"] not in skip
-    args = apply_options(r["tool"], json.loads(r["args_json"]), options)
+    args0 = json.loads(r["args_json"])
+    args = apply_options(r["tool"], args0, options, _request_of(json.loads(r["turn_json"] or "{}"), args0))
+    try:                                         # (approach 6) preferences switched off on the card stay out of the work
+        from . import beliefs
+        args, prefs, pref_ids = beliefs.plan_preferences(args0, args, options or {})
+        for p in args0.get("_prefs_applied") or []:          # the person picked something else over a preset (step 4)
+            if p["key"] in (options or {}) and (options or {})[p["key"]] != p["value"]:
+                picked = str((options or {})[p["key"]])
+                beliefs.contradicted(p["id"], VALUE_LABELS.get(picked) or picked.capitalize())
+        args["_prefs_off"] = list((options or {}).get("prefs_off") or []) if isinstance((options or {}).get("prefs_off"), list) else []
+        turn0 = json.loads(r["turn_json"] or "{}")
+        turn0["preferences"] = prefs
+        turn0["voice"] = args.pop("_voice_used", "")
+        _set(pid, turn_json=json.dumps(turn0, ensure_ascii=False))
+        if pref_ids:
+            beliefs.used(pref_ids)
+            store.event("preferences_applied", {"plan": pid, "ids": pref_ids, "claims": prefs}, r["engagement_id"] or None)
+    except Exception as e:
+        store.event("preferences_skipped", {"plan": pid, "error": f"{type(e).__name__}: {str(e)[:160]}"})
+    if options:                                  # (29 Nov, memory plan) a choice changed from what the card offered is
+        try:                                     # noticed as a proposed belief for this kind of work, never used before a yes
+            from . import beliefs
+            beliefs.from_choices(r["tool"], options_for(r["tool"], args0, _request_of(json.loads(r["turn_json"] or "{}"), args0)),
+                                 options)
+        except Exception as e:
+            store.event("belief_from_choice_failed", {"plan": pid, "error": f"{type(e).__name__}: {str(e)[:160]}"})
     # a plan with nothing to build from is not started as a failure (25 Nov: research was switched off on an engagement
     # that held nothing, and the deck failed two minutes later): research stays on and the card says why
     if r["tool"] in NEEDS_EVIDENCE and getattr(config, "KEEP_RESEARCH_WHEN_EMPTY", True):

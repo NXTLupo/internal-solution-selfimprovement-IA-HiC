@@ -345,7 +345,8 @@ def judge_vs_code():
             continue
         items = (d.get("judge") or {}).get("items") or []
         first = d.get("first_draft") or {}
-        failing_first = set(first.get("judge_failing") or [])
+        # (29 Nov) the report writer keeps whole judge items here, older runs kept criterion names; both are read
+        failing_first = {str(x.get("criterion", "")) if isinstance(x, dict) else str(x) for x in first.get("judge_failing") or []}
         stages = [({i.get("criterion", ""): i.get("criterion", "") not in failing_first for i in items},
                    first.get("deterministic_findings") or []) if first else None,
                   ({i.get("criterion", ""): bool(i.get("judge_said", i.get("pass"))) for i in items},

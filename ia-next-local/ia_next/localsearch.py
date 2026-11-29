@@ -131,11 +131,21 @@ def grounded(model, prompt, ledger=None, system=None, max_output_tokens=4096, wi
             seen.add(r["url"])
             per_host[host] = per_host.get(host, 0) + 1
             picked.append(dict(r, host=host, query=q))
+    # (28 Nov) relevance first: with the run's subject, a result whose title and snippet are a clear miss by meaning
+    # leaves before the cap, and each tier below is ordered by meaning (HiC: relevance first, then balance). The cap used
+    # to cut by tier and search order only, so an on-subject page could lose its place to an off-subject one.
+    subject = str(window.get("subject") or "").strip()
+    if subject and picked:
+        from . import relevance
+        first = relevance.gate(subject, picked, "source", use_judge=False,
+                               text=lambda r: f"{r.get('title') or ''}. {str(r.get('snippet') or '')[:relevance.OPENING]}")
+        if first["report"]["embedder"] == "answered":
+            picked = first["kept"]
     # publishers and primary sources first, so the cap cuts the unranked and self-published pages (24 Nov: a one-week
-    # search kept 5 strong sources of 13). Stable: order within a tier is the search's own.
+    # search kept 5 strong sources of 13). Within a tier: by meaning when scored, else the search's own order.
     try:
         from . import evidencequality
-        picked.sort(key=lambda r: evidencequality.grade(r["url"])["tier"] or 3)
+        picked.sort(key=lambda r: (evidencequality.grade(r["url"])["tier"] or 3, -(r.get("relevance") or 0)))
     except Exception:
         pass
     picked = picked[:MAX_RESULTS * 2 if window.get("deep") else MAX_RESULTS]

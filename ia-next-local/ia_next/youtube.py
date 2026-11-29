@@ -241,18 +241,12 @@ def search(query, window=None, limit=3, objective="", known=(), say=None, whispe
     fit = [c for c in cands if MIN_SECONDS <= c["duration"] <= MAX_SECONDS and watch_url(c["id"]) not in known]
     report["too_short_or_long"] = len(cands) - len(fit)
     if objective and fit:
-        if scores is None:
-            from . import localrank
-            scores = localrank.scores
-        sc = scores(objective, [f"{c['title']} ({c['channel']})" for c in fit])
-        if sc:
-            for c, s in zip(fit, sc):
-                c["meaning"] = s
-            best = max(sc)
-            line = max(0.3, best * 0.8)                   # titles are short: keep those near the best, never far below it
-            kept = [c for c in fit if c["meaning"] >= line]
-            report["off_subject"] = len(fit) - len(kept)
-            fit = sorted(kept, key=lambda c: (0 if c["id"] in ids else 1, -c["meaning"]))    # the period's uploads first
+        # (28 Nov) the same test as the plan card's offer: a title must mean what the subject means (the relative line,
+        # max(0.3, 0.8 x best), kept off-subject videos whenever the best was weak). Before transcription, so no
+        # judge: a video in the borderline band is not worth transcribing on the chance it fits.
+        kept = relevant(objective, fit, scores)
+        report["off_subject"] = len(fit) - len(kept)
+        fit = sorted(kept, key=lambda c: 0 if c["id"] in ids else 1)    # the period's uploads first, best first within
     fit = fit[: max(limit * 2, limit)]
     if say and fit:
         say(f"reading {len(fit)} YouTube videos about \"{query}\"")
@@ -301,7 +295,8 @@ _ASK_WORDS = re.compile(r"(?i)^\s*(please\s+)?(research|find|look\s+into|investi
 _PACK_CLAUSE = re.compile(r"(?i)[,;]?\s*\b(using|with|from|in)\s+(the\s+)?[\w'&\- ]{2,40}?\s+(data\s+)?packs?\b")
 _STOP = set("how what why when where which who whether are is was were be been being do does did the a an of to for from with "
             "about on in by at as and or into their them they its it this that these those using use used over across "
-            "between than then also more most new latest recent last days weeks months year years today week month".split())
+            "between than then also more most new latest recent last days weeks months year years today week month "
+            "well".split())                    # "as well as" is not a subject word
 
 
 def topic_query(text, limit=8):
@@ -324,6 +319,38 @@ def _about(title, query, need=None):
     have = [t.lower() for t in re.findall(r"[A-Za-z][\w'\-]*", title or "")]
     hits = sum(1 for w in dict.fromkeys(want) if any(t.startswith(w) for t in have))
     return hits >= (need or (2 if len(set(want)) >= 3 else 1))
+
+
+# (owner, 28 Nov: a deck card offered rocket clubs and a donor gala for "trends in incoming student usage of AI", and
+# "even if the industry data pack is selected, the videos need to be relevant to the prompt request") every video, from
+# a search or from a pack's own channel, is kept only when its title means what the request's subject means. Measured
+# on this machine's embedding model, title against subject: titles that fit scored 0.52 to 0.70; misfits 0.28 to 0.51
+# (the card's five: 0.28 to 0.36). Fewer than ten is fine; the list is never padded with videos that do not fit.
+VIDEO_FLOOR = 0.52              # relevance.KEEP["title"]; under relevance.DROP["title"] a title is a clear miss
+
+
+def relevant(objective, pool, scores=None, judge_band=False, ledger=None, ask=None):
+    """The entries of `pool` about `objective`, best first (each gets "meaning", its score). By meaning when the
+    embedding model answers; when it does not, a title must carry two of the subject's words (one when the subject has
+    fewer than three). With `judge_band`, titles between the clear-miss line and VIDEO_FLOOR are judged by the local
+    model (relevance.judge, HiC's rubric); one the judge does not pass, or does not answer for, is left out: an offer
+    shows only what fits."""
+    from . import relevance
+    if scores is None:
+        from . import localrank
+        scores = localrank.scores
+    titles = [e.get("title") or "" for e in pool]
+    sc = scores(objective, titles)
+    if not sc:
+        return [e for e in pool if _about(e.get("title"), objective)]
+    for e, s in zip(pool, sc):
+        e["meaning"] = s
+    keep = [i for i, s in enumerate(sc) if s >= VIDEO_FLOOR]
+    band = [i for i, s in enumerate(sc) if relevance.DROP["title"] <= s < VIDEO_FLOOR]
+    if judge_band and band:
+        verdicts = relevance.judge(objective, [titles[i] for i in band], ledger, ask)
+        keep += [i for n, i in enumerate(band) if verdicts.get(n, 0) >= relevance.JUDGE_FLOOR]
+    return [pool[i] for i in sorted(keep, key=lambda i: -sc[i])]
 
 
 def candidates(queries, window=None, n=PICKS, objective="", packs=(), known=(), scores=None, search=None, probe=None,
@@ -373,12 +400,7 @@ def candidates(queries, window=None, n=PICKS, objective="", packs=(), known=(), 
             pool.append(dict(e, source="pack channel"))
     pool = [e for e in pool if not e.get("duration") or MIN_SECONDS <= e["duration"] <= MAX_SECONDS]
     if objective and pool:
-        if scores is None:
-            from . import localrank
-            scores = localrank.scores
-        sc = scores(objective, [f"{e['title']} ({e.get('channel', '')})" for e in pool])
-        if sc:
-            pool = [e for _s, e in sorted(zip(sc, pool), key=lambda x: -x[0])]
+        pool = relevant(objective, pool, scores, judge_band=True)
     out = []
     head = pool[: n * 2]
     if newest:                                   # the period's uploads are read first, then the most relevant

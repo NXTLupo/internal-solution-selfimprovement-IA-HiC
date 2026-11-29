@@ -106,7 +106,8 @@ def _notes(tid):
     """The run's other recorded decisions, in plain words."""
     words = {"sources_off_topic": "Pages left out as off the subject", "period_filled": "Period filled with older pages",
              "early_reader_used": "Sources read while still collecting", "packs_skipped": "Data packs skipped",
-             "youtube_skipped": "YouTube skipped", "library_picks_skipped": "Ticked Library pages could not be read"}
+             "youtube_skipped": "YouTube skipped", "library_picks_skipped": "Ticked Library pages could not be read",
+             "relevance_gate": "Relevance to the request"}
     rows = store.conn().execute(f"SELECT kind, data FROM events WHERE task_id = ? AND kind IN ({','.join('?' * len(words))}) ORDER BY id",
                                 (tid, *words)).fetchall()
     out = []
@@ -114,6 +115,10 @@ def _notes(tid):
         d = {k: v for k, v in json.loads(r["data"]).items() if k != "trace"}
         if r["kind"] == "sources_off_topic":
             d = {"left out": len(d.get("dropped") or []), "examples": [x.get("title") for x in (d.get("dropped") or [])[:3]]}
+        elif r["kind"] == "relevance_gate":                # (28 Nov) each relevance test: what it kept, judged and left out
+            from . import relevance
+            d = {"stage": d.get("stage") or "", "result": relevance.describe(d), "subject": d.get("subject") or "",
+                 "examples left out": (d.get("examples") or [])[:3]}
         out.append({"what": words[r["kind"]], "detail": d})
     return out
 

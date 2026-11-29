@@ -58,7 +58,6 @@ def cluster(items, goal, tid=None, spent=lambda: 0.0):
     return dict(st.get("result") or {}, job_id=jid)
 
 
-OFF_SUBJECT = 0.25             # a theme scoring under this against the goal is off the subject
 NAME_BATCH = 5                 # clusters named per call: five clusters of five passages fit a 32K context with room to spare
 GROUP_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["groups"], "properties": {"groups": {
     "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["id", "name", "insight"],
@@ -225,16 +224,23 @@ def build(eid, brief, ledger, tid=None):
     # Scope check (field test E9; measured 24 Nov: "GLP-1 users shift purchases toward protein-rich seafood" sat in a
     # themes page on AI and reached a deck). Each theme is scored against the goal by meaning; one far off it leaves.
     # On that run the off-subject theme scored 0.20 and every real one 0.29 or more.
-    from . import localrank
-    off_subject = []
-    rel = localrank.scores(goal, [f"{t['name']}. {t['insight']}" for t in themes]) if goal else None
-    if rel:
-        for t, s in zip(themes, rel):
-            t["relevance"] = s
-        off_subject = [t for t in themes if t["relevance"] < OFF_SUBJECT and len(themes) - len(off_subject) > 3]
-        if off_subject and len(off_subject) < len(themes):
+    # (28 Nov) relevance.gate, both stages, on each theme's name and insight against the request's subject: the old line
+    # (0.25, and only while more than three themes remained) let an off-subject theme stay whenever the page was small.
+    # The three nearest stay if every theme would go, and the report says so.
+    from . import relevance
+    if goal and themes:
+        subj = relevance.subject_of(goal) or goal
+        tg = relevance.gate(subj, themes, "theme", ledger=ledger, text=lambda t: f"{t['name']}. {t['insight']}")
+        off_subject = tg["dropped"]
+        if off_subject and not tg["kept"]:
+            near = sorted(off_subject, key=lambda t: -(t.get("relevance") or 0))[:3]
+            off_subject = [t for t in off_subject if t not in near]
+            tg["report"]["kept_to_reach_three"] = len(near)
+        if off_subject:
             themes[:] = [t for t in themes if t not in off_subject]
-            store.event("themes_off_subject", {"dropped": [{"name": t["name"], "relevance": t["relevance"]} for t in off_subject]}, eid, tid)
+            store.event("themes_off_subject", {"dropped": [{"name": t["name"], "relevance": t.get("relevance"),
+                                                            "judged": t.get("judged")} for t in off_subject]}, eid, tid)
+        store.event("relevance_gate", dict(tg["report"], stage="themes", examples=[t["name"][:90] for t in off_subject[:5]]), eid, tid)
     # Who each theme is about, against who the goal is about (run 4, 24 Nov: "Teacher training lags behind AI adoption
     # in classrooms" rested on K-12 surveys in a page on higher education students). One short call; a theme about a
     # different population leaves, and at least four always stay.

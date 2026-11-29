@@ -546,6 +546,13 @@ def generate_in_steps(label, goal, corpus, model, system):
 def generate(kind, brand, goal, corpus, render_mode="document", titles=None, tid=""):
     """What HiC's /api/artifact/generate job returns: {"html", "artifact_id", "kind", "brand", ...}."""
     from . import artifacts, localstudy, providers
+    try:                                        # (29 Nov, memory plan approach 6) the person's preferences and voice ride
+        from . import beliefs                   # with the goal, in the fixed head every step reuses
+        _prefs = beliefs.writer_line(tid) if tid else ""
+    except Exception:
+        _prefs = ""
+    if _prefs:
+        goal = f"{goal}\n{_prefs}"
     if kind in localstudy.LABELS:               # study guide, FAQ, chronology, flashcards, quiz: their own shape and page
         return localstudy.generate(kind, brand, goal, corpus, titles)
     label = artifacts.label(kind)

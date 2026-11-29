@@ -1234,6 +1234,25 @@ function processEl(t, extras = []) {
   return d;
 }
 
+// The memory a reply used (29 Nov, memory plan approach 8): each line with "Not here" (stop using it in this
+// engagement, or for this kind of work) and "Wrong" (forget it). The person's word decides; it feeds the memory's usefulness.
+function memoryReceipt(d) {
+  const where = d.focus ? { scope_kind: 'engagement', scope: d.focus } : d.kind ? { scope_kind: 'kind', scope: d.kind } : null;
+  return h('li', { class: 'receipt' }, h('span', { text: 'Memory used:' }), h('ul', { class: 'receipt__list' }, (d.ids || []).map((id, i) => {
+    const acts = h('span', { class: 'receipt__acts' });
+    const done = (t) => acts.replaceChildren(h('span', { class: 'receipt__done', text: t }));
+    if (where) acts.append(h('button', { class: 'receipt__b', type: 'button', text: 'Not here', onclick: async () => {
+      try { await api(`/api/beliefs/${encodeURIComponent(id)}/not_here`, { method: 'POST', json: where }); done(d.focus ? 'Not used in this engagement again' : 'Not used for this kind of work again'); }
+      catch { toast('That could not be saved. Try again.'); }
+    } }));
+    acts.append(h('button', { class: 'receipt__b', type: 'button', text: 'Wrong', onclick: async () => {
+      try { await api(`/api/beliefs/${encodeURIComponent(id)}/wrong`, { method: 'POST' }); done('Forgotten'); }
+      catch { toast('That could not be saved. Try again.'); }
+    } }));
+    return h('li', null, h('span', { text: `${(d.claims || [])[i] || ''} (${(d.scopes || [])[i] || 'everything'}) ` }), acts);
+  })));
+}
+
 // How a chat answer was made (28 Nov): the turn's own trace, loaded when opened: how it was routed, each tool call with
 // what went in and what came back, every model call, skills and routing examples, and the work it started. The turn's
 // own step view (the live steps, kept still) sits at the top of the same panel: one place, not two.
@@ -1252,10 +1271,12 @@ function turnProcessEl(trace, steps = null, extras = []) {
         + `${calls.length} model call${calls.length === 1 ? "" : "s"} · ${fmtN(calls.reduce((n, c) => n + (c.input_tokens || 0), 0))} tokens in` }));
       const note = { routed_in_code: 'Routed in code', routing_examples: 'Routing examples shown to the model', skill_used: 'Skill used',
         web_answer: 'Web search', copy_edited: 'Copy edited', plan_proposed: 'Plan card made', agent_tool: 'Tool', agent_step: 'Model step',
-        turn_plan: 'Plan for this turn', web_answer_filed: 'Kept in the Library' };
+        turn_plan: 'Plan for this turn', web_answer_filed: 'Kept in the Library', beliefs_used: 'Memory used',
+        memory_refreshed: 'Memory refreshed', belief_offered: 'Offered to remember', belief_added: 'Kept in memory' };
       const evs = (tr.events || []).filter((e) => note[e.kind] && !(e.kind === 'agent_tool' && e.data.state === 'start'));
       if (evs.length) parts.push(h('h4', { class: 'proc__h', text: 'What happened, in order' }), h('ol', { class: 'proc__list' }, evs.map((e) => {
         const d2 = e.data || {};
+        if (e.kind === 'beliefs_used') return memoryReceipt(d2);
         const txt = e.kind === 'agent_tool' ? `${d2.tool}${d2.ok === false ? ' (failed)' : ''}`
           : e.kind === 'agent_step' ? `step ${d2.step} on ${d2.model || 'code'}`
           : e.kind === 'routed_in_code' ? `${[].concat(d2.tool).join(', ')}: ${d2.why || ''}`
@@ -1267,6 +1288,10 @@ function turnProcessEl(trace, steps = null, extras = []) {
           : e.kind === 'plan_proposed' ? `${d2.label || d2.tool}`
           : e.kind === 'turn_plan' ? (d2.steps || []).map((x) => (typeof x === 'string' ? x : x.step || x.text || '')).join('; ')
           : e.kind === 'copy_edited' ? `${d2.words_before} words to ${d2.words_after}${d2.reverted ? `, ${d2.reverted} changes put back` : ''}`
+          : e.kind === 'beliefs_used' ? (d2.claims || []).map((c, i) => `${c} (${(d2.scopes || [])[i] || 'everything'})`).join('; ')
+          : e.kind === 'memory_refreshed' ? 'your memory changed, so the model read it again'
+          : e.kind === 'belief_offered' ? `${d2.claim || ''}`
+          : e.kind === 'belief_added' ? `${d2.told ? 'you told me' : 'noticed, waiting for your yes'}, for ${d2.scope === 'always' ? 'everything' : d2.scope}`
           : JSON.stringify(d2).slice(0, 140);
         return h('li', { text: `${note[e.kind]}: ${txt}` });
       })));
@@ -2020,13 +2045,15 @@ function checksEl(t, opts) {
 const EXPORTS = [['png', 'Image'], ['pdf', 'PDF'], ['pptx', 'PowerPoint']];
 const EXPORT_KINDS = ['research_report', 'journey_map', 'deck', 'social', 'transcript', 'prototype', 'artifact', 'themes',
   'diagram', 'datatable', 'audio_overview', 'video_transcript', 'career_doc'];
-async function downloadExport(t, fmt, word, btn) {
+// A file made on the server, saved under the server's name; the button says it is working until the file arrives.
+// (28 Nov) shared by the task card's downloads and the Library's.
+async function fetchDownload(url, word, btn, fallback, init) {
   btn.disabled = true;
   btn.setAttribute('aria-busy', 'true');
   const label = btn.querySelector('.dl__word');
   if (label) label.textContent = 'Preparing';
   try {
-    const r = await fetch(`/api/tasks/${encodeURIComponent(t.id)}/export/${fmt}`);
+    const r = await fetch(url, init);
     if (!r.ok) {
       const body = await r.json().catch(() => ({}));
       throw new Error(body.detail || `The ${word} could not be made.`);
@@ -2034,13 +2061,13 @@ async function downloadExport(t, fmt, word, btn) {
     const blob = await r.blob();
     const cd = r.headers.get('Content-Disposition') || '';
     const m = cd.match(/filename\*=UTF-8''([^;]+)/) || cd.match(/filename="([^"]+)"/);
-    const name = m ? decodeURIComponent(m[1]) : `${t.kind}.${fmt}`;
-    const url = URL.createObjectURL(blob);
-    const a = h('a', { href: url, download: name, hidden: true });
+    const name = m ? decodeURIComponent(m[1]) : fallback;
+    const href = URL.createObjectURL(blob);
+    const a = h('a', { href, download: name, hidden: true });
     document.body.append(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    setTimeout(() => URL.revokeObjectURL(href), 60000);
   } catch (e) {
     toast((e && e.message) || `The ${word} could not be made.`);
   } finally {
@@ -2048,6 +2075,9 @@ async function downloadExport(t, fmt, word, btn) {
     btn.removeAttribute('aria-busy');
     if (label) label.textContent = word;
   }
+}
+function downloadExport(t, fmt, word, btn) {
+  return fetchDownload(`/api/tasks/${encodeURIComponent(t.id)}/export/${fmt}`, word, btn, `${t.kind}.${fmt}`);
 }
 function downloadsEl(t) {
   return h('div', { class: 'dl', role: 'group', 'aria-label': 'Download' },
@@ -2093,9 +2123,8 @@ function actionsEl(t, opts) {
     const name = String((t.brief || {}).title || 'the recording');
     if (sid) {
       row.prepend(h('button', { class: 'btn btn--accent', type: 'button', title: 'The next message you send is written from this transcript', onclick: () => {
-        if (!conversationFiles().some((x) => x.source_id === sid && x.engagement_id === t.engagement_id)) {
-          recordAttachments([{ name: `${name} (transcript)`, source_id: sid }], t.engagement_id);
-        }
+        // attached for the next message even if it went with an earlier one (recordAttachments skips a file still waiting)
+        recordAttachments([{ name: `${name} (transcript)`, source_id: sid }], t.engagement_id);
         fillComposer(`From the transcript of "${name}", `);
       } }, icon('clip', 'ic--sm'), 'Use in my next message'));
     }
@@ -2183,6 +2212,22 @@ function normalizeTurn(r) {
   const listed = [];
   for (const tr of r.trace || []) {
     const out = tr.output && typeof tr.output === 'object' ? tr.output : {};
+    // 29 Nov: small talk carries next steps shaped by the person's workspace, and no "used a tool" chip
+    if (tr.tool === 'small_talk') {
+      rec.suggest = (out.suggest || []).filter((s) => s && s.label && s.text).slice(0, 3).map((s) => ({ label: String(s.label), text: String(s.text), send: !!s.send }));
+      continue;
+    }
+    // 29 Nov (memory plan): a kept memory, something noticed, and the profile questions are cards of their own, not chips
+    if ((tr.tool === 'remember' || tr.tool === 'memory_offer') && out.belief && typeof out.belief.id === 'string') {
+      rec[tr.tool === 'remember' ? 'memory' : 'offer'] = { belief: out.belief, options: Array.isArray(out.options) ? out.options : [] };
+      continue;
+    }
+    if (tr.tool === 'profile' && Array.isArray(out.questions)) {
+      rec.profile = { questions: out.questions, answers: out.answers || {} };
+      continue;
+    }
+    if (tr.tool === 'memory_ledger' && Array.isArray(out.told)) { rec.ledger = out; continue; }
+    if (tr.tool === 'schedule_created') { if (out.schedule && out.schedule.id) rec.schedule = out.schedule; continue; }
     rec.chips.push(P.toolChip(tr.tool, out));
     if (typeof out.task_id === 'string' && !rec.tasks.includes(out.task_id)) rec.tasks.push(out.task_id);
     if ((tr.tool === 'task_status' || tr.tool === 'read_report') && !out.error && tr.input && typeof tr.input.task_id === 'string' && !rec.tasks.includes(tr.input.task_id)) rec.tasks.push(tr.input.task_id);
@@ -2195,6 +2240,17 @@ function normalizeTurn(r) {
     if ((tr.tool === 'web_answer' || tr.tool === 'web_search') && Array.isArray(out.media)) {
       for (const m of out.media) if (m && /^https:\/\//.test(m.src || '') && /^https?:\/\//.test(m.url || '')) rec.found.push(m);
     }
+    // 29 Nov (owner): with a data pack selected, a web answer offers deep research with it in one tap
+    if ((tr.tool === 'web_answer' || tr.tool === 'web_search') && Array.isArray(out.suggest) && out.suggest.length) {
+      rec.suggest = out.suggest.filter((s) => s && s.label && s.text).slice(0, 3).map((s) => ({ label: String(s.label), text: String(s.text), send: !!s.send }));
+    }
+    // 29 Nov (owner: "make the experience of those stories more engaging, visual, and with the media accompanying them")
+    if ((tr.tool === 'web_answer' || tr.tool === 'web_search') && Array.isArray(out.stories) && out.stories.length && out.head) {
+      rec.stories = out.stories.filter((c) => c && /^https?:\/\//.test(c.url || '')).slice(0, 12);
+      rec.videos = (out.videos || []).filter((m) => m && /^https:\/\//.test(m.src || '') && /^https?:\/\//.test(m.url || '')).slice(0, 6);
+      rec.storyHead = String(out.head || '');
+      rec.storyFoot = String(out.foot || '');
+    }
     if (tr.tool === 'list_engagements' && Array.isArray(out.engagements)) {
       for (const e of out.engagements) for (const t of e.tasks || []) if (t && t.id && (!S.focus || e.id === S.focus)) listed.push(t);
     }
@@ -2205,6 +2261,218 @@ function normalizeTurn(r) {
     rec.raw = JSON.stringify((r.trace || []).map((tr) => ({ tool: tr.tool, input: tr.input, output: tr.output })), null, 1).slice(0, 8000);
   } catch { rec.raw = ''; }
   return rec;
+}
+
+// What IA Next keeps about the person (29 Nov, memory plan approaches 4 and 5). A kept memory shows the person's words
+// and where it applies, as one segmented choice (everything, the engagement, its client, a kind of work), with Forget.
+// Something IA Next noticed asks first: Keep it, with the same choice of where, or No. Nothing inferred is used before a yes.
+function memoryCard(m, mode) {
+  let b = m.belief;
+  let opts = m.options || [];
+  const card = h('div', { class: `memcard memcard--${mode}`, 'data-belief': b.id });
+  const post = (path, body) => api(`/api/beliefs/${encodeURIComponent(b.id)}/${path}`, body ? { method: 'POST', json: { focus: S.focus || '', ...body } } : { method: 'POST' });
+  const done = (text) => card.replaceChildren(h('p', { class: 'memcard__done', text }));
+  const paint = () => {
+    const seg = h('div', { class: 'seg memcard__seg', role: 'radiogroup', 'aria-label': 'Where this applies' }, opts.map((o) => h('button', {
+      // nothing is chosen on something noticed until the person picks: the suggested place is outlined, not filled
+      class: `seg__b${mode === 'offer' && o.current ? ' seg__b--suggested' : ''}`, type: 'button', role: 'radio',
+      'aria-checked': mode === 'kept' && o.current ? 'true' : 'false', text: o.label,
+      onclick: async () => {
+        if (o.current && mode === 'kept') return;
+        try {
+          const r = mode === 'offer' ? await post('accept', { scope_kind: o.scope_kind, scope: o.scope })
+            : await post('scope', { scope_kind: o.scope_kind, scope: o.scope });
+          b = r.belief; opts = r.options || opts;
+          if (mode === 'offer') { mode = 'kept'; card.className = 'memcard memcard--kept'; }
+          card.dataset.belief = b.id;
+          paint();
+          toast(`Kept, for ${b.scope_kind === 'always' ? 'everything' : b.scope_label}`);
+        } catch { toast('That could not be changed. Try again.'); }
+      } })));
+    const head = h('div', { class: 'memcard__head' },
+      h('span', { class: 'memcard__k', text: mode === 'offer' ? 'Noticed' : 'Kept in memory' }),
+      mode === 'offer' && b.evidence ? h('span', { class: 'memcard__why', text: b.evidence }) : null);
+    const actions = mode === 'offer'
+      ? h('div', { class: 'memcard__acts' },
+        h('span', { class: 'memcard__ask', text: 'Keep it for' }), seg,
+        h('button', { class: 'btn btn--quiet memcard__no', type: 'button', text: 'No', onclick: async () => {
+          try { await post('decline'); done('Not kept. I will not suggest it again.'); } catch { toast('That could not be saved. Try again.'); }
+        } }))
+      : h('div', { class: 'memcard__acts' },
+        h('span', { class: 'memcard__ask', text: 'Applies to' }), seg,
+        h('button', { class: 'btn btn--quiet memcard__no', type: 'button', text: 'Forget', onclick: async () => {
+          try { await post('forget'); done('Forgotten. It is gone from memory and will not come back.'); } catch { toast('That could not be forgotten. Try again.'); }
+        } }));
+    card.replaceChildren(head, h('p', { class: 'memcard__claim', text: b.claim }), actions);
+  };
+  paint();
+  return card;
+}
+
+// "What do you remember about me?" (29 Nov, memory plan approach 8): the setting (Personal, Light, Off; and the
+// engagement's own), then what the person told IA Next, what it noticed and waits on a yes for, and what the workspace
+// holds. Rows are one line; a row opens to change where it applies, edit its words or forget it. Compare is opt-in:
+// the newest question answered with and without personal memory, blind, and the person picks.
+function ledgerCard(led, opts = {}) {
+  const card = h('div', { class: `ledger${opts.panel ? ' ledger--panel' : ''}` });
+  const beliefPost = (id, path, json) => api(`/api/beliefs/${encodeURIComponent(id)}/${path}`, json ? { method: 'POST', json: { focus: S.focus || '', ...json } } : { method: 'POST' });
+  const modeSeg = (value, choices, onPick) => h('div', { class: 'seg memcard__seg', role: 'radiogroup' }, choices.map(([v, label]) => h('button', {
+    class: 'seg__b', type: 'button', role: 'radio', 'aria-checked': v === value ? 'true' : 'false', text: label,
+    onclick: async (e) => {
+      if (v === value) return;
+      try {
+        await onPick(v);
+        value = v;
+        e.target.parentElement.querySelectorAll('.seg__b').forEach((b) => b.setAttribute('aria-checked', b === e.target ? 'true' : 'false'));
+      } catch { toast('That could not be changed. Try again.'); }
+    } })));
+  const words = h('p', { class: 'ledger__words', text: (led.mode_words || {})[led.mode] || '' });
+  const head = h('div', { class: 'ledger__set' },
+    h('span', { class: 'ledger__k', text: 'Personalization' }),
+    modeSeg(led.mode, [['personal', 'Personal'], ['light', 'Light'], ['off', 'Off']], async (v) => {
+      await api('/api/personalization', { method: 'POST', json: { mode: v } });
+      setText(words, (led.mode_words || {})[v] || '');
+      toast(`Personalization: ${v}`);
+    }));
+  const parts = [opts.panel ? null : h('div', { class: 'memcard__head' }, h('span', { class: 'memcard__k', text: 'What I remember' })), head, words].filter(Boolean);
+  if (led.engagement) {
+    parts.push(h('div', { class: 'ledger__set' }, h('span', { class: 'ledger__k', text: `In ${led.engagement.title}` }),
+      modeSeg(led.engagement.mode || '', [['', 'Same as you'], ['light', 'Light'], ['off', 'Off']], async (v) => {
+        await api('/api/personalization', { method: 'POST', json: { mode: v, engagement_id: led.engagement.id } });
+        toast(v ? `Personalization in this engagement: ${v}` : 'This engagement follows your setting');
+      })));
+  }
+  const row = (b) => {
+    let opts = b.options || [];
+    const claim = h('span', { class: 'ledger__claim', text: b.claim });
+    const where = h('span', { class: 'ledger__where', text: b.scope_kind === 'always' ? 'everything' : b.scope_label });
+    const body = h('div', { class: 'ledger__body' });
+    const d = h('details', { class: 'ledger__row' }, h('summary', null, claim, where), body);
+    const paint = () => {
+      const seg = h('div', { class: 'seg memcard__seg', role: 'radiogroup', 'aria-label': 'Where this applies' }, opts.map((o) => h('button', {
+        class: 'seg__b', type: 'button', role: 'radio', 'aria-checked': o.current ? 'true' : 'false', text: o.label,
+        onclick: async () => {
+          if (o.current) return;
+          try {
+            const r = await beliefPost(b.id, 'scope', { scope_kind: o.scope_kind, scope: o.scope });
+            b = { ...b, ...r.belief }; opts = r.options || opts;
+            setText(where, b.scope_kind === 'always' ? 'everything' : b.scope_label);
+            paint();
+          } catch { toast('That could not be changed. Try again.'); }
+        } })));
+      const edit = h('button', { class: 'btn btn--quiet', type: 'button', text: 'Edit', onclick: () => {
+        const ta = h('textarea', { class: 'profile__in', rows: 2, maxlength: 400 });
+        ta.value = b.claim;
+        body.replaceChildren(ta, h('div', { class: 'memcard__acts' },
+          h('button', { class: 'btn btn--accent', type: 'button', text: 'Save', onclick: async () => {
+            const v = ta.value.trim();
+            if (!v || v === b.claim) { paint(); return; }
+            try { const r = await beliefPost(b.id, 'edit', { claim: v }); b = { ...b, ...r.belief }; opts = r.options || opts; setText(claim, b.claim); paint(); }
+            catch { toast('That could not be saved. Try again.'); }
+          } }),
+          h('button', { class: 'btn btn--quiet', type: 'button', text: 'Cancel', onclick: paint })));
+        ta.focus();
+      } });
+      const forget = h('button', { class: 'btn btn--quiet memcard__no', type: 'button', text: 'Forget', onclick: async () => {
+        try { await beliefPost(b.id, 'forget'); d.replaceWith(h('p', { class: 'memcard__done', text: 'Forgotten. It will not come back.' })); }
+        catch { toast('That could not be forgotten. Try again.'); }
+      } });
+      body.replaceChildren(h('div', { class: 'memcard__acts' }, h('span', { class: 'memcard__ask', text: 'Applies to' }), seg), h('div', { class: 'memcard__acts' }, edit, forget));
+    };
+    paint();
+    return d;
+  };
+  const noticed = (b) => {
+    const el = h('div', { class: 'ledger__noticed' },
+      h('div', { class: 'ledger__ntext' }, h('span', { class: 'ledger__claim', text: b.claim }), b.evidence ? h('span', { class: 'ledger__why', text: b.evidence }) : null),
+      h('div', { class: 'ledger__nacts' },
+        h('button', { class: 'btn btn--quiet', type: 'button', text: 'Keep', onclick: async () => {
+          try { await beliefPost(b.id, 'accept'); el.replaceWith(h('p', { class: 'memcard__done', text: `Kept: ${b.claim}` })); } catch { toast('That could not be saved. Try again.'); }
+        } }),
+        h('button', { class: 'btn btn--quiet', type: 'button', text: 'No', onclick: async () => {
+          try { await beliefPost(b.id, 'decline'); el.replaceWith(h('p', { class: 'memcard__done', text: 'Not kept. I will not suggest it again.' })); } catch { toast('That could not be saved. Try again.'); }
+        } })));
+    return el;
+  };
+  parts.push(h('h4', { class: 'ledger__h', text: 'You told me' }),
+    (led.told || []).length ? h('div', { class: 'ledger__rows' }, led.told.map(row))
+      : h('p', { class: 'ledger__empty', text: 'Nothing yet. Say "remember that ..." or "get to know me".' }));
+  if ((led.noticed || []).length) parts.push(h('h4', { class: 'ledger__h', text: 'Noticed, waiting on your yes' }), h('div', { class: 'ledger__rows' }, led.noticed.map(noticed)));
+  // (step 4, change detection) what may no longer hold is not used until the person says it still does
+  const stale = (b) => {
+    const el = h('div', { class: 'ledger__noticed' },
+      h('div', { class: 'ledger__ntext' }, h('span', { class: 'ledger__claim', text: b.claim }), b.stale_reason ? h('span', { class: 'ledger__why', text: b.stale_reason }) : null),
+      h('div', { class: 'ledger__nacts' },
+        h('button', { class: 'btn btn--quiet', type: 'button', text: 'Still right', onclick: async () => {
+          try { await beliefPost(b.id, 'keep'); el.replaceWith(h('p', { class: 'memcard__done', text: `Used again: ${b.claim}` })); } catch { toast('That could not be saved. Try again.'); }
+        } }),
+        h('button', { class: 'btn btn--quiet', type: 'button', text: 'Forget', onclick: async () => {
+          try { await beliefPost(b.id, 'forget'); el.replaceWith(h('p', { class: 'memcard__done', text: 'Forgotten. It will not come back.' })); } catch { toast('That could not be forgotten. Try again.'); }
+        } })));
+    return el;
+  };
+  if ((led.stale || []).length) parts.push(h('h4', { class: 'ledger__h', text: 'May be out of date' }), h('div', { class: 'ledger__rows' }, led.stale.map(stale)));
+  if ((led.workspace || []).length) {
+    parts.push(h('details', { class: 'ledger__ws' }, h('summary', { text: 'From your workspace' }),
+      h('dl', { class: 'ledger__dl' }, led.workspace.flatMap((f) => [h('dt', { text: f.label }), h('dd', { text: f.text })]))));
+  }
+  // opt-in blind pairs
+  const tally = (t) => (t && t.picked ? `You preferred the answer that used your memory ${t.personal_won} of ${t.picked} time${t.picked === 1 ? '' : 's'}.` : '');
+  const cmpLine = h('p', { class: 'ledger__words', text: tally(led.pairs) });
+  const cmpBox = h('div', { class: 'ledger__cmp' });
+  const cmpBtn = h('button', { class: 'btn btn--quiet', type: 'button', text: 'Compare on my last question', onclick: async () => {
+    cmpBtn.disabled = true;
+    cmpBox.replaceChildren(h('p', { class: 'ledger__words', text: 'Writing two answers on this machine, one with your memory and one without.' }));
+    try {
+      const r = await api('/api/personalization/compare', { method: 'POST', json: { conversation_id: S.conv || '', focus: S.focus || '' } });
+      const pickBtn = (k) => h('button', { class: 'btn btn--quiet', type: 'button', text: 'This one reads better', onclick: async () => {
+        try {
+          const res = await api(`/api/personalization/pairs/${encodeURIComponent(r.id)}`, { method: 'POST', json: { pick: k } });
+          cmpBox.querySelectorAll('.ledger__ans').forEach((el) => {
+            const mine = el.dataset.k === res.personal;
+            el.classList.toggle('ledger__ans--picked', el.dataset.k === k);
+            el.querySelector('.ledger__ansk').textContent = mine ? 'Used your memory' : 'Without memory';
+            el.querySelector('button')?.remove();
+          });
+          setText(cmpLine, tally(res.tally));
+        } catch { toast('That could not be saved. Try again.'); }
+      } });
+      cmpBox.replaceChildren(h('p', { class: 'ledger__q', text: r.question }), h('div', { class: 'ledger__pair' },
+        ['a', 'b'].map((k) => h('div', { class: 'ledger__ans', 'data-k': k }, h('span', { class: 'ledger__ansk', text: k.toUpperCase() }), h('p', { text: r[k] }), pickBtn(k)))));
+    } catch (e) {
+      cmpBox.replaceChildren(h('p', { class: 'ledger__words', text: (e && e.message) || 'That could not be compared. Try again.' }));
+    } finally { cmpBtn.disabled = false; }
+  } });
+  parts.push(h('details', { class: 'ledger__ws' }, h('summary', { text: 'Does memory help? Compare blind' }),
+    h('p', { class: 'ledger__words', text: 'Two answers to your newest question, one with your memory and one without, in a random order. Pick the one that reads better; I tell you which was which.' }),
+    cmpBtn, cmpBox, cmpLine));
+  card.replaceChildren(...parts);
+  return card;
+}
+
+// "Get to know me" (29 Nov, approach 5): five short questions, any of them; each answer is kept in the person's words.
+function profileCard(p) {
+  const fields = (p.questions || []).map((q) => {
+    const input = h('textarea', { class: 'profile__in', rows: 1, maxlength: 400, placeholder: q.hint || '', 'aria-label': q.ask });
+    input.value = (p.answers || {})[q.key] || '';
+    const grow = () => { input.style.height = 'auto'; input.style.height = `${Math.min(input.scrollHeight, 140)}px`; };
+    input.addEventListener('input', grow);
+    requestAnimationFrame(grow);
+    return { q, input, el: h('label', { class: 'profile__row' }, h('span', { class: 'profile__q', text: q.ask }), input) };
+  });
+  const status = h('span', { class: 'profile__status', role: 'status' });
+  const card = h('form', { class: 'profile', onsubmit: async (e) => {
+    e.preventDefault();
+    const answers = Object.fromEntries(fields.map((f) => [f.q.key, f.input.value.trim()]).filter(([, v]) => v));
+    if (!Object.keys(answers).length) { setText(status, 'Answer at least one, or leave it for later.'); return; }
+    try {
+      const r = await api('/api/profile', { method: 'POST', json: { answers } });
+      setText(status, `Kept ${plural((r.kept || []).length, 'answer')}, in your words. Change any of them here, any time.`);
+    } catch { setText(status, 'That could not be saved. Try again.'); }
+  } },
+  h('div', { class: 'profile__rows' }, fields.map((f) => f.el)),
+  h('div', { class: 'profile__foot' }, h('button', { class: 'btn btn--accent', type: 'submit', text: 'Keep these' }), status));
+  return card;
 }
 
 // The pictures and videos found with a web answer (28 Nov, owner): each links to its page; a YouTube video can be sent
@@ -2228,17 +2496,78 @@ function foundEl(items) {
   }));
 }
 
+// Today's stories as cards (29 Nov, owner: "make the experience of those stories more engaging, visual, and with the
+// media accompanying them"). The person's own stories first (close to an engagement or a recent search, said on the card),
+// then a lead story with its picture large, then the rest; the videos found; the sources line; the text one tap away.
+function storiesEl(rec) {
+  const mono = (name) => (String(name || '?').replace(/^(the|www\.)\s*/i, '').match(/[A-Za-z0-9]/) || ['?'])[0].toUpperCase();
+  const card = (c, i, kind) => {
+    const pic = h('a', { class: `story__pic${c.picture ? '' : ' story__pic--none'}`, href: c.url, target: '_blank', rel: 'noopener noreferrer',
+      tabindex: '-1', 'aria-hidden': 'true' },
+      c.picture ? h('img', { src: c.picture, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer',
+        onerror: (e) => { const s = e.target.closest('.story'); if (s) s.classList.add('story--nopic'); } })
+        : null);
+    const meta = h('p', { class: 'story__meta' },
+      h('span', { class: 'story__src', text: c.publisher || 'web' }),
+      c.when ? h('span', { class: 'story__when', text: c.when }) : null,
+      ...(c.also || []).filter((a) => a.publisher && /^https?:\/\//.test(a.url || ''))
+        .map((a) => h('a', { class: 'story__also', href: a.url, target: '_blank', rel: 'noopener noreferrer', text: `also ${a.publisher}` })));
+    return h('article', { class: `story story--${kind}`, style: `--i:${i}` }, pic,
+      h('div', { class: 'story__body' },
+        c.for_you ? h('p', { class: 'story__why', title: 'Close by meaning to your work' }, icon('spark', 'ic--sm'), h('span', { text: c.for_you.label })) : null,
+        h('h4', { class: 'story__title' }, h('a', { href: c.url, target: '_blank', rel: 'noopener noreferrer', text: c.title || c.text })),
+        c.text && c.text !== c.title ? h('p', { class: 'story__text', text: c.text }) : null,
+        meta));
+  };
+  // a story without a picture is a compact row with its outlet's initial, never a large empty tile
+  const row = (c, i) => h('article', { class: 'story story--row', style: `--i:${i}` },
+    h('span', { class: 'story__badge', 'aria-hidden': 'true', text: mono(c.publisher) }),
+    h('div', { class: 'story__body' },
+      c.for_you ? h('p', { class: 'story__why', title: 'Close by meaning to your work' }, icon('spark', 'ic--sm'), h('span', { text: c.for_you.label })) : null,
+      h('h4', { class: 'story__title' }, h('a', { href: c.url, target: '_blank', rel: 'noopener noreferrer', text: c.title || c.text })),
+      c.text && c.text !== c.title ? h('p', { class: 'story__text', text: c.text }) : null,
+      h('p', { class: 'story__meta' }, h('span', { class: 'story__src', text: c.publisher || 'web' }), c.when ? h('span', { class: 'story__when', text: c.when }) : null)));
+  let n = 0;
+  const block = (list, withLead) => {
+    const pics = list.filter((c) => c.picture);
+    const rows = list.filter((c) => !c.picture);
+    const lead = withLead ? pics.shift() : null;
+    return [lead ? card(lead, n++, 'lead') : null,
+      pics.length ? h('div', { class: 'stories__grid' }, pics.map((c) => card(c, n++, 'card'))) : null,
+      rows.length ? h('div', { class: 'stories__rows' }, withLead && (lead || pics.length) ? h('p', { class: 'stories__label stories__label--quiet', text: 'More stories' }) : null,
+        rows.map((c) => row(c, n++))) : null];
+  };
+  const mine = rec.stories.filter((c) => c.for_you);
+  const rest = rec.stories.filter((c) => !c.for_you);
+  return h('section', { class: 'stories', 'aria-label': rec.storyHead || 'Stories' },
+    h('h3', { class: 'stories__head', text: rec.storyHead }),
+    mine.length ? h('div', { class: 'stories__group' },
+      h('p', { class: 'stories__label' }, icon('spark', 'ic--sm'), 'For you'), ...block(mine, false)) : null,
+    ...block(rest, true),
+    (rec.videos || []).length ? h('div', { class: 'stories__group' },
+      h('p', { class: 'stories__label' }, icon('play', 'ic--sm'), 'Video'), foundEl(rec.videos)) : null,
+    rec.storyFoot ? h('div', { class: 'md stories__foot', md: P.scrubIds(rec.storyFoot) }) : null,
+    rec.reply ? h('details', { class: 'stories__text' }, h('summary', { text: 'Read as a list' }), h('div', { class: 'md', md: P.scrubIds(rec.reply) })) : null);
+}
+
 function agentEl(item) {
   const rec = item.rec;
   const body = h('div', { class: 'msg__body' });
   if (rec.chips.length) body.append(h('div', { class: 'chips', 'aria-label': 'What I did' }, rec.chips.map((c) => h('span', { class: `chip chip--${c.tone}`, text: c.text }))));
-  if (rec.reply) body.append(h('div', { class: 'md', md: P.scrubIds(rec.reply) }));
+  const storyView = (rec.stories || []).length > 0;
+  if (storyView) body.append(storiesEl(rec));                  // the stories as cards; the same text is one tap away
+  else if (rec.reply) body.append(h('div', { class: 'md', md: P.scrubIds(rec.reply) }));
   if (rec.media.length) {
     body.append(h('div', { class: 'media' }, rec.media.map((m) => (m.kind === 'video'
       ? h('video', { src: m.view, controls: true, preload: 'metadata', playsinline: true })
       : h('img', { src: m.view, alt: 'Image made for this engagement', loading: 'lazy' })))));
   }
-  if ((rec.found || []).length) body.append(foundEl(rec.found));
+  if ((rec.found || []).length && !storyView) body.append(foundEl(rec.found));
+  if (rec.memory) body.append(memoryCard(rec.memory, 'kept'));
+  if (rec.offer) body.append(memoryCard(rec.offer, 'offer'));
+  if (rec.profile) body.append(profileCard(rec.profile));
+  if (rec.ledger) body.append(ledgerCard(rec.ledger));
+  if (rec.schedule) body.append(scheduleCard(rec.schedule));
   for (const aid of rec.approvals) body.append(approvalSlot(aid));
   for (const pid of rec.plans || []) body.append(planCard(pid));
   if (!S.focus && (rec.plans || []).length && !rec._focused) {       // "New engagement" became a real one (E9)
@@ -2345,6 +2674,7 @@ function recordingsEl(item) {
 
 function renderThread() {
   $('#thread').replaceChildren(...S.items.map(itemEl));
+  paintAttached();                                 // files attached and not yet sent come back in the message box
   showView();
   scrollToEnd(false);
   const last = [...S.items].reverse().find((i) => i.type === 'agent');
@@ -2458,13 +2788,19 @@ async function send(text, opts = {}) {
   const fast = setInterval(pollEvents, 700);
   liveSeen = '';
   const liveTimer = setInterval(showLiveText, 700);
+  // the files waiting in the message box go with this message: their chips clear now and their line joins the
+  // conversation; if the message fails they are put back, so "Try again" still carries them
+  const files = conversationFiles();
+  const sent = files.filter((f) => f.fresh);
+  const attachments = files.map((f) => ({ engagement_id: f.engagement_id, source_id: f.source_id, fresh: !!f.fresh }));
+  sent.forEach((f) => { f.fresh = false; });
+  if (sent.length) { showSentFiles(); paintAttached(); }
   try {
     await ensureConv();
     const body = { text };
     if (S.focus) body.engagement_id = S.focus;
     if (S.notes && S.notes.length) body.notes = S.notes.slice();
-    const files = conversationFiles();
-    if (files.length) body.attachments = files.map((f) => ({ engagement_id: f.engagement_id, source_id: f.source_id, fresh: !!f.fresh }));
+    if (attachments.length) body.attachments = attachments;
     const picked = sourceSelection();                         // the Sources panel's checked sources (Part 6 C2)
     if (picked && picked.engagement_id === S.focus) body.selected_sources = picked;
     const packs = selectedPacks();                            // the data packs the person chose for research
@@ -2472,8 +2808,8 @@ async function send(text, opts = {}) {
     if (S.web) body.web = true;                               // the Web search toggle (27 Nov)
     const r = await api(`/api/conversations/${encodeURIComponent(S.conv)}/messages`, { method: 'POST', json: body });
     if (body.notes) { S.notes = []; LS.del('notes'); }   // the agent has them now
-    if (files.some((f) => f.fresh)) { files.forEach((f) => { f.fresh = false; }); saveConversation(); }   // sent with this message
-    document.querySelectorAll('#attachments .att--done').forEach((c) => c.remove());
+    if (sent.length) saveConversation();                 // sent with this message
+    document.querySelectorAll('#attachments .att--done:not(.att--picked)').forEach((c) => c.remove());
     syncAttachments();
     const rec = normalizeTurn(r);
     rec.changed.forEach(refreshTask);      // cards already on the page show the re-rendered deck, not the cached one
@@ -2481,10 +2817,19 @@ async function send(text, opts = {}) {
     const steps = S.scene && S.scene.snapshot ? S.scene.snapshot() : null;
     hideThinking();
     pushItem({ type: 'agent', rec, ask: text, usd: Number(r.usd) || 0, steps });
-    setDockSuggest(P.nextAfterReply(rec, text));
+    setDockSuggest((rec.suggest || []).length ? rec.suggest : P.nextAfterReply(rec, text));
     if (rec.media.length) loadMedia(S.engs.slice(0, 12).map((e) => e.id));
   } catch (e) {
     hideThinking();
+    if (sent.length) {                                    // not sent: back in the message box for the next try
+      sent.forEach((f) => { f.fresh = true; });
+      for (const it of S.items.filter((i) => i.type === 'files' && i.id && (i.files || []).some((f) => sent.includes(f)))) {
+        const el = document.querySelector(`[data-files="${CSS.escape(it.id)}"]`);
+        if (el) el.replaceWith(filesEl(it));
+      }
+      saveConversation();
+      paintAttached();
+    }
     pushItem({ type: 'error', ask: text, status: e.status ?? 0, detail: e.message });
   } finally {
     clearInterval(fast);
@@ -2652,6 +2997,7 @@ function attachmentChip(file) {
   $('#attachments').append(chip);
   syncAttachments();
   return {
+    el: chip,
     progress(p, text) { state.textContent = text; bar.style.width = `${p}%`; },
     done(text) { chip.classList.add('att--done'); state.textContent = text; bar.remove(); remove.hidden = false; },
     fail(text) { chip.classList.add('att--failed'); state.textContent = text; bar.remove(); remove.hidden = false; },
@@ -2667,10 +3013,68 @@ function conversationFiles() {
 
 // One line per drop: files added together move together ("Use a new engagement for these files"). 17 Nov full pass:
 // one line per file let three documents be split into three engagements.
+// (owner, 28 Nov: "Where did the files I selected go? They aren't appearing in my chat message as attached") files
+// waiting for the next message are drawn as chips in the message box, each with a way to take it off; the line in the
+// conversation appears with the message they were sent with. A file already waiting is not attached twice.
+const fileKey = (f, eid) => `${f.engagement_id || eid}:${f.source_id}`;
 function recordAttachments(added, eid) {
-  const eng = S.engById.get(eid);
-  pushItem({ type: 'files', engagement: eng ? eng.title : '',
-    files: added.map((f) => ({ engagement_id: eid, source_id: f.source_id, name: f.name, fresh: true })) });
+  const waiting = new Set(conversationFiles().filter((f) => f.fresh).map((f) => fileKey(f)));
+  const files = added.filter((f) => f.source_id && !waiting.has(fileKey(f, eid)))
+    .map((f) => ({ engagement_id: eid, source_id: f.source_id, name: f.name, fresh: true }));
+  if (files.length) {
+    const eng = S.engById.get(eid);
+    pushItem({ type: 'files', id: `files_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+      engagement: eng ? eng.title : '', files });
+  }
+  paintAttached();
+}
+
+// Take one waiting file off the next message (it stays in the engagement and in "Your files").
+function detachFile(key) {
+  for (const it of S.items.filter((i) => i.type === 'files')) {
+    it.files = (it.files || []).filter((f) => !(f.fresh && fileKey(f) === key));
+  }
+  const gone = S.items.filter((i) => i.type === 'files' && !(i.files || []).length);
+  gone.forEach((i) => { const el = i.id && document.querySelector(`[data-files="${CSS.escape(i.id)}"]`); if (el) el.remove(); });
+  S.items = S.items.filter((i) => !gone.includes(i));
+  saveConversation();
+  paintAttached();
+}
+
+// The message box's attached files: one chip per waiting file, a line saying where they will be used, Clear all.
+// Upload chips still in progress, or failed, stay as they are; a finished upload's chip gives way to its file's chip.
+function paintAttached() {
+  const box = $('#attachments');
+  if (!box) return;
+  const waiting = [];
+  const seen = new Set();
+  for (const f of conversationFiles()) {
+    if (f.fresh && !seen.has(fileKey(f))) { seen.add(fileKey(f)); waiting.push(f); }
+  }
+  box.querySelectorAll('.att--picked, .attachments__head').forEach((c) => c.remove());
+  box.querySelectorAll('.att[data-sid]').forEach((c) => { if (seen.has(`${c.dataset.eid}:${c.dataset.sid}`)) c.remove(); });
+  if (waiting.length) {
+    const engs = [...new Set(waiting.map((f) => f.engagement_id))];
+    const where = engs.length === 1 && S.engById.get(engs[0]) ? `, in ${S.engById.get(engs[0]).title}` : '';
+    box.prepend(h('div', { class: 'attachments__head' },
+      h('span', { class: 'attachments__say' }, icon('clip', 'ic--sm'), `${plural(waiting.length, 'file')} attached to your next message${where}`),
+      waiting.length > 1 ? h('button', { class: 'linkbtn attachments__clear', type: 'button', text: 'Clear all',
+        onclick: () => { waiting.forEach((f) => detachFile(fileKey(f))); toast('The files are off your next message. They are still in Your files.'); } }) : null));
+    const head = box.querySelector('.attachments__head');
+    let after = head;
+    for (const f of waiting) {
+      const media = /\(transcript\)$|\.(mov|mp4|m4a|mp3|wav|webm|mkv|avi|ogg)$/i.test(f.name || '');
+      const other = engs.length > 1 && S.engById.get(f.engagement_id) ? S.engById.get(f.engagement_id).title : '';
+      const chip = h('div', { class: 'att att--done att--picked', title: f.name },
+        icon(media ? 'transcript' : 'report', 'ic--sm'),
+        h('span', null, h('span', { class: 'att__name', text: f.name || f.source_id }), other ? h('span', { class: 'att__state', text: ` ${other}` }) : null),
+        h('button', { class: 'iconbtn', type: 'button', 'aria-label': `Take ${f.name || 'this file'} off your next message`,
+          onclick: () => detachFile(fileKey(f)) }, icon('close', 'ic--sm')));
+      after.after(chip);
+      after = chip;
+    }
+  }
+  syncAttachments();
 }
 
 // Every file the person has uploaded, whichever engagement it was uploaded in (owner, 25 Nov, E16: files are not
@@ -2734,6 +3138,7 @@ async function openFilePicker() {
       recordAttachments(added, target);
       closeSheet();
       toast(`${plural(added.length, 'file')} attached to your next message.`);
+      if (!$('#input').value.trim()) setDockSuggest([{ label: 'Analyze the attached files', text: 'Analyze the attached files' }]);
       $('#input').focus();
     } catch (e) {
       attach.disabled = false;
@@ -2755,6 +3160,9 @@ async function openFilePicker() {
 }
 
 function filesEl(item) {
+  // files not yet sent are shown in the message box (paintAttached); their line joins the conversation when sent
+  if (!item.id) item.id = `files_${Math.random().toString(36).slice(2, 10)}`;
+  if ((item.files || []).length && item.files.every((f) => f.fresh)) return h('div', { 'data-files': item.id, hidden: true });
   const names = (item.files || []).map((f) => f.name).join(', ');
   const label = h('span', { text: `Attached${item.engagement ? ` to ${item.engagement}` : ''}: ${names}` });
   // C4: files that belong somewhere else get an engagement of their own in one click (copied; nothing is lost)
@@ -2781,7 +3189,15 @@ function filesEl(item) {
       }
     },
   }) : null;
-  return h('div', { class: 'msg msg--files' }, icon('clip', 'ic--sm'), label, move);
+  return h('div', { class: 'msg msg--files', 'data-files': item.id }, icon('clip', 'ic--sm'), label, move);
+}
+
+// After a message is sent, the files it carried take their line in the conversation, above the message.
+function showSentFiles() {
+  for (const it of S.items.filter((i) => i.type === 'files' && i.id)) {
+    const el = document.querySelector(`[data-files="${CSS.escape(it.id)}"][hidden]`);
+    if (el && !(it.files || []).some((f) => f.fresh)) el.replaceWith(filesEl(it));
+  }
 }
 
 function syncAttachments() {
@@ -2840,6 +3256,8 @@ function uploadOne(file, eid) {
         chip.done(audio ? `Transcribed and added${where}` : `Added${where}`);   // C4: the person sees where the file went
         let sid = '';
         try { sid = String(JSON.parse(xhr.responseText).source_id || ''); } catch { /* the file is added; it just is not listed */ }
+        // the upload chip gives way to the file's attached chip once the drop is recorded (paintAttached)
+        if (sid) { shown.el.dataset.eid = eid; shown.el.dataset.sid = sid; }
         resolve(sid ? { name: file.name, source_id: sid } : true);
         return;
       }
@@ -3123,9 +3541,23 @@ function libMenu(root, { label, rows, value, fmt, onPick }) {
   return btn;
 }
 
+// One Library source as a file, in the task card's Download style. The text is the source's own words (a transcript
+// keeps its time marks) under its title, publisher, date and address.
+const LIB_DL = [['txt', 'Text', 'Plain text'], ['md', 'Markdown', 'Markdown, with the address as a link'],
+  ['docx', 'Word', 'A Word document'], ['pdf', 'PDF', 'US Letter pages with selectable text']];
+function libDownloadsEl(d) {
+  return h('div', { class: 'dl lib__dl', role: 'group', 'aria-label': 'Download this source' },
+    h('span', { class: 'dl__label' }, icon('download', 'ic--sm'), 'Download'),
+    ...LIB_DL.map(([fmt, word, title]) => {
+      const b = h('button', { class: 'dl__btn', type: 'button', title }, h('span', { class: 'dl__word', text: word }));
+      b.addEventListener('click', () => fetchDownload(`/api/library/item/${encodeURIComponent(d.id)}/download/${fmt}`, word, b, `source.${fmt}`));
+      return b;
+    }));
+}
+
 function openLibrary() {
   const st = { q: '', engagement: '', pack: '', publisher: '', period: '', kind: '', collection: '', project: '', picked: new Set(), seq: 0,
-    limit: 60, open: '', items: new Map() };
+    limit: 60, open: '', items: new Map(), total: 0 };
   const root = h('div', { class: 'lib' });
   const input = h('input', { class: 'lib__q', type: 'search', placeholder: 'Search everything collected: words, a publisher, a subject',
     'aria-label': 'Search the library', autocomplete: 'off', spellcheck: 'false' });
@@ -3134,25 +3566,79 @@ function openLibrary() {
   const list = h('div', { class: 'lib__list', role: 'list', 'aria-label': 'Sources' });
   const pickedN = h('span', { class: 'lib__pickedn' });
   const addBtn = h('button', { class: 'btn btn--accent lib__add', type: 'button' }, 'Add');
+  // (owner, 28 Nov: "download articles, transcripts of videos, etc., directly from the library") the picked sources
+  // as one zip: a Markdown file each, opening with where it came from, and sources.csv listing them
+  const dlAll = h('button', { class: 'lib__dlall', type: 'button', title: 'A zip with one Markdown file per source and a list of them' },
+    icon('download', 'ic--sm'), h('span', { class: 'dl__word', text: 'Download' }));
+  dlAll.addEventListener('click', () => fetchDownload('/api/library/download', 'Download', dlAll, 'library-sources.zip',
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: [...st.picked] }) }));
   const selbar = h('div', { class: 'lib__sel', hidden: true }, pickedN,
-    h('button', { class: 'lib__clear', type: 'button', onclick: () => { st.picked.clear(); syncPicked(); } }, 'Clear'), addBtn);
+    h('button', { class: 'lib__clear', type: 'button', onclick: () => { st.picked.clear(); syncPicked(); } }, 'Clear'), dlAll, addBtn);
   const reader = h('div', { class: 'lib__reader', tabindex: '-1' });
   const focusTitle = () => (S.focus && S.engById.get(S.focus) ? S.engById.get(S.focus).title || '' : '');
   const words = () => st.q.split(/\s+/).map((w) => w.replace(/[^\p{L}\p{N}'-]/gu, '')).filter((w) => w.length > 1);
   const empty = () => reader.replaceChildren(h('div', { class: 'lib__empty' },
     h('span', { class: 'lib__emptyic' }, icon('book')), h('p', { text: 'Choose a source to read it here.' })));
 
-  const addTo = async (ids) => {
+  // A large pick goes in turns of 100 (the server's ADD_MAX) with its progress on the button; it used to send all of
+  // them and the server kept the first 40 without saying so.
+  const addTo = async (ids, btn) => {
     if (!S.focus) { toast('Open an engagement first: picked sources join the engagement you are working in.'); return null; }
-    const r = await api('/api/library/add', { method: 'POST', json: { ids, engagement_id: S.focus } });
-    toast(`${r.added.length} added to ${focusTitle() || 'this engagement'}${r.skipped ? `; ${r.skipped} already there` : ''}.`);
+    const out = { added: [], skipped: 0 };
+    for (let i = 0; i < ids.length; i += 100) {
+      if (btn && ids.length > 100) btn.textContent = `Adding ${Math.min(i + 100, ids.length)} of ${ids.length}`;
+      const r = await api('/api/library/add', { method: 'POST', json: { ids: ids.slice(i, i + 100), engagement_id: S.focus } });
+      out.added.push(...r.added);
+      out.skipped += r.skipped;
+    }
+    toast(`${out.added.length} added to ${focusTitle() || 'this engagement'}${out.skipped ? `; ${out.skipped} already there` : ''}.`);
     refreshStudio(S.focus);
-    return r;
+    return out;
   };
+
+  // (owner, 28 Nov: "the library needs a Select All/Select None toggle because there are so many files") one row above
+  // the list: select every source shown, or none; once all shown are picked and the search matches more, every match.
+  const selBox = h('input', { type: 'checkbox', class: 'lib__box', id: 'libSelAll' });
+  const selWord = h('label', { class: 'lib__selword', for: 'libSelAll' });
+  const selMeta = h('span', { class: 'lib__selmeta' });
+  const selMore = h('button', { class: 'linkbtn lib__selmore', type: 'button', hidden: true });
+  const selall = h('div', { class: 'lib__selall', hidden: true }, selBox, selWord, selMeta, selMore);
+  const shownIds = () => [...st.items.keys()];
+  const paintSelAll = () => {
+    const shown = shownIds();
+    const on = shown.filter((id) => st.picked.has(id)).length;
+    const all = shown.length > 0 && on === shown.length;
+    selall.hidden = !shown.length;
+    selBox.checked = all;
+    selBox.indeterminate = on > 0 && !all;
+    selWord.textContent = all ? 'Select none' : 'Select all';
+    selMeta.textContent = st.total > shown.length ? `${shown.length} shown of ${st.total}` : `${shown.length} shown`;
+    const rest = Math.min(st.total, 1000);
+    selMore.hidden = !(all && st.total > shown.length && st.picked.size < rest);
+    selMore.textContent = `Select all ${rest === st.total ? rest : `${rest} of the ${st.total}`} matching`;
+  };
+  selBox.addEventListener('change', () => {
+    if (selBox.checked) shownIds().forEach((id) => st.picked.add(id)); else st.picked.clear();
+    syncPicked();
+  });
+  selMore.addEventListener('click', async () => {
+    selMore.disabled = true;
+    try {
+      const p = new URLSearchParams({ q: st.q, engagement: st.engagement, pack: st.pack, publisher: st.publisher, period: st.period,
+        kind: st.kind, collection: st.collection, project: st.project });
+      const r = await api(`/api/library/ids?${p}`);
+      r.ids.forEach((id) => st.picked.add(id));
+      syncPicked();
+      if (r.capped) toast(`The first ${r.ids.length} of ${r.total} matches are picked. Narrow the search or a filter for the rest.`);
+    } catch { toast('The matches could not be picked just now.'); }
+    selMore.disabled = false;
+  });
+
   const syncPicked = () => {
     const n = st.picked.size;
     selbar.hidden = !n;
     pickedN.textContent = `${n} picked`;
+    paintSelAll();
     const t = focusTitle();
     addBtn.textContent = t ? `Add to ${t}` : 'Add to an engagement';
     addBtn.title = addBtn.textContent;
@@ -3166,9 +3652,10 @@ function openLibrary() {
   addBtn.addEventListener('click', async () => {
     addBtn.disabled = true;
     try {
-      if (await addTo([...st.picked])) { st.picked.clear(); syncPicked(); run(); }
+      if (await addTo([...st.picked], addBtn)) { st.picked.clear(); syncPicked(); run(); }
     } catch (e) { toast((e && e.message) || 'Could not add them.'); }
     addBtn.disabled = false;
+    syncPicked();                                    // the button's label back from "Adding 200 of 678"
   });
 
   const show = async (it, row) => {
@@ -3214,6 +3701,7 @@ function openLibrary() {
       h('div', { class: 'lib__acts' }, d.url ? h('a', { class: 'lib__act', href: d.url, target: '_blank', rel: 'noopener noreferrer' }, icon('external'), d.kind === 'video' ? 'Watch the video' : 'Open the original') : null,
         d.document_url && d.document_url !== d.url ? h('a', { class: 'lib__act', href: d.document_url, target: '_blank', rel: 'noopener noreferrer' }, icon('report'), 'Open the document read') : null,
         d.is_evidence === false ? null : one),
+      libDownloadsEl(d),
       h('p', { class: 'lib__docmeta', text: [d.collection === 'HiC library' ? 'From the earlier research library' : (d.engagement ? `Collected in ${d.engagement}` : ''),
         d.projects && d.projects.length ? `collected for ${d.projects.slice(0, 2).join('; ')}` : '', d.copies ? `${d.copies + 1} copies merged` : ''].filter(Boolean).join(' · ') }),
       d.tags && d.tags.length ? h('div', { class: 'lib__tags lib__tags--doc' }, ...d.tags.slice(0, 10).map((t) => h('span', { class: 'lib__tag', text: t }))) : null,
@@ -3280,6 +3768,7 @@ function openLibrary() {
     drawFilters(d.facets || {});
     count.textContent = d.total === d.matched ? `${d.total} source${d.total === 1 ? '' : 's'}` : `${d.total} of ${d.matched} sources`;
     st.items = new Map(d.items.map((it) => [it.id, it]));
+    st.total = d.total;
     const rows = d.items.map(rowEl);
     if (d.total > d.items.length) {
       rows.push(st.limit < 200
@@ -3301,7 +3790,7 @@ function openLibrary() {
     h('div', { class: 'lib__head' },
       h('div', { class: 'lib__bar' }, h('label', { class: 'lib__search' }, icon('search'), input), count),
       filters),
-    h('div', { class: 'lib__panes' }, h('div', { class: 'lib__results' }, list, selbar), reader));
+    h('div', { class: 'lib__panes' }, h('div', { class: 'lib__results' }, selall, list, selbar), reader));
   empty();
   openSheet({ title: 'Library', size: 'library', body: root });
   run();
@@ -3320,7 +3809,7 @@ async function openPanel(name) {
   const body = h('div', { class: 'panel' }, h('p', { class: 'panel__sub', text: 'Loading.' }));
   const titles = { memory: 'What I remember', schedules: 'Scheduled work', spend: 'Spend' };
   const subs = { memory: 'New conversations start with this. Forget anything, at any time.',
-    schedules: 'Work that runs on its own; you approve each schedule before it runs.', spend: 'Every model runs on this computer, so nothing here is billed.' };
+    schedules: 'Research and reminders that run on their own, in your time zone, when the computer is free.', spend: 'Every model runs on this computer, so nothing here is billed.' };
   openSheet({ title: titles[name] || name, sub: subs[name], body });
   try {
     if (name === 'memory') await paintMemory(body);
@@ -3335,74 +3824,194 @@ function memoryEntries(text) {
   return String(text || '').split('\n- ').map((e) => e.trim()).filter((e) => e && !e.startsWith('#')).map((e) => e.replace(/^-\s*/, ''));
 }
 
+// The memory studio (29 Nov, memory plan approach 10): what IA Next remembers, in four tabs. Remembered is the ledger
+// (the setting, what the person told it, what it noticed, what may be out of date) with "Add something", how long a
+// suggestion waits, and export or import. Notes are the workspace's own notes. Voice holds the person's voice per
+// audience (approach 7). History shows every change. One visual system with the other flyouts: pills, rows, no
+// browser-default controls.
 async function paintMemory(body) {
+  const tabs = [['remembered', 'Remembered'], ['notes', 'Notes'], ['voice', 'Voice'], ['history', 'History']];
+  let tab = (() => { try { return localStorage.getItem('ianext.memtab') || 'remembered'; } catch { return 'remembered'; } })();
+  const pane = h('div', { class: 'memstudio__pane' });
+  const bar = h('div', { class: 'seg memcard__seg memstudio__tabs', role: 'tablist' });
+  const paintBar = () => bar.replaceChildren(...tabs.map(([k, label]) => h('button', { class: 'seg__b', type: 'button', role: 'tab',
+    'aria-selected': String(k === tab), 'aria-checked': String(k === tab), text: label,
+    onclick: () => { tab = k; try { localStorage.setItem('ianext.memtab', k); } catch { /* per-viewer convenience only */ } paintBar(); show(); } })));
+  const show = async () => {
+    pane.replaceChildren(h('p', { class: 'panel__sub', text: 'Loading.' }));
+    try {
+      if (tab === 'remembered') await paintRemembered(pane);
+      else if (tab === 'notes') await paintNotes(pane);
+      else if (tab === 'voice') await paintVoice(pane);
+      else pane.replaceChildren(beliefHistory(), memoryHistory(pane));
+    } catch { pane.replaceChildren(h('div', { class: 'empty' }, h('p', { text: 'This could not be loaded. Open it again.' }))); }
+  };
+  paintBar();
+  body.replaceChildren(bar, pane);
+  await show();
+}
+
+function pills(choices, value, onPick, label) {
+  const seg = h('div', { class: 'seg memcard__seg', role: 'radiogroup', 'aria-label': label || '' });
+  const paint = () => seg.replaceChildren(...choices.map(([v, text]) => h('button', { class: 'seg__b', type: 'button', role: 'radio',
+    'aria-checked': String(v === value), text, onclick: async () => { if (v === value) return; try { await onPick(v); value = v; paint(); } catch { toast('That could not be changed. Try again.'); } } })));
+  paint();
+  return seg;
+}
+
+async function paintRemembered(pane) {
+  const led = await api(`/api/memory/ledger?focus=${encodeURIComponent(S.focus || '')}`);
+  // add something, in the person's words, where they say it applies
+  const input = h('input', { class: 'profile__in', type: 'text', placeholder: 'Something to remember, in your words', 'aria-label': 'Something to remember', maxlength: '400' });
+  const focusTitle = S.focus && S.engById.has(S.focus) ? S.engById.get(S.focus).title : '';
+  const where = [['always|', 'Everything'], ...(S.focus ? [[`engagement|${S.focus}`, `Only ${focusTitle || 'this engagement'}`]] : []),
+    ['kind|start_deck', 'Only decks'], ['kind|start_research_report', 'Only research reports'], ['kind|start_artifact', 'Only documents']];
+  let at = 'always|';
+  const add = async () => {
+    const claim = input.value.trim();
+    if (claim.length < 3) { input.focus(); return; }
+    const [scope_kind, scope] = at.split('|');
+    try { await api('/api/beliefs', { method: 'POST', json: { claim, scope_kind, scope, focus: S.focus || '' } }); toast('Kept, in your words.'); await paintRemembered(pane); }
+    catch { toast('That could not be saved. Try again.'); }
+  };
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+  const addBox = h('div', { class: 'panel__group memstudio__add' }, h('h3', { class: 'panel__h', text: 'Add something' }), input,
+    h('div', { class: 'memcard__acts' }, h('span', { class: 'memcard__ask', text: 'Applies to' }), pills(where, at, async (v) => { at = v; }, 'Where this applies'),
+      h('button', { class: 'btn btn--accent memstudio__go', type: 'button', text: 'Remember this', onclick: add })));
+  // how long a noticed suggestion waits, and taking memory along
+  const fileIn = h('input', { type: 'file', accept: 'application/json,.json', class: 'memstudio__file', 'aria-label': 'Import memory' });
+  fileIn.addEventListener('change', async () => {
+    const f = fileIn.files && fileIn.files[0];
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      const r = await api('/api/memory/import', { method: 'POST', json: data });
+      toast(`Imported${r.beliefs ? `: ${plural(r.beliefs, 'memory', 'memories')}` : ''}.`);
+      await paintRemembered(pane);
+    } catch { toast('That file could not be imported.'); }
+  });
+  const exportIt = async () => {
+    try {
+      const data = await api('/api/memory/export');
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+      const a = h('a', { href: url, download: `ia-next-memory-${new Date().toISOString().slice(0, 10)}.json` });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } catch { toast('The export could not be made. Try again.'); }
+  };
+  const settings = h('div', { class: 'panel__group memstudio__set' },
+    h('div', { class: 'memcard__acts' }, h('span', { class: 'memcard__ask', text: 'Keep noticed suggestions for' }),
+      pills([[30, '30 days'], [90, '90 days'], [0, 'Until I answer']], led.retention ?? 30, async (v) => { await api('/api/memory/retention', { method: 'POST', json: { days: v } }); }, 'Keep noticed suggestions for')),
+    h('div', { class: 'memcard__acts' },
+      h('button', { class: 'btn btn--quiet', type: 'button', text: 'Export my memory', onclick: exportIt }),
+      h('button', { class: 'btn btn--quiet', type: 'button', text: 'Import', onclick: () => fileIn.click() }), fileIn));
+  pane.replaceChildren(ledgerCard(led, { panel: true }), addBox, settings);
+}
+
+async function paintNotes(pane) {
   const q = new URLSearchParams({ engagement: S.focus || '', conversation: S.conv || '' });
   const m = await api(`/api/memory?${q}`);
-  const groups = [['About you', memoryEntries(m.user), 'user'], ['Notes about your work', memoryEntries(m.memory), 'memory']];
-  // (WS-H11 tiers) notes for the engagement in focus and for this conversation, each removable; a conversation note can be kept
   const focusTitle = S.focus && S.engById.has(S.focus) ? S.engById.get(S.focus).title : '';
   const tierRow = (n, keep) => {
     const row = h('div', { class: 'mem' }, h('p', { class: 'mem__text', text: n.text }),
       h('p', { class: 'mem__meta', text: P.ago ? P.ago(n.ts) : new Date(n.ts * 1000).toLocaleDateString() }));
-    if (keep) row.append(h('button', { class: 'btn', type: 'button', onclick: async () => {
-      try { await api(`/api/memory/notes/${n.id}/keep`, { method: 'POST' }); toast('Kept for all your work.'); await paintMemory(body); }
+    if (keep) row.append(h('button', { class: 'btn btn--quiet', type: 'button', onclick: async () => {
+      try { await api(`/api/memory/notes/${n.id}/keep`, { method: 'POST' }); toast('Kept for all your work.'); await paintNotes(pane); }
       catch { toast('Could not keep that. Try again.'); }
     } }, 'Keep'));
-    row.append(h('button', { class: 'btn', type: 'button', onclick: async () => {
+    row.append(h('button', { class: 'btn btn--quiet', type: 'button', onclick: async () => {
       try { await api(`/api/memory/notes/${n.id}`, { method: 'DELETE' }); row.remove(); toast('Forgotten.'); }
       catch { toast('Could not forget that. Try again.'); }
     } }, 'Forget'));
     return row;
   };
-  const tiers = [];
-  if ((m.engagement_notes || []).length) tiers.push(h('div', { class: 'panel__group' },
-    h('h3', { class: 'panel__h', text: focusTitle ? `For ${focusTitle}` : 'For this engagement' }),
-    m.engagement_notes.map((n) => tierRow(n, false))));
-  if ((m.conversation_notes || []).length) tiers.push(h('div', { class: 'panel__group' },
-    h('h3', { class: 'panel__h', text: `For this conversation, kept ${m.scratch_days || 7} days` }),
-    m.conversation_notes.map((n) => tierRow(n, true))));
-  const forget = async (raw, row) => {
-    try {
-      const r = await api('/api/memory/forget', { method: 'POST', json: { match: raw } });
-      row.remove();
-      toast(r.removed && r.removed.length > 1 ? `Forgot ${r.removed.length} entries.` : 'Forgotten.');
-    } catch { toast('Could not forget that. Try again.'); }
+  const fileRow = (raw) => {
+    const e = P.memoryEntry(raw);
+    const row = h('div', { class: 'mem' }, h('p', { class: 'mem__text', text: e.text }), h('p', { class: 'mem__meta', text: e.meta }));
+    row.append(h('button', { class: 'btn btn--quiet', type: 'button', onclick: async () => {
+      try { const r = await api('/api/memory/forget', { method: 'POST', json: { match: raw } }); row.remove(); toast(r.removed && r.removed.length > 1 ? `Forgot ${r.removed.length} entries.` : 'Forgotten.'); }
+      catch { toast('Could not forget that. Try again.'); }
+    } }, 'Forget'));
+    return row;
   };
-  const kindSel = h('select', { 'aria-label': 'Where to save it' }, h('option', { value: 'user', text: 'About me' }), h('option', { value: 'memory', text: 'About my work' }),
-    ...(S.focus ? [h('option', { value: 'engagement', text: 'For this engagement' })] : []),
-    ...(S.conv ? [h('option', { value: 'conversation', text: 'For this conversation' })] : []));
-  const input = h('input', { type: 'text', placeholder: 'Something to remember', 'aria-label': 'Something to remember', maxlength: '400' });
-  const add = async () => {
-    const text = input.value.trim();
-    if (text.length < 3) { input.focus(); return; }
-    try {
-      await api('/api/memory/remember', { method: 'POST', json: { text, kind: kindSel.value, engagement_id: S.focus || '', conversation_id: S.conv || '' } });
-      toast(kindSel.value === 'engagement' ? 'Saved for this engagement.' : kindSel.value === 'conversation' ? 'Saved for this conversation.' : 'Saved. New conversations will know this.');
-      await paintMemory(body);
-    } catch { toast('Could not save that. Try again.'); }
+  const groups = [];
+  if ((m.engagement_notes || []).length) groups.push(h('div', { class: 'panel__group' }, h('h3', { class: 'panel__h', text: focusTitle ? `For ${focusTitle}` : 'For this engagement' }), m.engagement_notes.map((n) => tierRow(n, false))));
+  if ((m.conversation_notes || []).length) groups.push(h('div', { class: 'panel__group' }, h('h3', { class: 'panel__h', text: `For this conversation, kept ${m.scratch_days || 7} days` }), m.conversation_notes.map((n) => tierRow(n, true))));
+  const work = memoryEntries(m.memory);
+  if (work.length) groups.push(h('div', { class: 'panel__group' }, h('h3', { class: 'panel__h', text: 'Notes about your work' }), work.map(fileRow)));
+  pane.replaceChildren(...(groups.length ? groups : [h('div', { class: 'empty' }, h('p', { text: 'No notes yet. Notes about your work (a transcript is ready, a web answer was kept) appear here.' }))]));
+}
+
+async function paintVoice(pane) {
+  const r = await api('/api/voice');
+  const card = (v) => {
+    const el = h('div', { class: 'voice' });
+    const paint = () => {
+      const rules = h('ul', { class: 'voice__rules' }, (v.rules || []).map((x) => h('li', { text: x })));
+      const acts = h('div', { class: 'memcard__acts' });
+      if (v.status === 'draft') acts.append(h('button', { class: 'btn btn--accent', type: 'button', text: 'Use this voice', onclick: async () => {
+        try { const res = await api(`/api/voice/${encodeURIComponent(v.id)}/approve`, { method: 'POST' }); v = { ...v, ...res.voice }; paint(); toast(`Your voice for ${v.audience} is on.`); } catch { toast('That could not be saved. Try again.'); }
+      } }));
+      const tryBox = h('div', { class: 'voice__try' });
+      acts.append(h('button', { class: 'btn btn--quiet', type: 'button', text: 'Try it blind', onclick: () => {
+        const ta = h('textarea', { class: 'profile__in', rows: 3, maxlength: 2000, placeholder: 'Paste a paragraph to rewrite for this audience' });
+        tryBox.replaceChildren(ta, h('button', { class: 'btn btn--quiet', type: 'button', text: 'Rewrite it two ways', onclick: async (e) => {
+          e.target.disabled = true;
+          try {
+            const pr = await api(`/api/voice/${encodeURIComponent(v.id)}/compare`, { method: 'POST', json: { text: ta.value } });
+            tryBox.replaceChildren(h('div', { class: 'ledger__pair' }, ['a', 'b'].map((k) => h('div', { class: 'ledger__ans', 'data-k': k },
+              h('span', { class: 'ledger__ansk', text: k.toUpperCase() }), h('p', { text: pr[k] }),
+              h('button', { class: 'btn btn--quiet', type: 'button', text: 'This one sounds like me', onclick: async () => {
+                try {
+                  const res = await api(`/api/personalization/pairs/${encodeURIComponent(pr.id)}`, { method: 'POST', json: { pick: k } });
+                  tryBox.querySelectorAll('.ledger__ans').forEach((x) => {
+                    x.classList.toggle('ledger__ans--picked', x.dataset.k === k);
+                    x.querySelector('.ledger__ansk').textContent = x.dataset.k === res.personal ? 'With your voice' : 'Without it';
+                    x.querySelector('button')?.remove();
+                  });
+                } catch { toast('That could not be saved. Try again.'); }
+              } })))));
+          } catch (err) { toast((err && err.message) || 'That could not be rewritten. Try again.'); e.target.disabled = false; }
+        } }));
+        ta.focus();
+      } }));
+      acts.append(h('button', { class: 'btn btn--quiet memcard__no', type: 'button', text: 'Retire', onclick: async () => {
+        try { await api(`/api/voice/${encodeURIComponent(v.id)}/retire`, { method: 'POST' }); el.remove(); toast('Retired.'); } catch { toast('That could not be changed. Try again.'); }
+      } }));
+      el.replaceChildren(h('div', { class: 'memcard__head' }, h('span', { class: 'memcard__k', text: `For ${v.audience}` }),
+        h('span', { class: 'memcard__why', text: v.status === 'draft' ? 'Draft: read it, then use it' : 'On: used for work for this audience' })), rules, acts, tryBox);
+    };
+    paint();
+    return el;
   };
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
-  const total = groups.reduce((n, g) => n + g[1].length, 0) + tiers.length;
-  body.replaceChildren(
-    ...(total ? tiers.concat(groups.filter((g) => g[1].length).map(([title, entries]) => h('div', { class: 'panel__group' },
-      h('h3', { class: 'panel__h', text: title }),
-      entries.map((raw) => {
-        const e = P.memoryEntry(raw);
-        const row = h('div', { class: 'mem' }, h('p', { class: 'mem__text', text: e.text }), h('p', { class: 'mem__meta', text: e.meta }));
-        row.append(h('button', { class: 'btn', type: 'button', onclick: () => forget(raw, row) }, 'Forget'));
-        return row;
-      }))))
-      : [h('div', { class: 'empty' }, h('p', { text: 'Nothing saved yet. Tell me in the conversation, or add it here.' }),
-        h('button', { class: 'prompt', type: 'button', onclick: () => { closeSheet(); fillComposer('Remember that I lead the higher education practice'); } }, 'Remember that I lead the higher education practice'))]),
-    h('div', { class: 'panel__group' }, h('h3', { class: 'panel__h', text: 'Add something' }), h('div', { class: 'field' }, input, kindSel),
-      h('div', null, h('button', { class: 'btn btn--teal', type: 'button', onclick: add }, 'Remember this'))),
-    memoryHistory(body));
+  const aud = h('input', { class: 'profile__in', type: 'text', placeholder: 'Who it is for (the board, first-year students, everyone)', 'aria-label': 'Audience', maxlength: '80' });
+  const ps = [0, 1, 2].map((i) => h('textarea', { class: 'profile__in', rows: 3, maxlength: 4000, placeholder: i ? 'Another passage (optional)' : 'A passage you wrote for them, 40 words or more', 'aria-label': `Passage ${i + 1}` }));
+  const make = h('button', { class: 'btn btn--accent', type: 'button', text: 'Read my voice', onclick: async () => {
+    make.disabled = true;
+    try { await api('/api/voice', { method: 'POST', json: { audience: aud.value, passages: ps.map((t) => t.value) } }); toast('Read. Check the rules, then use it.'); await paintVoice(pane); }
+    catch (e) { toast((e && e.message) || 'That could not be read. Try again.'); make.disabled = false; }
+  } });
+  pane.replaceChildren(
+    ...((r.voices || []).length ? r.voices.map(card) : [h('p', { class: 'panel__sub', text: 'No voice yet. Give me a few passages you wrote for one audience; I describe how you write for them, and once you say so, work for that audience is written that way.' })]),
+    h('details', { class: 'details panel__group memstudio__add', open: (r.voices || []).length ? null : true }, h('summary', { text: 'Add a voice' }), aud, ...ps, h('div', null, make)));
+}
+
+function beliefHistory() {
+  const box = h('div', { class: 'panel__group' }, h('h3', { class: 'panel__h', text: 'What changed' }), h('p', { class: 'panel__sub', text: 'Loading.' }));
+  api('/api/beliefs-history').then((r) => {
+    const rows = (r.history || []).map((x) => h('div', { class: 'mem' },
+      h('p', { class: 'mem__text', text: x.status === 'retracted' ? 'Forgotten at your request' : x.status === 'stale' ? `May be out of date: ${x.claim}`
+        : x.replaced_by ? (x.replaced_by.claim === x.claim ? `${x.claim}: now for ${x.replaced_by.scope_label} (was ${x.scope_label})` : `"${x.claim}" became "${x.replaced_by.claim}"`) : x.claim }),
+      h('p', { class: 'mem__meta', text: [x.why, P.ago ? P.ago(x.when) : new Date(x.when * 1000).toLocaleString()].filter(Boolean).join(' · ') })));
+    box.replaceChildren(h('h3', { class: 'panel__h', text: 'What changed' }), ...(rows.length ? rows : [h('p', { class: 'mem__meta', text: 'Nothing has changed yet.' })]));
+  }).catch(() => box.replaceChildren(h('p', { class: 'mem__meta', text: 'History could not be loaded.' })));
+  return box;
 }
 
 // Every change to memory, with who made it and why; any one can be restored (harness WS-H11, 26 Nov)
 function memoryHistory(body) {
   const list = h('div', { class: 'memhist' });
-  const box = h('details', { class: 'details panel__group' }, h('summary', { text: 'History' }), list);
+  const box = h('details', { class: 'details panel__group' }, h('summary', { text: 'Memory file versions' }), list);
   box.addEventListener('toggle', async () => {
     if (!box.open || list.dataset.loaded) return;
     list.dataset.loaded = '1';
@@ -3420,7 +4029,6 @@ function memoryHistory(body) {
         try {
           await api('/api/memory/rollback', { method: 'POST', json: { version: v.id } });
           toast('Restored. New conversations will use it.');
-          await paintMemory(body);
         } catch { toast('Could not restore that version.'); }
       } }, 'Restore'));
       return row;
@@ -3429,25 +4037,267 @@ function memoryHistory(body) {
   return box;
 }
 
-async function paintSchedules(body) {
-  const r = await api('/api/schedules');
-  const list = r.schedules || [];
-  if (!list.length) {
-    body.replaceChildren(h('div', { class: 'empty' },
-      h('p', { text: 'No scheduled work yet. Ask for a weekly refresh of a report or of Reddit listening; you approve each schedule before it runs.' }),
-      h('button', { class: 'prompt', type: 'button', onclick: () => { closeSheet(); fillComposer('Refresh my latest research every Monday and tell me what changed'); } }, 'Refresh my latest research every Monday')));
-    return;
+// ---- Scheduled work (29 Nov 2026, plans/schedule-2026-11-29/SCHEDULE-PLAN.md) ---------------------------------------------
+// One panel: what is using the computer now (the governor's reading), the schedules with their next run in local time
+// and how each last run ended, a form for a new one, and the settings (sleep window, idle-only, GPU limits, missed
+// runs, night depth, notifications, keeping the computer awake). Detail on demand: history and settings stay closed.
+const RUN_WORDS = { queued: 'Waiting to start', deferred: 'Waiting', running: 'Running', done: 'Finished', nothing_new: 'Nothing new',
+  failed: 'Did not finish', needs_ok: 'Needs your OK', stopped: 'Stopped', skipped: 'Skipped' };
+const KIND_WORDS = { research_refresh: 'Research refresh', topic_watch: 'Topic research', listening_refresh: 'Reddit listening', reminder: 'Reminder' };
+let schedTimer = null;
+
+function schedPills(choices, value, onPick, opts = {}) {
+  const seg = h('div', { class: 'seg memcard__seg sched__pills', role: opts.multi ? 'group' : 'radiogroup', 'aria-label': opts.label || '' });
+  let cur = opts.multi ? new Set(value || []) : value;
+  const paint = () => seg.replaceChildren(...choices.map(([v, label]) => h('button', { class: 'seg__b', type: 'button',
+    role: opts.multi ? 'checkbox' : 'radio', 'aria-checked': String(opts.multi ? cur.has(v) : v === cur), text: label,
+    onclick: async () => {
+      try {
+        if (opts.multi) { if (cur.has(v)) cur.delete(v); else cur.add(v); await onPick([...cur]); }
+        else { if (v === cur) return; await onPick(v); cur = v; }
+        paint();
+      } catch (e) { toast((e && e.message) || 'That could not be changed. Try again.'); }
+    } })));
+  paint();
+  return seg;
+}
+
+function schedSwitch(on, onFlip, label) {
+  const b = h('button', { class: 'switch', type: 'button', role: 'switch', 'aria-checked': String(!!on), 'aria-label': label,
+    onclick: async () => { const next = b.getAttribute('aria-checked') !== 'true'; try { await onFlip(next); b.setAttribute('aria-checked', String(next)); } catch (e) { toast((e && e.message) || 'That could not be changed.'); } } }, h('i'));
+  return h('label', { class: 'sched__switch' }, b, h('span', { text: label }));
+}
+
+function resourceStrip(res) {
+  if (!res) return h('p', { class: 'panel__sub', text: 'The computer could not be read just now.' });
+  const r = res.readings || {};
+  const g = r.gpu;
+  const rows = [];
+  if (g) {
+    const top = (g.top || []).filter((p) => (p.pct || 0) >= 5).slice(0, 3).map((p) => `${p.name} ${Math.round(p.pct)}%`).join(', ');
+    rows.push(['GPU', `${Math.round(g.util_pct ?? 0)}% busy, ${Math.round(g.temp_c ?? 0)} C, ${((g.mem_used_mb || 0) / 1024).toFixed(1)} of ${((g.mem_total_mb || 0) / 1024).toFixed(0)} GB${top ? ` (${top})` : ''}${g.on_battery ? ', on battery' : ''}`]);
   }
-  body.replaceChildren(...list.map((s) => {
-    const active = s.status === 'active';
-    const next = s.next_run ? new Date(s.next_run * 1000).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
-    return h('div', { class: 'sched' },
-      h('p', { class: 'sched__name', text: `${P.scheduleName(s.tool)}, ${P.interval(s.every_minutes)}` }),
-      h('p', { class: 'sched__meta', text: active ? (next ? `Next run ${next}` : 'Active') : (s.last_error ? 'Paused after it failed several times in a row' : 'Paused') }),
-      h('button', { class: 'btn', type: 'button', onclick: async () => {
-        try { await api(`/api/schedules/${encodeURIComponent(s.id)}/${active ? 'pause' : 'resume'}`, { method: 'POST' }); toast(active ? 'Paused.' : 'Resumed.'); await paintSchedules(body); refreshAll(); } catch { toast('Could not change the schedule. Try again.'); }
-      } }, active ? 'Pause' : 'Resume'));
-  }));
+  if (r.cpu_pct != null) rows.push(['CPU', `${r.cpu_pct}% busy (inside IA Next's container)`]);
+  rows.push(['IA Next', (r.ia_work || []).length ? r.ia_work.map((w) => w.what).join('; ') : 'nothing running']);
+  if (r.picture_queue != null) rows.push(['Pictures', r.picture_queue ? `${r.picture_queue} queued` : 'idle']);
+  if ((r.ollama || []).length) rows.push(['Models loaded', r.ollama.map((m) => `${m.name} (${m.vram_gb} GB)`).join(', ')]);
+  const sl = res.sleep || {};
+  const clock = (hm) => { const [hh, mm] = String(hm || '0:0').split(':').map(Number); return `${(hh % 12) || 12}:${String(mm).padStart(2, '0')} ${hh < 12 ? 'AM' : 'PM'}`; };
+  rows.push(['Sleep window', `${clock(sl.start)} to ${clock(sl.end)} (${sl.tz})${sl.inside ? ', now' : ''}`]);
+  const aw = res.awake_helper;                       // (29 Nov) the host keep-awake helper's own report
+  rows.push(['Keep awake', aw ? (aw.held ? 'holding the computer awake for scheduled work' : 'ready; nothing scheduled is due') : 'the helper is not running']);
+  return h('div', { class: `sched__res${res.clear ? ' sched__res--clear' : ''}` },
+    h('p', { class: 'sched__resh' }, h('span', { class: `dot dot--${res.clear ? 'done' : 'ask'}`, 'aria-hidden': 'true' }),
+      h('span', { text: res.clear ? 'Clear: a scheduled run could start now' : `A scheduled run would wait: ${res.reasons[0]}` })),
+    res.reasons.length > 1 ? h('p', { class: 'sched__resmore', text: `Also: ${res.reasons.slice(1).join('; ')}` }) : null,
+    h('dl', { class: 'ledger__dl' }, rows.flatMap(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })])),
+    (res.missing || []).length ? h('p', { class: 'sched__resmore', text: `Not visible: ${res.missing.join('; ')}` }) : null);
+}
+
+function runLine(run) {
+  if (!run) return 'Not run yet';
+  const when = run.finished || run.started || run.due;
+  const at = when ? new Date(when * 1000).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+  const o = run.outcome || {};
+  const extra = run.status === 'done' && o.new_sources != null ? `, ${plural(o.new_sources, 'new source')}` : run.reason ? `: ${run.reason}` : '';
+  const themes = (o.themes || []).length ? `; themes: ${o.themes.slice(0, 3).join(', ')}` : '';        // (29 Nov, owner)
+  return `${RUN_WORDS[run.status] || run.status}${at ? ` (${at})` : ''}${extra}${themes}`;
+}
+
+function scheduleRow(sv, body) {
+  const el = h('div', { class: `schedcard schedcard--${sv.status}` });
+  const paint = () => {
+    const pend = sv.pending;
+    const hist = h('div', { class: 'sched__hist' });
+    const histBox = h('details', { class: 'ledger__ws' }, h('summary', { text: 'History' }), hist);
+    histBox.addEventListener('toggle', async () => {
+      if (!histBox.open || hist.dataset.loaded) return;
+      hist.dataset.loaded = '1';
+      try {
+        const r = await api(`/api/schedules/${encodeURIComponent(sv.id)}`);
+        hist.replaceChildren(...((r.runs || []).length ? r.runs.map((run) => h('div', { class: 'sched__run' },
+          h('span', { class: `dot dot--${['done', 'nothing_new'].includes(run.status) ? 'done' : ['failed', 'skipped', 'stopped'].includes(run.status) ? 'failed' : 'ask'}`, 'aria-hidden': 'true' }),
+          h('span', { text: runLine(run) }),
+          run.task_id ? h('button', { class: 'btn btn--quiet', type: 'button', text: 'Open', onclick: () => { closeSheet(); openTask(run.task_id); } }) : null))
+          : [h('p', { class: 'mem__meta', text: 'No runs yet.' })]));
+      } catch { hist.replaceChildren(h('p', { class: 'mem__meta', text: 'History could not be loaded.' })); }
+    });
+    const act = async (a) => {
+      try {
+        const r = await api(`/api/schedules/${encodeURIComponent(sv.id)}/${a}`, { method: 'POST' });
+        if (a === 'delete') { el.remove(); toast('Deleted.'); return; }
+        sv = r.schedule || sv; paint();
+        toast(a === 'run' ? 'Started now.' : a === 'pause' ? 'Paused.' : 'Resumed.');
+      } catch (e) { toast((e && e.message) || 'That could not be done. Try again.'); }
+    };
+    const acts = h('div', { class: 'memcard__acts' },
+      h('button', { class: 'btn btn--quiet', type: 'button', text: sv.status === 'done' ? 'Run again' : 'Run now', onclick: () => act('run') }),
+      sv.status === 'done' ? null : h('button', { class: 'btn btn--quiet', type: 'button', text: sv.status === 'active' ? 'Pause' : 'Resume', onclick: () => act(sv.status === 'active' ? 'pause' : 'resume') }),
+      h('button', { class: 'btn btn--quiet memcard__no', type: 'button', text: 'Delete', onclick: (ev) => {
+        const b = ev.target;
+        if (b.dataset.sure) { act('delete'); return; }
+        b.dataset.sure = '1'; b.textContent = 'Delete it?';
+        setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Delete'; } }, 4000);
+      } }));
+    el.replaceChildren(
+      h('div', { class: 'memcard__head' }, h('span', { class: 'memcard__k', text: KIND_WORDS[sv.kind] || 'Scheduled' }),
+        h('span', { class: 'memcard__why', text: sv.status === 'active' ? (sv.next_local ? `Next: ${sv.next_local}` : '') : sv.status === 'paused' ? 'Paused' : 'Finished' })),
+      h('p', { class: 'memcard__claim', text: sv.title }),
+      h('p', { class: 'sched__when', text: sv.when }),
+      h('p', { class: 'sched__last', text: pend ? `${RUN_WORDS[pend.status] || pend.status}${pend.reason ? `: ${pend.reason}` : ''}` : `Last: ${runLine(sv.last_run)}` }),
+      acts, histBox);
+  };
+  paint();
+  return el;
+}
+
+function newScheduleForm(body, settings) {
+  const st = { kind: 'topic_watch', freq: 'weekly', days: [0], every: 6, asleep: true, eid: S.focus || '' };
+  const box = h('div', { class: 'sched__form' });
+  const topic = h('input', { class: 'profile__in', type: 'text', placeholder: 'What to research (for example: PP405 hair loss trials)', maxlength: '160', 'aria-label': 'Subject' });
+  const text = h('input', { class: 'profile__in', type: 'text', placeholder: 'What to remind you of', maxlength: '200', 'aria-label': 'Reminder' });
+  const time = h('input', { class: 'profile__in sched__time', type: 'text', value: '1:00 AM', 'aria-label': 'Time', maxlength: '10' });
+  const date = h('input', { class: 'profile__in sched__time', type: 'text', value: new Date(Date.now() + 86400000).toISOString().slice(0, 10), 'aria-label': 'Date', maxlength: '10' });
+  const engs = (S.engs || []).filter((e) => !e.hidden).slice(0, 8);
+  const paint = () => {
+    const parts = [h('div', { class: 'memcard__acts' }, h('span', { class: 'memcard__ask', text: 'What' }),
+      schedPills([['topic_watch', 'Research a subject'], ['research_refresh', 'Refresh an engagement'], ['listening_refresh', 'Reddit listening'], ['reminder', 'Reminder']],
+        st.kind, async (v) => { st.kind = v; paint(); }, { label: 'What' }))];
+    if (st.kind === 'topic_watch') parts.push(topic);
+    if (st.kind === 'reminder') parts.push(text);
+    if (st.kind === 'research_refresh' || st.kind === 'listening_refresh') {
+      parts.push(engs.length ? h('div', { class: 'memcard__acts' }, h('span', { class: 'memcard__ask', text: 'Engagement' }),
+        schedPills(engs.map((e) => [e.id, e.title.length > 34 ? `${e.title.slice(0, 33)}…` : e.title]), st.eid, async (v) => { st.eid = v; }, { label: 'Engagement' }))
+        : h('p', { class: 'mem__meta', text: 'No engagement to refresh yet.' }));
+    }
+    parts.push(h('div', { class: 'memcard__acts' }, h('span', { class: 'memcard__ask', text: 'How often' }),
+      schedPills([['once', 'Once'], ['daily', 'Every day'], ['weekdays', 'Weekdays'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['hours', 'Every few hours']],
+        st.freq, async (v) => { st.freq = v; paint(); }, { label: 'How often' })));
+    if (st.freq === 'weekly') parts.push(h('div', { class: 'memcard__acts' }, h('span', { class: 'memcard__ask', text: 'On' }),
+      schedPills(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d, i) => [i, d]), st.days, async (v) => { st.days = v.length ? v : [0]; }, { multi: true, label: 'Days' })));
+    if (st.freq === 'hours') parts.push(h('div', { class: 'memcard__acts' }, h('span', { class: 'memcard__ask', text: 'Every' }),
+      schedPills([[1, '1 hour'], [3, '3 hours'], [6, '6 hours'], [12, '12 hours']], st.every, async (v) => { st.every = v; }, { label: 'Every' })));
+    if (st.freq !== 'hours') parts.push(h('div', { class: 'memcard__acts' }, h('span', { class: 'memcard__ask', text: 'At' }), time,
+      st.freq === 'once' ? date : null));
+    if (st.kind !== 'reminder') parts.push(schedSwitch(st.asleep, async (v) => { st.asleep = v; }, 'Only while I sleep (keeps it inside the sleep window)'));
+    parts.push(h('div', null, h('button', { class: 'btn btn--accent', type: 'button', text: 'Schedule it', onclick: async () => {
+      const rule = { freq: st.freq, time: time.value.trim() };
+      if (st.freq === 'weekly') rule.days = st.days;
+      if (st.freq === 'hours') { rule.every = st.every; delete rule.time; }
+      if (st.freq === 'monthly') rule.day = 1;
+      if (st.freq === 'once') rule.date = date.value.trim();
+      const args = st.kind === 'topic_watch' ? { topic: topic.value.trim(), packs: selectedPacks() } : st.kind === 'reminder' ? { text: text.value.trim() } : {};
+      try {
+        const r = await api('/api/schedules', { method: 'POST', json: { kind: st.kind, rule, args, asleep: st.kind !== 'reminder' && st.asleep,
+          engagement_id: st.eid, tz: Intl.DateTimeFormat().resolvedOptions().timeZone } });
+        toast(`Scheduled. Next: ${r.schedule.next_local}`);
+        await paintSchedules(body);
+      } catch (e) { toast((e && e.message) || 'That could not be scheduled.'); }
+    } })));
+    box.replaceChildren(...parts);
+  };
+  paint();
+  return box;
+}
+
+function scheduleSettings(st, body) {
+  const save = (changes) => api('/api/schedules/settings', { method: 'POST', json: changes });
+  const clock12 = (hm) => { const [hh, mm] = String(hm || '0:0').split(':').map(Number); return `${(hh % 12) || 12}:${String(mm).padStart(2, '0')} ${hh < 12 ? 'AM' : 'PM'}`; };
+  const start = h('input', { class: 'profile__in sched__time', type: 'text', value: clock12(st.sleep_start), 'aria-label': 'Sleep window starts', maxlength: '10' });
+  const end = h('input', { class: 'profile__in sched__time', type: 'text', value: clock12(st.sleep_end), 'aria-label': 'Sleep window ends', maxlength: '10' });
+  const saveWindow = async () => { try { await save({ sleep_start: start.value, sleep_end: end.value }); toast('Sleep window saved.'); } catch (e) { toast((e && e.message) || 'That time could not be read.'); } };
+  start.addEventListener('change', saveWindow); end.addEventListener('change', saveWindow);
+  const helper = h('p', { class: 'mem__meta' });
+  const cmdEl = h('code', { class: 'sched__cmd', text: 'Loading the command.' });
+  let cmd = '';
+  api('/api/schedules/resources').then((res) => {
+    cmd = res.helper_command || cmd;
+    setText(cmdEl, cmd);
+    setText(helper, res.readings && res.readings.gpu
+      ? `The helpers are running: the GPU probe's reading is ${res.readings.gpu.age_s || 0} s old. Run the command again only to change the wake time; it is safe to repeat.`
+      : 'The GPU probe is not running, so IA Next cannot see the GPU. Run the command once in any PowerShell window.');
+  }).catch(() => {});
+  return h('div', { class: 'sched__settings' },
+    h('div', { class: 'memcard__acts' }, h('span', { class: 'memcard__ask', text: 'Sleep window' }), start, h('span', { class: 'memcard__ask', text: 'to' }), end,
+      h('span', { class: 'mem__meta', text: st.tz })),
+    schedSwitch(st.idle_only, (v) => save({ idle_only: v }), `Run heavy work only when I have not sent a message for ${st.active_minutes} minutes`),
+    h('div', { class: 'memcard__acts' }, h('span', { class: 'memcard__ask', text: 'Wait while the GPU is busier than' }),
+      schedPills([[40, '40%'], [60, '60%'], [80, '80%'], [95, '95%']], st.gpu_busy_pct, (v) => save({ gpu_busy_pct: v }))),
+    h('div', { class: 'memcard__acts' }, h('span', { class: 'memcard__ask', text: 'or hotter than' }),
+      schedPills([[80, '80 C'], [85, '85 C'], [90, '90 C']], st.gpu_temp_c, (v) => save({ gpu_temp_c: v }))),
+    h('div', { class: 'memcard__acts' }, h('span', { class: 'memcard__ask', text: 'A run missed while the computer was off' }),
+      schedPills([['next_window', 'Runs in the next sleep window'], ['once', 'Runs once when it can'], ['skip', 'Is skipped']], st.catch_up, (v) => save({ catch_up: v }))),
+    h('div', { class: 'memcard__acts' }, h('span', { class: 'memcard__ask', text: 'Night research depth' }),
+      schedPills([['fast', 'Fast'], ['deep', 'Deep']], st.night_depth, (v) => save({ night_depth: v }))),
+    schedSwitch(st.notify_browser, async (v) => {
+      if (v && 'Notification' in window && Notification.permission !== 'granted') {
+        const p = await Notification.requestPermission();
+        if (p !== 'granted') throw new Error('The browser did not allow notifications.');
+      }
+      await save({ notify_browser: v });
+    }, 'Show a browser notification when scheduled work finishes'),
+    schedSwitch(st.quiet_notices_at_night, (v) => save({ quiet_notices_at_night: v }), 'Hold notifications until morning during the sleep window'),
+    schedSwitch(st.run_on_battery, (v) => save({ run_on_battery: v }), 'Run heavy work on battery'),
+    h('div', { class: 'sched__helper' }, h('p', { class: 'sched__when', text: 'Night runs need the computer awake. A small helper on this computer reads the GPU and keeps it awake only while a scheduled run is due or running, on power only. Register it once:' }),
+      h('div', { class: 'memcard__acts' }, cmdEl,
+        h('button', { class: 'btn btn--quiet', type: 'button', text: 'Copy', onclick: async () => { try { await navigator.clipboard.writeText(cmd); toast('Copied.'); } catch { toast('Select the command and copy it.'); } } })),
+      helper));
+}
+
+async function paintSchedules(body) {
+  clearInterval(schedTimer);
+  const [r, res] = await Promise.all([api('/api/schedules'), api('/api/schedules/resources').catch(() => null)]);
+  const list = (r.schedules || []).filter((x) => x.status !== 'deleted');
+  const strip = h('div', { class: 'sched__strip' }, resourceStrip(res));
+  const parts = [strip];
+  parts.push(list.length ? h('div', { class: 'sched__list' }, list.map((sv) => scheduleRow(sv, body)))
+    : h('div', { class: 'empty' }, h('p', { text: 'Nothing scheduled yet. Schedule research below, or ask in the conversation: "every Monday at 2am research PP405 trials while I sleep".' })));
+  parts.push(h('details', { class: 'ledger__ws sched__new', open: list.length ? null : true }, h('summary', { text: 'New schedule' }), newScheduleForm(body, r.settings)));
+  parts.push(h('details', { class: 'ledger__ws' }, h('summary', { text: 'Settings' }), scheduleSettings(r.settings || {}, body)));
+  body.replaceChildren(h('div', { class: 'sched__panel' }, ...parts));
+  schedTimer = setInterval(async () => {                     // the live strip, while the panel is open
+    if (!strip.isConnected) { clearInterval(schedTimer); return; }
+    try { strip.replaceChildren(resourceStrip(await api('/api/schedules/resources'))); } catch { /* keeps the last reading */ }
+  }, 15000);
+}
+
+// A schedule made in plain words, in the conversation (29 Nov)
+function scheduleCard(sv) {
+  const el = h('div', { class: 'memcard memcard--kept' },
+    h('div', { class: 'memcard__head' }, h('span', { class: 'memcard__k', text: KIND_WORDS[sv.kind] ? `Scheduled · ${KIND_WORDS[sv.kind]}` : 'Scheduled' }),
+      h('span', { class: 'memcard__why', text: sv.next_local ? `Next: ${sv.next_local}` : '' })),
+    h('p', { class: 'memcard__claim', text: sv.title }),
+    h('p', { class: 'sched__when', text: sv.when }),
+    h('div', { class: 'memcard__acts' },
+      h('button', { class: 'btn btn--quiet', type: 'button', text: 'Scheduled work', onclick: () => openPanel('schedules') }),
+      h('button', { class: 'btn btn--quiet memcard__no', type: 'button', text: 'Turn it off', onclick: async () => {
+        try { await api(`/api/schedules/${encodeURIComponent(sv.id)}/pause`, { method: 'POST' }); el.replaceWith(h('p', { class: 'memcard__done', text: 'Paused. Resume it under Scheduled work.' })); }
+        catch { toast('That could not be changed. Try again.'); }
+      } })));
+  return el;
+}
+
+// A finished scheduled run (the study's completion queue): a toast, and a browser notification when allowed
+async function scheduleNoticeShown(e) {
+  const d = e.data || {};
+  try {
+    const r = await api(`/api/schedules/notices?after=${Math.max(0, (d.id || 1) - 1)}`);
+    const n = (r.notices || []).find((x) => x.id === d.id) || { title: d.title, body: '', task_id: d.task_id };
+    toast(n.title, n.task_id ? { label: 'Open', run: () => openTask(n.task_id) } : { label: 'Scheduled work', run: () => openPanel('schedules') });
+    if (r.notify_browser && !r.quiet && 'Notification' in window && Notification.permission === 'granted' && document.visibilityState !== 'visible') {
+      const note = new Notification(n.title, { body: n.body || '', tag: `ianext-${n.id}` });
+      note.onclick = () => { window.focus(); if (n.task_id) openTask(n.task_id); };
+    }
+  } catch { toast(d.title || 'Scheduled work finished'); }
+}
+
+// The schedules run in the person's time zone: the page tells the server which one this computer uses
+async function syncScheduleTz() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const st = await api('/api/schedules/settings');
+    if (tz && st.tz !== tz) await api('/api/schedules/settings', { method: 'POST', json: { tz } });
+  } catch { /* the next load tries again */ }
 }
 
 async function paintSpend(body) {
@@ -3572,6 +4422,7 @@ async function pollEvents() {
           addMediaItem('video', `/api/engagements/${e.engagement_id}/files/${path}`, 'The video you approved is ready');
         }
       }
+      if (e.kind === 'schedule_notice' && Number(e.ts || 0) >= PAGE_OPENED) scheduleNoticeShown(e);   // (29 Nov)
       if (/^task_/.test(e.kind)) taskChange = true;
       // field test 23 Nov (U2): a card on screen repaints when its work changes after it finished (voices rendered,
       // checks scored). The audio card kept "Script ready ... Make the audio" after the audio existed.
@@ -3597,6 +4448,7 @@ async function init() {
   $('#headMark').append(presenceEl({ live: true }));
   initOrchestra({ h, icon, presenceEl, P });
   initPlan({ h, icon, api, P, taskCard, toast });
+  syncScheduleTz();                                  // (29 Nov) schedules run in this computer's time zone
   initMindTree({ h, icon, api, ask: fillComposer });
   // "Ask about this" inside a study page: the wrapper page relays it from the sandboxed document. The text is the
   // document's, so it is only ever placed in the message box for the person to read and send, never sent by itself.
@@ -3663,6 +4515,7 @@ async function init() {
       const eng = S.engById.get(carry[0].engagement_id);
       pushItem({ type: 'files', engagement: eng ? eng.title : '', files: carry.filter((f) => f.engagement_id === carry[0].engagement_id) });
     }
+    paintAttached();
     setDockSuggest([]);
     showView();
     closeRail();

@@ -485,6 +485,20 @@ class seed_as:
         SEED.reset(self.tok)
 
 
+_THINK_BLOCK = re.compile(r"(?is)<think>.*?</think>")
+
+
+def strip_thinking(text):
+    """The reply without the model's reasoning (29 Nov, owner's screenshot: "how are you?" was shown twice with a literal
+    "</think>" between). With thinking switched off the model still drafts, and when its template has already opened
+    <think> the server cannot split it out, so the content arrives as "draft </think> answer": only the answer is kept.
+    A complete <think>...</think> block is removed the same way."""
+    s = _THINK_BLOCK.sub("", str(text or ""))
+    if "</think>" in s.lower():
+        s = re.split(r"(?i)</think>", s)[-1]
+    return s.lstrip("\n ").rstrip() if s != text else s
+
+
 def chat(model, system, messages, ledger=None, max_tokens=8000, tools=None, json_schema=None, effort="medium",
          images=None, need=()):
     """One local chat call. Returns (text, usage, Response)."""
@@ -598,7 +612,7 @@ def chat(model, system, messages, ledger=None, max_tokens=8000, tools=None, json
                     if text_cb is not None and time.time() - last_text >= STREAM_TEXT_EVERY:
                         last_text = time.time()
                         try:
-                            text_cb("".join(content))
+                            text_cb(strip_thinking("".join(content)))
                         except Exception:
                             pass
                 if m.get("thinking"):
@@ -668,8 +682,9 @@ def chat(model, system, messages, ledger=None, max_tokens=8000, tools=None, json
                 pass
     msg = d.get("message") or {}
     blocks = []
-    if msg.get("content"):
-        blocks.append(Block(type="text", text=msg["content"]))
+    text = strip_thinking(msg.get("content") or "")
+    if text:
+        blocks.append(Block(type="text", text=text))
     for i, c in enumerate(msg.get("tool_calls") or []):
         fn = c.get("function") or {}
         args = fn.get("arguments")

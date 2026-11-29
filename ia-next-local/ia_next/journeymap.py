@@ -162,7 +162,12 @@ def compose(persona, scope, corpus, model, ledger=None, tid="", ask=_ask):
     """The journey as data, written in steps on the one builder engine (builder.py): the frame, each phase, the
     synthesis. The material comes first in every message so the model's reading of it is reused."""
     from . import prompts                 # material first, the same bytes every step (uplift plan WS-2 step 3)
-    head = prompts.head(corpus, persona=persona, scope=scope)
+    try:                                  # (29 Nov, memory plan approach 6) the person's preferences and voice
+        from . import beliefs
+        _prefs = beliefs.writer_line(tid) if tid else ""
+    except Exception:
+        _prefs = ""
+    head = prompts.head(corpus, persona=persona, scope=scope, preferences=_prefs)
     from . import depthlevel
     return builder.run(spec(persona, depthlevel.for_task(tid)), head, lambda system, msg, schema: ask(model, msg, schema, ledger), model, tid)
 

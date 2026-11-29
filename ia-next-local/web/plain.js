@@ -500,6 +500,7 @@ const TOOL_WORDS = {
 export function toolChip(tool, out) {
   out = out || {};
   const [ok, bad] = TOOL_WORDS[tool] || ['Used a tool', 'A tool did not work'];
+  if (out.plan === 'proposed' && out.begins) return { tool, text: 'Planned deep research; it starts in a moment', tone: 'ok' };   // 29 Nov: after a web answer
   if (out.plan === 'proposed') return { tool, text: 'Wrote a plan for you to review', tone: 'ask' };
   if (out.approval === 'pending') return { tool, text: 'Asked for your approval', tone: 'ask' };
   if (out.approval === 'denied') return { tool, text: 'Not done: you declined it', tone: 'muted' };

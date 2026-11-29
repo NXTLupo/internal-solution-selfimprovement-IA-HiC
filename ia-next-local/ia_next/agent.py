@@ -195,11 +195,16 @@ _CONVS = {}
 _LOCK = threading.RLock()
 
 
+def _memory_hash():
+    return memory.current_hash("USER.md") + memory.current_hash("MEMORY.md")
+
+
 class Conversation:
     def __init__(self, cid):
         self.id = cid
         self.person = memory.current_person()
         snap = memory.snapshot()
+        self.memory_hash = _memory_hash()
         self.system = SYSTEM.format(user=snap["user"] or "(nothing recorded yet)", memory=snap["memory"] or "(nothing recorded yet)")
         try:                                    # (27 Nov, owner) routing rules; the closest examples ride in each turn
             from . import routing
@@ -214,11 +219,37 @@ class Conversation:
         except Exception:
             pass
         self.base_system = self.system
+        self._snap_user = snap["user"] or "(nothing recorded yet)"
+        self._snap_memory = snap["memory"] or "(nothing recorded yet)"
         self.summary = ""            # uplift plan WS-5 step 2: the older turns, summarized; byte-stable until the next one
         self.tool_files = {}         # tool_use id -> (one-line summary, file holding the full result)
         self.messages = []
         self.created = time.time()
         self.resume_note = ""        # set when a saved conversation is reopened after the agent forgot it (a restart)
+
+    def refresh_memory(self, mode="personal"):
+        """(29 Nov, memory plan) The memory in the system prompt was frozen for the whole conversation, so a fact the
+        person asked to forget stayed in front of the model until the conversation ended. When USER.md or MEMORY.md
+        changed since it was read, the prompt is rebuilt with the files as they are now (one prompt re-read on the next
+        turn, only after a change). True when it was rebuilt."""
+        now = _memory_hash() + ("" if mode != "off" else ":off")
+        if now == self.memory_hash:
+            return False
+        old_head = SYSTEM.format(user=self._snap_user, memory=self._snap_memory)
+        if not self.base_system.startswith(old_head):
+            self.memory_hash = now
+            return False
+        snap = memory.snapshot()
+        user, mem = snap["user"] or "(nothing recorded yet)", snap["memory"] or "(nothing recorded yet)"
+        if mode == "off":                        # (approach 9) personal memory is off for this turn's place
+            user = mem = "(personal memory is off here; do not use or ask about personal details)"
+        rest = self.base_system[len(old_head):]
+        extra = self.system[len(self.base_system):] if self.system.startswith(self.base_system) else ""
+        self.base_system = SYSTEM.format(user=user, memory=mem) + rest
+        self.system = self.base_system + extra
+        self._snap_user, self._snap_memory, self.memory_hash = user, mem, now
+        store.event("memory_refreshed", {"conversation": self.id})
+        return True
 
 
 def new_conversation():
@@ -351,6 +382,8 @@ def launch_research(args):
     from . import currency
     if str(args.get("period") or "") in currency.PERIOD_CHOICES:
         brief["window"] = currency.for_choice(args["period"])
+    elif isinstance(args.get("window"), dict) and args["window"].get("since"):
+        brief["window"] = dict(args["window"])   # (29 Nov) a scheduled refresh: only since its last good run
     if args.get("depth") in ("fast", "deep"):
         brief["depth"] = args["depth"]
     # an approved report starts outside the turn, so the declared sources travel in the stored arguments (18 Nov)
@@ -893,6 +926,7 @@ def _execute_tool(name, args):
         from . import webfiling                  # (28 Nov, owner) its pages go into the Library and the engagement's memory
         webfiling.keep_later(q, got)
         return {"answer": got["reply"], "items": got.get("items") or [], "media": got.get("media") or [], "window": got.get("window"),
+                **{k: got.get(k) for k in ("stories", "videos", "head", "foot") if got.get(k)},     # (29 Nov) the story cards
                 "note": "Give the person this answer as written; the links and dates come from code."}
     try:
         guard = _session_guard(name, args)
@@ -946,11 +980,21 @@ def _execute_tool(name, args):
             from . import agentskills
             return agentskills.load(args["name"], args.get("reference") or "")
         if name == "remember":
-            if args["kind"] == "engagement":              # (WS-H11 tiers) the engagement in focus
-                return memory.remember_scoped("engagement", (store.TURN.get() or {}).get("focus") or "", args["text"], "conversation")
+            focus = (store.TURN.get() or {}).get("focus") or ""
             if args["kind"] == "conversation":
                 return memory.remember_scoped("conversation", _CONV.get() or "", args["text"], "conversation")
-            return memory.remember_now(args["text"], "conversation", args["kind"])
+            if args["kind"] == "engagement":              # (WS-H11 tiers) the engagement in focus
+                got = memory.remember_scoped("engagement", focus, args["text"], "conversation", belief=True)
+            else:
+                got = memory.remember_now(args["text"], "conversation", args["kind"], belief=True)
+            try:                                          # (29 Nov) the page shows the belief with its scope buttons
+                from . import beliefs
+                b = beliefs.get(got.get("belief")) if got.get("belief") else None
+                if b:
+                    got = dict(got, belief=_belief_view(b), options=beliefs.scope_options(b, focus))
+            except Exception:
+                pass
+            return got
         if name == "forget":
             return memory.forget(args["match"])
         if name == "send_email":
@@ -1030,6 +1074,8 @@ def turn(cid, text, call=None, attachments=None, selection=None, focus="", packs
                 out = _turn(cid, conv, "\n".join(heads + [text]), call)
                 if isinstance(out, dict):
                     out["trace_id"] = trace_id
+                    if (call or providers.claude) is providers.claude:     # real turns pass no test seam
+                        _offer_belief(cid, out)
                 return out
         finally:
             try:                                 # (WS-H4) the working state survives a restart
@@ -1045,6 +1091,28 @@ def turn(cid, text, call=None, attachments=None, selection=None, focus="", packs
             store.TURN.reset(said)
             store.TRACE.reset(trace_tok)
             _CONV.reset(token)
+
+
+def _offer_belief(cid, out):
+    """(29 Nov, memory plan approach 5) Once per conversation, a reply that started no work and asked nothing of the
+    person offers one thing IA Next noticed (a plan-card choice made twice, a reviewer's strong candidate): "Keep it?".
+    Nothing inferred is used until the person says yes."""
+    try:
+        trace = out.get("trace") or []
+        busy = any(isinstance(x.get("output"), dict) and (x["output"].get("plan_id") or x["output"].get("task_id")
+                                                         or x["output"].get("questions") or x["output"].get("belief"))
+                   for x in trace)
+        if busy:
+            return
+        from . import beliefs
+        b = beliefs.offer_for(cid)
+        if b:
+            trace.append({"tool": "memory_offer", "input": {}, "output": {"belief": _belief_view(b),
+                                                                         "options": beliefs.scope_options(b, (store.TURN.get() or {}).get("focus") or "")}})
+            out["trace"] = trace
+            store.event("belief_offered", {"conversation": cid, "id": b["id"], "claim": b["claim"][:160]})
+    except Exception as e:
+        store.event("belief_offer_skipped", {"conversation": cid, "error": f"{type(e).__name__}: {str(e)[:160]}"})
 
 
 # While a studio task holds the graphics card, the orchestration model cannot load without stopping that work (19 Nov:
@@ -1570,7 +1638,61 @@ def _turn(cid, conv, text, call):
         if about_work:                           # E14: a question about the person's own work, from its records (26 Nov)
             store.event("agent_step", {"conversation": cid, "step": 0, "model": "", "desk": True, "loaded": True})
             return _say(cid, conv, about_work, [])
+        from . import beliefs
+        try:
+            if conv.refresh_memory(beliefs.mode_for(turn_ctx.get("focus") or "")):
+                store.event("agent_note", {"conversation": cid, "note": "memory or its setting changed since the last turn; the prompt was refreshed"})
+        except Exception:
+            pass
+        if beliefs.is_ledger_request(said):
+            # (29 Nov, memory plan approach 8) "what do you remember about me?" is answered from the records, with the
+            # ledger card: what they told IA Next, what it noticed and waits on a yes for, and what the workspace holds
+            store.event("agent_step", {"conversation": cid, "step": 0, "model": "", "desk": True, "loaded": True})
+            led = beliefs.ledger(turn_ctx.get("focus") or "")
+            return _say(cid, conv, beliefs.ledger_reply(led), [{"tool": "memory_ledger", "input": {"said": said[:200]},
+                                                                "output": led}], ledger)
+        if beliefs.parse_remember(said):
+            # (29 Nov, memory plan approach 5) "remember that ..." is kept here, in the person's own words, with the scope
+            # their words name; the page shows where it applies and lets them change it or forget it. No model call.
+            got = beliefs.remember_said(said, turn_ctx.get("focus") or "")
+            if got.get("belief"):
+                b = got["belief"]
+                if beliefs.mode_for(turn_ctx.get("focus") or "") == "off":
+                    got["reply"] += " Personalization is off here, so I keep it but do not use it until you turn it on."
+                store.event("agent_step", {"conversation": cid, "step": 0, "model": "", "desk": True, "loaded": True})
+                return _say(cid, conv, got["reply"], [{"tool": "remember", "input": {"said": said[:300]},
+                                                        "output": {"answered_from": "your words, kept by code", "belief": _belief_view(b),
+                                                                   "options": got["options"]}}], ledger)
+        sched = _schedule_from_words(said, turn_ctx)
+        if sched is not None:
+            # (29 Nov, schedule plan step 8) "every Monday at 2am research X", "every night while I sleep ...", "remind me
+            # tomorrow at 9 to ..." are scheduled here, in code, in the person's time zone; the card shows the next run
+            store.event("agent_step", {"conversation": cid, "step": 0, "model": "", "desk": True, "loaded": True})
+            return _say(cid, conv, sched["reply"], [{"tool": "schedule_created", "input": {"said": said[:300]},
+                                                     "output": sched.get("output") or {}}], ledger)
+        if beliefs.is_profile_request(said):
+            # (29 Nov, approach 5) "get to know me": five short questions on a card; each answer is kept in their words
+            store.event("agent_step", {"conversation": cid, "step": 0, "model": "", "desk": True, "loaded": True})
+            have = beliefs.profile_answers()
+            return _say(cid, conv, "Tell me a little about yourself. Answer any of these, skip the rest; I keep each answer in "
+                                   "your own words and you can change or forget it any time.",
+                        [{"tool": "profile", "input": {"said": said[:200]},
+                          "output": {"questions": beliefs.PROFILE_QUESTIONS,
+                                     "answers": {k: b["claim"] for k, b in have.items()}}}], ledger)
         running = studio_busy(model)
+        from . import smalltalk
+        if smalltalk.is_small_talk(said):
+            # (29 Nov, owner's screenshot: "how are you?" took 18 s and 13,640 tokens with the whole tool list) small talk is
+            # answered personally from the standing context on a short prompt with no tools (smalltalk.py)
+            store.event("agent_step", {"conversation": cid, "step": 0, "model": model, "desk": bool(running), "loaded": True})
+            got = smalltalk.reply(said, ledger, busy=bool(running), mode=beliefs.mode_for(turn_ctx.get("focus") or ""))
+            ctx = got["context"]
+            return _say(cid, conv, got["reply"], [{"tool": "small_talk", "input": {"said": said[:200]},
+                                                    "output": {"answered_from": "your standing context", "model": got["model"],
+                                                               "finished": [f["label"] for f in ctx["finished"]],
+                                                               "running": [r["label"] for r in ctx["running"]],
+                                                               "waiting": ctx["waiting"], "name_known": bool(ctx["name"]),
+                                                               "suggest": got["suggest"]}}], ledger)
         from . import webanswer
         by_toggle = bool(turn_ctx.get("web")) and webanswer.allowed(said)      # (27 Nov) the composer's toggle
         if by_toggle or webanswer.wants(said):
@@ -1589,10 +1711,19 @@ def _turn(cid, conv, text, call):
             store.event("agent_tool", {"conversation": cid, "tool": "web_answer", "state": "done", "call": "web", "ok": bool(got)})
             if got:
                 store.event("web_answer", {k: got.get(k) for k in ("topic", "window", "seconds", "found", "kept", "model", "sources")})
-                from . import webfiling          # (28 Nov, owner) its pages go into the Library and the engagement's memory
-                webfiling.keep_later(q, got)
-                return _say(cid, conv, got["reply"], [{"tool": "web_answer", "input": {"question": q[:300]},
-                                                       "output": {k: got.get(k) for k in ("items", "media", "window", "seconds", "found", "kept")}}], ledger)
+                # (29 Nov, owner) a data pack selected with the question: the web answer shows first, then deep research
+                # with the pack begins on its plan card, built on the web answer's pages (deep_after_web)
+                follow = deep_after_web(cid, said, q, got, turn_ctx)
+                if not (follow and follow.get("plan_id")):
+                    from . import webfiling      # (28 Nov, owner) its pages go into the Library and the engagement's memory
+                    webfiling.keep_later(q, got)
+                trace = [{"tool": "web_answer", "input": {"question": q[:300]},
+                          "output": dict({k: got.get(k) for k in ("items", "media", "window", "seconds", "found", "kept",
+                                                                 "stories", "videos", "head", "foot")},
+                                         suggest=(follow or {}).get("suggest") or [])}]
+                if follow and follow.get("out") is not None:
+                    trace.append({"tool": "start_research_report", "input": follow["args"], "output": follow["out"]})
+                return _say(cid, conv, got["reply"], trace, ledger)
         from . import career
         copy_ask = career.copy_request(str(turn_ctx.get("request") or text))
         if copy_ask:
@@ -1706,6 +1837,101 @@ def _turn(cid, conv, text, call):
     return _steps(cid, conv, call, model, TOOLS, conv.system, 16000, False, trace, ledger)
 
 
+def _schedule_from_words(said, turn_ctx, now=None):
+    """A schedule asked for in plain words, made at once (the person's own act). Returns {"reply", "output"} or None."""
+    from . import schedparse, schedule
+    st = schedule.settings()
+    focus = turn_ctx.get("focus") or ""
+    eng = store.get_engagement(focus) if focus else None
+    got = schedparse.parse(said, st["tz"], now or time.time(), focus_title=(eng or {}).get("title") or "")
+    if not got:
+        return None
+    args = {}
+    if got["kind"] == "reminder":
+        args = {"text": got["text"]}
+    elif got["kind"] == "topic_watch":
+        from . import hic
+        args = {"topic": got["topic"], "packs": [p for p in (turn_ctx.get("packs") or []) if p in hic.PACKS]}
+    try:
+        v = schedule.make(got["kind"], got["rule"], got["title"], args, got["asleep"],
+                          engagement_id=focus if got["kind"] == "research_refresh" else "", created_by="person", now=now)
+    except ValueError as e:
+        return {"reply": f"I could not schedule that: {e}.", "output": {"error": str(e)}}
+    what = {"reminder": "I'll remind you", "research_refresh": "The research refresh is scheduled",
+            "topic_watch": "The research is scheduled"}[got["kind"]]
+    extra = ""
+    if got["kind"] != "reminder":
+        extra = (" Each run looks only at what is new since the last one, waits while the computer is busy, and leaves you "
+                 "a notice when it finishes.")
+    return {"reply": f"{what}. {v['when']}; next: {v['next_local']}.{extra} Change it or turn it off under Scheduled work.",
+            "output": {"schedule": v}}
+
+
+def deep_after_web(cid, said, q, got, turn_ctx, begin=None):
+    """(29 Nov, owner: "what happens when both a data pack and web search are selected? ... the web results should show
+    first, then the deep research should begin. Everything should get stored/chunked/wiki/manifested/remembered.")
+
+    With a data pack selected and a question that asks for research (webanswer.research_intent), a research plan with
+    those packs is proposed in the engagement in focus, or in a new one named for the subject. The web answer's pages are
+    filed into that engagement first (each read, cut into passages for the Library, sent to HiC's wiki, noted in the
+    engagement's memory), so the deep run starts from them and does not fetch them again; then the plan starts. The card
+    shows every step as it runs, with Stop. Any other question with a pack selected gets a one-tap offer instead.
+    Returns {"plan_id", "args", "out", "eid", "suggest"} or None."""
+    from . import hic, webanswer
+    packs = [p for p in (turn_ctx.get("packs") or []) if p in hic.PACKS]
+    if not packs:
+        return None
+    names = " and ".join(hic.PACKS[p] for p in packs)
+    if not webanswer.research_intent(said):
+        return {"suggest": [{"label": f"Deep research with {names}"[:80], "text": f"#research {q}", "send": True}]}
+    from . import plan, router, webfiling
+    focus = turn_ctx.get("focus") or ""
+    eid = focus if focus and store.get_engagement(focus) else ""
+    if not eid:
+        title = (router.subject_of(q, outputs=True) or webanswer.topic(q) or q)[:80].strip() or "New engagement"
+        eid = store.create_engagement(title[:1].upper() + title[1:], title)
+        try:                                     # the new engagement keeps the packs as its own, for its later work
+            store.update_engagement(eid, {"settings": {"packs": packs}})
+        except Exception:
+            pass
+        store.event("engagement_opened_for_request", {"tool": "start_research_report", "title": title,
+                                                      "why": "deep research after a web answer, with the data packs selected"}, eid)
+    args = router.fill({"tool": "start_research_report"}, eid, q)
+    if not args:
+        return None
+    args["packs"] = packs
+    out = execute_tool("start_research_report", args)
+    pid = out.get("plan_id") if isinstance(out, dict) else None
+    if pid:
+        out = dict(out, begins=True)             # the page's chip says it starts in a moment, not that it waits
+        store.event("deep_research_after_web", {"plan": pid, "packs": packs, "engagement": eid}, eid)
+        foot = f"Deep research with {names} begins on the card below, from these pages and fresh pack data."
+        got["foot"] = (str(got.get("foot") or "") + " " + foot).strip()
+        got["reply"] = (str(got.get("reply") or "") + "\n\n" + foot).strip()
+
+        def run():
+            try:                                 # the web answer's pages join this engagement first...
+                webfiling.keep(q, got, focus=eid, conversation=cid, archive=os.environ.get("IA_NEXT_KEEP_READY", "1") != "0")
+            except Exception as e:
+                store.event("web_answer_filing_failed", {"error": str(e)[:300]}, eid)
+            try:                                 # ...then the deep run begins (a card already started stays as it is)
+                p = plan.get(pid)
+                if p and p.get("status") == "proposed":
+                    plan.start(pid)
+            except Exception as e:
+                store.event("deep_research_start_failed", {"plan": pid, "error": f"{type(e).__name__}: {str(e)[:200]}"}, eid)
+        if begin is not None:
+            begin(run)
+        else:
+            ctx = contextvars.copy_context()
+            threading.Thread(target=lambda: ctx.run(run), daemon=True, name="deep-after-web").start()
+    return {"plan_id": pid, "args": args, "out": out, "eid": eid, "suggest": []}
+
+
+def _belief_view(b):
+    return {k: b.get(k) for k in ("id", "claim", "scope_kind", "scope", "scope_label", "status", "told", "source", "evidence")}
+
+
 def _say(cid, conv, reply, trace, ledger=None):
     """Close a turn that code answered: the reply joins the conversation exactly as a model's would."""
     conv.messages.append({"role": "assistant", "content": [{"type": "text", "text": reply}]})
@@ -1734,12 +1960,35 @@ NOTHING_MADE = ("I have not planned or started anything yet. Tell me what you wo
                 "map, a report or Reddit listening, and I will show you its plan.")
 
 
+_STARTED_BY_ME = re.compile(r"(?i)\bi('ve| have) (started|queued|begun)\b|\b(has|have) (been )?started\b")
+
+
 def unbacked_claim(reply, trace):
-    """True when the reply says a plan or work exists and no tool result in this turn carries one."""
+    """True when the reply says a plan or work exists and no tool result in this turn carries one. (29 Nov, owner's
+    screenshot: "whats going on today?" cost an extra call because the reply repeated the workspace notes, "your research
+    is running") a description of work counts as backed when the workspace really holds running work, a waiting approval
+    or a plan from the last two days; a claim to have started something in this turn still needs a tool result."""
     if not _CLAIMS.search(reply or ""):
         return False
     backed = ("plan_id", "task_id", "approval", "approval_id", "status", "tasks", "engagements", "rendered", "generated")
-    return not any(isinstance(x.get("output"), dict) and any(x["output"].get(k) for k in backed) for x in trace)
+    if any(isinstance(x.get("output"), dict) and any(x["output"].get(k) for k in backed) for x in trace):
+        return False
+    return bool(_STARTED_BY_ME.search(reply or "")) or not workspace_holds_work()
+
+
+def workspace_holds_work(hours=48):
+    """True when work is running or queued, an approval waits, or a plan was proposed in the last `hours`."""
+    try:
+        c = store.conn()
+        if c.execute("SELECT 1 FROM tasks WHERE status IN ('running', 'queued') AND COALESCE(deleted, 0) = 0 LIMIT 1").fetchone():
+            return True
+        if c.execute("SELECT 1 FROM approvals WHERE status = 'pending' LIMIT 1").fetchone():
+            return True
+        from . import plan
+        return bool(plan._db().execute("SELECT 1 FROM plans WHERE status = 'proposed' AND created > ? LIMIT 1",
+                                       (time.time() - hours * 3600,)).fetchone())
+    except Exception:
+        return False
 
 
 # ---- loop reliability (harness WS-H1, 26 Nov; Harness Engineering pp. 13-16, 27) ---------------------------------------
@@ -2104,9 +2353,33 @@ def _steps(cid, conv, call, model, tools, system, max_out, desk, trace, ledger):
                                              "tools": [e.get("tool") or "(no tool)" for e in chosen],
                                              "requests": [e["request"][:120] for e in chosen]})
 
+    # (29 Nov, memory plan approaches 2 and 4) the person's scoped beliefs that apply here (this engagement, its
+    # client, the kind of work named), and anything they told IA Next since this conversation began, ride with this
+    # turn's message only; beliefs for everything are already in the prompt's memory
+    mem_text = ""
+    if call is providers.claude and _said:
+        try:
+            from . import beliefs
+            got_b = [b for b in beliefs.relevant(_said, {"engagement_id": _ctx.get("focus") or "", "kind": wanted[1] if wanted else ""})
+                     if b["scope_kind"] != "always" or float(b.get("created") or 0) > getattr(conv, "created", 0)]
+            mem_text = beliefs.prompt_block(got_b, since=getattr(conv, "created", None))
+            if got_b:
+                beliefs.used([b["id"] for b in got_b])
+                store.event("beliefs_used", {"conversation": cid, "ids": [b["id"] for b in got_b],
+                                             "claims": [b["claim"][:160] for b in got_b], "scopes": [b["scope_label"] for b in got_b],
+                                             "focus": _ctx.get("focus") or "", "kind": wanted[1] if wanted else ""})
+        except Exception as e:
+            store.event("beliefs_skipped", {"conversation": cid, "error": f"{type(e).__name__}: {str(e)[:160]}"})
+    if mem_text:
+        ex_text = (ex_text + "\n\n" + mem_text) if ex_text else mem_text
+        if ex_at is None:
+            ex_at = next((i for i in range(len(conv.messages) - 1, -1, -1)
+                          if conv.messages[i].get("role") == "user" and isinstance(conv.messages[i].get("content"), str)), None)
+
     def _msgs():
         if ex_at is None or ex_at >= len(conv.messages):
             return conv.messages
+        from . import routing
         return conv.messages[:ex_at] + [routing.with_block(conv.messages[ex_at], ex_text)] + conv.messages[ex_at + 1:]
     state = {"step": 0, "max_steps": MAX_STEPS, "trace": trace, "wanted": wanted, "flags": {}}
     LOADED_TOOLS.set({wanted[1]} if wanted else set())     # (WS-H6) a hashtag's tool is loaded at once
@@ -2213,4 +2486,28 @@ def _steps(cid, conv, call, model, tools, system, max_out, desk, trace, ledger):
         conv.messages.append({"role": "user", "content": results})
         if stop_repeat:
             return _grace(cid, conv, call, model, system, max_out, trace, ledger, "repeat_stopped")
+        # (29 Nov, owner's screenshot: "today's top stories" took 3 model calls, the last a 1-minute rewrite that the
+        # "web answers are written by code" rule then threw away) when the turn's work is web searches only and the person
+        # asked for nothing to be made, the answer code built from the sources is the reply now. The web_search call
+        # itself is unchanged (owner: "Web search was the right thing to do").
+        from . import plan as _plan
+        web_now = web_answer_now(trace) if not wanted and not _plan._MAKES.search(_said) else ""
+        if web_now:
+            conv.messages.append({"role": "assistant", "content": [{"type": "text", "text": web_now}]})
+            store.event("agent_reply", {"conversation": cid, "text": web_now[:4000], "tools": [t["tool"] for t in trace],
+                                        "usd": ledger.spent_usd, "exit": "answered", "why": "the web answer code built from the sources"})
+            shrink_tool_results(conv)
+            if call is providers.claude:
+                from . import reviewer
+                reviewer.after_turn(cid, conv.messages)
+            return {"reply": web_now, "trace": trace, "usd": ledger.spent_usd, "exit": "answered"}
     return _grace(cid, conv, call, model, system, max_out, trace, ledger, "step_limit")
+
+
+def web_answer_now(trace):
+    """The answer code built from this turn's web searches, when web searches (and their companions) are all the turn
+    did; "" otherwise. The same test as the web_answers_are_codes stop rule, applied before the model writes a reply."""
+    outs = [x["output"] for x in trace if x.get("tool") == "web_search" and isinstance(x.get("output"), dict) and x["output"].get("answer")]
+    if not outs or any(x.get("tool") not in _WEB_ONLY_COMPANIONS for x in trace):
+        return ""
+    return "\n\n".join(dict.fromkeys(str(o["answer"]).strip() for o in outs if str(o["answer"]).strip()))

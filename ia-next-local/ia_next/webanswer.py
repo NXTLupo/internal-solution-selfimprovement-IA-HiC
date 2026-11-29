@@ -50,6 +50,17 @@ def wants(said):
     return allowed(said) and bool(_WEB.search(str(said or "")))
 
 
+# (29 Nov, owner: "what happens when both a data pack and web search are selected ... the web results should show first,
+# then the deep research should begin") words that ask for research, not a lookup. The pack and the Web search toggle stay
+# on across messages, so only these start deep research; any other question gets the web answer and a one-tap offer.
+_RESEARCH = re.compile(r"(?i)\b(research|studies|study|evidence|trials?|clinical|papers?|scientific|science|findings|literature|"
+                       r"meta-?analys[ie]s|systematic reviews?|what do we know|state of the (?:art|evidence|field|science))\b")
+
+
+def research_intent(said):
+    return bool(_RESEARCH.search(str(said or "")))
+
+
 _STRIP = [r"(?i)^\W*(please|simply|just|can you|could you|would you|i want you to|i need you to|hey|hi)\b[ ,]*",
           r"(?i)\b(simply |just |quickly )?(search|check|browse|scan)( the| on the)? (web|internet|net)( for)?\b",
           r"(?i)\b(search online( for)?|web search( for)?|look (it |this |that )?up|google|find( me)?|give me|show me|tell me( about)?|"
@@ -386,6 +397,9 @@ def answer(said, ledger=None, call=None, on_processor=False):
     w = currency.window(said, default_days=7 if news else None)
     q = topic(said) or "top stories"
     items = gather(q, w, news)
+    # (29 Nov live check) a site's front page is not a story: "Associated Press News: Breaking News, Latest Headlines and
+    # Videos" was one of the day's top stories
+    items = [it for it in items if urllib.parse.urlparse(it.get("url") or "").path.strip("/") or "news.google.com" in (it.get("url") or "")]
     found = len(items)
     from collections import Counter
     by_source = dict(Counter(str(it.get("via") or "web") for it in items))      # (28 Nov) shown in How this answer was made
@@ -433,7 +447,10 @@ def answer(said, ledger=None, call=None, on_processor=False):
         stories = [(it["title"], [it]) for it in numbered[:MAX_STORIES]]
     today_set = {id(g[0]) for g in groups}
     day = currency.today()
-    head = (f"Top {q} news for {day.strftime('%A')} {day.day} {day.strftime('%B %Y')}:" if news and w["strict"]
+    # (29 Nov, owner's screenshot) "today's top stories" came back headed "Top top stories news for Sunday ..."
+    general = bool(re.match(r"(?i)^(top\s+)?(stories|news|headlines)$", q.strip()))
+    on_day = f"{day.strftime('%A')} {day.day} {day.strftime('%B %Y')}"
+    head = ((f"Top stories for {on_day}:" if general else f"Top {q} news for {on_day}:") if news and w["strict"]
             else f"{q[:1].upper() + q[1:]} news, {w['label']}:" if news and w["since"] else "")
     body, n, later = ([head, ""] if head else []), 0, []
     for text, its in stories:
@@ -467,6 +484,131 @@ def answer(said, ledger=None, call=None, on_processor=False):
     except Exception:
         pass
     keep = ("title", "url", "publisher", "date", "via", "thumbnail", "snippet")     # the snippet: text when a page cannot be read
+    cards = story_cards(stories, today_set if w["strict"] else None, found_media)
+    # (29 Nov live check) "top stories" found soap-opera "stories" videos beside the news: videos are held to the same test
+    # as the plan card's offer (youtube.relevant: by meaning, the borderline judged by the local model)
+    videos = [m for m in found_media if m.get("type") == "video"]
+    if videos:
+        try:
+            from . import youtube
+            videos = youtube.relevant("top stories news today" if general else (f"{q} news" if news else q), videos, judge_band=True)
+        except Exception:
+            pass
     return {"reply": "\n".join(body), "items": [{k: it.get(k, "") for k in keep} for it in used],
-            "media": found_media[:18], "window": w, "seconds": seconds, "topic": q, "model": used_model, "found": found, "kept": kept,
-            "sources": by_source}
+            "media": found_media[:18], "window": w, "seconds": round(time.time() - t0, 1), "topic": q, "model": used_model,
+            "found": found, "kept": kept, "sources": by_source,
+            # (29 Nov, owner: "make the experience of those stories more engaging, visual, and with the media accompanying
+            # them") the same stories as cards, each with its own picture, the person's own first; and the videos found
+            "stories": cards, "videos": videos[:6], "head": head.rstrip(":"),
+            "foot": body[-1] if body else ""}
+
+
+PICTURE_SECONDS = 8.0          # the most the pictures of stories whose feeds gave none are waited for, all together
+_OG_TAG = re.compile(r"(?is)<meta\b[^>]*(?:property|name)\s*=\s*[\"'](?:og:image(?::secure_url)?|twitter:image(?::src)?)[\"'][^>]*>")
+_OG_CONTENT = re.compile(r"(?is)\bcontent\s*=\s*[\"']([^\"']+)[\"']")
+
+
+def story_picture(url):
+    """The picture a story's own page names for itself (og:image or twitter:image), or "" (not an ad, https only)."""
+    from . import pagetext
+    r, body = pagetext._get(url)
+    if not body:
+        return ""
+    head = body[:250_000].decode("utf-8", "ignore")
+    base = str(getattr(r, "url", "") or url)
+    for tag in _OG_TAG.findall(head):
+        m = _OG_CONTENT.search(tag)
+        if not m:
+            continue
+        src = urllib.parse.urljoin(base, html.unescape(m.group(1).strip()))
+        if src.startswith("https://") and not _is_ad(src):
+            return src
+    return ""
+
+
+_PIC_STOP = set("with from that this have will what when where which their about after over into more than says said news "
+                "live update updates latest breaking video watch".split())
+
+
+def _pic_words(text):
+    return {w for w in re.findall(r"[a-z0-9]{4,}", str(text or "").lower()) if w not in _PIC_STOP}
+
+
+def find_picture(it):
+    """(picture, publisher link) for a story whose feed gave no picture. (29 Nov live check: 7 of 8 top stories came as
+    Google News redirect links, whose pages carry no story picture.) The headline is looked up in Bing News' public feed,
+    and a result whose title shares most of the headline's words (the same outlet preferred) gives its picture and the
+    publisher's own link. Else the page the story links to names its picture (og:image). ("", "") when neither does."""
+    title = it.get("title") or ""
+    want = _pic_words(title)
+    best, best_score = None, 0.0
+    # the headline alone, then the headline with its outlet (29 Nov live check: the second finds the same article for most
+    # stories the first misses; its own page then names the picture)
+    for query in ([title[:160], f"{title[:120]} {it.get('publisher') or ''}".strip()] if want else []):
+        try:
+            hits = bing_news(query, None)
+        except Exception:
+            hits = []
+        for h in hits:
+            overlap = len(want & _pic_words(h.get("title"))) / len(want)
+            score = overlap + (0.15 if h.get("publisher") and h.get("publisher") == it.get("publisher") else 0)
+            if overlap >= 0.6 and score > best_score:
+                best, best_score = h, score
+        if best:
+            break
+    if best and best.get("thumbnail"):
+        return best["thumbnail"], best.get("url") or ""
+    link = (best or {}).get("url") or it.get("url") or ""
+    if link.startswith("http") and "news.google.com" not in link:
+        return story_picture(link), (best or {}).get("url") or ""
+    return "", ""
+
+
+def story_cards(stories, today_ids, found_media):
+    """Each chosen story as a card: its summary, headline, outlet, when, the other outlets that carried it, its own
+    picture (the feed's thumbnail, else the one its page names, read side by side under PICTURE_SECONDS), whether it is
+    from yesterday, and why it is the person's (a story close by meaning to one of their engagements or recent
+    searches; personal.for_you). The person's stories come first; the order is otherwise the model's."""
+    from concurrent.futures import ThreadPoolExecutor, wait
+    from . import personal, websources
+    leads = [its[0] for _text, its in stories]
+    need = [it for it in leads if not it.get("thumbnail") and str(it.get("url") or "").startswith("http")]
+    pics, links = {}, {}
+    if need and not websources.OFFLINE:
+        ex = ThreadPoolExecutor(max_workers=min(4, len(need)))
+        futs = {ex.submit(find_picture, it): it["url"] for it in need}
+        done, _ = wait(futs, timeout=PICTURE_SECONDS)
+        for f in done:
+            try:
+                pic, link = f.result()
+            except Exception:
+                continue
+            pics[futs[f]] = pic or ""
+            if link and "news.google.com" in futs[f]:          # the publisher's own link instead of Google's redirect
+                links[futs[f]] = link
+        ex.shutdown(wait=False, cancel_futures=True)
+    try:
+        why = personal.for_you([f"{it['title']}. {text}" for (text, _its), it in zip(stories, leads)])
+    except Exception:
+        why = [None] * len(stories)
+    import datetime as _dt
+    today = currency.today()
+
+    def when(date):
+        got = currency.parse_date(date) if date else ""
+        if not got:
+            return ""
+        return "Today" if got == today.isoformat() else "Yesterday" if got == (today - _dt.timedelta(days=1)).isoformat() else currency.show(got)
+    cards = []
+    for (text, its), it, mine in zip(stories, leads, why):
+        # the outlet as people name it: "ABC News - Breaking News, Latest News and Videos" is "ABC News"
+        outlet = re.split(r"\s+[-|–—:]\s+", str(it.get("publisher") or "").strip())[0].strip()
+        cards.append({"text": text, "title": it.get("title") or "", "url": links.get(it.get("url")) or it.get("url") or "",
+                      "publisher": outlet,
+                      "date": it.get("date") or "", "when": when(it.get("date")),
+                      "picture": it.get("thumbnail") or pics.get(it.get("url"), ""),
+                      "also": [{"publisher": x.get("publisher") or "", "url": x.get("url") or ""} for x in its[1:3]],
+                      "late": bool(today_ids is not None and not any(id(x) in today_ids for x in its)),
+                      "for_you": mine})
+    cards.sort(key=lambda c: (0 if c["for_you"] else 1, 1 if c["late"] else 0))
+    return cards

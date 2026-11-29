@@ -329,7 +329,7 @@ def create_engagement(title, objective, hidden=False):
     return eid
 
 
-SETTING_KEYS = ("packs", "period", "depth", "brand", "audience")
+SETTING_KEYS = ("packs", "period", "depth", "brand", "audience", "personalization")   # 29 Nov: personal, light or off here
 PERIODS = ("", "1", "7", "30", "90", "365", "any")
 
 
@@ -428,6 +428,10 @@ def update_engagement(eid, changes):
                 v = str(v or "")
                 if v not in ("", "fast", "deep"):
                     raise ValueError("the depth is fast or deep")
+            elif k == "personalization":
+                v = str(v or "")
+                if v not in ("", "personal", "light", "off"):
+                    raise ValueError("personalization is personal, light or off")
             else:
                 v = " ".join(str(v or "").split())[:200]
             if v in ("", [], None):
@@ -542,6 +546,10 @@ def create_task(engagement_id, kind, brief, budget_usd, idem_key=None):
             brief["selected_packs"] = list(turn["packs"])[:8]
         if turn.get("level") and not brief.get("level"):          # the detail asked for, for every builder (depthlevel.py)
             brief["level"] = turn["level"]
+        if turn.get("preferences") is not None and "preferences" not in brief:   # the plan card's, after its switches
+            brief["preferences"] = list(turn["preferences"])[:8]
+        if turn.get("voice") is not None and "voice" not in brief:              # "" when switched off on the card
+            brief["voice"] = str(turn["voice"])[:900]
     if isinstance(brief, dict) and TRACE.get() and not brief.get("trace_id"):
         brief = dict(brief, trace_id=TRACE.get())                  # the turn that started it (WS-H3)
     if isinstance(brief, dict):
@@ -564,6 +572,20 @@ def create_task(engagement_id, kind, brief, budget_usd, idem_key=None):
                 brief["audience"] = s["audience"]
             if s.get("brand") and str(brief.get("brand") or "nxt").lower() == "nxt" and "#nxt" not in str(brief.get("request") or "").lower():
                 brief["brand"] = s["brand"]
+    if isinstance(brief, dict) and "preferences" not in brief:
+        try:                                     # (29 Nov, memory plan approach 6) work started without a card
+            from . import beliefs
+            if str(kind) in beliefs.WRITER_KINDS:
+                brief = dict(brief, preferences=beliefs.for_brief(kind, engagement_id))
+        except Exception:
+            pass
+    if isinstance(brief, dict) and "voice" not in brief:
+        try:                                     # (approach 7) the approved voice for this work's audience
+            from . import beliefs, voice
+            if str(kind) in beliefs.WRITER_KINDS:
+                brief = dict(brief, voice=voice.for_brief(brief.get("audience") or "", engagement_id))
+        except Exception:
+            pass
     with _LOCK:
         if idem_key:
             r = conn().execute("SELECT id, status, updated FROM tasks WHERE idem_key = ?", (idem_key,)).fetchone()

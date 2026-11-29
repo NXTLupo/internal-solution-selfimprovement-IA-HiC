@@ -289,6 +289,16 @@ def item(evidence_id):
             "flags": json.loads(lm.get("flags") or "[]")}
 
 
+SELECT_MAX = 1000            # (owner, 28 Nov: "Select All/Select None ... because there are so many files") picks at once
+ADD_MAX = 100                # sources added per call; the page sends a larger pick in turns and shows its progress
+
+
+def matching_ids(q="", engagement="", pack="", publisher="", period="", kind="", collection="", project=""):
+    """Every source the Library's search and filters match, in the list's order, for "Select all matching"."""
+    got = search(q, engagement, pack, publisher, period, SELECT_MAX, kind, collection, project)
+    return {"ids": [it["id"] for it in got["items"]], "total": got["total"], "capped": got["total"] > SELECT_MAX}
+
+
 def add(evidence_ids, engagement_id):
     """Copy the picked sources into an engagement's evidence. Each keeps its publisher, date, pack and address, and
     records the engagement it came from. A source the engagement already holds (same address) is skipped.
@@ -308,7 +318,7 @@ def add(evidence_ids, engagement_id):
     n = max(n, transcripts.last_source_number(engagement_id))
     added, skipped = [], 0
     adopt = []
-    for ev in list(dict.fromkeys(evidence_ids or []))[:40]:
+    for ev in list(dict.fromkeys(evidence_ids or []))[:ADD_MAX]:
         it = item(ev)
         if not it or it["engagement_id"] == engagement_id or (it["url"] and it["url"] in have):
             skipped += 1

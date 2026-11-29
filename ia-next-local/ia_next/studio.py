@@ -182,9 +182,51 @@ def group_findings(findings, state=None, vec_fn=_theme_vectors, join=None):
     return st
 
 
+# (29 Nov, a scheduled PP405 run: 25 of 27 findings counted as "stating a figure", so 7 of its 8 themes had no title and
+# were dropped) names are not statistics: a product or trial code (PP405, JXL069, GLP-1), a phase, stage, grade or scale
+# label (Phase 2/3, Norwood IV-V), a calendar date, a year or a quarter
+_CODE_NUM = re.compile(r"\b[A-Za-z]+-?\d+[A-Za-z0-9]*\b")
+_LABEL_NUM = re.compile(r"(?i)\b(?:phase|stage|type|grade|class|tier|level|norwood|ludwig|hamilton|version|gen|generation|series|"
+                        r"model|part|step|cohort|arm)\s*[0-9IVX]+(?:[a-z]\b|/[0-9IVX]+|-[0-9IVX]+)*")
+_DATE_NUM = re.compile(r"(?i)\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?\b|"
+                       r"\b\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\b|\bQ[1-4]\b|\b(?:19|20)\d\d\b")
+
+
 def _has_figure(text):
     from . import studiokit
-    return any(not re.fullmatch(r"(19|20)\d\d", n) for n in studiokit.numbers(text))
+    t = _DATE_NUM.sub(" ", _LABEL_NUM.sub(" ", _CODE_NUM.sub(" ", str(text or ""))))
+    return bool(studiokit.numbers(t))
+
+
+_TRAILING = re.compile(r"(?i)(?:\s+(?:of|to|in|by|with|and|or|the|a|an|for|from|at|on|than|about|approximately|around|nearly|"
+                       r"over|under|up|showing|saw|reached|reported|had|was|were|is|are))+$")
+
+
+_DANGLING = re.compile(r"(?i)\s+(?:planned|set|expected|designed|aiming|aims?|intended|scheduled|due|going|hoping|seeking|"
+                       r"looking|plans?|began|starts?|started)\s+to\s+\w+$")
+
+
+def _tidy_title(t):
+    """No title ends on a connector or a half-said plan ("... in men in", "... planned to enroll")."""
+    t = str(t or "").rstrip(",;: ")
+    for _ in range(3):
+        t2 = _TRAILING.sub("", _DANGLING.sub("", t)).rstrip(",;: ")
+        if t2 == t:
+            break
+        t = t2
+    return t
+
+
+def _head_before_figure(claim, least=5):
+    """A claim's opening up to its first statistic, when that opening says something on its own (at least `least`
+    words): a theme whose claims all carry figures is titled by it, never by a bare number."""
+    out = []
+    for w in str(claim or "").split():
+        if _has_figure(w):
+            break
+        out.append(w)
+    head = _tidy_title(" ".join(out))
+    return head if len(head.split()) >= least else ""
 
 
 def theme_name(claim, most=16):
@@ -195,7 +237,7 @@ def theme_name(claim, most=16):
         return " ".join(words)
     head = " ".join(words[:most])
     cut = max(head.rfind(", "), head.rfind("; "), head.rfind(" while "), head.rfind(" with "), head.rfind(" because "))
-    return (head[:cut] if cut >= len(" ".join(words[:6])) else head).rstrip(",;: ")
+    return _tidy_title(head[:cut] if cut >= len(" ".join(words[:6])) else head)
 
 
 def themes_view(findings, st):
@@ -210,9 +252,13 @@ def themes_view(findings, st):
             order.sort(key=lambda j: -_cos(th["vecs"][j], th["centre"]))
         # the most central claim that states no figure of its own (owner's rule: a number only inside a cited quote)
         lead = next((j for j in order if not _has_figure(mem[j].get("claim") or "")), None)
-        if lead is None:
-            continue                              # every claim in it carries a figure: it is not titled from those
-        name = theme_name(mem[lead].get("claim"))
+        if lead is not None:
+            name = theme_name(mem[lead].get("claim"))
+        else:                                     # every claim states a figure: the opening before it, if it says enough
+            name = next((h for h in (_head_before_figure(mem[j].get("claim")) for j in order) if h), "")
+            if not name:
+                continue
+            name = theme_name(name)
         srcs = list(dict.fromkeys(f.get("source_id") for f in mem if f.get("source_id")))
         out.append({"id": f"live{n}", "name": name, "passages": len(mem), "sources": srcs,
                     "quotes": [{"quote": f.get("quote", "")[:300], "source_id": f.get("source_id", ""), "source": f.get("source", "")}
@@ -470,7 +516,20 @@ def _fetch4(url):
 
 MAX_PACK_SOURCES = 10       # pack items kept per research run, before the open-web sources
 MAX_SELECTED_PACK_SOURCES = 20   # ...when the person chose the packs themselves
-SELECTED_PACK_FLOOR = 0.38       # relevance a selected pack's item needs to stay (off-subject items measured 0.34 to 0.36)
+def research_subject(brief):
+    """What every relevance test of a run compares against (relevance.py): the goal's subject as router.subject_of states
+    it ("Deep research on ..., using the Men's Health pack" loses its labels), with the scope when it adds to it. The
+    selected-pack rescue (0.38) is gone: an item from a pack the person chose is held to the same test as any other
+    (owner, 28 Nov: "even if the industry data pack is selected ... relevant to the prompt request")."""
+    from . import relevance
+    goal = str(brief.get("goal") or "").strip()
+    scope = str(brief.get("scope") or "").strip()
+    subj = relevance.subject_of(goal) or goal
+    # the scope joins only when it adds words (28 Nov live run: "first-year university students and AI for coursework"
+    # repeated the goal, came back from subject_of as "Year university students ...", and was appended anyway)
+    words = lambda s: {w[:6] for w in re.findall(r"[a-z][a-z'\-]{3,}", s.lower())}
+    new = words(scope) - words(subj)
+    return subj if not scope or len(new) <= max(1, len(words(scope)) // 3) else f"{subj} ({scope})"
 MAX_UNDATED = 2             # pages with no published date a dated run may keep from the packs, and again from the web
 MIN_STRONG_BEFORE_WEAK = 10 # a self-published page or press release joins only a collection smaller than this
 MAX_WEAK_SOURCES = 2        # and never more than this many of them
@@ -623,8 +682,9 @@ def research_lead(eid, brief, ledger, tid=None):
               + "Write a short evidence summary that names each source.")
     store.say(f"planning searches for sources published in {w['label']}" if w["since"] else "planning searches")
     live(eid, tid, note="Planning the searches")   # (28 Nov) the card's live view exists from the start: no 404 polls
+    subject = research_subject(brief)          # (28 Nov) what every relevance test of this run compares against
     text, _, raw = providers.gemini_generate(model, prompt, ledger, search=True, max_output_tokens=4096,
-                                             window=dict(w, deep=depth_of(brief) == "deep"))
+                                             window=dict(w, deep=depth_of(brief) == "deep", subject=subject))
     gm = ((raw.get("candidates") or [{}])[0]).get("groundingMetadata") or {}
     chunks = gm.get("groundingChunks") or []
     # Sources already in the engagement (uploads, earlier research) keep their ids; new ones are numbered
@@ -765,19 +825,21 @@ def research_lead(eid, brief, ledger, tid=None):
                                     loose=(chosen if wide else brief.get("selected_packs") or ()),
                                     **({"queries": deep_queries, "live": not whole.get("complete")} if wide else {})))
         pre = {}
+        if cands:
+            # an item off the subject is never read, kept or shown (live read 25 Nov: a stock-market article from the
+            # general sources appeared on the card of a nurse-retention run before the relevance check). (28 Nov) every
+            # depth, not only deep: clear misses by meaning leave here, before they take a pack's slots; the borderline
+            # are judged with everything else at the end (relevance.gate, stage 1 only here: no model call per item)
+            from . import relevance
+            first = relevance.gate(subject, cands, "source", use_judge=False,
+                                   text=lambda c: f"{c['title']}. {c['content'][:relevance.OPENING]}")
+            if first["report"]["embedder"] == "answered":
+                cands = sorted(first["kept"], key=lambda c: -(c.get("relevance") or 0))
+                coverage["relevance"] = first["report"]
+                if first["dropped"]:
+                    store.event("relevance_gate", dict(first["report"], stage="pack items, before reading",
+                                                       examples=[c["title"][:90] for c in first["dropped"][:5]]), eid, tid)
         if wide and cands:
-            from . import localrank
-            sc = localrank.scores(objective, [f"{c['title']}. {c['content'][:900]}" for c in cands])
-            if sc:
-                for c, s_ in zip(cands, sc):
-                    c["meaning"] = s_
-                cands.sort(key=lambda c: -c.get("meaning", 0))
-                # an item off the subject is never read, kept or shown (live read 25 Nov: a stock-market article from
-                # the general sources appeared on the card of a nurse-retention run before the relevance check)
-                best = max(sc)
-                line = min(localrank.KEEP, localrank.NEAR * best) if best < localrank.KEEP / localrank.NEAR else localrank.KEEP
-                mine = set(brief.get("selected_packs") or ())
-                cands = [c for c in cands if c.get("meaning", 0) >= line or (c["pack"] in mine and c.get("meaning", 0) >= SELECTED_PACK_FLOOR)]
             cands = [c for c in cands if video_allowed(brief, c.get("url"))]        # (28 Nov) videos only as picked
             need = [c["url"] for c in cands[:pack_cap * 2] if len(c["content"]) < 1500 and c["url"] not in seen][:80]
             if len(need) > 1:
@@ -965,27 +1027,46 @@ def research_lead(eid, brief, ledger, tid=None):
     # Relevance is the objective, never the source type: what was collected is scored against the goal by meaning and
     # the off-subject items leave before anything is archived or read (localrank.py). Sources the person asked for by
     # name, and their Reddit listening, always stay.
-    from . import localrank
+    # (28 Nov) relevance.gate, both stages: clear fits kept and clear misses dropped by meaning, the borderline band judged
+    # by the local model with HiC's rubric. What the person picked or named is never judged: their Reddit listening,
+    # named publications, ticked videos (requested) and ticked Library pages (reused).
+    from . import relevance
     off_topic = []
-    store.say(f"scoring {len(sources)} sources against the goal")
+    store.say(f"scoring {len(sources)} sources against the subject")
     if getattr(config, "LOCAL", False):
-        picked_packs = set(brief.get("selected_packs") or [])
-        kept_src, off_topic = localrank.on_topic(f"{brief['goal']} {brief['scope']}", sources,
-                                                 protect=lambda s: (s.get("kind") == "social" and not s.get("pack_social")) or bool(s.get("requested")))
-        # an item from a pack the person selected stays unless it is plainly off the subject (E7)
-        back = [s for s in off_topic if s.get("pack") in picked_packs and (s.get("relevance") or 0) >= SELECTED_PACK_FLOOR]
-        if back:
-            kept_src = [s for s in sources if s in kept_src or s in back]
-            off_topic = [s for s in off_topic if s not in back]
+        mine = lambda s: (s.get("kind") == "social" and not s.get("pack_social")) or bool(s.get("requested")) or bool(s.get("reused"))
+        out = relevance.gate(subject, sources, "source", protect=mine, ledger=ledger)
+        kept_src, off_topic = out["kept"], out["dropped"]
+        if off_topic and not [s for s in kept_src if not mine(s)]:
+            # never an empty run on a scorer's word alone: the three nearest stay, and the report says so
+            near = sorted(off_topic, key=lambda s: -(s.get("relevance") or 0))[:3]
+            kept_src = [s for s in sources if s in kept_src or s in near]
+            off_topic = [s for s in off_topic if s not in near]
+            out["report"]["kept_to_reach_three"] = len(near)
         if off_topic:
             sources[:] = kept_src
-            store.event("sources_off_topic", {"dropped": [{"title": s.get("title", "")[:90], "relevance": s.get("relevance")} for s in off_topic]}, eid, tid)
+            store.event("sources_off_topic", {"dropped": [{"title": s.get("title", "")[:90], "relevance": s.get("relevance"),
+                                                           "judged": s.get("judged")} for s in off_topic]}, eid, tid)
+        store.event("relevance_gate", dict(out["report"], stage="every source, before reading",
+                                           examples=[s.get("title", "")[:90] for s in off_topic[:5]]), eid, tid)
     # the share of publishers and primary sources is held: the least relevant unranked sites leave first
     kept_q, weak_out = evidencequality.rebalance(sources, protect=lambda s: s.get("kind") == "social" or bool(s.get("requested")) or bool(s.get("reused")))
     if weak_out:
         sources[:] = kept_q
         left_out["unranked"] = len(weak_out)
         store.event("sources_rebalanced", {"dropped": [s.get("title", "")[:90] for s in weak_out]}, eid, tid)
+    # (29 Nov) pages the early reader filed while they arrived and the relevance check then dropped leave the Library
+    # again, so the engagement holds only what the run kept (a scheduled PP405 run left 14 off-topic pages behind)
+    try:
+        dropped_early = [s for s in early_filed if s not in sources]
+        # and every other source the checks dropped that this run indexed (a Reddit post is indexed as it is collected)
+        dropped_ids = sorted({s.get("id") for s in dropped_early + list(off_topic or []) + list(weak_out or []) if s.get("id")})
+        if dropped_ids:
+            started = float((store.get_task(tid) or {}).get("created") or 0) if tid else 0.0
+            secondbrain.unfile(eid, dropped_ids, since=started)
+            early_filed[:] = [s for s in early_filed if s in sources]
+    except Exception as e:
+        store.event("library_unfile_failed", {"error": f"{type(e).__name__}: {str(e)[:200]}"}, eid, tid)
     # Counted after the relevance filter (E3: the summary said "8 from HiC data packs" when none had been kept).
     by_pack = {}
     for s in sources:
@@ -1524,6 +1605,25 @@ def analyst(eid, brief, sources, ledger, tid=None):
         store.say("checking who each finding is about")
         kept, out_of_scope, population = evidencequality.scope(
             " ".join(dict.fromkeys(x for x in (brief.get("goal"), brief.get("scope"), brief.get("request")) if x)), kept, sources, ask)
+    # (28 Nov) each finding against the request's subject (relevance.gate on its claim and quote): a finding that is true
+    # and quoted but about something else leaves (HiC scores against the objective at every stage; IA Next checked only
+    # who a finding is about). Findings from what the person attached, named or ticked are kept.
+    if getattr(config, "LOCAL", False) and kept:
+        from . import relevance
+        mine_src = {s["id"] for s in sources if s.get("requested") or s.get("reused") or not str(s.get("url") or "").startswith("http")
+                    or (s.get("kind") == "social" and not s.get("pack_social"))}
+        mine_f = lambda f: f.get("source_id") in mine_src
+        fg = relevance.gate(research_subject(brief), kept, "finding", protect=mine_f, ledger=ledger,
+                            text=lambda f: f"{f.get('claim') or ''} \"{f.get('quote') or ''}\"")
+        stay, gone = fg["kept"], fg["dropped"]
+        if gone and len([f for f in stay if not mine_f(f)]) < 3:            # never a near-empty report on a scorer alone
+            near = sorted(gone, key=lambda f: -(f.get("relevance") or 0))[:3 - len([f for f in stay if not mine_f(f)])]
+            stay, gone = [f for f in kept if f in stay or f in near], [f for f in gone if f not in near]
+            fg["report"]["kept_to_reach_three"] = len(near)
+        if gone:
+            kept = stay
+            out_of_scope += [dict(f, left_out="not about the subject of the request") for f in gone]
+        store.event("relevance_gate", dict(fg["report"], stage="findings", examples=[str(f.get("claim") or "")[:90] for f in gone[:5]]), eid, tid)
     # A self-published page or a press release never carries more than two findings.
     seen_weak = {}
     for f in list(kept):
@@ -1571,8 +1671,10 @@ def writer(eid, brief, findings, sources, ledger, feedback=None, previous=None, 
     model = config.SEATS["artifact"]["primary"]
     fl = "\n".join(f"- [{f['source_id']}] ({f['claim_type']}) {f['claim']} | quote: \"{f['quote']}\"" for f in findings)
     srcs = "\n".join(f"[{s['id']}] {s['title']} {s['url']}" for s in sources)
+    from . import beliefs as _beliefs        # (29 Nov, memory plan approach 6) the person's preferences and voice
+    _prefs = _beliefs.writer_line(brief)
     msg = (f"Audience: {brief['audience']}\nGoal: {brief['goal']}\nScope: {brief['scope']}\nStructure: {brief['structure']}\n"
-           f"Constraints: {brief['constraints']}\n\nFINDINGS:\n{fl}\n\nSOURCES:\n{srcs}\n\n"
+           f"Constraints: {brief['constraints']}\n" + (f"{_prefs}\n" if _prefs else "") + f"\nFINDINGS:\n{fl}\n\nSOURCES:\n{srcs}\n\n"
            "End with a 'Sources' section listing each [S#] with its title and URL.")
     if feedback:
         msg += f"\n\nREVISE the draft below. Fix exactly these problems and change nothing else:\n{feedback}\n\nDRAFT:\n{previous}"

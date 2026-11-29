@@ -22,6 +22,8 @@ services:
     environment:
       - IA_NEXT_PORT=9460
       - IA_NEXT_DATA=/data
+      # (29 Nov) where this worktree sits on the host, so the Scheduled work panel shows the helper's full path
+      - IA_NEXT_HOST_DIR=D:/NXT-HUMANS_AI_CX_WORKBENCH-ia-next-local/ia-next-local
       - IA_NEXT_HIC_URL=http://host.docker.internal:5012
       - IA_NEXT_OLLAMA_URL=http://host.docker.internal:11434
       - IA_NEXT_SEARCH_URL=http://ia-next-local-search:8080
@@ -54,6 +56,8 @@ services:
       # Whisper large-v3 for video transcription (videotranscript.py), the open-weight equivalent of the standalone
       # Video Analyzer's whisper-1: Systran/faster-whisper-large-v3 (MIT), downloaded once to D: (LOCAL.md)
       - D:/ia-next-local-models/whisper:/models/whisper:ro
+      # (29 Nov) the host GPU probe's reading (scripts/gpu_probe.ps1): scheduled heavy work waits while the GPU is busy or hot
+      - D:/ia-next-local-models/host-probe:/host-probe:ro
     extra_hosts:
       - "host.docker.internal:host-gateway"
     networks:

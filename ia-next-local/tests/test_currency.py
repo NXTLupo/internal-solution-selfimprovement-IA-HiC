@@ -257,7 +257,7 @@ def test_one_empty_pack_among_two_is_named_and_the_run_goes_on(monkeypatch):
     monkeypatch.setattr("ia_next.secondbrain.reuse", lambda *a, **k: [])
     monkeypatch.setattr("ia_next.secondbrain.archive_all", lambda *a, **k: {})
     monkeypatch.setattr("ia_next.secondbrain.known", lambda *a, **k: False)
-    monkeypatch.setattr("ia_next.localrank.on_topic", lambda goal, sources, protect=None, **k: (list(sources), []))
+    # (28 Nov) relevance.gate keeps everything when the embedder does not answer, as in every test run
     eid = store.create_engagement("Students", "o")
     brief = {"goal": "how students use AI", "scope": "higher education", "audience": "a", "selected_packs": ["higher_ed", "ai_trends"]}
     path, summary, _ = studio.research_lead(eid, dict(brief), providers.Ledger(limit_usd=1))

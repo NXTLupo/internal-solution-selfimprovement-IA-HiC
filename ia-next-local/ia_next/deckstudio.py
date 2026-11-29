@@ -1801,7 +1801,10 @@ def build(eid, brief, tid, ledger):
     goal = ("the outline below, from the sources below, which the person named; nothing else in the engagement applies"
             if scope else (rb.get("goal") or eng.get("objective") or ""))
     must = material.instruction(info)
+    from . import beliefs as _beliefs        # (29 Nov, memory plan approach 6) the person's preferences and voice
+    _prefs = _beliefs.writer_line(brief)
     head = (f"Audience: {brief.get('audience', '')}\nEngagement: {eng.get('title', '')}\nGoal: {goal}\n"
+            + (f"{_prefs}\n" if _prefs else "")
             + (f"{must}\n" if must else "")
             + f"{ask}\n\nFINDINGS (each quote already checked against its source):\n{fl}")
     msg = head + f"\n\nSOURCES:\n{src}"

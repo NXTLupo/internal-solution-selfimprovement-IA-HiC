@@ -50,6 +50,11 @@ def _startup():
         pass
     from . import schedule
     schedule.start_background(agent.execute_tool)
+    try:                                     # (29 Nov) once: the memory files' entries become beliefs with a scope
+        from . import beliefs
+        beliefs.migrate_files()
+    except Exception:
+        pass
 
     def _resume_media():                     # a clip the person approved before the restart is made now
         time.sleep(20)
@@ -485,11 +490,59 @@ def library_item(ev: str):
     return it
 
 
+def _file_response(data, name, media):
+    from urllib.parse import quote
+    ascii_name = re.sub(r"[^A-Za-z0-9._-]+", "-", name) or "download"
+    return Response(data, media_type=media, headers={
+        "Content-Disposition": f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(name)}",
+        "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
+
+@app.get("/api/library/item/{ev}/download/{fmt}")
+def library_item_download(ev: str, fmt: str):
+    """(Owner, 28 Nov) one Library source as a file: txt, md, docx or pdf, opening with where it came from."""
+    from . import librarydownload
+    try:
+        return _file_response(*librarydownload.one(ev, fmt))
+    except librarydownload.NotFound:
+        raise HTTPException(404, "no such source")
+    except ValueError as ex:
+        raise HTTPException(400, str(ex))
+    except Exception as ex:                      # the PDF needs the page renderer; say so instead of a bare 500
+        raise HTTPException(502, f"The {fmt.upper()} could not be made: {type(ex).__name__}")
+
+
+class LibraryDownload(BaseModel):
+    ids: list[str]
+
+
+@app.post("/api/library/download")
+def library_download(body: LibraryDownload):
+    """The picked Library sources as one zip: a Markdown file for each and sources.csv listing them."""
+    from . import librarydownload
+    try:
+        data, name = librarydownload.bundle(body.ids)
+    except librarydownload.NotFound:
+        raise HTTPException(404, "none of the picked sources could be found")
+    except ValueError as ex:
+        raise HTTPException(400, str(ex))
+    return _file_response(data, name, "application/zip")
+
+
+@app.get("/api/library/ids")
+def library_ids(q: str = "", engagement: str = "", pack: str = "", publisher: str = "", period: str = "",
+                kind: str = "", collection: str = "", project: str = ""):
+    """(Owner, 28 Nov: "Select All/Select None") the ids of every source the search and filters match, up to 1,000."""
+    from . import libraryview
+    return libraryview.matching_ids(q[:200], engagement[:40], pack[:40], publisher[:120], period[:12], kind[:20],
+                                    collection[:40], project[:120])
+
+
 @app.post("/api/library/add")
 def library_add(body: LibraryAdd):
     from . import libraryview
     try:
-        return libraryview.add(body.ids[:40], body.engagement_id)
+        return libraryview.add(body.ids[:libraryview.ADD_MAX], body.engagement_id)
     except KeyError:
         raise HTTPException(404, "no such engagement")
 
@@ -791,11 +844,11 @@ class Remember(BaseModel):
 @app.post("/api/memory/remember")
 def remember(r: Remember):
     if r.kind == "engagement":
-        got = memory.remember_scoped("engagement", r.engagement_id, r.text, "workspace")
+        got = memory.remember_scoped("engagement", r.engagement_id, r.text, "workspace", belief=True)
     elif r.kind == "conversation":
         got = memory.remember_scoped("conversation", r.conversation_id, r.text, "workspace")
     else:
-        return memory.remember_now(r.text, "workspace", "user" if r.kind == "user" else "memory")
+        return memory.remember_now(r.text, "workspace", "user" if r.kind == "user" else "memory", belief=True)
     if got.get("error"):
         raise HTTPException(400, got["error"])
     return got
@@ -859,6 +912,288 @@ def forget(f: Forget):
     return memory.forget(f.match.strip())
 
 
+# ---- beliefs: what IA Next remembers about the person, with scope and status (29 Nov, memory plan approaches 4 and 5) --
+def _belief_out(b, focus=""):
+    from . import beliefs
+    if not b:
+        raise HTTPException(404, "no such memory")
+    return {"belief": {k: b.get(k) for k in ("id", "claim", "scope_kind", "scope", "scope_label", "status", "told", "source",
+                                             "source_kind", "evidence", "uses", "confirms", "corrections", "utility", "created",
+                                             "updated", "supersedes")},
+            "options": beliefs.scope_options(b, focus)}
+
+
+@app.get("/api/beliefs")
+def beliefs_list(status: str = "active,proposed,stale"):
+    from . import beliefs
+    want = tuple(s for s in status.split(",") if s in beliefs.STATUSES) or ("active", "proposed", "stale")
+    return {"beliefs": [_belief_out(b)["belief"] for b in beliefs.all_beliefs(want)], "proposed": beliefs.proposed_count()}
+
+
+class BeliefScope(BaseModel):
+    scope_kind: str
+    scope: str = ""
+    focus: str = ""
+
+
+class BeliefText(BaseModel):
+    claim: str
+    focus: str = ""
+
+
+def _belief_call(fn, *a):
+    try:
+        return fn(*a)
+    except KeyError:
+        raise HTTPException(404, "no such memory")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/beliefs/{bid}")
+def belief_get(bid: str, focus: str = ""):
+    from . import beliefs
+    b = beliefs.get(bid)
+    out = _belief_out(b, focus)
+    out["history"] = [{k: x.get(k) for k in ("id", "claim", "scope_label", "status", "updated")} for x in beliefs.chain(bid)[1:]]
+    return out
+
+
+@app.post("/api/beliefs/{bid}/scope")
+def belief_scope(bid: str, body: BeliefScope):
+    """Where a memory applies: everything, one engagement, one client, or one kind of work."""
+    from . import beliefs
+    return _belief_out(_belief_call(beliefs.rescope, bid, body.scope_kind, body.scope), body.focus)
+
+
+@app.post("/api/beliefs/{bid}/accept")
+def belief_accept(bid: str, body: BeliefScope | None = None):
+    """Yes to something IA Next noticed (optionally narrowing where it applies)."""
+    from . import beliefs
+    if body and body.scope_kind:
+        return _belief_out(_belief_call(beliefs.accept, bid, body.scope_kind, body.scope), body.focus)
+    return _belief_out(_belief_call(beliefs.accept, bid))
+
+
+@app.post("/api/beliefs/{bid}/decline")
+def belief_decline(bid: str):
+    from . import beliefs
+    return _belief_out(_belief_call(beliefs.decline, bid))
+
+
+@app.post("/api/beliefs/{bid}/edit")
+def belief_edit(bid: str, body: BeliefText):
+    """New wording: the old version stays in the history, superseded."""
+    from . import beliefs
+    return _belief_out(_belief_call(beliefs.supersede, bid, body.claim), body.focus)
+
+
+@app.post("/api/beliefs/{bid}/forget")
+def belief_forget(bid: str):
+    from . import beliefs
+    return _belief_out(_belief_call(beliefs.forget, bid))
+
+
+@app.post("/api/beliefs/{bid}/not_here")
+def belief_not_here(bid: str, body: BeliefScope):
+    """A receipt's "Not here": the memory stays, but is not used in this engagement, client or kind of work again."""
+    from . import beliefs
+    if body.scope_kind not in ("engagement", "client", "kind") or not body.scope.strip():
+        raise HTTPException(400, "say where: an engagement, a client or a kind of work")
+    return _belief_out(_belief_call(beliefs.not_here, bid, body.scope_kind, body.scope.strip()), body.focus)
+
+
+@app.post("/api/beliefs/{bid}/wrong")
+def belief_wrong(bid: str):
+    """A receipt's "Wrong": the memory is forgotten and counts against what produced it."""
+    from . import beliefs
+    return _belief_out(_belief_call(beliefs.correct, bid))
+
+
+@app.get("/api/memory/ledger")
+def memory_ledger(focus: str = ""):
+    """Everything IA Next keeps about the person: what they told it, what it noticed, what the workspace holds."""
+    from . import beliefs
+    return beliefs.ledger(focus.strip())
+
+
+class Personalization(BaseModel):
+    mode: str
+    engagement_id: str = ""
+
+
+@app.post("/api/personalization")
+def personalization_set(body: Personalization):
+    """Personal, light or off: for the person, or for one engagement ("" there follows the person's setting)."""
+    from . import beliefs
+    if body.engagement_id.strip():
+        if body.mode not in ("", *beliefs.MODES):
+            raise HTTPException(400, "personalization is personal, light or off")
+        try:
+            e = store.update_engagement(body.engagement_id.strip(), {"settings": {"personalization": body.mode}})
+        except ValueError as err:
+            raise HTTPException(400, str(err))
+        if not e:
+            raise HTTPException(404, "no such engagement")
+        return {"engagement_id": e["id"], "mode": beliefs.engagement_mode(e["id"]), "effective": beliefs.mode_for(e["id"])}
+    try:
+        return {"mode": beliefs.set_person_mode(body.mode)}
+    except ValueError as err:
+        raise HTTPException(400, str(err))
+
+
+class PairAsk(BaseModel):
+    conversation_id: str
+    focus: str = ""
+
+
+class PairPick(BaseModel):
+    pick: str
+
+
+@app.post("/api/personalization/compare")
+def personalization_compare(body: PairAsk):
+    """Opt-in blind pair: the newest question answered with and without personal memory, in a random order."""
+    from . import blindpairs
+    busy = bool(agent.studio_busy(config.SEATS["orchestration"]["primary"]))
+    got = blindpairs.make(body.conversation_id.strip(), body.focus.strip(), busy=busy)
+    if got.get("error"):
+        raise HTTPException(409, got["error"])
+    return got
+
+
+@app.post("/api/personalization/pairs/{pid}")
+def personalization_pick(pid: str, body: PairPick):
+    from . import blindpairs
+    try:
+        return blindpairs.pick(pid, body.pick)
+    except KeyError:
+        raise HTTPException(404, "no such comparison")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+# ---- the memory studio (29 Nov, memory plan step 4: approaches 7 and 10) -------------------------------------------------
+@app.get("/api/beliefs-history")
+def beliefs_history(limit: int = 40):
+    """Replaced wordings and scopes, forgotten ones (content gone), declined suggestions and what may be out of date."""
+    from . import beliefs
+    return {"history": beliefs.history(max(1, min(200, limit)))}
+
+
+class BeliefNew(BaseModel):
+    claim: str
+    scope_kind: str = "always"
+    scope: str = ""
+    focus: str = ""
+
+
+@app.post("/api/beliefs")
+def belief_new(body: BeliefNew):
+    """Something the person typed into the memory studio, kept in their words where they said it applies."""
+    from . import beliefs
+    if body.scope_kind not in beliefs.SCOPES:
+        raise HTTPException(400, "scope is everything, an engagement, a client or a kind of work")
+    got = beliefs.keep(body.claim, body.scope_kind, body.scope, body.focus, source="you told me")
+    if got.get("error"):
+        raise HTTPException(400, got["error"])
+    return _belief_out(got["belief"], body.focus)
+
+
+@app.post("/api/beliefs/{bid}/keep")
+def belief_keep(bid: str):
+    """"Still right": something marked as maybe out of date is used again."""
+    from . import beliefs
+    return _belief_out(_belief_call(beliefs.keep_anyway, bid))
+
+
+class Retention(BaseModel):
+    days: int
+
+
+@app.post("/api/memory/retention")
+def memory_retention(body: Retention):
+    """How long a noticed suggestion waits for a yes: 30 or 90 days, or until answered (0)."""
+    from . import beliefs
+    try:
+        return {"days": beliefs.set_retention(body.days)}
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+class VoiceNew(BaseModel):
+    audience: str
+    passages: list[str] = []
+
+
+class VoiceApprove(BaseModel):
+    rules: list[str] | None = None
+
+
+class VoiceTry(BaseModel):
+    text: str
+
+
+@app.get("/api/voice")
+def voice_list():
+    from . import voice
+    return {"voices": voice.listing()}
+
+
+@app.post("/api/voice")
+def voice_create(body: VoiceNew):
+    """A draft voice for one audience from up to three passages the person wrote; used only once approved."""
+    from . import voice
+    try:
+        v = voice.create(body.audience, [str(p)[:4000] for p in body.passages[:3]])
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"voice": {k: v[k] for k in ("id", "audience", "status", "header", "rules")}}
+
+
+def _voice_call(fn, *a):
+    try:
+        return fn(*a)
+    except KeyError:
+        raise HTTPException(404, "no such voice")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/voice/{vid}/approve")
+def voice_approve(vid: str, body: VoiceApprove | None = None):
+    from . import voice
+    v = _voice_call(voice.approve, vid, (body.rules if body else None))
+    return {"voice": {k: v[k] for k in ("id", "audience", "status", "header", "rules")}}
+
+
+@app.post("/api/voice/{vid}/retire")
+def voice_retire(vid: str):
+    from . import voice
+    _voice_call(voice.retire, vid)
+    return {"ok": True}
+
+
+@app.post("/api/voice/{vid}/compare")
+def voice_compare(vid: str, body: VoiceTry):
+    """Blind: the pasted paragraph rewritten with and without the voice, in a random order."""
+    from . import voice
+    busy = bool(agent.studio_busy(config.SEATS["orchestration"]["primary"]))
+    return _voice_call(voice.compare, vid, body.text, None, busy)
+
+
+class ProfileAnswers(BaseModel):
+    answers: dict[str, str] = {}
+
+
+@app.post("/api/profile")
+def profile_save(body: ProfileAnswers):
+    """"Get to know me": each answer kept in the person's own words, for everything."""
+    from . import beliefs
+    kept = beliefs.save_profile({str(k)[:20]: str(v)[:400] for k, v in list(body.answers.items())[:8]})
+    return {"kept": [_belief_out(b)["belief"] for b in kept]}
+
+
 class PlanStart(BaseModel):
     skip: list[str] = []
     # a choice is one value, or a short list (the Library pages and videos ticked on the card). 28 Nov: lists were refused
@@ -885,6 +1220,23 @@ def plan_start(pid: str, body: PlanStart):
     try:
         return plan.start(pid, [str(k)[:40] for k in body.skip[:12]],
                           options={str(k)[:40]: _card_option(v) for k, v in list(body.options.items())[:14]})
+    except KeyError:
+        raise HTTPException(404, "no such plan")
+
+
+class PlanVideos(BaseModel):
+    options: dict[str, str | list[str]] = {}
+    research: bool = True
+
+
+@app.post("/api/plans/{pid}/videos")
+def plan_videos(pid: str, body: PlanVideos):
+    """(28 Nov) the card's YouTube offer follows its choices: the period and "Data packs" choice it shows now, and
+    none while its research step is off."""
+    from . import plan
+    try:
+        return plan.refresh_videos(pid, {str(k)[:40]: _card_option(v) for k, v in list(body.options.items())[:14]},
+                                   bool(body.research))
     except KeyError:
         raise HTTPException(404, "no such plan")
 
@@ -1632,20 +1984,133 @@ def regression_report():
     return regression.run()
 
 
+# ---- scheduled work (29 Nov 2026, plans/schedule-2026-11-29/SCHEDULE-PLAN.md) ---------------------------------------------
 @app.get("/api/schedules")
 def schedules():
     from . import schedule
-    return {"schedules": schedule.list_all()}
+    return {"schedules": [schedule.view(s) for s in schedule.list_all()], "settings": schedule.settings(),
+            "kinds": [k for k in schedule.KINDS if k != "tool"]}
+
+
+class ScheduleNew(BaseModel):
+    kind: str
+    rule: dict
+    title: str = ""
+    args: dict = {}
+    asleep: bool = False
+    engagement_id: str = ""
+    tz: str = ""
+
+
+@app.post("/api/schedules")
+def schedule_new(body: ScheduleNew):
+    """A schedule the person made on the panel: active at once (their own act)."""
+    from . import schedule
+    try:
+        return {"schedule": schedule.make(body.kind, body.rule, body.title, body.args, body.asleep, body.engagement_id,
+                                          body.tz or None, created_by="person")}
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/schedules/settings")
+def schedule_settings():
+    from . import schedule
+    return schedule.settings()
+
+
+@app.post("/api/schedules/settings")
+def schedule_settings_set(changes: dict):
+    from . import schedule
+    try:
+        return schedule.set_settings(changes)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/schedules/resources")
+def schedule_resources():
+    """What is using the computer now, read from every source this container can see, and whether a heavy scheduled
+    run would start or wait (and why)."""
+    from . import schedule
+    return schedule.resources()
+
+
+@app.get("/api/schedules/notices")
+def schedule_notices(after: int = 0, unseen: int = 0):
+    import datetime as _dt
+    from . import schedparse, schedule
+    st = schedule.settings()
+    quiet = bool(st["quiet_notices_at_night"]) and schedparse.in_window(_dt.datetime.now(schedparse.zone(st["tz"])), st["sleep_start"], st["sleep_end"])
+    return {"notices": schedule.notices(after, bool(unseen)), "quiet": quiet, "notify_browser": bool(st["notify_browser"])}
+
+
+class NoticeSeen(BaseModel):
+    ids: list[int] = []
+
+
+@app.post("/api/schedules/notices/seen")
+def schedule_notices_seen(body: NoticeSeen):
+    from . import schedule
+    return schedule.mark_seen(body.ids[:200])
+
+
+@app.get("/api/schedules/awake")
+def schedule_awake():
+    """For the host keep-awake helper (scripts/keep_awake_for_schedules.ps1): keep the computer awake now?"""
+    from . import schedule
+    st = schedule.settings()
+    return {"awake": schedule.awake_needed(), "on_battery_too": bool(st["run_on_battery"])}
+
+
+@app.get("/api/schedules/idle")
+def schedule_idle():
+    """The idle pass's last result, step by step."""
+    from . import schedule
+    return schedule.idle_last()
+
+
+@app.get("/api/schedules/{sid}")
+def schedule_get(sid: str):
+    from . import schedule
+    s = schedule.get(sid)
+    if not s or s["status"] == "deleted":
+        raise HTTPException(404, "no such schedule")
+    return {"schedule": schedule.view(s), "runs": schedule.runs(sid, 20)}
+
+
+class ScheduleEdit(BaseModel):
+    title: str | None = None
+    rule: dict | None = None
+    asleep: bool | None = None
+    args: dict | None = None
+
+
+@app.post("/api/schedules/{sid}/edit")
+def schedule_edit(sid: str, body: ScheduleEdit):
+    from . import schedule
+    try:
+        return {"schedule": schedule.update(sid, {k: v for k, v in body.model_dump().items() if v is not None})}
+    except KeyError:
+        raise HTTPException(404, "no such schedule")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 @app.post("/api/schedules/{sid}/{action}")
 def schedule_action(sid: str, action: str):
     from . import schedule
-    if action not in ("pause", "resume"):
-        raise HTTPException(400, "pause or resume")
-    if not schedule.get(sid):
+    if action not in ("pause", "resume", "run", "delete"):
+        raise HTTPException(400, "pause, resume, run or delete")
+    s = schedule.get(sid)
+    if not s or s["status"] == "deleted":
         raise HTTPException(404, "no such schedule")
-    return schedule.set_status(sid, "paused" if action == "pause" else "active")
+    if action == "delete":
+        return schedule.delete(sid)
+    if action == "run":
+        schedule.run_now(sid, agent.execute_tool)
+        return {"schedule": schedule.view(schedule.get(sid)), "runs": schedule.runs(sid, 3)}
+    return {"schedule": schedule.view(schedule.set_status(sid, "paused" if action == "pause" else "active"))}
 
 
 # ---- skills (self-improvement behind the held-out gate) ----------------------------------------

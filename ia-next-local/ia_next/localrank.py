@@ -22,7 +22,6 @@ MODEL = "qwen3-embedding:0.6b"
 # and a research run's relevance scoring timed out after 300 s while the Library was embedding.
 EMBED_OPTIONS = {"num_ctx": 2048}
 EMBED_KEEP = "10m"
-KEEP, NEAR, MIN_KEPT = 0.45, 0.62, 6
 INSTRUCT = "Instruct: Given a research goal, retrieve passages that help answer it\nQuery: "
 
 
@@ -51,20 +50,6 @@ def scores(goal, texts, embed_fn=embed):
     return [round(cosine(vecs[0], v), 3) for v in vecs[1:]]
 
 
-def on_topic(goal, sources, protect=lambda s: False, embed_fn=embed):
-    """(kept, dropped) of `sources` by relevance to the goal. A source `protect` names is always kept (what the person
-    attached or asked for by name). At least MIN_KEPT stay, best first, so a narrow goal is not starved."""
-    got = scores(goal, [f"{s.get('title', '')}. {str(s.get('text') or '')[:900]}" for s in sources], embed_fn)
-    if got is None or not sources:
-        return list(sources), []
-    best = max(got)
-    line = min(KEEP, NEAR * best) if best < KEEP / NEAR else KEEP
-    ranked = sorted(range(len(sources)), key=lambda i: -got[i])
-    keep = {i for i in ranked if got[i] >= line or protect(sources[i])}
-    for i in ranked:                                     # the floor
-        if len(keep) >= min(MIN_KEPT, len(sources)):
-            break
-        keep.add(i)
-    for i, s in enumerate(sources):
-        s["relevance"] = got[i]
-    return [s for i, s in enumerate(sources) if i in keep], [s for i, s in enumerate(sources) if i not in keep]
+# (28 Nov) on_topic, the relative line min(KEEP, NEAR x best) with at least MIN_KEPT kept, is replaced by relevance.gate:
+# absolute floors and a judge for the borderline band. Measured that day: the relative line kept a pancreatic-cancer drug
+# and hormone-therapy blogs in hair-loss research whenever the best source scored under 0.73.

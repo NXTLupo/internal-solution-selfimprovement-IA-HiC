@@ -23,6 +23,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import threading
 import time
 
@@ -91,7 +92,7 @@ def _write(name, text):
 # a rollback or an import may change it; everything the system infers waits as a candidate or a proposal. A writer
 # that drafted against an older text (dreaming, a rollback) is refused when the file changed underneath it.
 CURATED = "USER.md"
-CURATED_REASONS = ("remember", "forget", "rollback", "import")
+CURATED_REASONS = ("remember", "forget", "rollback", "import", "rescope", "profile")   # the person moved a belief or changed their profile
 
 
 class Conflict(Exception):
@@ -174,8 +175,15 @@ def rollback(version_id, author="person"):
 
 def export_memory():
     """This person's memory, portable: the files, candidates, forgotten phrases and the version history (metadata)."""
-    return {"person": current_person(), "files": {n: _read(n) for n in ("USER.md", "MEMORY.md")}, "candidates": _notes(),
-            "forgotten": _forgotten(), "versions": {n: versions(n, 200) for n in ("USER.md", "MEMORY.md")}}
+    out = {"person": current_person(), "files": {n: _read(n) for n in ("USER.md", "MEMORY.md")}, "candidates": _notes(),
+           "forgotten": _forgotten(), "versions": {n: versions(n, 200) for n in ("USER.md", "MEMORY.md")}}
+    try:                                      # (29 Nov, memory plan step 4) beliefs and voices travel with the files
+        from . import beliefs, voice
+        out.update(beliefs.export_all())
+        out["voices"] = voice.export_all()
+    except Exception:
+        pass
+    return out
 
 
 def import_memory(data, author="person"):
@@ -186,8 +194,15 @@ def import_memory(data, author="person"):
         if isinstance(text, str):
             cap = USER_CAP if n == "USER.md" else MEMORY_CAP
             out[n] = _versioned_write(n, text[:cap], "import", author)
-    _audit("import", {"files": [n for n, v in out.items() if v]})
-    return {"ok": True, "versions": out}
+    got = {}
+    try:                                      # (step 4) beliefs and voices from the export
+        from . import beliefs, voice
+        got["beliefs"] = beliefs.import_all(data)
+        got["voices"] = voice.import_all((data or {}).get("voices") or [])
+    except Exception:
+        pass
+    _audit("import", {"files": [n for n, v in out.items() if v], **got})
+    return {"ok": True, "versions": out, **got}
 
 
 # ---- the engagement and conversation tiers (harness WS-H11, 26 Nov; the Anthropic Applied AI talk) -------------------
@@ -218,8 +233,10 @@ def _tier_version(tier, scope, before, after, reason):
         pass
 
 
-def remember_scoped(tier, scope, text, source):
-    """A note for one engagement or one conversation. Returns {"ok", "tier", "id"} or {"error"}."""
+def remember_scoped(tier, scope, text, source, belief=False):
+    """A note for one engagement or one conversation. Returns {"ok", "tier", "id"} or {"error"}. An engagement note is
+    also a belief scoped to that engagement when the person said it (belief=True; beliefs.py, 29 Nov); notes the system
+    writes (a research task's findings, a web answer) are workspace facts, and a conversation note is scratch."""
     if tier not in TIERS:
         return {"error": f"the tiers are {', '.join(TIERS)}"}
     text = " ".join(str(text or "").split())[:TIER_NOTE_CAP]
@@ -233,15 +250,58 @@ def remember_scoped(tier, scope, text, source):
     c = store.conn()
     with _LOCK, store._LOCK:
         _tier_table(c)
-        if any(text.lower() in (r["text"] or "").lower() for r in c.execute(
-                "SELECT text FROM memory_notes WHERE tier = ? AND scope = ?", (tier, scope))):
-            return {"ok": True, "tier": tier, "duplicate": True}
-        cur = c.execute("INSERT INTO memory_notes (tier, scope, person, text, source, ts) VALUES (?,?,?,?,?,?)",
-                        (tier, scope, current_person(), text, str(source or "")[:80], time.time()))
-        nid = cur.lastrowid
+        dup = any(text.lower() in (r["text"] or "").lower() for r in c.execute(
+            "SELECT text FROM memory_notes WHERE tier = ? AND scope = ?", (tier, scope)))
+        if not dup:
+            cur = c.execute("INSERT INTO memory_notes (tier, scope, person, text, source, ts) VALUES (?,?,?,?,?,?)",
+                            (tier, scope, current_person(), text, str(source or "")[:80], time.time()))
+            nid = cur.lastrowid
+    bid = _belief(text, source, "conversation", "engagement", scope) if belief and tier == "engagement" else None
+    if dup:
+        return {"ok": True, "tier": tier, "duplicate": True, "belief": bid}
     _tier_version(tier, scope, "", text, "remember")
     _audit("remember", {"kind": tier, "scope": scope, "text": text, "source": source})
-    return {"ok": True, "tier": tier, "id": nid}
+    return {"ok": True, "tier": tier, "id": nid, "belief": bid}
+
+
+def _belief(text, source, source_kind, scope_kind="always", scope=""):
+    """The told belief behind an explicit remember (beliefs.py); its id, or None when it could not be written."""
+    try:
+        from . import beliefs
+        return beliefs.add(text, told=True, source=str(source or "")[:200], source_kind=source_kind,
+                           scope_kind=scope_kind, scope=scope)["id"]
+    except Exception:
+        return None
+
+
+def remove_scoped(tier, scope, text):
+    """The notes in one engagement or conversation whose text is exactly `text` leave it (a belief moved elsewhere)."""
+    from . import store
+    c = store.conn()
+    _tier_table(c)
+    for r in c.execute("SELECT id, text FROM memory_notes WHERE tier = ? AND scope = ?", (tier, str(scope))).fetchall():
+        if (r["text"] or "").strip().lower() == str(text or "").strip().lower():
+            drop_note(r["id"], reason="rescope")
+
+
+_SOURCE_TAIL = re.compile(r"\s*\(source: [^)]*\)\s*$")
+
+
+def remove_entry(text, reason="rescope"):
+    """The entries of USER.md and MEMORY.md that hold exactly `text` (before their source) leave the files, as a new
+    version, without marking the phrase forgotten: the belief moved to a narrower scope, it was not forgotten."""
+    t = " ".join(str(text or "").split()).lower()
+    if not t:
+        return []
+    gone = []
+    with _LOCK:
+        for name, title, cap in (("MEMORY.md", "What the agent has learned", MEMORY_CAP), ("USER.md", "About the person", USER_CAP)):
+            items = entries(name)
+            keep = [i for i in items if _SOURCE_TAIL.sub("", i).strip().lower() != t]
+            if len(keep) != len(items):
+                gone += [i for i in items if i not in keep]
+                _versioned_write(name, _render(title, keep, cap)[0], reason, _who())
+    return gone
 
 
 def scoped_notes(tier, scope, limit=20):
@@ -282,7 +342,7 @@ def keep_note(note_id):
     r = _note(note_id)
     if not r:
         return {"error": "no such note"}
-    got = remember_now(r["text"], "kept from a conversation", "memory")
+    got = remember_now(r["text"], "kept from a conversation", "memory", belief=True)
     drop_note(note_id, reason="kept")
     return dict(got, kept=r["text"])
 
@@ -353,18 +413,21 @@ def snapshot():
     return {"user": _read("USER.md")[:USER_CAP], "memory": _read("MEMORY.md")[:MEMORY_CAP]}
 
 
-def remember_now(text, source, kind="memory"):
-    """The person's explicit instruction. Promoted immediately, with its source recorded."""
+def remember_now(text, source, kind="memory", belief=False):
+    """The person's explicit instruction. Promoted immediately, with its source recorded. With belief=True (the person's
+    own words: the remember tool, the memory panel, a kept note) it is also a told belief for everything (beliefs.py,
+    29 Nov), whose id comes back as "belief"; a fact the system records (a transcript is ready) is not a belief."""
     name, title, cap = ("USER.md", "About the person", USER_CAP) if kind == "user" else ("MEMORY.md", "What the agent has learned", MEMORY_CAP)
     line = f"{text.strip()} (source: {source}, {time.strftime('%Y-%m-%d')})"
+    bid = _belief(text.strip(), source, "profile" if kind == "user" else "conversation") if belief else None
     with _LOCK:
         items = entries(name)
         if any(text.strip().lower() in i.lower() for i in items):
-            return {"ok": True, "duplicate": True}
+            return {"ok": True, "duplicate": True, "belief": bid}
         body, kept = _render(title, items + [line], cap)
         _versioned_write(name, body, "remember", _who())
     _audit("remember", {"kind": kind, "text": text, "source": source})
-    return {"ok": True, "entries": len(kept)}
+    return {"ok": True, "entries": len(kept), "belief": bid}
 
 
 def forget(match):
@@ -399,7 +462,12 @@ def forget(match):
         gone = _forgotten()
         if m not in gone:
             _write("forgotten.json", json.dumps(gone + [m], ensure_ascii=False))
-    _audit("forget", {"match": match, "removed": removed, "candidates_removed": dropped})
+    try:                                      # (29 Nov) the beliefs that hold the phrase are retracted too
+        from . import beliefs
+        retracted = beliefs.retract_matching(m)
+    except Exception:
+        retracted = []
+    _audit("forget", {"match": match, "removed": removed, "candidates_removed": dropped, "beliefs_retracted": retracted})
     return {"removed": removed, "candidates_removed": dropped}
 
 
@@ -422,6 +490,12 @@ def propose(text, score, source_line, untrusted=False):
            "untrusted": bool(untrusted), "recalls": 0, "queries": [], "created": time.time()}
     with _LOCK, io.open(_p("notes.jsonl"), "a", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    if not untrusted and float(score) >= MIN_SCORE:   # (29 Nov) a strong candidate is offered to the person as a proposed
+        try:                                          # belief; nothing is used until they say yes
+            from . import beliefs
+            beliefs.from_reviewer(text.strip(), source_line)
+        except Exception:
+            pass
     return rec
 
 

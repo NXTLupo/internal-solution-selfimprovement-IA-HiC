@@ -560,6 +560,42 @@ def file_locally(eid, sources):
     return out
 
 
+def unfile(eid, source_ids, since=0.0):
+    """Take pages out of an engagement's Library that a run filed early and then dropped as off its subject (29 Nov: a
+    scheduled PP405 run left 14 off-topic pages, prostate screening and GLP-1 warnings among them, in the engagement's
+    Library, where later chat could quote them). Only rows this run added (added >= `since`) are removed: the evidence
+    row, its passages, its Library card and its pointer. Returns how many pages left."""
+    from . import librarysearch
+    ids = [str(x) for x in source_ids or [] if str(x)]
+    if not ids:
+        return 0
+    c = librarysearch.ensure_schema()
+    gone, removed = 0, set()
+    with store._LOCK:
+        for sid in ids:
+            rows = c.execute("SELECT id FROM evidence WHERE engagement_id = ? AND source_id = ? AND added >= ?",
+                             (eid, sid, float(since or 0))).fetchall()
+            for r in rows:
+                for table, col in (("library_chunks", "evidence_id"), ("library_meta", "evidence_id"), ("evidence_extra", "id")):
+                    c.execute(f"DELETE FROM {table} WHERE {col} = ?", (r["id"],))
+                c.execute("DELETE FROM evidence WHERE id = ?", (r["id"],))
+                gone += 1
+                removed.add(sid)
+    with _LOCK:
+        m = _map(eid)
+        changed = False
+        for sid in removed:                       # only the pages removed here lose their pointer
+            e = m.get(sid)
+            if e and str(e.get("wiki_path") or "").startswith("lib/") and not e.get("hic_path"):
+                m.pop(sid, None)
+                changed = True
+        if changed:
+            _save_map(eid, m)
+    if gone:
+        store.event("library_unfiled", {"pages": gone, "why": "dropped as off the subject after early filing", "sources": ids[:20]}, eid)
+    return gone
+
+
 def archive_hic_later(eid, sources, workers=2):
     """Send a run's new sources to HiC's wiki after the run, in the background, so HiC's second brain keeps growing
     without holding the run up (it took 162 s of a 29.7-minute deep run on 27 Nov). The pages' Library pointers stay

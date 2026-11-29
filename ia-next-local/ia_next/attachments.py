@@ -18,26 +18,49 @@ _CURRENT = contextvars.ContextVar("ia_next_attachments", default=None)
 MAX_FILES = 30
 
 
-def verified(raw):
-    """The page's attachment list, kept only where the engagement really holds that upload. Returns
-    [{engagement_id, source_id, title}] with the server's own title."""
-    from . import transcripts
-    out, seen, cache = [], set(), {}
-    for a in (raw or [])[:MAX_FILES]:
+MAX_RAW = 400          # entries read from the page's list before merging (a long conversation repeats files)
+
+
+def _merged(raw):
+    """(28 Nov, owner: picked files "aren't appearing") the page's list with each file once, in the order first seen.
+    A file attached again after it was sent is fresh, so a repeat marks it fresh instead of being dropped as a
+    duplicate. When there are more than MAX_FILES, the fresh files are kept first and then the latest of the rest:
+    the cap used to keep the OLDEST thirty, so in a long conversation the files just attached were the ones lost."""
+    fresh, order = {}, []
+    for a in (raw or [])[:MAX_RAW]:
         if not isinstance(a, dict):
             continue
         eid, sid = str(a.get("engagement_id") or "").strip(), str(a.get("source_id") or "").strip().upper()
-        if not eid or not re.fullmatch(r"S\d{1,4}", sid) or (eid, sid) in seen or not store.get_engagement(eid):
+        if not eid or not re.fullmatch(r"S\d{1,4}", sid):
+            continue
+        key = (eid, sid)
+        if key not in fresh:
+            order.append(key)
+            fresh[key] = False
+        fresh[key] = fresh[key] or bool(a.get("fresh"))
+    now = [k for k in order if fresh[k]][:MAX_FILES]
+    rest = [k for k in order if not fresh[k]]
+    room = MAX_FILES - len(now)
+    keep = set(now) | set(rest[-room:] if room > 0 else [])
+    return [(k[0], k[1], fresh[k]) for k in order if k in keep]
+
+
+def verified(raw):
+    """The page's attachment list, kept only where the engagement really holds that upload. Returns
+    [{engagement_id, source_id, title, fresh}] with the server's own title."""
+    from . import transcripts
+    out, cache = [], {}
+    for eid, sid, is_fresh in _merged(raw):
+        if not store.get_engagement(eid):
             continue
         if eid not in cache:
             cache[eid] = {u["id"]: u for u in transcripts.uploaded_sources(eid)}
         up = cache[eid].get(sid)
         if not up:
             continue
-        seen.add((eid, sid))
         title = re.sub(r"[\x00-\x1f\x7f\"]+", " ", str(up.get("title") or sid)).strip()[:160]
         # fresh: attached since the person's previous message (the page knows; it survives a restart of the service)
-        out.append({"engagement_id": eid, "source_id": sid, "title": title, "fresh": bool(a.get("fresh"))})
+        out.append({"engagement_id": eid, "source_id": sid, "title": title, "fresh": is_fresh})
     return out
 
 

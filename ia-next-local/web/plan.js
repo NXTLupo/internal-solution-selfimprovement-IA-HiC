@@ -41,12 +41,37 @@ export function planCard(pid) {
     if (st.plan && (st.plan.status === 'running' || finding) && el.isConnected) st.timer = setTimeout(load, 3000);
   }
 
+  // (28 Nov, owner: a deck "from this engagement" with no data pack offered pack-channel videos about rocket clubs) the
+  // card's YouTube offer follows what the card shows: its period, its "Data packs" choice, and its research step. A
+  // change asks for the offer that fits it (kept per choice on the server, so going back asks YouTube nothing).
+  const VIDEO_KEYS = ['period', 'pack_choice'];
+  function refreshVideos() {
+    clearTimeout(st.vtimer);
+    st.vtimer = setTimeout(async () => {
+      const p = st.plan;
+      if (!p || p.status !== 'proposed') return;
+      const options = {};
+      for (const o of p.options || []) if (VIDEO_KEYS.includes(o.key)) options[o.key] = st.chosen[o.key] ?? o.value;
+      const rs = p.steps.find((s) => s.key === 'research');
+      const research = !rs || rs.required || !st.off.has(rs.key);
+      try {
+        st.plan = await api(`/api/plans/${encodeURIComponent(pid)}/videos`, { method: 'POST', json: { options, research } });
+        const ids = new Set((st.plan.videos || []).map((v) => v.id));
+        if (st.chosen.video_picks) st.chosen.video_picks = st.chosen.video_picks.filter((x) => ids.has(x));
+        paint();
+        load();
+      } catch { /* the card keeps the offer it has */ }
+    }, 600);
+  }
+
   function paint() {
     const { P, icon, taskCard, toast } = kit;
     const p = st.plan;
     const proposed = p.status === 'proposed';
     el.dataset.status = p.status;
     const isOn = (s) => (proposed ? s.required || !st.off.has(s.key) : s.on);
+    const rstep = p.steps.find((s) => s.key === 'research');
+    const researchOn = !rstep || isOn(rstep);      // Library pages and videos are read only by the research step
     const total = p.steps.filter(isOn).reduce((n, s) => n + (s.seconds || 0), 0);
     const untimed = p.steps.some((s) => isOn(s) && s.seconds == null);
     const word = { proposed: 'Plan', running: 'In progress', done: 'Finished', failed: 'Did not finish', dismissed: 'Set aside' }[p.status] || 'Plan';
@@ -64,7 +89,10 @@ export function planCard(pid) {
       const ctl = h('span', { class: 'plan__ctl' });
       if (proposed && !s.required) {
         const sw = h('button', { class: 'switch', type: 'button', role: 'switch', 'aria-checked': String(on), 'aria-label': `${s.name}: ${on ? 'on' : 'off'}`,
-          onclick: () => { st.touched = true; if (st.off.has(s.key)) st.off.delete(s.key); else st.off.add(s.key); paint(); } }, h('i'));
+          onclick: () => {
+            st.touched = true; if (st.off.has(s.key)) st.off.delete(s.key); else st.off.add(s.key); paint();
+            if (s.key === 'research') refreshVideos();
+          } }, h('i'));
         ctl.append(sw);
       } else if (proposed && s.key !== 'material') {
         ctl.append(h('span', { class: 'plan__req', text: 'Required' }));
@@ -74,7 +102,9 @@ export function planCard(pid) {
       const body = h('div', { class: 'plan__body' },
         h('p', { class: 'plan__name', text: s.name }),
         h('p', { class: 'plan__does', text: s.does }),
-        s.note && on ? h('p', { class: 'plan__note', text: s.note }) : null);
+        // a note that explains why a step is off ("Off because you asked for work from your files only") shows while it
+        // is off; every other note describes the step when it runs (28 Nov: the off note showed only once switched on)
+        s.note && (/^Off\b/.test(s.note) ? !on : on) ? h('p', { class: 'plan__note', text: s.note }) : null);
       return h('li', { class: 'plan__step', 'data-state': state, style: `--i:${i}` },
         dot(state === 'skipped' ? 'waiting' : state), body,
         h('span', { class: 'plan__dur mono', title: timeTitle(s), text: on ? timeWords(s, P) : '' }), ctl);
@@ -87,8 +117,27 @@ export function planCard(pid) {
         h('span', { class: 'plan__optk', text: o.label }),
         h('span', { class: 'seg' }, o.choices.map((c) => h('button', { type: 'button', role: 'radio', class: 'seg__b',
           'aria-checked': String(c.value === value), disabled: proposed ? null : '',
-          onclick: () => { st.chosen[o.key] = c.value; paint(); } }, c.label))));
+          onclick: () => { st.chosen[o.key] = c.value; paint(); if (VIDEO_KEYS.includes(o.key)) refreshVideos(); } }, c.label))));
     })) : null;
+
+    // (29 Nov, memory plan approach 6) the person's preferences that apply to this work, from their memory: each a switch,
+    // on unless switched off; a kept plan-card choice has already set its picker above. Off ones never reach the writer.
+    const memItems = [...(p.prefs_applied || []).map((x) => ({ id: x.id, claim: x.claim })), ...(p.preferences || []),
+      ...(p.voice ? [p.voice] : [])];
+    const memOff = new Set(st.chosen.prefs_off || p.prefs_off || []);
+    const memBox = memItems.length ? h('div', { class: 'plan__mem', role: 'group', 'aria-label': 'From your memory' },
+      h('span', { class: 'plan__optk', text: 'From your memory' }),
+      h('span', { class: 'plan__memchips' }, memItems.filter((x) => proposed || !memOff.has(x.id)).map((x) => {
+        const on = !memOff.has(x.id);
+        return h('button', { type: 'button', role: 'switch', class: 'plan__memchip', 'aria-checked': String(on), disabled: proposed ? null : '',
+          title: proposed ? (on ? 'Used for this work. Click to leave it out.' : 'Left out of this work. Click to use it.') : 'Used for this work',
+          onclick: () => {
+            const cur = new Set(st.chosen.prefs_off || p.prefs_off || []);
+            if (cur.has(x.id)) cur.delete(x.id); else cur.add(x.id);
+            st.chosen.prefs_off = [...cur];
+            paint();
+          } }, x.claim);
+      }))) : null;
 
     // what the studio was asked to make, to read before starting (the outline of a deck, the persona of a journey)
     const brief = (p.brief || []).length ? h('dl', { class: 'plan__brief' }, p.brief.flatMap((b) => [
@@ -97,7 +146,7 @@ export function planCard(pid) {
 
     // (27 Nov, owner) pages the Library already holds from this period: offered unticked, used only when ticked. Closed
     // until opened (detail on demand); it stays open and keeps its ticks while the card repaints.
-    const lib = p.library || [];
+    const lib = proposed && !researchOn ? [] : (p.library || []);
     const picked = new Set(st.chosen.library_picks || p.library_picks || []);
     const libBox = lib.length ? h('details', { class: 'plan__lib', open: st.libOpen || null,
       ontoggle: (ev) => { st.libOpen = ev.target.open; } },
@@ -115,12 +164,14 @@ export function planCard(pid) {
 
     // (28 Nov, owner) ten YouTube videos on the subject: thumbnail, headline and run time first; only the ones ticked are
     // transcribed, the rest are skipped. Found after the card appears ("Finding videos" until then).
-    const vids = p.videos || [];
+    const vids = proposed && !researchOn ? [] : (p.videos || []);
     const vpicked = new Set(st.chosen.video_picks || p.video_picks || []);
     const mins = (s) => (s ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : '');
-    const vidBox = p.video_status === 'finding' ? h('p', { class: 'plan__libnote', text: 'Finding YouTube videos on this subject…' })
+    const vidBox = proposed && !researchOn ? null
+      : p.video_status === 'finding' ? h('p', { class: 'plan__libnote', text: 'Finding YouTube videos on this subject…' })
+      : proposed && p.video_status === 'none' ? h('p', { class: 'plan__libnote', text: 'No YouTube video on this subject from this period.' })
       : vids.length ? h('details', { class: 'plan__vids', open: st.vidOpen ?? true, ontoggle: (ev) => { st.vidOpen = ev.target.open; } },
-        h('summary', { class: 'plan__libsum', text: `YouTube: ${vids.length} videos to choose from` }),
+        h('summary', { class: 'plan__libsum', text: `YouTube: ${vids.length} video${vids.length === 1 ? '' : 's'} to choose from` }),
         h('p', { class: 'plan__libnote', text: proposed ? 'Tick the ones to transcribe. The rest are skipped.'
           : (vpicked.size ? `${vpicked.size} ticked for transcription.` : 'None were ticked, so no video was read.') }),
         h('ul', { class: 'plan__vidl' }, vids.map((v) => h('li', null, h('label', { class: 'plan__vid' },
@@ -137,7 +188,7 @@ export function planCard(pid) {
           h('span', { class: 'plan__vidt' }, h('a', { href: v.url, target: '_blank', rel: 'noopener noreferrer', text: v.title }),
             h('span', { class: 'plan__libm mono', text: [v.channel, v.date].filter(Boolean).join(', ') }))))))) : null;
 
-    const kids = [head, brief, opts, libBox, vidBox, h('ol', { class: `plan__steps orc${st.painted ? '' : ' plan__steps--in'}` }, rows)];
+    const kids = [head, brief, opts, memBox, libBox, vidBox, h('ol', { class: `plan__steps orc${st.painted ? '' : ' plan__steps--in'}` }, rows)];
     st.painted = true;
 
     if (proposed) {

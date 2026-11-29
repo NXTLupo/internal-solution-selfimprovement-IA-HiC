@@ -510,22 +510,21 @@ def test_headings_become_sentences_and_a_quote_is_shown_once():
 
 
 def test_collected_sources_are_kept_by_meaning_not_by_shared_words():
-    from ia_next import localrank
-    vec = {"goal": [1, 0, 0], "on": [0.9, 0.1, 0], "near": [0.6, 0.6, 0], "off": [0.1, 1, 0]}
+    # (28 Nov) localrank.on_topic gave way to relevance.gate; the same three behaviours, now with absolute floors
+    from ia_next import relevance
+    score = {"assistant use": 0.70, "success": 0.44, "students universities": 0.20, "visa": 0.10}
 
-    def fake(texts):
-        return [vec["goal"]] + [vec["on"] if "assistant" in t else vec["near"] if "success" in t else vec["off"] for t in texts[1:]]
+    def fake(goal, texts):
+        return [next(v for k, v in score.items() if k in t) for t in texts]
     src = ([{"title": f"Students and assistants {i}", "text": "assistant use"} for i in range(6)]
            + [{"title": "Student success playbook", "text": "success"}, {"title": "Court blocks visa policy", "text": "students universities"},
               {"title": "Named by the person", "text": "visa", "requested": True}])
-    kept, dropped = localrank.on_topic("how students use assistants", src, protect=lambda s: bool(s.get("requested")), embed_fn=fake)
-    assert [s["title"] for s in dropped] == ["Court blocks visa policy"]
-    assert any(s["title"] == "Named by the person" for s in kept) and all("relevance" in s for s in src)
-
-    def broken(texts):
-        raise RuntimeError("model away")
-    kept, dropped = localrank.on_topic("g", src, embed_fn=broken)
-    assert len(kept) == len(src) and dropped == []                        # a filter that cannot run removes nothing
+    out = relevance.gate("how students use assistants", src, protect=lambda s: bool(s.get("requested")), scores=fake,
+                         ask=lambda *a: {"scores": [{"id": "0", "score": 55}]})
+    assert [s["title"] for s in out["dropped"]] == ["Court blocks visa policy"]
+    assert any(s["title"] == "Named by the person" for s in out["kept"]) and all("relevance" in s for s in src)
+    out = relevance.gate("g", src, scores=lambda g, t: None)
+    assert len(out["kept"]) == len(src) and out["dropped"] == []          # a filter that cannot run removes nothing
 
 
 def test_the_name_under_a_quotation_is_not_part_of_the_quotation():
