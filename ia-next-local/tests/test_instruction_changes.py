@@ -139,3 +139,36 @@ def test_between_cases_a_test_waits_for_a_hot_graphics_card_and_stops_when_the_p
     assert len(slept) == 2                                   # waited twice, then the card was cool enough
     monkeypatch.setattr(governor, "person_active", lambda minutes: True)
     assert skills._keep_testing(sleep=lambda s: None, now=lambda: 0.0) is False
+
+
+def test_a_background_call_gives_the_card_back_when_the_person_writes(monkeypatch):
+    from ia_next import providers
+    assert issubclass(providers.Yielded, Exception)
+    token = providers.YIELD_IF.set(lambda: True)
+    try:
+        import pytest as _pt
+        with _pt.raises(providers.Yielded):
+            providers.claude("qwen3.8:27b-q4_K_M", "s", [{"role": "user", "content": "hi"}], providers.Ledger(), max_tokens=10)
+    finally:
+        providers.YIELD_IF.reset(token)
+    src = open(os.path.join(os.path.dirname(__file__), "..", "ia_next", "skills.py"), encoding="utf-8").read()
+    assert "providers.YIELD_IF.set(_person_since(started))" in src and "except providers.Yielded:" in src
+
+
+def test_tests_start_only_while_the_person_sleeps_or_after_a_long_absence(clean, monkeypatch):
+    _cand()
+    monkeypatch.setattr(governor, "check", lambda *a, **k: {"clear": True, "reasons": []})
+    monkeypatch.setattr(governor, "person_active", lambda minutes: minutes >= skills.AUTO_AWAY_MINUTES)
+    from ia_next import schedparse
+    monkeypatch.setattr(schedparse, "in_window", lambda *a, **k: False)
+    got = skills.auto_step()
+    assert got.get("waiting") and "while you sleep" in got["why"][0]
+
+
+def test_a_live_result_question_is_a_web_question():
+    from ia_next import webanswer
+    for said in ("what was the score of the warriors game tonight", "who won the game last night", "what's the weather today",
+                 "when is shopify's next earnings call"):
+        assert webanswer.wants(said), said
+    for said in ("make a deck about game design", "score this resume", "what is a good final slide"):
+        assert not webanswer.wants(said), said

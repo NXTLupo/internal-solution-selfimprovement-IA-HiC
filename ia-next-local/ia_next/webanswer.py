@@ -45,9 +45,19 @@ def allowed(said):
     return bool(s) and len(s) <= 400 and not _WORK.search(s)
 
 
+# (29 Nov, owner: "Trying to get it to do simple web search stuff based on a prompt") a live result is a web question
+# even with no web word: "what was the score of the warriors game tonight" waited ten minutes for the model to decide.
+_LIVE = re.compile(r"(?i)\b(scores?|who won|who(?:'s| is) winning|final|box score|game|match|standings|playoffs?|weather|"
+                   r"forecast|temperature|stock price|share price|price of|exchange rate|earnings|election results?|"
+                   r"results? of|traffic|flight status|is \w+ open)\b")
+_NOW = re.compile(r"(?i)\b(tonight|today|todays|today's|yesterday|last night|this (?:morning|afternoon|evening|week|weekend)|"
+                  r"right now|currently|live|now|latest|this season|next)\b")
+
+
 def wants(said):
-    """True when the message is a lookup or a news question to answer in chat."""
-    return allowed(said) and bool(_WEB.search(str(said or "")))
+    """True when the message is a lookup, a news question or a live result to answer in chat."""
+    s = str(said or "")
+    return allowed(s) and bool(_WEB.search(s) or (_LIVE.search(s) and _NOW.search(s)))
 
 
 # (29 Nov, owner: "what happens when both a data pack and web search are selected ... the web results should show first,

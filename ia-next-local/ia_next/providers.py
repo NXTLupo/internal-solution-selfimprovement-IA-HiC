@@ -462,6 +462,18 @@ PROGRESS_EVERY = 3.0              # seconds between progress reports
 STREAM_TEXT = contextvars.ContextVar("ia_next_stream_text", default=None)
 STREAM_TEXT_EVERY = 0.5
 
+# (29 Nov) Background work that must give the graphics card back the moment the person needs it: a callable that says
+# so. A call made under it streams, asks about once a second, and closes the stream when told (the model server stops
+# generating when its client goes); the caller gets Yielded and starts again later. A deck plan replay held the card for
+# over ten minutes while the owner's chat question waited behind it.
+YIELD_IF = contextvars.ContextVar("ia_next_yield_if", default=None)
+YIELD_CHECK_SECONDS = 1.0
+
+
+class Yielded(Exception):
+    """A background call stopped because the person needs the model."""
+
+
 THINK_ALLOWANCE = 4000            # tokens of reasoning allowed on top of the answer when a model thinks
 MAX_PREDICT = 32000
 
@@ -502,6 +514,9 @@ def strip_thinking(text):
 def chat(model, system, messages, ledger=None, max_tokens=8000, tools=None, json_schema=None, effort="medium",
          images=None, need=()):
     """One local chat call. Returns (text, usage, Response)."""
+    _yield_if = YIELD_IF.get()                      # (29 Nov) background work steps aside before it asks for the card
+    if _yield_if is not None and _yield_if():
+        raise Yielded("the person needs the model")
     need = tuple(need) + (("tools",) if tools else ())
     msgs = _to_ollama(system, messages)
     if images:
@@ -568,7 +583,10 @@ def chat(model, system, messages, ledger=None, max_tokens=8000, tools=None, json
                 if is_loaded(used) is False:          # the model server's own idle models make way first (see make_room_for)
                     make_room_for(used)
                     _note_load_wait(used, done)
-            if progress is not None or STREAM_TEXT.get() is not None:
+            yield_if = YIELD_IF.get()
+            if yield_if is not None and yield_if():
+                raise Yielded("the person needs the model")
+            if progress is not None or STREAM_TEXT.get() is not None or yield_if is not None:
                 return _post_streaming()
             r = httpx.post(config.OLLAMA_URL + "/api/chat", json=body, timeout=httpx.Timeout(3600.0, connect=15.0))
         except httpx.TimeoutException as e:
@@ -592,6 +610,7 @@ def chat(model, system, messages, ledger=None, max_tokens=8000, tools=None, json
         sbody = dict(body, stream=True)
         content, thinking, calls, final, written, last = [], [], [], {}, 0, time.time()
         text_cb, last_text = STREAM_TEXT.get(), 0.0
+        yield_if, last_yield_check = YIELD_IF.get(), time.time()
         with httpx.stream("POST", config.OLLAMA_URL + "/api/chat", json=sbody, timeout=httpx.Timeout(3600.0, connect=15.0)) as r:
             if r.status_code != 200:
                 said = r.read().decode("utf-8", "replace")
@@ -623,6 +642,14 @@ def chat(model, system, messages, ledger=None, max_tokens=8000, tools=None, json
                 if part.get("done"):
                     final = part
                     break
+                if yield_if is not None and time.time() - last_yield_check >= YIELD_CHECK_SECONDS:
+                    last_yield_check = time.time()
+                    try:
+                        stop = bool(yield_if())
+                    except Exception:
+                        stop = False
+                    if stop:                          # leaving the block closes the stream; the server stops writing
+                        raise Yielded("the person needs the model")
                 if progress is not None and time.time() - last >= PROGRESS_EVERY:
                     last = time.time()
                     try:

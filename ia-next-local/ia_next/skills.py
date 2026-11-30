@@ -285,6 +285,7 @@ def review_canaries():
 # even while the person worked, and no screen could promote it, so no instruction ever changed.
 AUTO = bool(getattr(config, "LOCAL", False))
 AUTO_CASES = 3
+AUTO_AWAY_MINUTES = 45        # outside the sleep window a test starts only after the person has been away this long
 SKILL_NAMES = {"writer": "report writer", "local_writer": "report writer", "local_journey": "journey map writer",
                "deck_composer": "deck composer", "prototyper": "prototype builder", "creative_director": "creative director",
                "journey_cartographer": "journey map writer", "social_analyst": "Reddit analyst",
@@ -373,9 +374,18 @@ def _keep_testing(sleep=time.sleep, now=time.time):
         sleep(30)
 
 
+def _person_since(started):
+    """A callable: True once the person has sent a message after `started` (the test then gives the card back)."""
+    def back():
+        r = store.conn().execute("SELECT MAX(ts) AS t FROM events WHERE kind = 'user_message'").fetchone()
+        return bool(r and r["t"] and float(r["t"]) > started)
+    return back
+
+
 def _run_auto(cand):
-    from . import governor
     name = SKILL_NAMES.get(cand["skill"], cand["skill"])
+    started = time.time()
+    token = providers.YIELD_IF.set(_person_since(started))      # every model call in this test yields to the person
     try:
         ev = evaluate(cand["id"], _writer_fn, cases=_auto_cases(cand), auto=True, keep_going=_keep_testing)
         if ev.get("paused") or ev.get("error"):
@@ -393,9 +403,13 @@ def _run_auto(cand):
             _db().execute("UPDATE skill_versions SET status = 'retired' WHERE id = ?", (cand["id"],))
             _merge_eval(cand["id"], {"retired_why": "did not score better than the version in use on past reports"
                                      if ev.get("cases") else "no past work of this kind to test it on", "retired_at": time.time()})
+    except providers.Yielded:
+        store.event("skill_evaluation_paused", {"id": cand["id"], "why": "the person sent a message; the test gave the "
+                                                "graphics card back and starts again later"})
     except Exception as e:
         store.event("skill_auto_error", {"id": cand["id"], "error": f"{type(e).__name__}: {str(e)[:200]}"})
     finally:
+        providers.YIELD_IF.reset(token)
         _AUTO.update(candidate=None)
 
 
@@ -409,10 +423,17 @@ def auto_step(idle=lambda: True):
     pending = auto_pending()
     if not pending:
         return {"waiting": 0}
-    from . import governor, schedule
-    chk = governor.check(schedule.settings())
+    from . import governor, schedparse, schedule
+    st = schedule.settings()
+    chk = governor.check(st)
     if not chk.get("clear"):
         return {"waiting": len(pending), "why": (chk.get("reasons") or [])[:2]}
+    # (29 Nov) a test takes an hour or more of the graphics card: only while the person sleeps, or after a long absence
+    import datetime as _dt
+    local = _dt.datetime.now(schedparse.zone(st.get("tz") or "UTC"))
+    asleep = schedparse.in_window(local, st.get("sleep_start") or "23:00", st.get("sleep_end") or "07:00")
+    if not asleep and governor.person_active(AUTO_AWAY_MINUTES):
+        return {"waiting": len(pending), "why": [f"tests start while you sleep or after {AUTO_AWAY_MINUTES} minutes away"]}
     cand = pending[0]
     th = threading.Thread(target=_run_auto, args=(cand,), daemon=True, name=f"skill-test-{cand['id']}")
     _AUTO.update(thread=th, candidate=cand["id"], started=time.time())
