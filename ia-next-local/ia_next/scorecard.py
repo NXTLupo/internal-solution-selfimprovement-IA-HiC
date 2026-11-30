@@ -19,7 +19,7 @@ from . import config, store
 
 # Raised whenever a check changes, so finished work is scored again by the idle pass (rescore_stale): on 26 Nov six
 # cards still said "Needs review" for defects the code had stopped making, because nothing scored them again.
-VERSION = 2
+VERSION = 3                  # 29 Nov: figures_in_quotes
 RESCORE_PER_PASS = 6
 
 SLIDE_MIN_PX = 20            # 10 pt in PowerPoint (1 px on the 1920 stage is half a point)
@@ -246,6 +246,11 @@ def score(t):
         if os.path.isfile(os.path.join(folder, "verification.json")):
             checks.append(_check("quotes_in_sources", not quoted, f"{len(quoted)} quoted passages not found in the sources"
                                  if quoted else "every quote found in its source"))
+            # (29 Nov) a card said "6 of 7 checks passed" beside six figures flagged outside their sources: the
+            # scorecard counted only quotes, so the improvement loop never saw the figures either
+            naked = [f for f in findings if f.get("rule") == "naked-number"]
+            checks.append(_check("figures_in_quotes", not naked, f"{len(naked)} figures stated outside a quoted source"
+                                 if naked else "every figure shown in its source's own words"))
         jp = os.path.join(folder, "journey.json")
         if os.path.isfile(jp):
             try:

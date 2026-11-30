@@ -766,23 +766,29 @@ def _idle_steps():
             ("judge calibration", lazy("verify", "check_calibration")),
             ("conversation notes", lazy("memory", "purge_scratch")),
             ("noticed suggestions", lazy("beliefs", "expire_noticed")),
+            ("report repairs", lazy("figurefix", "idle_repair")),
+            ("lessons", lazy("lessons", "evaluate")),
+            ("instruction tests", lazy("skills", "auto_step")),
             ("skill re-check", lazy("skills", "recheck_pass", lambda: not hicmigrate.foreground_busy())),
             ("model server check", lazy("modelserver", "check", idle=lambda: not hicmigrate.foreground_busy()))]
 
 
 def idle_pass(steps=None):
     """Run every idle step; one that fails is logged by name and the rest still run. Returns {step: "ok" | error}."""
-    out = {}
+    out, results = {}, {}
     for name, fn in (steps if steps is not None else _idle_steps()):
         try:
-            fn()
+            got = fn()
             out[name] = "ok"
+            if isinstance(got, dict):              # (29 Nov) what a step did, for the panel ("looked at 4 reports")
+                results[name] = got
         except Exception as e:
             out[name] = f"{type(e).__name__}: {str(e)[:200]}"
             store.event("scheduler_error", {"error": f"idle work, {name}: {str(e)[:260]}", "step": name})
     try:
         with store._LOCK:
-            _db().execute("INSERT OR REPLACE INTO prefs (k, v) VALUES ('idle_pass_last', ?)", (json.dumps({"ts": time.time(), "steps": out}),))
+            _db().execute("INSERT OR REPLACE INTO prefs (k, v) VALUES ('idle_pass_last', ?)",
+                          (json.dumps({"ts": time.time(), "steps": out, "results": results}, default=str),))
     except Exception:
         pass
     return out

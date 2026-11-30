@@ -107,6 +107,13 @@ def ia_work():
     except Exception:
         pass
     try:
+        from . import skills
+        cand = skills.eval_running()
+        if cand:                               # (29 Nov) a held-out test of new instructions is heavy work: one at a time
+            out.append({"what": "testing new instructions on past work", "kind": "skill_test", "background": True})
+    except Exception:
+        pass
+    try:
         from . import lanes
         snap = lanes.snapshot()
         running = [k for k in (snap.get("card") or {}).get("running") or [] if k != "embed"]

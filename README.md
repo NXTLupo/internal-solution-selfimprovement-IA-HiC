@@ -80,9 +80,9 @@ The [overview site](https://nxtlupo.github.io/internal-solution-selfimprovement-
 
 ## Quality checks run while no one is working
 
-<p align="center"><img src="docs/readme/idle-loop.svg" alt="When the computer is idle, IA Next Local re-checks past deliverables, reads recent conversations for notes worth keeping, tests every skill again, tests each AI software update and clears short-term notes. Flagged work, suggested notes and quality drops wait for a person to approve or reject them." width="100%"></p>
+<p align="center"><img src="docs/readme/idle-loop.svg" alt="When the computer is idle, IA Next Local repairs past reports, shows the writer each repair so the mistake gets rarer, tests new instructions on past work, suggests notes that wait for a yes, and clears short-term notes. Repairs, lessons and new instructions are all listed, with Undo and Roll back." width="100%"></p>
 
-When the computer is idle, IA Next Local reviews its own past work and tests its skills, and it stops as soon as someone comes back. Each skill is a written set of steps with test cases, and it stays in use only if work done with it beats work done without it. Suggested improvements arrive with the evidence behind them, and nothing changes until a person approves.
+When the computer is idle, IA Next Local works on its own past output, and it stops as soon as someone comes back. A figure written outside its source is moved into the source's own words; the report keeps its earlier version and offers Undo. Each repair becomes an example the writer is shown on later reports, and an example stays only while that mistake becomes rarer. When examples are not enough, IA Next Local drafts new instructions for that specialist and tests them on past work. A version that scores better writes one report in three, and it is kept only if those reports are no worse. Every step is listed under Scheduled work, with Roll back.
 
 ## The same work now takes minutes
 

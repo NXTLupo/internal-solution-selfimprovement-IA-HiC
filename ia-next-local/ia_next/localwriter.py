@@ -337,6 +337,9 @@ def write_in_steps(model, system, brief, led, by_id, feedback, ledger_meter, red
 
     head = (f"Audience: {brief.get('audience')}\nGoal: {brief.get('goal')}\nScope: {brief.get('scope')}\n"
             f"Structure asked for: {brief.get('structure')}\nConstraints: {brief.get('constraints')}")
+    learned = _lessons()
+    if learned:
+        head += "\n\n" + learned
     fb = f"\n\nA reviewer found these problems in the last version. Do not repeat them:\n{feedback}" if feedback else ""
     short = False
     try:
@@ -422,6 +425,22 @@ def _write_section(model, system, head, plan, sections, i, sec, line, fb, ledger
     return None, u
 
 
+def _lessons(kind="research_report"):
+    """(29 Nov) What earlier repairs of this person's reports teach the writer (lessons.py); the rules used are kept
+    for the run's record, so each lesson is judged on the reports written with it."""
+    try:
+        from . import lessons
+        text, used = lessons.writer_lines(kind)
+    except Exception:
+        text, used = "", []
+    _LAST.lessons = used
+    return text
+
+
+def last_lessons():
+    return list(getattr(_LAST, "lessons", []) or [])
+
+
 def _finish(plan, done, done_idx, sections, led, u):
     """The document, and this thread's record of it for a later repair."""
     _LAST.state = {"plan": plan, "sections": sections, "done": done, "by_idx": dict(zip(done_idx, done)), "led": set(led)}
@@ -459,6 +478,9 @@ def write(brief, findings, sources, ledger_meter, feedback=None, system=None, mo
            f"<ledger>\n{lines}\n</ledger>\n\nWrite the summary, then five to eight sections of three to five full "
            f"paragraphs each, and use most of the {len(led)} ledger entries, from as many different sources as the ledger "
            "holds.")
+    learned = _lessons()
+    if learned:
+        msg += "\n\n" + learned
     if feedback:
         msg += f"\n\nA reviewer found these problems in the last version. Fix them:\n{feedback}"
     stepped = bool(getattr(config, "REPORT_STEPS", True)) and len(led) >= 6

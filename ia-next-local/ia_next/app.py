@@ -1314,7 +1314,10 @@ def busy():
     vids = media.inflight()
     from . import studio                           # (28 Nov) a report's independent review runs after delivery
     reviews = studio.reviews_running()
-    return {"busy": bool(tasks or plans or vids or reviews), "tasks": tasks, "plans": plans, "media": vids, "reviews": reviews}
+    from . import skills                            # (29 Nov) a held-out test of new instructions runs in the background
+    tests = [skills.eval_running()] if skills.eval_running() else []
+    return {"busy": bool(tasks or plans or vids or reviews or tests), "tasks": tasks, "plans": plans, "media": vids,
+            "reviews": reviews, "instruction_tests": tests}
 
 
 @app.get("/api/approvals")
@@ -1736,6 +1739,40 @@ class Feedback(BaseModel):
     text: str = ""
 
 
+@app.post("/api/tasks/{tid}/repair")
+def task_repair(tid: str):
+    """(29 Nov) "Fix these points": the same repair the idle pass makes, now (figurefix.py). No model call."""
+    from . import figurefix
+    got = figurefix.repair_task(tid, by="person")
+    if got.get("error"):
+        raise HTTPException(400, got["error"])
+    return got
+
+
+@app.post("/api/tasks/{tid}/repair/undo")
+def task_repair_undo(tid: str):
+    from . import figurefix
+    got = figurefix.undo(tid)
+    if got.get("error"):
+        raise HTTPException(400, got["error"])
+    return got
+
+
+@app.get("/api/lessons")
+def lessons_list():
+    """(29 Nov) What the writer learns from the repairs of its own work, with each lesson's measured effect."""
+    from . import lessons
+    return {"lessons": lessons.view(), "needed": lessons.MIN_REPORTS}
+
+
+@app.post("/api/lessons/{rule}/{kind}/{action}")
+def lessons_switch(rule: str, kind: str, action: str):
+    from . import lessons
+    if action not in ("on", "off"):
+        raise HTTPException(400, "on or off")
+    return lessons.set_on(rule, kind, action == "on")
+
+
 @app.post("/api/tasks/{tid}/feedback")
 def task_feedback(tid: str, f: Feedback):
     """The owner's verdict on finished work (uplift plan WS-1 step 3): accept, or reject with what is wrong. A rejection
@@ -2118,6 +2155,32 @@ class Proposal(BaseModel):
     skill: str
     text: str
     reason: str
+
+
+@app.get("/api/skills/changes")
+def skills_changes():
+    """(29 Nov) Instruction changes the system drafted, tested and tried on its own, for the Scheduled work panel."""
+    from . import skills
+    return {"changes": skills.changes(), "testing": skills.eval_running(), "auto": skills.AUTO,
+            "canary_every": skills.CANARY_EVERY, "canary_min": skills.CANARY_MIN_TASKS}
+
+
+@app.post("/api/skills/versions/{vid}/rollback")
+def skills_rollback(vid: str):
+    from . import skills
+    got = skills.rollback(vid)
+    if got.get("error"):
+        raise HTTPException(400, got["error"])
+    return got
+
+
+@app.post("/api/skills/versions/{vid}/stop")
+def skills_stop(vid: str):
+    from . import skills
+    got = skills.stop(vid)
+    if got.get("error"):
+        raise HTTPException(400, got["error"])
+    return got
 
 
 @app.get("/api/skills")

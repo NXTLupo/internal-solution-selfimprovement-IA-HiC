@@ -183,19 +183,10 @@ def group_findings(findings, state=None, vec_fn=_theme_vectors, join=None):
 
 
 # (29 Nov, a scheduled PP405 run: 25 of 27 findings counted as "stating a figure", so 7 of its 8 themes had no title and
-# were dropped) names are not statistics: a product or trial code (PP405, JXL069, GLP-1), a phase, stage, grade or scale
-# label (Phase 2/3, Norwood IV-V), a calendar date, a year or a quarter
-_CODE_NUM = re.compile(r"\b[A-Za-z]+-?\d+[A-Za-z0-9]*\b")
-_LABEL_NUM = re.compile(r"(?i)\b(?:phase|stage|type|grade|class|tier|level|norwood|ludwig|hamilton|version|gen|generation|series|"
-                        r"model|part|step|cohort|arm)\s*[0-9IVX]+(?:[a-z]\b|/[0-9IVX]+|-[0-9IVX]+)*")
-_DATE_NUM = re.compile(r"(?i)\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?\b|"
-                       r"\b\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\b|\bQ[1-4]\b|\b(?:19|20)\d\d\b")
-
-
+# were dropped) names are not statistics; the rule lives in studiokit.without_labels, shared with the report check
 def _has_figure(text):
     from . import studiokit
-    t = _DATE_NUM.sub(" ", _LABEL_NUM.sub(" ", _CODE_NUM.sub(" ", str(text or ""))))
-    return bool(studiokit.numbers(t))
+    return studiokit.has_figure(text)          # (29 Nov) one rule, shared with the report check
 
 
 _TRAILING = re.compile(r"(?i)(?:\s+(?:of|to|in|by|with|and|or|the|a|an|for|from|at|on|than|about|approximately|around|nearly|"
@@ -341,6 +332,8 @@ def review_later(eid, tid, brief, findings, sources, ledger, text, author, fnd, 
             if failing or fnd:
                 fb = "\n".join([f"- {x['rule']}: {x['detail']}" for x in fnd] + [f"- {i['criterion']}: {i['reason']}" for i in failing])
                 draft2, _ = writer(eid, brief, findings, sources, ledger, feedback=fb, previous=text)
+                from . import figurefix
+                draft2, _fx = figurefix.in_run(draft2, sources, tid, "research_report")
                 f2 = verify.deterministic(draft2, sources)
                 v2 = verify.judge(draft2, brief, sources, author, ledger)
                 if verify.score(f2, v2) > best[0]:
@@ -350,11 +343,16 @@ def review_later(eid, tid, brief, findings, sources, ledger, text, author, fnd, 
             if repaired:
                 _write(eid, _task_rel(tid, "report.v1.md"), text)
                 _write(eid, _task_rel(tid, "report.md"), kept)
+            try:                                   # (29 Nov) the lessons used and the repairs made stay on record
+                with open(store.safe_path(eid, _task_rel(tid, "verification.json")), encoding="utf-8") as fh:
+                    kept_keys = {k: v for k, v in json.load(fh).items() if k in ("lessons", "figure_repairs", "figure_fix_version")}
+            except (OSError, ValueError):
+                kept_keys = {}
             _write(eid, _task_rel(tid, "verification.json"), {"score": sc, "deterministic_findings": kfnd, "judge": ver,
                                                               "repair_rounds": krounds, "review": "done",
                                                               "kept": "repaired after review" if repaired else "as delivered",
                                                               "first_draft": {"deterministic_findings": f1,
-                                                                              "judge_failing": failing}})
+                                                                              "judge_failing": failing}, **kept_keys})
             open_items = len(kfnd) + sum(1 for i in ver.get("items") or [] if not i.get("pass"))
             who = ver.get("judge_model") or "a second model"
             store.update_task(tid, summary=(f"Report ready: {len(findings)} findings from {len(sources)} sources; reviewed by {who}"
@@ -1901,11 +1899,23 @@ def run_research_task(tid, resume=False):
 
         later = {}
 
+        def fix_figures(text):
+            """(29 Nov) code moves each figure the writer stated into its source's own words (figurefix.py)."""
+            from . import figurefix
+            fixed_text, counts = figurefix.in_run(text, sources, tid, "research_report")
+            if counts.get("fixed") or counts.get("removed"):
+                store.say(f"moved {counts.get('fixed', 0)} figures into their sources' own words")
+            return fixed_text, counts
+
         def write_and_verify():
             store.say("writing the report from the checked findings")
             draft, author = writer(eid, brief, findings, sources, ledger)
             _write(eid, _task_rel(tid, "report.draft.md"), draft)     # the writer's work survives a failed check
-            f1 = verify.deterministic(draft, sources)
+            from . import figurefix, localwriter
+            used_lessons = localwriter.last_lessons()
+            f0 = verify.deterministic(draft, sources)                  # the writer's own draft: what lessons are judged on
+            draft, fx = fix_figures(draft)
+            f1 = verify.deterministic(draft, sources) if draft is not None else f0
             if deep and REVIEW_AFTER and os.environ.get("IA_NEXT_KEEP_READY", "1") != "0":
                 # (owner's choice 28 Nov) the report reaches the person now; the independent review from another
                 # vendor runs straight after, in the background, and the card updates (it took two model swaps,
@@ -1915,14 +1925,17 @@ def run_research_task(tid, resume=False):
                     store.say(f"repairing {len(f1)} points the checks in code found")
                     draft2, _ = writer(eid, brief, findings, sources, ledger,
                                        feedback="\n".join(f"- {x['rule']}: {x['detail']}" for x in f1), previous=draft)
+                    draft2, _fx2 = fix_figures(draft2)
                     f2 = verify.deterministic(draft2, sources)
-                    if len(f2) < len(f1):
+                    if figurefix._better(f2, f1):          # (29 Nov) never a rewrite that brings a new kind of problem
                         text, fnd, rounds = draft2, f2, 1
                 _write(eid, _task_rel(tid, "verification.json"), {"score": None, "deterministic_findings": fnd,
                                                                   "judge": {"items": [], "pending": True}, "repair_rounds": rounds,
-                                                                  "review": "running", "first_draft": {"deterministic_findings": f1}})
+                                                                  "review": "running", "first_draft": {"deterministic_findings": f0},
+                                                                  "figure_repairs": fx, "lessons": used_lessons,
+                                                                  "figure_fix_version": figurefix.FIX_VERSION})
                 path = _write(eid, _task_rel(tid, "report.md"), text)
-                later.update(text=text, author=author, fnd=fnd, rounds=rounds, f1=f1)
+                later.update(text=text, author=author, fnd=fnd, rounds=rounds, f1=f0)
                 return path, (f"report written and checked in code ({len(fnd)} open); the independent review is running "
                               "and the card updates when it is done"), {"open": len(fnd), "review": "running"}
             v1 = review(draft, author)
@@ -1932,27 +1945,34 @@ def run_research_task(tid, resume=False):
                 fb = "\n".join([f"- {x['rule']}: {x['detail']}" for x in f1] + [f"- {i['criterion']}: {i['reason']}" for i in failing])
                 store.say(f"repairing {len(f1) + len(failing)} points the checks found")
                 draft2, _ = writer(eid, brief, findings, sources, ledger, feedback=fb, previous=draft)
+                draft2, _fx2 = fix_figures(draft2)
                 f2 = verify.deterministic(draft2, sources)
                 v2 = review(draft2, author)
-                if verify.score(f2, v2) > best[0]:
+                # (29 Nov) a rewrite that brings a new kind of problem is not kept, whatever its score: the PP405
+                # run's rewrite cleared three figures and wrote three new ones
+                if verify.score(f2, v2) > best[0] and (figurefix._better(f2, f1) or not f1):
                     best = (verify.score(f2, v2), draft2, f2, v2, 1)
             sc, text, fnd, ver, rounds = best
             _write(eid, _task_rel(tid, "verification.json"), {"score": sc, "deterministic_findings": fnd, "judge": ver, "repair_rounds": rounds,
                                                       "kept": "repaired" if rounds else "first draft",
                                                       # what set off the repair, kept for evaluation (26 Nov: only the
                                                       # kept round's findings were recorded, so a repair could not be judged)
-                                                      "first_draft": {"score": verify.score(f1, v1), "deterministic_findings": f1,
-                                                                      "judge_failing": failing}})
+                                                      "first_draft": {"score": verify.score(f0, v1), "deterministic_findings": f0,
+                                                                      "judge_failing": failing},
+                                                      "figure_repairs": fx, "lessons": used_lessons,
+                                                      "figure_fix_version": figurefix.FIX_VERSION})
             path = _write(eid, _task_rel(tid, "report.md"), text)
             open_items = len(fnd) + sum(1 for i in ver["items"] if not i.get("pass"))
             how = (f"verified by {ver['judge_model']}" if ver.get("judge_model") else
                    "checked by the rules in code (quotes, citations, wording); ask for a deep review to add a second model")
-            return path, f"report written and {how} (score {sc}, {open_items} open findings)", {"open": open_items}
+            return path, f"report written and {how} (score {sc}, {open_items} open findings)", {"open": open_items, "judge": ver.get("judge_model") or ""}
 
         out = node("Writer and Verifier", config.SEATS["artifact"]["primary"], write_and_verify)
         report = store.safe_path(eid, _task_rel(tid, "report.md"))
         _publish(eid, tid, ("sources.json", "findings.json", "brief.json", "verification.json", "report.md"))
-        summary = f"Report ready: {len(findings)} findings from {len(sources)} sources; {out['open']} open verification findings."
+        # (29 Nov) the card says who flagged the open points: the checks in code, or those and a reviewing model
+        summary = (f"Report ready: {len(findings)} findings from {len(sources)} sources; {out['open']} open verification findings"
+                   + (f" (checks in code and a review by {out['judge']})." if out.get("judge") else " (checks in code)."))
         if later:
             summary = (f"Report ready: {len(findings)} findings from {len(sources)} sources; checked in code, and an "
                        "independent review from another vendor is running.")

@@ -36,10 +36,11 @@ a constant named here may have moved since; each one names the function or const
 12. [Safety and honesty rules that code enforces](#safety-and-honesty-rules-that-code-enforces)
 13. [Memory and personalization](#memory-and-personalization)
 14. [Scheduled work](#scheduled-work)
-15. [What was measured on this machine](#what-was-measured-on-this-machine)
-16. [The uplift of 23 Nov 2026](#the-uplift-of-23-nov-2026)
-17. [Known limits](#known-limits)
-18. [Map of the folder](#map-of-the-folder)
+15. [Repairs and lessons: how reports improve on their own](#repairs-and-lessons-how-reports-improve-on-their-own)
+16. [What was measured on this machine](#what-was-measured-on-this-machine)
+17. [The uplift of 23 Nov 2026](#the-uplift-of-23-nov-2026)
+18. [Known limits](#known-limits)
+19. [Map of the folder](#map-of-the-folder)
 
 ## What differs from the paid IA Next and from HiC
 
@@ -854,15 +855,81 @@ so three scripts in `scripts/` do it:
 powershell -ExecutionPolicy Bypass -File scripts\register_schedule_helpers.ps1 -WakeAt 00:55
 ```
 
-**The idle pass.** While nothing is running, `schedule.idle_pass` runs eleven named steps (Library dates, the pack
+**The idle pass.** While nothing is running, `schedule.idle_pass` runs fourteen named steps (Library dates, the pack
 feed probe and index, dreaming, skill canaries and re-checks, scorecard rescoring, judge calibration, conversation
-notes, expiring suggestions and the model server check). Each step is guarded on its own, so one failure no longer stops the
+notes, expiring suggestions, report repairs, lessons, instruction tests and the model server check). Each step's result is kept with the
+pass ("looked at 4 reports, fixed 6 points"). Each step is guarded on its own, so one failure no longer stops the
 steps after it; `GET /api/schedules/idle` shows the last pass step by step.
 
 Routes: `GET`/`POST /api/schedules`, `/api/schedules/{id}` (with its runs), `/api/schedules/{id}/edit`,
 `/api/schedules/{id}/pause|resume|run|delete`, `/api/schedules/settings`, `/api/schedules/resources`,
 `/api/schedules/notices`, `/api/schedules/awake`, `/api/schedules/idle`. Tests: `test_schedparse.py`,
 `test_scheduled_work.py`, `test_library_unfile.py`.
+
+## Repairs and lessons: how reports improve on their own
+
+Written 29 Nov 2026 from the code, after the owner asked whether the loop had corrected six flags on a scheduled
+report and added: "the idea is that the system gets smarter over time, not so that YOU re-run and repair the report."
+
+**What counts as a figure.** The check in code (`verify.deterministic`) flags a figure stated in the writer's own
+words, outside a quoted source. One rule, `studiokit.without_labels`, now decides what is not a figure: product and
+trial codes (PP405), phase, stage, grade and scale labels (Phase 2a, Norwood IV-V), timepoints (at week 24), dates (22
+September 2026) and quarters. Theme titles use the same rule. A spelled-out figure still counts ("six hundred men" is
+600; it used to read as 6). Each flag names the sentence that holds its figure, not the paragraph's first words.
+
+**The repair, in code** (`figurefix.py`, no model call). For each flagged sentence, it looks for one or two sentences
+in the sources the paragraph cites (then in any source the run read) that hold every figure. It shows them as quotes
+under the paragraph, each introduced by who reported it and followed by its [S#], and the writer's sentence goes. A
+carrier must be about the same thing as the claim: it shares the claim's words (more of them when the paragraph did
+not cite that source) and names the organization the claim names. Matching the number alone put a quote about
+traffic "converting 90% better" under a sentence about Visa testing shopping assistants on the first live pass. A
+count that only names a group already described ("the entire cohort of 78 participants") leaves the sentence instead,
+so its point stays. A sentence whose figure is in no source is removed when its paragraph keeps another sentence. A
+figure some source holds is never deleted; without a clean sentence to carry it, it stays open for review. The result
+is kept only when the checks find fewer problems and no new kind.
+
+**Where it runs.**
+
+| When | What happens |
+|---|---|
+| Right after the writer | The draft's figures are moved before any model rewrite. The writer's own draft is kept on record (`first_draft`), because that is what the lessons are judged on. A model rewrite is kept only when it brings no new kind of problem |
+| While the computer is idle | The `report repairs` step looks at up to four finished reports per pass that this version of the repair has not seen (`figure_fix_version`). A changed report keeps its earlier version (`report.before-repair.md`), its summary and scorecard are updated, and a notice says what was fixed |
+| When the person asks | "Fix these points" on the report card runs the same repair at once (`POST /api/tasks/{id}/repair`) |
+
+The card shows what was repaired, when and by whom, with Undo (`POST /api/tasks/{id}/repair/undo`), which puts back
+the earlier version; the idle pass leaves an undone report alone.
+
+**Lessons** (`lessons.py`). Every repair is a worked example: the sentence the writer wrote and the source's own words
+that now carry its figure. The writer is shown the newest examples, one per report, in the fixed head of every section
+it writes. A lesson is measured: when it starts, its baseline is the rule's average flags in the writer's first drafts
+over the five reports before it. After three reports written with it, the idle pass's `lessons` step compares. The
+lesson is kept when the flags fell and retired when they did not, and a kept lesson stays watched on its recent
+reports. The Scheduled work panel's "Learning on its own" lists each lesson with its status, its numbers and an
+example, with a switch. The scorecard now counts figures outside quotes (`figures_in_quotes`, soft), and the
+improvement loop (`improve.py`) leaves that check to the lessons instead of drafting a skill edit.
+
+**When the instructions themselves need changing.** A lesson that does not reduce its problem after three reports is
+retired, and a new version of that specialist's instructions is drafted from its worked examples (`lessons.escalate`,
+the same drafting as `improve.py`'s repeated failures). The owner, 29 Nov: "sometimes skills and expert instructions
+would need to get updated", and chose that a version which passes its test goes into use on its own. So in this build a
+system-drafted version is never held behind an approval card:
+
+1. The idle pass's `instruction tests` step starts its held-out test in the background only when the computer is free
+   (the same governor as scheduled work; the test counts as IA Next's own heavy work, so a scheduled run waits for it).
+   Old and new instructions write the same past reports; the new one must score at least as well on every one and
+   better on average by more than the run-to-run noise. The test pauses, recording nothing, when the person comes back.
+2. A version that passes writes one report in three (`skills.CANARY_EVERY`). After three such reports, `review_canaries`
+   keeps it when its reports have no more hard failures, rejections or first-draft problems than the version in use,
+   and retires it otherwise. A version that fails its test is retired with the reason.
+3. Every step shows under Scheduled work, "Learning on its own", Instructions: where each version stands, what it adds
+   and drops, its test numbers, and Roll back (puts back the version it replaced) or Stop. Notices say when a version
+   is being tried, kept or retired.
+
+Routes: `GET /api/skills/changes`, `POST /api/skills/versions/{id}/rollback`, `POST /api/skills/versions/{id}/stop`.
+Tests: `test_instruction_changes.py`.
+
+Routes: `POST /api/tasks/{id}/repair`, `POST /api/tasks/{id}/repair/undo`, `GET /api/lessons`,
+`POST /api/lessons/{rule}/{kind}/on|off`. Tests: `test_figure_repair.py`.
 
 ## What was measured on this machine
 
@@ -1063,6 +1130,8 @@ These are current as of 20 Nov 2026. Each was checked against the code.
 | `personal.py` | The standing context about the person that small talk and replies draw on. |
 | `smalltalk.py` | Small talk answered personally in about a second, and today's stories as cards. |
 | `relevance.py` | One relevance gate for everything research keeps: floors by meaning, the local model on the borderline. |
+| `figurefix.py` | Figures the writer stated in its own words, moved into their sources' own words by code: after the writer, while idle, on request. |
+| `lessons.py` | Worked examples from those repairs, shown to the writer, each kept only while its measured flags fall. |
 | `librarydownload.py` | Library sources as text, Markdown, Word, PDF or a zip. |
 | `webfiling.py` | Web answers filed into the Library and the second brain. |
 | `packsources.py`, `packsocial.py` | Every kind of source a data pack holds, and its subreddits on every deep run. |

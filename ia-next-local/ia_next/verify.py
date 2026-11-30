@@ -96,7 +96,35 @@ def deterministic(text, sources):
     # a number outside a quote is a naked number (Quantitative Claim Rule). The Sources list and URLs are
     # references, not claims (a live run flagged a filing URL's digits).
     body = re.split(r"(?im)^#{1,6}\s*sources\s*$", text)[0]
-    stripped = re.sub(r"https?://\S+", " ", QUOTE_RE.sub(" ", body))
+    stripped = strip_references(re.sub(r"https?://\S+", " ", QUOTE_RE.sub(" ", body)), sources)
+    from . import studiokit
+    for line in stripped.split("\n"):
+        if line.lstrip().startswith("#"):
+            continue
+        # (29 Nov) a code, label, timepoint or date is not a figure ("22 September 2026", "at week 24", "Phase 2a")
+        bare = studiokit.without_labels(line)
+        hit = None
+        for m in NUM_RE.finditer(bare):
+            n = m.group(1)
+            if len(n) == 4 and n.startswith(("19", "20")) and not m.group(2):
+                continue      # a year
+            if re.fullmatch(r"\d", n) and not m.group(2):
+                continue      # list counts and ordinals
+            hit = m.group(0).strip()
+            break
+        if hit is None:
+            spelled = studiokit.spelled_figures(bare)      # a figure spelled out in words is still the writer's figure
+            hit = spelled[0][0] if spelled else None
+        if hit is not None:
+            # the flag names the sentence that holds the figure (29 Nov: it showed the paragraph's first 120
+            # characters, so "Norwood Type IV or V" looked like the figure when "six hundred men" was)
+            findings.append({"rule": "naked-number", "detail": _sentence_with(line, hit)[:200], "figure": hit})
+    return findings
+
+
+def strip_references(text, sources):
+    """`text` without the cited sources' titles and publishers' names, whose digits are references, not claims."""
+    stripped = str(text or "")
     # A cited source's own title is a reference too ("HR Tech 2026", "Top 50 Search Firms"): its digits are not the
     # writer's claim (16 Nov audit: the writer spelled years out inside titles to dodge this rule).
     for s in sources:
@@ -109,22 +137,15 @@ def deterministic(text, sources):
     pubs |= {" ".join(str(s.get("title") or "").split(":", 1)[0].split()) for s in sources if ":" in str(s.get("title") or "")}
     for pub in sorted((p for p in pubs if len(p) >= 4 and re.search(r"\d", p)), key=len, reverse=True):
         stripped = re.sub(r"(?<!\w)" + re.escape(pub) + r"(?!\w)", " ", stripped, flags=re.I)
-    for line in stripped.split("\n"):
-        if line.lstrip().startswith("#"):
-            continue
-        for m in NUM_RE.finditer(line):
-            n = m.group(1)
-            if len(n) == 4 and n.startswith(("19", "20")) and not m.group(2):
-                continue      # a year
-            if re.fullmatch(r"\d", n) and not m.group(2):
-                continue      # list counts and ordinals
-            findings.append({"rule": "naked-number", "detail": line.strip()[:120]})
-            break
-        else:
-            from . import studiokit
-            if studiokit.spelled_figures(line):          # a figure spelled out in words is still the writer's figure
-                findings.append({"rule": "naked-number", "detail": line.strip()[:120]})
-    return findings
+    return stripped
+
+
+def _sentence_with(line, figure):
+    """The sentence of `line` that holds `figure`, else the line."""
+    for s in re.split(r"(?<=[.!?])\s+(?=[A-Z\[\(\"“|])", line.strip()):
+        if figure and figure.lower() in s.lower():
+            return s.strip()
+    return line.strip()
 
 
 def judge_model_for(author_model):

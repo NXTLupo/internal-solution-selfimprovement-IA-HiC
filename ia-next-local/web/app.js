@@ -2034,10 +2034,48 @@ function checksEl(t, opts) {
     const list = h('ul', { class: 'checks__list' }, lines.map((l) => h('li', { class: `check check--${l.pass ? 'pass' : 'open'}` },
       icon(l.pass ? 'check' : 'close', 'ic--sm'),
       h('div', null, h('p', { class: 'check__text', text: l.text }), l.why ? h('p', { class: 'check__why', text: l.why }) : null))));
-    wrap.replaceChildren(head, h('details', { class: 'checks__details', open: !!opts.full && lv.key !== 'done' },
+    wrap.replaceChildren(head, repairEl(t, v), h('details', { class: 'checks__details', open: !!opts.full && lv.key !== 'done' },
       h('summary', { text: 'See every check' }), who ? h('p', { class: 'check__why', text: who }) : null, list));
   }).catch(() => { wrap.replaceChildren(h('p', { class: 'checks__head', text: 'The checks for this report are not available.' })); });
   return wrap;
+}
+
+// (29 Nov) The repair code makes on its own (while the computer is idle, or now on request): figures moved into their
+// sources' own words. The card says what was done and when, keeps the version before, and offers Undo.
+function repairEl(t, v) {
+  const last = (v.repairs || []).slice(-1)[0];
+  const figures = (v.deterministic_findings || []).filter((f) => f.rule === 'naked-number').length;
+  if (!last && !figures) return null;
+  const row = h('div', { class: 'repair' });
+  if (last && !v.undone) {
+    const when = new Date(last.at * 1000).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    const did = [];
+    if (last.fixed) did.push(`${plural(last.fixed, 'figure')} moved into the source's own words`);
+    if (last.removed) did.push(`${plural(last.removed, 'sentence')} with a figure no source holds taken out`);
+    if (last.cleared_by_rule) did.push(`${plural(last.cleared_by_rule, 'flag')} on dates or timepoints closed`);
+    const by = last.by === 'idle' ? 'while the computer was idle' : 'when you asked';
+    row.append(h('p', { class: 'repair__line', text: `Repaired ${when}, ${by}: ${did.join('; ') || 'checked again'}.` }));
+    if (last.fixed || last.removed) {
+      row.append(h('button', { class: 'btn btn--quiet', type: 'button', text: 'Undo', onclick: async (ev) => {
+        ev.target.disabled = true;
+        try { await api(`/api/tasks/${encodeURIComponent(t.id)}/repair/undo`, { method: 'POST' }); toast('The version before the repair is back.'); refreshTask(t.id); }
+        catch (e) { ev.target.disabled = false; toast((e && e.message) || 'That could not be undone.'); }
+      } }));
+    }
+  }
+  if (figures && t.kind === 'research_report') {
+    row.append(h('button', { class: 'btn btn--quiet', type: 'button', text: 'Fix these points', onclick: async (ev) => {
+      ev.target.disabled = true;
+      try {
+        const r = await api(`/api/tasks/${encodeURIComponent(t.id)}/repair`, { method: 'POST' });
+        const done = (r.fixed || 0) + (r.removed || 0) + (r.cleared || 0);
+        toast(done ? `Fixed ${plural(done, 'point')}; ${r.open ? `${plural(r.open, 'point')} still open` : 'nothing open now'}.`
+          : 'No figure here could be matched to a source sentence, so the points stay open.');
+        refreshTask(t.id);
+      } catch (e) { ev.target.disabled = false; toast((e && e.message) || 'The repair could not run.'); }
+    } }));
+  }
+  return row.childNodes.length ? row : null;
 }
 
 // Owner 2026-11-19: every finished artifact downloads as pictures, a PDF and 16:9 PowerPoint slides. The file is made
@@ -4254,11 +4292,84 @@ async function paintSchedules(body) {
     : h('div', { class: 'empty' }, h('p', { text: 'Nothing scheduled yet. Schedule research below, or ask in the conversation: "every Monday at 2am research PP405 trials while I sleep".' })));
   parts.push(h('details', { class: 'ledger__ws sched__new', open: list.length ? null : true }, h('summary', { text: 'New schedule' }), newScheduleForm(body, r.settings)));
   parts.push(h('details', { class: 'ledger__ws' }, h('summary', { text: 'Settings' }), scheduleSettings(r.settings || {}, body)));
+  parts.push(learningEl());
   body.replaceChildren(h('div', { class: 'sched__panel' }, ...parts));
   schedTimer = setInterval(async () => {                     // the live strip, while the panel is open
     if (!strip.isConnected) { clearInterval(schedTimer); return; }
     try { strip.replaceChildren(resourceStrip(await api('/api/schedules/resources'))); } catch { /* keeps the last reading */ }
   }, 15000);
+}
+
+// (29 Nov) What the system does on its own while idle, and what it has learned from its repairs: each lesson with its
+// measured effect, kept only while the flags fall (lessons.py). Detail on demand: one summary line, rows inside.
+const LESSON_WORDS = { trying: 'Measuring', kept: 'Kept: it helps', retired: 'Retired: it did not help', off: 'Off' };
+function learningEl() {
+  const box = h('div', { class: 'learn' }, h('p', { class: 'muted', text: 'Loading.' }));
+  const el = h('details', { class: 'ledger__ws' }, h('summary', { text: 'Learning on its own' }), box);
+  Promise.all([api('/api/lessons'), api('/api/schedules/idle').catch(() => null), api('/api/skills/changes').catch(() => null)]).then(([L, idle, C]) => {
+    const rows = [];
+    const rep = idle && idle.results && idle.results['report repairs'];
+    if (idle && idle.ts) {
+      const when = new Date(idle.ts * 1000).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+      const okN = Object.values(idle.steps || {}).filter((x) => x === 'ok').length, all = Object.keys(idle.steps || {}).length;
+      rows.push(h('p', { class: 'learn__line', text: `Last idle pass ${when}: ${okN} of ${all} steps ran${rep ? `; looked at ${plural(rep.looked || 0, 'report')}, fixed ${plural(rep.fixed || 0, 'point')}` : ''}.` }));
+    }
+    const ls = L.lessons || [];
+    if (!ls.length) rows.push(h('p', { class: 'muted', text: 'No lessons yet. Each repair of a finished report becomes one, and the writer is shown it on later reports.' }));
+    ls.forEach((l) => {
+      const nums = l.baseline != null ? (l.measured != null ? `${l.baseline} per report before, ${l.measured} with it` : `${l.baseline} per report before; ${l.with_n} of ${l.needed} reports written with it so far`) : '';
+      const on = l.status === 'trying' || l.status === 'kept';
+      const ex = (l.recent || [])[0];
+      rows.push(h('div', { class: 'learn__item' },
+        h('div', { class: 'learn__head' }, h('b', { text: l.name }), h('span', { class: `pill pill--${l.status === 'kept' ? 'done' : 'waiting'}`, text: LESSON_WORDS[l.status] || l.status })),
+        nums ? h('p', { class: 'learn__nums', text: nums }) : null,
+        l.why ? h('p', { class: 'muted', text: l.why }) : null,
+        ex ? h('details', { class: 'learn__ex' }, h('summary', { text: `${plural(l.examples, 'worked example')}` }),
+          h('p', { class: 'learn__before', text: ex.before }), ex.after ? h('p', { class: 'learn__after', text: ex.after }) : null,
+          ex.quote ? h('p', { class: 'learn__quote', text: ex.quote.replace(/^> /, '') }) : null) : null,
+        h('button', { class: 'btn btn--quiet', type: 'button', text: on ? 'Turn off' : 'Turn on', onclick: async (ev) => {
+          ev.target.disabled = true;
+          try { await api(`/api/lessons/${encodeURIComponent(l.rule)}/${encodeURIComponent(l.kind)}/${on ? 'off' : 'on'}`, { method: 'POST' }); el.replaceWith(learningEl()); }
+          catch { ev.target.disabled = false; toast('That could not be changed.'); }
+        } })));
+    });
+    rows.push(...instructionRows(C, () => el.replaceWith(learningEl())));
+    box.replaceChildren(...rows);
+  }).catch(() => box.replaceChildren(h('p', { class: 'muted', text: 'What it has learned could not be read.' })));
+  return el;
+}
+
+// (29 Nov) New versions of a specialist's instructions, drafted when a lesson or a repeated failure shows the instructions
+// themselves need changing: tested on past reports while the computer is free, then tried on one report in three, kept
+// only when those reports are no worse. Each row says where it stands, what it changes, and offers Roll back or Stop.
+function instructionRows(C, repaint) {
+  const out = [h('h4', { class: 'learn__sub', text: 'Instructions' })];
+  const list = (C && C.changes) || [];
+  if (!list.length) {
+    out.push(h('p', { class: 'muted', text: 'No instruction changes yet. When a lesson does not reduce a problem, new instructions are drafted, tested on past work while the computer is free, and tried on one report in three before they are kept.' }));
+    return out;
+  }
+  const act = async (url, done) => {
+    try { await api(url, { method: 'POST' }); toast(done); repaint(); } catch (e) { toast((e && e.message) || 'That could not be changed.'); }
+  };
+  list.forEach((c) => {
+    const when = new Date(c.created * 1000).toLocaleString([], { day: 'numeric', month: 'short' });
+    const test = c.test && c.cases ? `Tested on ${plural(c.cases, 'piece', 'pieces')} of past work: ${c.test.passed ? `better by ${c.test.mean_gain}, above noise of ${c.test.noise_band}` : `did not score better (${c.test.mean_gain >= 0 ? '+' : ''}${c.test.mean_gain})`}.` : '';
+    const changed = (c.added || []).length || (c.dropped || []).length
+      ? h('details', { class: 'learn__ex' }, h('summary', { text: 'What changes' }),
+        ...(c.added || []).map((x) => h('p', { class: 'learn__after', text: `+ ${x}` })),
+        ...(c.dropped || []).map((x) => h('p', { class: 'learn__before', text: x })))
+      : null;
+    const pill = c.status === 'active' ? 'done' : 'waiting';
+    out.push(h('div', { class: 'learn__item' },
+      h('div', { class: 'learn__head' }, h('b', { text: `${c.name[0].toUpperCase()}${c.name.slice(1)}, version ${c.version}` }), h('span', { class: `pill pill--${pill}`, text: c.state })),
+      h('p', { class: 'muted', text: `Drafted ${when}: ${c.reason.replace(/;\s*tasks:.*$/, '')}` }),
+      test ? h('p', { class: 'learn__nums', text: test }) : null,
+      changed,
+      c.can_roll_back ? h('button', { class: 'btn btn--quiet', type: 'button', text: 'Roll back', onclick: () => act(`/api/skills/versions/${encodeURIComponent(c.id)}/rollback`, 'The version before is back in use.') }) : null,
+      c.can_stop ? h('button', { class: 'btn btn--quiet', type: 'button', text: 'Stop', onclick: () => act(`/api/skills/versions/${encodeURIComponent(c.id)}/stop`, 'Stopped. The version in use stays.') }) : null));
+  });
+  return out;
 }
 
 // A schedule made in plain words, in the conversation (29 Nov)

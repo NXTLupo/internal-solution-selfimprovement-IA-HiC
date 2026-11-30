@@ -210,8 +210,16 @@ def _served_tasks(skill, version, since):
 
 def _outcome(tids):
     """(mean hard check failures, rejections) over finished tasks."""
+    got = _outcome_full(tids)
+    return got[0], got[1], got[2]
+
+
+def _outcome_full(tids):
+    """(mean hard check failures, rejections, tasks, mean problems in the writer's first drafts or None). The last is
+    read from each report's check record (29 Nov), so a writer canary is judged on what it writes, before any repair."""
+    import os
     from . import scorecard
-    fails, rejects, n = 0, 0, 0
+    fails, rejects, n, drafts, dn = 0, 0, 0, 0, 0
     for tid in tids:
         t = store.get_task(tid)
         if not t or t.get("status") != "done":
@@ -221,7 +229,15 @@ def _outcome(tids):
         fails += len(sc.get("hard_failed") or [])
         rejects += store.conn().execute("SELECT COUNT(*) AS n FROM events WHERE kind = 'task_feedback' AND task_id = ? "
                                         "AND json_extract(data, '$.verdict') = 'reject'", (tid,)).fetchone()["n"]
-    return (fails / n if n else None), rejects, n
+        try:
+            with open(os.path.join(os.path.dirname(t.get("result_path") or ""), "verification.json"), encoding="utf-8") as fh:
+                v = json.load(fh)
+            fd = (v.get("first_draft") or {}).get("deterministic_findings")
+            drafts += len(fd if fd is not None else v.get("deterministic_findings") or [])
+            dn += 1
+        except (OSError, ValueError):
+            pass
+    return (fails / n if n else None), rejects, n, (drafts / dn if dn else None)
 
 
 def review_canaries():
@@ -232,21 +248,262 @@ def review_canaries():
     for c in _db().execute("SELECT * FROM skill_versions WHERE status = 'canary'").fetchall():
         act = _db().execute("SELECT version FROM skill_versions WHERE skill = ? AND status = 'active' ORDER BY version DESC LIMIT 1",
                             (c["skill"],)).fetchone()
-        cf, cr, cn = _outcome(_served_tasks(c["skill"], c["version"], c["created"]))
+        cf, cr, cn, cd = _outcome_full(_served_tasks(c["skill"], c["version"], c["created"]))
         if cn < CANARY_MIN_TASKS:
             continue
-        af, ar, an = _outcome(_served_tasks(c["skill"], act["version"], c["created"])) if act else (None, 0, 0)
-        keep = af is None or (cf <= af and (cr / cn) <= ((ar / an) if an else 0))
+        af, ar, an, ad = _outcome_full(_served_tasks(c["skill"], act["version"], c["created"])) if act else (None, 0, 0, None)
+        keep = af is None or (cf <= af and (cr / cn) <= ((ar / an) if an else 0)
+                              and (cd is None or ad is None or cd <= ad))
+        name = SKILL_NAMES.get(c["skill"], c["skill"])
         if keep:
+            act_row = _db().execute("SELECT id FROM skill_versions WHERE skill = ? AND status = 'active' ORDER BY version DESC LIMIT 1",
+                                    (c["skill"],)).fetchone()
             _db().execute("UPDATE skill_versions SET status = 'retired' WHERE skill = ? AND status = 'active'", (c["skill"],))
             _db().execute("UPDATE skill_versions SET status = 'active' WHERE id = ?", (c["id"],))
+            _merge_eval(c["id"], {"replaced": act_row["id"] if act_row else None, "kept_at": time.time()})
+            _notify(f"New {name} instructions are in use",
+                    f"Version {c['version']} wrote {cn} reports with no more problems than the version before"
+                    + (f" (first-draft problems {cd:.1f} against {ad:.1f})" if cd is not None and ad is not None else "")
+                    + ". Roll back under Scheduled work, Learning on its own.")
         else:
             _db().execute("UPDATE skill_versions SET status = 'retired' WHERE id = ?", (c["id"],))
+            _merge_eval(c["id"], {"retired_why": "its reports had more problems than the version in use", "retired_at": time.time()})
+            _notify(f"New {name} instructions were retired",
+                    f"Version {c['version']} wrote {cn} reports with more problems than the version in use, so it was taken out.")
         d = {"skill": c["skill"], "version": c["version"], "kept": keep, "canary_tasks": cn, "canary_failures": cf,
-             "active_failures": af, "canary_rejections": cr, "active_rejections": ar}
+             "active_failures": af, "canary_rejections": cr, "active_rejections": ar, "canary_draft_problems": cd,
+             "active_draft_problems": ad}
         store.event("skill_canary_reviewed", d)
         out.append(d)
     return out
+
+
+# ---- (29 Nov) instruction changes on their own: tested while the computer is free, then a canary ---------------------
+# The owner: "sometimes skills and expert instructions would need to get updated, RIGHT", then chose that a version which
+# passes its held-out test goes into use on its own (one report in three first, kept only when those reports are no
+# worse), visible under Scheduled work with Roll back. Until then a candidate waited for an approval card, ran at once
+# even while the person worked, and no screen could promote it, so no instruction ever changed.
+AUTO = bool(getattr(config, "LOCAL", False))
+AUTO_CASES = 3
+SKILL_NAMES = {"writer": "report writer", "local_writer": "report writer", "local_journey": "journey map writer",
+               "deck_composer": "deck composer", "prototyper": "prototype builder", "creative_director": "creative director",
+               "journey_cartographer": "journey map writer", "social_analyst": "Reddit analyst",
+               "transcript_analyst": "transcript analyst", "theme_namer": "theme namer",
+               "information_designer": "diagram designer", "table_analyst": "table analyst", "audio_producer": "audio producer"}
+_AUTO = {"thread": None, "candidate": None, "started": 0.0}
+
+
+def _merge_eval(vid, extra):
+    r = _db().execute("SELECT eval_json FROM skill_versions WHERE id = ?", (vid,)).fetchone()
+    try:
+        ev = json.loads(r["eval_json"] or "{}") if r else {}
+    except ValueError:
+        ev = {}
+    ev.update(extra)
+    _db().execute("UPDATE skill_versions SET eval_json = ? WHERE id = ?", (json.dumps(ev), vid))
+
+
+def _notify(title, body):
+    try:
+        from . import schedule
+        schedule.notice(None, None, "info", title, body)
+    except Exception:
+        pass
+
+
+def system_drafted(row):
+    """A candidate the system wrote (from repeated failures, a lesson, or a re-check), not one a person typed."""
+    reason = str((row["reason"] if not isinstance(row, dict) else row.get("reason")) or "")
+    return reason.startswith(("from ", "lesson:", "re-check"))
+
+
+def auto_pending():
+    """System-drafted candidates not tested yet, oldest first."""
+    rows = _db().execute("SELECT * FROM skill_versions WHERE status = 'candidate' AND eval_json IS NULL ORDER BY created").fetchall()
+    return [dict(r) for r in rows if system_drafted(r) and r["skill"] in REGISTRY]
+
+
+def eval_running():
+    """The candidate being tested now, or None (the governor counts it as IA Next's own background work)."""
+    t = _AUTO.get("thread")
+    return _AUTO.get("candidate") if t is not None and t.is_alive() else None
+
+
+def _auto_cases(cand):
+    """Recent finished reports with their evidence on disk, never the ones the candidate was drafted from."""
+    if cand["skill"] not in ("writer", "local_writer"):
+        return None                                  # creator skills replay their recorded prompts
+    skip = set(drafted_from(cand))
+    rows = store.conn().execute("SELECT * FROM tasks WHERE kind = 'research_report' AND status = 'done' AND COALESCE(deleted, 0) = 0 "
+                                "ORDER BY created DESC LIMIT 60").fetchall()
+    out = []
+    for r in rows:
+        if r["id"] in skip:
+            continue
+        f, s = _case_evidence(r["engagement_id"], r["id"])
+        if f and s:
+            out.append(dict(r))
+        if len(out) >= AUTO_CASES:
+            break
+    return out
+
+
+def _writer_fn(eid, brief, findings, sources, ledger, system):
+    from . import studio
+    return studio.writer(eid, brief, findings, sources, ledger, system=system)
+
+
+COOL_WAIT_SECONDS = 900
+
+
+def _keep_testing(sleep=time.sleep, now=time.time):
+    """Asked between test cases: stop (to start again later) when the person is back; while the graphics card is over
+    the temperature limit the person set, wait for it to cool first, up to COOL_WAIT_SECONDS (29 Nov: a test ran the
+    card at 87 C against a limit of 85, which only governed starting work)."""
+    from . import governor, schedule
+    limit = float(schedule.settings().get("gpu_temp_c") or 85)
+    until = now() + COOL_WAIT_SECONDS
+    while True:
+        if governor.person_active(5):
+            return False
+        temp = ((governor.host_probe() or {}).get("temp_c"))
+        if temp is None or float(temp) <= limit - 3 or now() >= until:
+            return True
+        store.event("skill_test_cooling", {"temp_c": temp, "limit": limit})
+        sleep(30)
+
+
+def _run_auto(cand):
+    from . import governor
+    name = SKILL_NAMES.get(cand["skill"], cand["skill"])
+    try:
+        ev = evaluate(cand["id"], _writer_fn, cases=_auto_cases(cand), auto=True, keep_going=_keep_testing)
+        if ev.get("paused") or ev.get("error"):
+            return
+        if ev.get("passed") and ev.get("cases"):
+            got = promote(cand["id"], canary=True)
+            if got.get("error"):
+                store.event("skill_auto_error", {"id": cand["id"], "error": got["error"]})
+                return
+            _notify(f"New {name} instructions are being tried",
+                    f"Version {cand['version']} scored better than the version in use on {len(ev['cases'])} past reports "
+                    f"(by {ev.get('mean_gain', 0):g}, above run-to-run noise of {ev.get('noise_band', 0):g}). It now writes one "
+                    f"report in three; it is kept only if those reports are no worse.")
+        else:
+            _db().execute("UPDATE skill_versions SET status = 'retired' WHERE id = ?", (cand["id"],))
+            _merge_eval(cand["id"], {"retired_why": "did not score better than the version in use on past reports"
+                                     if ev.get("cases") else "no past work of this kind to test it on", "retired_at": time.time()})
+    except Exception as e:
+        store.event("skill_auto_error", {"id": cand["id"], "error": f"{type(e).__name__}: {str(e)[:200]}"})
+    finally:
+        _AUTO.update(candidate=None)
+
+
+def auto_step(idle=lambda: True):
+    """The idle pass's step: start testing one waiting candidate in the background when the computer is free."""
+    if not AUTO:
+        return {"skipped": "approval cards decide in this build"}
+    running = eval_running()
+    if running:
+        return {"testing": running}
+    pending = auto_pending()
+    if not pending:
+        return {"waiting": 0}
+    from . import governor, schedule
+    chk = governor.check(schedule.settings())
+    if not chk.get("clear"):
+        return {"waiting": len(pending), "why": (chk.get("reasons") or [])[:2]}
+    cand = pending[0]
+    th = threading.Thread(target=_run_auto, args=(cand,), daemon=True, name=f"skill-test-{cand['id']}")
+    _AUTO.update(thread=th, candidate=cand["id"], started=time.time())
+    th.start()
+    store.event("skill_auto_started", {"id": cand["id"], "skill": cand["skill"], "version": cand["version"]})
+    return {"started": cand["id"]}
+
+
+def _diff(old, new):
+    """What a version adds and drops, sentence by sentence."""
+    import difflib
+    sp = lambda t: [x.strip() for x in re.split(r"(?<=[.!?])\s+|\n+", str(t or "")) if x.strip()]
+    a, b = sp(old), sp(new)
+    added, dropped = [], []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(a=a, b=b, autojunk=False).get_opcodes():
+        if op in ("replace", "delete"):
+            dropped += a[i1:i2]
+        if op in ("replace", "insert"):
+            added += b[j1:j2]
+    return added[:12], dropped[:12]
+
+
+def changes(days=60):
+    """Every system-drafted version of the last `days`, for the Scheduled work panel: where it stands, in words."""
+    since = time.time() - days * 86400
+    rows = _db().execute("SELECT * FROM skill_versions WHERE created >= ? ORDER BY created DESC", (since,)).fetchall()
+    out = []
+    for r in rows:
+        if not system_drafted(r):
+            continue
+        try:
+            ev = json.loads(r["eval_json"] or "{}")
+        except ValueError:
+            ev = {}
+        base = _db().execute("SELECT text FROM skill_versions WHERE id = ?", (ev.get("replaced"),)).fetchone() if ev.get("replaced") else None
+        if base is None:
+            base = _db().execute("SELECT text FROM skill_versions WHERE skill = ? AND version < ? AND status IN ('active', 'retired') "
+                                 "ORDER BY version DESC LIMIT 1", (r["skill"], r["version"])).fetchone()
+        added, dropped = _diff(base["text"] if base else "", r["text"])
+        served = len(_served_tasks(r["skill"], r["version"], r["created"])) if r["status"] == "canary" else None
+        if eval_running() == r["id"]:
+            state = "Testing on past work now"
+        elif r["status"] == "candidate" and not r["eval_json"]:
+            state = "Waiting for a free computer to be tested"
+        elif r["status"] == "candidate":
+            state = "Tested; did not pass" if not ev.get("passed") else "Passed its test"
+        elif r["status"] == "canary":
+            state = f"Writing one report in three: {served} of {CANARY_MIN_TASKS} so far"
+        elif r["status"] == "active":
+            state = "In use"
+        else:
+            state = "Retired: " + (ev.get("retired_why") or "replaced by a later version")
+        out.append({"id": r["id"], "skill": r["skill"], "name": SKILL_NAMES.get(r["skill"], r["skill"]), "version": r["version"],
+                    "status": r["status"], "state": state, "reason": r["reason"], "created": r["created"],
+                    "test": {k: ev.get(k) for k in ("passed", "mean_gain", "noise_band", "at", "auto")} if ev.get("cases") is not None else None,
+                    "cases": len(ev.get("cases") or []), "added": added, "dropped": dropped,
+                    "can_roll_back": r["status"] == "active" and bool(ev.get("replaced")),
+                    # a version that already failed its test is out of the running; only one being tried or waiting can be stopped
+                    "can_stop": (r["status"] == "canary" or (r["status"] == "candidate" and not r["eval_json"]))
+                                and eval_running() != r["id"]})
+    return out
+
+
+def rollback(vid):
+    """Put back the version this one replaced."""
+    r = _db().execute("SELECT * FROM skill_versions WHERE id = ?", (vid,)).fetchone()
+    if not r:
+        return {"error": "no such version"}
+    try:
+        prev = json.loads(r["eval_json"] or "{}").get("replaced")
+    except ValueError:
+        prev = None
+    if not prev:
+        return {"error": "this version replaced nothing that can be put back"}
+    got = promote(prev)
+    _merge_eval(vid, {"retired_why": "rolled back by you", "retired_at": time.time()})
+    _notify(f"{SKILL_NAMES.get(r['skill'], r['skill']).capitalize()} instructions rolled back",
+            f"Version {r['version']} is out; the version before it is in use again.")
+    return got
+
+
+def stop(vid):
+    """Take a version that is being tried, or waits to be tested, out of the running."""
+    r = _db().execute("SELECT * FROM skill_versions WHERE id = ?", (vid,)).fetchone()
+    if not r or r["status"] not in ("canary", "candidate"):
+        return {"error": "only a version being tried or waiting to be tested can be stopped"}
+    if eval_running() == vid:
+        return {"error": "it is being tested now; stop it when the test ends"}
+    _db().execute("UPDATE skill_versions SET status = 'retired' WHERE id = ?", (vid,))
+    _merge_eval(vid, {"retired_why": "stopped by you", "retired_at": time.time()})
+    return {"stopped": vid}
 
 
 def versions(skill):
@@ -313,25 +570,31 @@ def _verdict(results):
     return passed, noise, gain
 
 
-def evaluate(candidate_id, writer_fn, cases=None, ledger=None):
+def evaluate(candidate_id, writer_fn, cases=None, ledger=None, auto=False, keep_going=None):
     """Score incumbent and candidate on the held-out cases. `writer_fn(eid, brief, findings, sources, ledger, system)`
-    returns (text, model). Needs a spend approval for this exact evaluation."""
+    returns (text, model). Needs a spend approval for this exact evaluation, except `auto` (29 Nov: the local build
+    tests a system-drafted candidate on its own while the computer is free; it costs no money). `keep_going()` is asked
+    before each case; when it says no, the evaluation pauses and records nothing, to start again later."""
     cand = _db().execute("SELECT * FROM skill_versions WHERE id = ?", (candidate_id,)).fetchone()
     if not cand or cand["status"] != "candidate":
         return {"error": "no such candidate"}
     spec = {"evaluate_skill": candidate_id}
-    if control.status_for("evaluate_skill", spec) != "approved":
+    if not auto and control.status_for("evaluate_skill", spec) != "approved":
         a = control.request("spend", "evaluate_skill", spec, f"Evaluate {cand['skill']} v{cand['version']} on held-out work")
         return {"approval": a["status"], "approval_id": a["id"]}
     if cand["skill"] not in ("writer", "local_writer"):
-        return _evaluate_replay(cand, cases, ledger)
+        return _evaluate_replay(cand, cases, ledger, keep_going=keep_going, auto=auto)
     incumbent = active_text(cand["skill"], default_text(cand["skill"]))
     ledger = ledger or providers.Ledger(limit_usd=4.0)
     results = []
     for t in (cases if cases is not None else held_out_cases(exclude=drafted_from(cand))):
+        if keep_going is not None and not keep_going():
+            store.event("skill_evaluation_paused", {"id": candidate_id, "after_cases": len(results)})
+            return {"paused": True, "cases_done": len(results)}
         eid, brief = t["engagement_id"], json.loads(t["brief"]) if isinstance(t["brief"], str) else t["brief"]
-        findings = json.load(open(store.safe_path(eid, "results/findings.json"), encoding="utf-8"))["findings"]
-        sources = json.load(open(store.safe_path(eid, "results/sources.json"), encoding="utf-8"))["sources"]
+        findings, sources = _case_evidence(eid, t["id"])
+        if not findings or not sources:
+            continue
         row = {"task": t["id"]}
         runs = (("incumbent", incumbent), ("candidate", cand["text"])) + ((("incumbent_again", incumbent),) if NOISE_RUNS else ())
         for label, system in runs:
@@ -340,17 +603,34 @@ def evaluate(candidate_id, writer_fn, cases=None, ledger=None):
                 f = verify.deterministic(text, sources)
                 v = verify.judge(text, brief, sources, author, ledger)
             row[label] = verify.score(f, v)
+            row[label + "_problems"] = len(f)
         results.append(row)
     passed, noise, gain = _verdict(results)
     ev = {"cases": results, "passed": passed, "noise_band": noise, "mean_gain": gain, "spent_usd": ledger.spent_usd, "at": time.time(),
-          "scorer": SCORER_VERSION,
+          "scorer": SCORER_VERSION, "auto": bool(auto),
           "model": config.SEATS["artifact"]["primary"]}             # (WS-H9) the model this version was judged on
     _db().execute("UPDATE skill_versions SET eval_json = ? WHERE id = ?", (json.dumps(ev), candidate_id))
     store.event("skill_evaluated", {"id": candidate_id, "passed": passed})
     return ev
 
 
-def _evaluate_replay(cand, cases=None, ledger=None):
+def _case_evidence(eid, tid):
+    """(findings, sources) a held-out report was written from: its own files first, else the engagement's latest."""
+    out = []
+    for name, key in (("findings.json", "findings"), ("sources.json", "sources")):
+        got = []
+        for rel in (f"results/tasks/{tid}/{name}", f"results/{name}"):
+            try:
+                with open(store.safe_path(eid, rel), encoding="utf-8") as fh:
+                    got = json.load(fh).get(key) or []
+                break
+            except (OSError, ValueError, KeyError):
+                continue
+        out.append(got)
+    return out[0], out[1]
+
+
+def _evaluate_replay(cand, cases=None, ledger=None, keep_going=None, auto=False):
     """A creator skill's held-out evaluation: each recorded message is sent again under the incumbent and under the
     candidate, on the same model and settings; both replies go through the deterministic rung and the cross-vendor
     judge against that engagement's sources. Same pass rule as the Writer: never worse on a case, better on average."""
@@ -360,6 +640,9 @@ def _evaluate_replay(cand, cases=None, ledger=None):
     ledger = ledger or providers.Ledger(limit_usd=6.0)
     results, models = [], []
     for c in (cases if cases is not None else prompt_cases(skill)):
+        if keep_going is not None and not keep_going():
+            store.event("skill_evaluation_paused", {"id": cand["id"], "after_cases": len(results)})
+            return {"paused": True, "cases_done": len(results)}
         models.append(c.get("model") or "")
         try:
             sources = json.load(open(store.safe_path(c["engagement_id"], "results/sources.json"), encoding="utf-8"))["sources"]
@@ -375,7 +658,7 @@ def _evaluate_replay(cand, cases=None, ledger=None):
         results.append(row)
     passed, noise, gain = _verdict(results)
     ev = {"cases": results, "passed": passed, "noise_band": noise, "mean_gain": gain, "spent_usd": ledger.spent_usd, "at": time.time(),
-          "scorer": SCORER_VERSION,
+          "scorer": SCORER_VERSION, "auto": bool(auto),
           "model": max(set(models), key=models.count) if models else "",
           "note": "" if results else "no finished work of this kind has a recorded message yet"}
     _db().execute("UPDATE skill_versions SET eval_json = ? WHERE id = ?", (json.dumps(ev), cand["id"]))

@@ -240,8 +240,11 @@ export function outcome(task) {
           + 'No report was written: this evidence feeds the work that follows.';
       }
       let t = `${plural(f, 'finding')}${src != null ? ` from ${plural(src, 'source')}` : ''}, every quote checked against its source.`;
-      if (open) t += ` The reviewing model flagged ${plural(open, 'point')} for a closer look.`;
-      else if (open === 0) t += ' The reviewing model raised no open points.';
+      // (29 Nov) name who flagged the points: the checks in code, unless a second model reviewed the report too
+      const reviewed = /review by|reviewed by|verified by/i.test(s);
+      const who = reviewed ? 'The checks in code and the reviewing model' : 'The checks in code';
+      if (open) t += ` ${who} flagged ${plural(open, 'point')} for a closer look.`;
+      else if (open === 0) t += ` ${who} raised no open points.`;
       return t;
     }
     case 'journey_map': {

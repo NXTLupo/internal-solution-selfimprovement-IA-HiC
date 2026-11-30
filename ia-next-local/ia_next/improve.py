@@ -30,6 +30,9 @@ if getattr(config, "LOCAL", False):              # (WS-H10) the local build writ
     SKILL_FOR_KIND["journey_map"] = "local_journey"
 # checks a change to a skill's instructions can fix; every other failed check needs code
 PROMPT_FIXABLE = {"quotes_in_sources", "no_repeated_slides", "owner_rejected"}
+# (29 Nov) checks the system already learns from on its own: each repair in code is a worked example the writer is
+# shown, kept only while the measured flags fall (figurefix.py, lessons.py)
+LEARNED_FROM_REPAIRS = {"figures_in_quotes"}
 _LOCK = threading.Lock()
 
 DRAFT_SYSTEM = ("You revise the instructions of one specialist in a research studio. You receive its current instructions and "
@@ -145,12 +148,20 @@ def run(call=None, now=None):
                 if _get(sig):
                     result["skipped"].append({"kind": kind, "check": check, "why": "already handled at this count"})
                     continue
+                if check in LEARNED_FROM_REPAIRS:
+                    result["skipped"].append({"kind": kind, "check": check, "why": "learned from repairs (lessons.py)"})
+                    _set(sig, now or time.time())
+                    continue
                 skill = SKILL_FOR_KIND.get(kind)
                 details = g["details"] or _details(kind, check, g["tasks"])
                 if check in PROMPT_FIXABLE and skill:
                     text = draft(skill, [f"{check}: {d}" for d in details] or [check], call)
                     got = skills.propose(skill, text, f"from {len(g['tasks'])} {kind} tasks failing {check}; tasks: {', '.join(g['tasks'][:20])}")
-                    if got.get("accepted"):
+                    if got.get("accepted") and skills.AUTO:
+                        # (29 Nov) the local build tests it on its own while the computer is free (skills.auto_step)
+                        result["proposed"].append({"skill": skill, "candidate": got["id"], "approval": None, "check": check,
+                                                   "tested": "on its own when the computer is free"})
+                    elif got.get("accepted"):
                         a = control.request("spend", "evaluate_skill", {"evaluate_skill": got["id"]},
                                             f"Evaluate {skill} v{got['version']} on held-out work: drafted from {len(g['tasks'])} "
                                             f"{kind} tasks failing {check.replace('_', ' ')}")

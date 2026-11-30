@@ -172,8 +172,11 @@ def test_repeated_failures_become_a_gated_proposal_or_an_attention_item(monkeypa
     got = improve.run()
     assert [p["check"] for p in got["proposed"]] == ["no_repeated_slides"]              # the skill can fix this
     assert [a["check"] for a in got["attention"]] == ["slides_fit"]                     # only code can fix this
-    assert control.pending() and "Evaluate deck_composer" in control.pending()[-1]["reason"]
+    # (29 Nov, the owner's choice) the local build tests a system-drafted candidate on its own when the computer is free,
+    # with no approval card; it is never promoted by the proposal itself
+    assert got["proposed"][0]["approval"] is None and got["proposed"][0]["tested"]
     assert skills.versions("deck_composer")[-1]["status"] == "candidate"                # proposed, never promoted
+    assert got["proposed"][0]["candidate"] in [c["id"] for c in skills.auto_pending()]
     assert improve.run()["proposed"] == []                                              # not proposed twice
 
 

@@ -118,13 +118,40 @@ def spelled_figures(text):
     out = []
     for m in _SPELLED.finditer(str(text or "")):
         if m.group(1):
-            out.append((m.group(0), str(_to_int(m.group(1)))))
+            # the whole phrase: "six hundred" is 600 (29 Nov: "hundred" was read as the measure, so it came out as 6)
+            out.append((m.group(0), str(_to_int(m.group(0)))))
         elif m.group(2):
             out.append((m.group(0), str(_to_int(m.group(2)))))
             out.append((m.group(0), str(_to_int(m.group(3)))))
         elif m.group(4) and _to_int(m.group(4)) >= 21:
             out.append((m.group(0), str(_to_int(m.group(4)))))
     return out
+
+
+# (29 Nov) Names are not statistics: a product or trial code (PP405, GLP-1), a phase, stage, grade or scale label
+# (Phase 2a, Norwood IV-V), a timepoint (at week 24, day 90), a calendar date (22 September 2026) or a quarter. Theme
+# titles had their own copy of this rule; the report check had none, so a scheduled run's date and "week 24" were
+# flagged as figures. One rule now serves both.
+_CODE_NUM = re.compile(r"\b[A-Za-z]+-?\d+[A-Za-z0-9]*\b")
+_LABEL_NUM = re.compile(r"(?i)\b(?:phase|stage|type|grade|class|tier|level|norwood|ludwig|hamilton|version|gen|generation|series|"
+                        r"model|part|step|cohort|arm)\s*[0-9IVX]+(?:[a-z]\b|/[0-9IVX]+|-[0-9IVX]+)*")
+_TIMEPOINT = re.compile(r"(?i)\b(?:at|by|on|from|until|to|through|after|before|in)\s+(?:week|day|month|visit|wave|round)\s+\d{1,3}\b")
+_DATE_NUM = re.compile(r"(?i)\b\d{4}-\d{2}-\d{2}\b|"
+                       r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?\b|"
+                       r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\b|"
+                       r"\bQ[1-4]\b|\b(?:19|20)\d\d\b")
+
+
+def without_labels(text):
+    """`text` with codes, labels, timepoints and dates blanked out, so what is left of a number is a figure."""
+    t = _CODE_NUM.sub(" ", str(text or ""))
+    t = _LABEL_NUM.sub(" ", t)
+    t = _TIMEPOINT.sub(" ", t)
+    return _DATE_NUM.sub(" ", t)
+
+
+def has_figure(text):
+    return bool(numbers(without_labels(text)))
 
 
 def numbers(text):
