@@ -24,7 +24,7 @@ def test_with_a_pack_the_web_answer_is_followed_by_deep_research_built_on_its_pa
     calls, order = [], []
     monkeypatch.setattr(agent, "execute_tool", lambda name, args: calls.append((name, dict(args))) or
                         {"plan": "proposed", "plan_id": "plan_deep1", "started": False})
-    monkeypatch.setattr(webfiling, "keep", lambda said, got, focus="", conversation="", archive=True: order.append(("filed", focus)))
+    monkeypatch.setattr(webfiling, "keep", lambda said, got, focus="", conversation="": order.append(("filed", focus)))
     monkeypatch.setattr(plan, "get", lambda pid: {"status": "proposed"})
     monkeypatch.setattr(plan, "start", lambda pid, **k: order.append(("started", pid)))
     held = []

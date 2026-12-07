@@ -12,10 +12,11 @@ import { renderMarkdown } from './md.js';
 import * as P from './plain.js';
 import { initStudio, refreshStudio, showSources, selection as sourceSelection } from './studio.js';
 import { initPacks, openPacks, packsLabel, refreshPacks, selectedPacks } from './packs.js';
-import { initEngagements, openManager, openSettings } from './engagements.js';
+import { initEngagements, openManager, openSettings, setBrandChoices } from './engagements.js';
 import { initMake, openMake } from './make.js';
 import { initOrchestra, taskFlow, turnScene, turnSteps } from './orchestra.js';
 import { initPlan, planCard } from './plan.js';
+import { initLooks, openLooks } from './looks.js';
 import { initMindTree, mindTree } from './mindtree.js';
 import { ASK_EXAMPLES, ASK_PARTS, CAPS, DOCS, OPTIONS, coach, docAsk } from './catalog.js';
 
@@ -662,7 +663,7 @@ function openDataPanel() {
       h('thead', null, h('tr', null, ...['Source', 'How you use it', 'What IA Next does', ''].map((x) => h('th', { scope: 'col', text: x })))),
       h('tbody', null,
         row('clip', 'Your files', 'Files, or drop them on the page', 'Reads and quotes each one', go('Add files', () => $('#fileInput').click())),
-        row('packs', 'HiC data packs', ['Data packs, or Auto', h('span', { 'data-pack-stats': '', hidden: true }, ' (', h('span', { 'data-pack-stat': 'packs' }), ' packs, ',
+        row('packs', 'Data packs', ['Data packs, or Auto', h('span', { 'data-pack-stats': '', hidden: true }, ' (', h('span', { 'data-pack-stat': 'packs' }), ' packs, ',
           h('span', { 'data-pack-stat': 'sources' }), ' sources)')], 'Searches every source in each pack', go('Choose', openPacks, true)),
         row('social', 'Reddit', 'Name a subreddit: r/NEU', "Themes and sentiment from Social Research's engine", go('Try it', () => fillComposer(CAPS[0].items[1].ask))),
         row('book', 'Publications', 'Name one: "in Higher Ed Dive"', 'Searches it directly, keeps each date', go('Try it', () => fillComposer('Research [topic] in [publication name] and the web'))),
@@ -2034,8 +2035,9 @@ function checksEl(t, opts) {
     const list = h('ul', { class: 'checks__list' }, lines.map((l) => h('li', { class: `check check--${l.pass ? 'pass' : 'open'}` },
       icon(l.pass ? 'check' : 'close', 'ic--sm'),
       h('div', null, h('p', { class: 'check__text', text: l.text }), l.why ? h('p', { class: 'check__why', text: l.why }) : null))));
-    wrap.replaceChildren(head, repairEl(t, v), h('details', { class: 'checks__details', open: !!opts.full && lv.key !== 'done' },
-      h('summary', { text: 'See every check' }), who ? h('p', { class: 'check__why', text: who }) : null, list));
+    // replaceChildren writes the word "null" for a null argument, so an absent repair row is left out (30 Nov)
+    wrap.replaceChildren(...[head, repairEl(t, v), h('details', { class: 'checks__details', open: !!opts.full && lv.key !== 'done' },
+      h('summary', { text: 'See every check' }), who ? h('p', { class: 'check__why', text: who }) : null, list)].filter(Boolean));
   }).catch(() => { wrap.replaceChildren(h('p', { class: 'checks__head', text: 'The checks for this report are not available.' })); });
   return wrap;
 }
@@ -2128,6 +2130,73 @@ function downloadsEl(t) {
     }));
 }
 
+// (1 Dec, owner: "edit and regenerate each image after the decks are created") The deck's generated pictures, closed
+// until asked for: each with the request it was made from, which can be edited, and one button to make it again.
+function picturesEl(t) {
+  const list = h('div', { class: 'pix__list' });
+  const box = h('details', { class: 'pix' }, h('summary', { class: 'btn pix__open' }, icon('image', 'ic--sm'), 'Change a picture'), list);
+  let loaded = false;
+  box.addEventListener('toggle', async () => {
+    if (!box.open || loaded) return;
+    loaded = true;
+    list.replaceChildren(h('p', { class: 'pix__note', text: 'Loading the pictures.' }));
+    try {
+      const got = await api(`/api/tasks/${encodeURIComponent(t.id)}/pictures`);
+      // (2 Dec) the picture styles a picture can be drawn again in; the first choice keeps the deliverable's own
+      let styles = [];
+      try { styles = (await api('/api/pictures/styles')).styles || []; } catch (e) { styles = []; }
+      styles = styles.filter((s) => s.id !== 'typographic');
+      const rows = (got.pictures || []).map((p) => {
+        const pick = h('select', { class: 'pix__style', 'aria-label': 'Picture style' },
+          h('option', { value: '', text: 'Same style' }), ...styles.map((s) => h('option', { value: s.id, text: s.label, title: s.lineage })));
+        pick.hidden = styles.length < 2;
+        const img = p.url ? h('img', { class: 'pix__thumb', alt: '', loading: 'lazy', src: `${p.url}?v=${Date.now()}` }) : h('div', { class: 'pix__thumb' });
+        const ask = h('textarea', { class: 'pix__ask', rows: 3, 'aria-label': `What slide ${p.slide}'s picture should show` });
+        ask.value = p.prompt || '';
+        const btn = h('button', { class: 'btn btn--quiet', type: 'button' }, 'Make it again');
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          btn.textContent = 'Drawing, about a minute';
+          try {
+            const out = await api(`/api/tasks/${encodeURIComponent(t.id)}/pictures/${p.slide}`, { method: 'POST', json: { prompt: ask.value, world: pick.value } });
+            if (img.tagName === 'IMG' && out.file) img.src = `${p.url.replace(/[^/]+$/, out.file)}?v=${Date.now()}`;
+            toast(out.message || 'The picture was made again.');
+            refreshTask(t.id);
+          } catch (e) {
+            toast((e && e.message) || 'The picture could not be made.');
+          }
+          btn.disabled = false;
+          btn.textContent = 'Make it again';
+        });
+        const back = h('button', { class: 'btn btn--quiet', type: 'button', hidden: !p.can_undo }, 'Put the earlier one back');
+        back.addEventListener('click', async () => {
+          back.disabled = true;
+          try {
+            const out = await api(`/api/tasks/${encodeURIComponent(t.id)}/pictures/${p.slide}/undo`, { method: 'POST' });
+            if (img.tagName === 'IMG' && out.file) img.src = `${p.url.replace(/[^/]+$/, out.file)}?v=${Date.now()}`;
+            ask.value = out.prompt || ask.value;
+            toast(out.message || 'The earlier picture is back.');
+            refreshTask(t.id);
+          } catch (e) {
+            toast((e && e.message) || 'The earlier picture could not be put back.');
+          }
+          back.disabled = false;
+        });
+        btn.addEventListener('click', () => { back.hidden = false; });
+        return h('div', { class: 'pix__row' }, img,
+          h('div', { class: 'pix__body' }, h('p', { class: 'pix__title', text: p.label || `Slide ${p.slide}: ${p.title}` }),
+            (p.defects || []).length ? h('p', { class: 'pix__flag', text: `Worth a look: ${p.defects.join('; ')}` }) : null, ask,
+            h('div', { class: 'pix__acts' }, pick, btn, back)));
+      });
+      list.replaceChildren(...(rows.length ? rows : [h('p', { class: 'pix__note', text: 'There are no generated pictures here.' })]));
+    } catch (e) {
+      loaded = false;
+      list.replaceChildren(h('p', { class: 'pix__note', text: 'The pictures could not be listed.' }));
+    }
+  });
+  return box;
+}
+
 function actionsEl(t, opts) {
   const row = h('div', { class: 'task__actions' });
   const view = `/api/tasks/${encodeURIComponent(t.id)}/view`;
@@ -2150,7 +2219,11 @@ function actionsEl(t, opts) {
         }
       } }, `Switch to ${P.BRAND_NAMES[other]} brand`);
     row.append(btn);
+    if (opts.full && t.status === 'done') row.append(picturesEl(t));
   }
+  // (2 Dec, owner: "the ability to regenerate all graphics later, just as they are able to in the deck") the same panel
+  // for a journey map's illustrations and an illustrated infographic's
+  if (opts.full && t.status === 'done' && (t.kind === 'journey_map' || t.kind === 'diagram')) row.append(picturesEl(t));
   if (!opts.full) row.append(h('button', { class: 'btn', type: 'button', onclick: () => openTask(t.id) },
     P.isEvidence(t) ? 'See all findings' : (OPEN_WORDS[t.kind] || 'Open')));
   if (['journey_map', 'deck', 'social', 'prototype', 'artifact', 'themes', 'diagram', 'datatable', 'audio_overview', 'video_transcript', 'career_doc'].includes(t.kind)) {
@@ -2251,6 +2324,11 @@ function normalizeTurn(r) {
   for (const tr of r.trace || []) {
     const out = tr.output && typeof tr.output === 'object' ? tr.output : {};
     // 29 Nov: small talk carries next steps shaped by the person's workspace, and no "used a tool" chip
+    if (tr.tool === 'system_guide') {          // 30 Nov: answered from the system guide; the chapters are named in the reply
+      rec.suggest = [{ label: 'Quiz me on this', text: 'Make a quiz about how IA Next Local works', send: false },
+        { label: 'Explain it more simply', text: 'Explain that again as you would to a sixth grader: how do you work?', send: false }];
+      continue;
+    }
     if (tr.tool === 'small_talk') {
       rec.suggest = (out.suggest || []).filter((s) => s && s.label && s.text).slice(0, 3).map((s) => ({ label: String(s.label), text: String(s.text), send: !!s.send }));
       continue;
@@ -3022,7 +3100,7 @@ const AUDIO_EXT = ['.mp3', '.m4a', '.wav', '.webm', '.mp4', '.ogg'];
 // 22 Nov (owner): videos are transcribed on this machine by Whisper large-v3 as a task (videotranscript.py)
 const VIDEO_EXT = ['.mp4', '.mov', '.mkv', '.webm', '.avi', '.m4v', '.mpeg', '.mpg', '.wmv', '.3gp'];
 const MAX_VIDEO_BYTES = 4 * 1024 * 1024 * 1024;
-// Part 2: read by HiC through the host (PDF, scanned PDF, Word, PowerPoint, Excel, images); needs the suite running.
+// Read on this machine (PDF, scanned PDF, Word, PowerPoint, Excel, images): localhic._parse_upload (3 Dec; HiC read them before).
 const DOC_EXT = ['.pdf', '.docx', '.doc', '.pptx', '.ppt', '.xlsx', '.xls', '.json', '.xml', '.png', '.jpg', '.jpeg', '.gif', '.webp'];
 const extOf = (name) => (String(name).toLowerCase().match(/\.[a-z0-9]+$/) || [''])[0];
 
@@ -3824,9 +3902,28 @@ function openLibrary() {
   input.addEventListener('keydown', (ev) => {
     if (ev.key === 'ArrowDown') { const first = list.querySelector('.lib__row'); if (first) { ev.preventDefault(); first.focus(); } }
   });
+  // (30 Nov) the system guide: IA Next Local's own documentation, on by default, one switch, shown and downloaded here
+  const guide = h('div', { class: 'lib__guide', hidden: true });
+  api('/api/system-guide').then((g) => {
+    if (!g || !(g.chapters || []).length) return;
+    const sw = h('input', { type: 'checkbox', class: 'lib__box', id: 'libGuideOn', checked: g.on ? '' : null });
+    sw.checked = !!g.on;
+    sw.addEventListener('change', async () => {
+      try { await api('/api/system-guide', { method: 'POST', json: { on: sw.checked } }); toast(sw.checked ? 'Questions about how IA Next Local works are answered from its guide.' : 'The system guide is off: it is not used in answers.'); }
+      catch { sw.checked = !sw.checked; toast('That could not be changed.'); }
+    });
+    const dl = h('button', { class: 'btn btn--quiet', type: 'button', title: 'Every chapter as a Markdown file, in one zip' }, icon('download', 'ic--sm'), h('span', { class: 'dl__word', text: 'Download all' }));
+    dl.addEventListener('click', () => fetchDownload('/api/system-guide/download', 'Download all', dl, 'ia-next-local-system-guide.zip'));
+    guide.replaceChildren(sw, h('label', { class: 'lib__guideword', for: 'libGuideOn', text: `System guide: how IA Next Local works (${g.chapters.length} chapters)` }),
+      h('button', { class: 'btn btn--quiet', type: 'button', text: 'Show', onclick: () => { st.collection = st.collection === g.collection ? '' : g.collection; st.limit = 60; run(); } }),
+      g.engagement_id ? h('button', { class: 'btn btn--quiet', type: 'button', text: 'Open', onclick: async () => { if (!S.engById.has(g.engagement_id)) await refreshEngagements(); setFocus(g.engagement_id); closeSheet(); } }) : null,
+      dl);
+    guide.hidden = false;
+  }).catch(() => {});
   root.append(
     h('div', { class: 'lib__head' },
       h('div', { class: 'lib__bar' }, h('label', { class: 'lib__search' }, icon('search'), input), count),
+      guide,
       filters),
     h('div', { class: 'lib__panes' }, h('div', { class: 'lib__results' }, selall, list, selbar), reader));
   empty();
@@ -3837,6 +3934,7 @@ function openLibrary() {
 
 async function openPanel(name) {
   if (name === 'library') { openLibrary(); return; }
+  if (name === 'looks') { openLooks(); return; }            // (2 Dec) the Looks gallery: every deliverable's look
   if (name === 'history' || name === 'work') { openEngagement(null, name === 'history' ? 'chats' : 'work'); return; }
   if (name === 'updates') {
     const body = h('div');
@@ -4192,7 +4290,7 @@ function scheduleRow(sv, body) {
 function newScheduleForm(body, settings) {
   const st = { kind: 'topic_watch', freq: 'weekly', days: [0], every: 6, asleep: true, eid: S.focus || '' };
   const box = h('div', { class: 'sched__form' });
-  const topic = h('input', { class: 'profile__in', type: 'text', placeholder: 'What to research (for example: PP405 hair loss trials)', maxlength: '160', 'aria-label': 'Subject' });
+  const topic = h('input', { class: 'profile__in', type: 'text', placeholder: 'What to research (for example: retail AI news)', maxlength: '160', 'aria-label': 'Subject' });
   const text = h('input', { class: 'profile__in', type: 'text', placeholder: 'What to remind you of', maxlength: '200', 'aria-label': 'Reminder' });
   const time = h('input', { class: 'profile__in sched__time', type: 'text', value: '1:00 AM', 'aria-label': 'Time', maxlength: '10' });
   const date = h('input', { class: 'profile__in sched__time', type: 'text', value: new Date(Date.now() + 86400000).toISOString().slice(0, 10), 'aria-label': 'Date', maxlength: '10' });
@@ -4289,7 +4387,7 @@ async function paintSchedules(body) {
   const strip = h('div', { class: 'sched__strip' }, resourceStrip(res));
   const parts = [strip];
   parts.push(list.length ? h('div', { class: 'sched__list' }, list.map((sv) => scheduleRow(sv, body)))
-    : h('div', { class: 'empty' }, h('p', { text: 'Nothing scheduled yet. Schedule research below, or ask in the conversation: "every Monday at 2am research PP405 trials while I sleep".' })));
+    : h('div', { class: 'empty' }, h('p', { text: 'Nothing scheduled yet. Schedule research below, or ask in the conversation: "every Monday at 2am research retail AI news while I sleep".' })));
   parts.push(h('details', { class: 'ledger__ws sched__new', open: list.length ? null : true }, h('summary', { text: 'New schedule' }), newScheduleForm(body, r.settings)));
   parts.push(h('details', { class: 'ledger__ws' }, h('summary', { text: 'Settings' }), scheduleSettings(r.settings || {}, body)));
   parts.push(learningEl());
@@ -4559,6 +4657,7 @@ async function init() {
   $('#headMark').append(presenceEl({ live: true }));
   initOrchestra({ h, icon, presenceEl, P });
   initPlan({ h, icon, api, P, taskCard, toast });
+  initLooks({ h, icon, api, toast, openSheet, closeSheet });
   syncScheduleTz();                                  // (29 Nov) schedules run in this computer's time zone
   initMindTree({ h, icon, api, ask: fillComposer });
   // "Ask about this" inside a study page: the wrapper page relays it from the sandboxed document. The text is the
@@ -4577,6 +4676,9 @@ async function init() {
   initPacks({ api, h, icon, toast, LS, openSheet, closeSheet, getFocus: () => S.focus });     // the data packs research searches (2026-11-19)
   initEngagements({ api, h, toast, LS, plural, ago: P.ago, openSheet, closeSheet, openEngagement, setFocus, refreshPacks,
     refresh: refreshEngagements });                                        // engagements managed as projects (Gap 3)
+  const brandsIn = (r) => { P.setBrands(r.brands); setBrandChoices(r.brands); };     // (3 Dec) brands added in Looks
+  api('/api/brands').then(brandsIn).catch(() => {});
+  document.addEventListener('ia:brands', (ev) => brandsIn(ev.detail || {}));
   $('#engManage').addEventListener('click', () => { closeRail(); openManager(); });
   // a pack choice made in the composer is saved as the engagement's default, so it follows the engagement
   document.addEventListener('ia:packs-chosen', (ev) => {

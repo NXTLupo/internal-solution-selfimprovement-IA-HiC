@@ -1,0 +1,298 @@
+{
+ "slug": "wayfind",
+ "posture": "light",
+ "material": "Public signage set as a page: cool grey paper and blue-black ink, every glyph in Chivo Mono with tabular figures, square 2px ink borders on every surface, ink plates and an ink band where figures turn amber, amber fills under ink text for what is late or flagged, cobalt only for what is live (one dot, the primary, the current stop), and square photographs of the network inside the 2px border.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink)",
+   "border": "2px solid var(--color-ink)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "border": "2px solid var(--color-ink)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "0",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "2px solid var(--color-ink)"
+  },
+  "quote": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "style": "normal",
+   "transform": "none",
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "border": "2px solid var(--color-ink)",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink-2)",
+   "border": "2px solid var(--color-rule)",
+   "radius": "0",
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "2px solid var(--color-ink)",
+   "radius": "0",
+   "shadow": "none",
+   "filter": "saturate(0.88) contrast(1.1)",
+   "rotate": "0",
+   "blend": "normal",
+   "bg": "var(--color-paper-3)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "var(--color-ink)",
+   "stroke_width": "2px",
+   "node_bg": "var(--color-paper-3)",
+   "node_border": "2px solid var(--color-ink)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-paper-2)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "2px solid var(--color-ink)",
+   "radius": "0",
+   "shadow": "none",
+   "active_bg": "var(--color-ink)",
+   "active_fg": "var(--color-paper)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "none",
+   "tracking": "-0.03em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "0.98"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "none",
+   "tracking": "-0.03em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "0.98"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "none",
+   "tracking": "-0.03em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "panel": {
+   "border-radius": "0"
+  },
+  "pic": {
+   "border-radius": "0"
+  },
+  "control": {
+   "border-radius": "0"
+  },
+  "chart": {
+   "border-radius": "0"
+  },
+  "chip": {
+   "border-radius": "0"
+  },
+  "head": {
+   "border-top": "2px solid currentColor"
+  },
+  "title": {
+   "border-top": "2px solid currentColor"
+  },
+  "strong": {
+   "border-top": "2px solid currentColor"
+  },
+  "accent_field": {
+   "border-top": "2px solid currentColor"
+  },
+  "num": {
+   "letter-spacing": "-0.03em"
+  },
+  "quote": {
+   "letter-spacing": "-0.03em"
+  },
+  "marker": {
+   "border-radius": "0"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.3,
+  "panel_edge_pt": 1.5,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 0.0,
+  "rule_pt": 1.5,
+  "pic_frame_pt": 1.5,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "a square 2px ink border on every surface; depth is borders, not shadows",
+   "hosts": [
+    "panel",
+    "pic",
+    "control",
+    "chart",
+    "chip"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "the sign head: every head block opens under a 2px rule, the top edge of a sign",
+   "hosts": [
+    "head",
+    "title",
+    "strong",
+    "accent_field"
+   ],
+   "applied": [
+    "border-top"
+   ]
+  },
+  {
+   "device": "the ink plate holding one instruction and its figure in amber, the way a sign holds a platform number",
+   "hosts": [
+    "strong",
+    "num",
+    "quote",
+    "chart"
+   ],
+   "applied": [
+    "letter-spacing"
+   ]
+  },
+  {
+   "device": "the departure board on the ink band: big 800 figures in amber, the next one dimmed, 92px rows on ink-rule hairlines under a 2px paper head rule",
+   "hosts": [
+    "table",
+    "num",
+    "strong"
+   ],
+   "applied": []
+  },
+  {
+   "device": "an amber fill under ink text for what is late, flagged or the one way out",
+   "hosts": [
+    "chip",
+    "quote",
+    "marker"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "the one cobalt live dot, blinking once when its row changes, never looping",
+   "hosts": [
+    "marker",
+    "chip"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never a proportional face anywhere, not even for prose: every glyph is Chivo Mono.",
+  "Never amber as a text colour on the paper; it belongs on ink or as a fill under ink text.",
+  "Never a third bright colour, except a network's own line colours as small squares beside their names.",
+  "Never rounded cards or soft shadows on cards; the shadow sits only under a surface floating over another.",
+  "Never type set on a photograph; only on a plate inside the frame.",
+  "Never capitals or tracking to make signage; sentence case, untracked, read through the mono and the borders.",
+  "Never texture or gradient.",
+  "Never more than two bands a page (an ink band, one cobalt field)."
+ ],
+ "sources": [
+  "site/themes/wayfind/style.css",
+  "site/themes/wayfind/index.html",
+  "site/themes/wayfind/tokens.css",
+  "site/themes/wayfind/base.css",
+  "skills/hallmark/references/themes/wayfind.md",
+  "skills/hallmark/references/themes/wayfind.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

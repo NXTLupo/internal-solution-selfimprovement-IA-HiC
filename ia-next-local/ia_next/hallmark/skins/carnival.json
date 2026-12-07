@@ -1,0 +1,284 @@
+{
+ "slug": "carnival",
+ "posture": "light",
+ "material": "A loud screen-printed register pinned to a wall: tinted paper, deep warm ink, Big Shoulders Display 800 capitals set poster-large over Golos Text, 2px rules in the second accent, flat hard-edged fills under a zero-blur 4px ink shadow, two accents that compete as whole fields, and prints tilted a degree or two with a flat accent flag over one corner.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "radial-gradient(var(--color-ink) 1.5px, transparent 1.5px)",
+   "texture_size": "12px 12px",
+   "texture_where": "corner"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "2px solid var(--color-ink)",
+   "radius": "2px",
+   "shadow": "4px 4px 0 var(--color-ink)"
+  },
+  "strong": {
+   "bg": "var(--color-accent-2)",
+   "fg": "var(--color-paper)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "2px solid var(--color-ink)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "2px solid var(--color-accent-2)",
+   "heavy": "2px solid var(--color-ink)"
+  },
+  "quote": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink-2)",
+   "border": "2px solid var(--color-accent-2)",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "uppercase",
+   "color": "var(--color-ink)"
+  },
+  "table": {
+   "border": "2px solid var(--color-accent-2)",
+   "th_bg": "transparent",
+   "th_fg": "var(--color-ink-2)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "2px solid var(--color-accent-2)"
+  },
+  "chip": {
+   "bg": "var(--color-paper)",
+   "fg": "var(--color-ink)",
+   "border": "2px solid var(--color-ink)",
+   "radius": "2px",
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "uppercase",
+   "shadow": "4px 4px 0 var(--color-ink)"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "2px solid var(--color-ink)",
+   "radius": "2px",
+   "shadow": "4px 4px 0 var(--color-ink)",
+   "filter": "saturate(1.1) contrast(1.1)",
+   "rotate": "1.5deg",
+   "blend": "normal",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "var(--color-ink)",
+   "stroke_width": "2px",
+   "node_bg": "var(--color-paper)",
+   "node_border": "2px solid var(--color-ink)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "var(--color-paper)",
+   "fg": "var(--color-ink)",
+   "border": "2px solid var(--color-ink)",
+   "radius": "2px",
+   "shadow": "4px 4px 0 var(--color-ink)",
+   "active_bg": "var(--color-ink)",
+   "active_fg": "var(--color-paper)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "uppercase",
+   "tracking": "0.015em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "0.92"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "uppercase",
+   "tracking": "0.015em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "uppercase",
+   "tracking": "0.015em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-ink-2)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-ink-2)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink)"
+  }
+ },
+ "extra": {
+  "panel": {
+   "border-radius": "2px"
+  },
+  "pic": {
+   "border-radius": "2px"
+  },
+  "chip": {
+   "border-radius": "2px"
+  },
+  "control": {
+   "border-radius": "2px"
+  },
+  "chart": {
+   "border-radius": "2px"
+  },
+  "title": {
+   "text-transform": "uppercase",
+   "letter-spacing": "0.005em"
+  },
+  "head": {
+   "text-transform": "uppercase",
+   "letter-spacing": "0.005em"
+  },
+  "subhead": {
+   "text-transform": "uppercase",
+   "letter-spacing": "0.005em"
+  }
+ },
+ "deck": {
+  "title_caps": true,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.7,
+  "panel_edge_pt": 1.5,
+  "shadow_offset_pt": 3.0,
+  "radius_pt": 1.5,
+  "rule_pt": 1.5,
+  "pic_frame_pt": 1.5,
+  "pic_tilt_deg": 1.5,
+  "panel_shadow": "hard"
+ },
+ "devices": [
+  {
+   "device": "the hard zero-blur ink offset under every raised surface, framed in a 2px ink edge",
+   "hosts": [
+    "panel",
+    "pic",
+    "chip",
+    "control",
+    "chart"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "Big Shoulders Display 800 capitals set poster-large",
+   "hosts": [
+    "title",
+    "head",
+    "subhead"
+   ],
+   "applied": [
+    "letter-spacing",
+    "text-transform"
+   ]
+  },
+  {
+   "device": "the facts at poster size on a whole first-accent field, parted by 2px ink bars, the label under each in Golos",
+   "hosts": [
+    "accent_field",
+    "num",
+    "label"
+   ],
+   "applied": []
+  },
+  {
+   "device": "two accents that compete as whole fields, one surface each, never blended",
+   "hosts": [
+    "accent_field",
+    "strong",
+    "chip"
+   ],
+   "applied": []
+  },
+  {
+   "device": "prints pinned up at a slight tilt, a flat accent flag over one corner",
+   "hosts": [
+    "pic",
+    "chip"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the ink halftone screen in one corner of a field",
+   "hosts": [
+    "accent_field",
+    "strong"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never a soft shadow; hard offset or none.",
+  "Never both accents inside one surface; blending kills the duo-tone read, and never a gradient between them.",
+  "Never sentence-case heads, and never loose tracking.",
+  "Never a grey or ghost button; the secondary is the outlined ink block.",
+  "Never a drawn mascot, flame, skull or doodle; the loud thing is photographed or set in type.",
+  "Type never sits on a photograph; only a flat accent block with a fact may overlap a corner.",
+  "The halftone never under running text, under a figure or over a photograph.",
+  "Radius 2px at most; two bands a page at most; nothing lifts on hover."
+ ],
+ "sources": [
+  "site/themes/carnival/style.css",
+  "site/themes/carnival/index.html",
+  "site/themes/carnival/tokens.css",
+  "site/themes/carnival/base.css",
+  "skills/hallmark/references/themes/carnival.md",
+  "skills/hallmark/references/themes/carnival.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md (section 5, treatments)"
+ ]
+}

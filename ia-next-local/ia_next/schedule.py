@@ -29,7 +29,7 @@ from . import config, control, store
 
 MAX_FAILURES = 5
 TICK_SECONDS = 30
-EMBED_RETRY_TICKS = 20            # every ten minutes
+EMBED_RETRY_TICKS = 20            # every ten minutes: the idle pass (the Library's dates and vectors, the pack index)
 MISSED_GRACE = 30 * 60            # a run more than this late (the app was off) is a missed run
 DEFER_SECONDS = 5 * 60
 _started = False
@@ -558,7 +558,12 @@ def _verdict(tid):
     try:
         r = store.conn().execute("SELECT data FROM events WHERE kind = 'scorecard' AND task_id = ? ORDER BY id DESC LIMIT 1", (tid,)).fetchone()
         d = json.loads(r["data"]) if r else {}
-        return {"passed": d.get("passed"), "failing": (d.get("failing") or [])[:3]} if d else {}
+        if not d:
+            return {}
+        # (30 Nov) the scorecard event names its failed checks in hard_failed and soft_failed, and "passed" there is a
+        # count; this read keys the event never wrote, so a run's verdict never named a failing check
+        hard = [str(x) for x in d.get("hard_failed") or []]
+        return {"passed": not hard, "failing": (hard + [str(x) for x in d.get("soft_failed") or []])[:3]}
     except Exception:
         return {}
 
@@ -766,6 +771,7 @@ def _idle_steps():
             ("judge calibration", lazy("verify", "check_calibration")),
             ("conversation notes", lazy("memory", "purge_scratch")),
             ("noticed suggestions", lazy("beliefs", "expire_noticed")),
+            ("system guide", lazy("selfdocs", "sync")),
             ("report repairs", lazy("figurefix", "idle_repair")),
             ("lessons", lazy("lessons", "evaluate")),
             ("instruction tests", lazy("skills", "auto_step")),
@@ -816,12 +822,6 @@ def start_background(execute):
             except Exception as e:
                 store.event("scheduler_error", {"error": str(e)[:300]})
             n += 1
-            if n % EMBED_RETRY_TICKS == 0:          # uplift plan WS-3 step 5: pages archived while the embedder was down
-                try:
-                    from . import secondbrain
-                    secondbrain.embed_pending()
-                except Exception as e:
-                    store.event("scheduler_error", {"error": f"embed retry: {str(e)[:280]}"})
             if n % EMBED_RETRY_TICKS == 1:          # idle work: the local pack index and the Library's dates and vectors
                 try:
                     busy = store.conn().execute("SELECT COUNT(*) AS n FROM tasks WHERE status IN ('running', 'queued')").fetchone()["n"]

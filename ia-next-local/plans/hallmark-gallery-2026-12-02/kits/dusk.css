@@ -1,0 +1,154 @@
+/* Dusk: money software at the calm end of the day. Slate ground, the product in smoked glass with a lit top edge, rows
+   split on a faint light line, bone wells that hold one white card, ruled lists with a dot (never boxed tabs), a strip of
+   slim rounded bars for a run of nights, one first signal for done and one second signal for open. No stat tiles, no glow. */
+.stage[data-theme="dusk"]{
+  --split:color-mix(in srgb,var(--color-light) 8%,transparent);
+  --inner:color-mix(in srgb,var(--color-light) 5%,transparent);
+  --open:var(--color-accent-2);
+  & .d{font-weight:500;letter-spacing:var(--tracking-display);line-height:1.08}
+  & .lab,& .src,& th{font-family:var(--font-body);font-weight:500;color:var(--color-muted);letter-spacing:0}
+  & .mark{font-family:var(--font-display);font-weight:500;font-size:17px;letter-spacing:-.01em}
+  & .foot .mark::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--color-accent);margin-right:9px}
+  /* smoked glass: a blurred pane, a lit top edge, a deep soft shadow */
+  & .card,& .jm .row,& .info .tiles,& .rep table,& .per .two,& .gap table,& .proto .list{background:var(--glass);border:0;border-radius:var(--radius-card,18px);-webkit-backdrop-filter:blur(var(--glass-blur,22px)) saturate(1.35);backdrop-filter:blur(var(--glass-blur,22px)) saturate(1.35);box-shadow:var(--glass-hi),var(--shadow-card)}
+  /* a bone well holding one white card */
+  & .pic{background:var(--color-well);border-radius:var(--radius-card,18px);padding:18px}
+  & .pic img{border-radius:var(--radius-inner,10px);background:var(--color-card);filter:contrast(1.04) saturate(1.06)}
+  & .pill{font-family:var(--font-body);font-weight:600;font-size:15px;line-height:46px;padding:0 24px;border-radius:999px;box-shadow:inset 0 1px 0 color-mix(in oklab,var(--color-light) 35%,transparent)}
+  & .q{font-family:var(--font-display);font-weight:500;letter-spacing:-.015em;line-height:1.25}
+  & .foot{color:var(--color-muted)}
+  & .dot{width:9px;height:9px;box-shadow:0 0 0 4px color-mix(in srgb,var(--color-accent) 22%,transparent);margin-right:12px}
+
+  /* the hour: the picture fills the cover, the head set dark on a fog scrim, the foot fading to slate */
+  &[data-s="cover"]{
+    & .cover .band{display:none}
+    & .cover .pic{inset:0;width:auto;height:auto;padding:0;border-radius:0;z-index:-1}
+    & .cover .pic img{border-radius:0}
+    & .cover .pic::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 56% 62% at 24% 46%,color-mix(in oklab,var(--color-fog) 90%,transparent) 40%,transparent 82%),linear-gradient(to bottom,color-mix(in oklab,var(--color-fog) 55%,transparent) 0,transparent 22%,transparent 62%,var(--color-paper) 88%)}
+    & .cover .lab{color:var(--color-day-muted)}
+    & .cover h2{color:var(--color-day-ink);font-size:58px;max-width:600px;margin-top:84px !important}
+    & .cover p.sub{color:var(--color-day-muted);max-width:500px;font-size:20px}
+  }
+  /* a tour as a ruled list: the chosen line marked by a dot, one glass pane beside it, the open item an apricot strip */
+  &[data-s="ins"]{
+    & .ins ul{border-bottom:1px solid var(--color-rule)}
+    & .ins li{border-top:1px solid var(--color-rule);padding:20px 0 20px 34px;position:relative;font-size:18px;color:var(--color-muted)}
+    & .ins li::before{content:"";position:absolute;left:6px;top:30px;width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--color-rule)}
+    & .ins li:first-child{color:var(--color-ink)}
+    & .ins li:first-child::before{background:var(--color-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--color-accent) 22%,transparent)}
+    & .ins .card{padding:28px}
+    & .ins .take{background:color-mix(in srgb,var(--open) 11%,transparent);color:var(--open);border-radius:var(--radius-inner,10px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--open) 32%,transparent);font-weight:500;padding:16px 18px 16px 42px;position:relative}
+    & .ins .take::before{content:"";position:absolute;left:18px;top:24px;width:9px;height:9px;border-radius:50%;background:var(--open)}
+  }
+  /* the stages a ruled list with dots; each lane one glass pane, its cells split on the light line */
+  &[data-s="jm"]{
+    & .jm .phases{gap:0;border-bottom:1px solid var(--color-rule);margin-top:18px}
+    & .jm .ph{background:transparent;color:var(--color-ink);border-radius:0;font-family:var(--font-body);font-weight:500;padding:10px 16px 12px 22px;position:relative}
+    & .jm .ph::before{content:"";position:absolute;left:4px;top:18px;width:8px;height:8px;border-radius:50%;background:var(--color-accent)}
+    & .jm .ph:nth-child(3)::before{background:var(--open)}
+    & .jm .row{gap:0;margin-top:14px}
+    & .jm .c{background:transparent;border:0;border-left:1px solid var(--split);border-radius:0;min-height:104px;padding:14px 16px;font-size:15.5px;color:var(--color-ink-2)}
+    & .jm .c:first-child{border-left:0}
+    & .jm .c b{font-size:13px}
+    & .jm svg{height:112px;margin-top:8px}
+    & .jm svg path{stroke:var(--color-accent);stroke-width:2.5}
+    & .jm svg circle{fill:var(--open);stroke:var(--color-paper);stroke-width:4}
+  }
+  /* no grid of tiles: the six fixes are rows in one glass pane, beside a bone well */
+  &[data-s="info"]{
+    & .info{grid-template-columns:420px 1fr}
+    & .info .left{background:var(--color-well);color:var(--color-well-ink);padding:44px 36px 36px}
+    & .info .left h2{font-size:40px}
+    & .info .left .pic{background:var(--color-card);padding:0;border-radius:var(--radius-inner,10px);box-shadow:0 0 0 1px var(--color-well-rule)}
+    & .info .tiles{grid-template-columns:1fr;gap:0;margin:44px 48px;padding:8px 28px;align-content:stretch}
+    & .info .tile{grid-template-columns:22px 1fr 1.25fr;align-items:center;align-content:center;gap:14px;border-top:1px solid var(--split);padding:0;color:var(--color-muted);font-size:15.5px}
+    & .info .tile:first-child{border-top:0}
+    & .info .tile::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--color-accent)}
+    & .info .tile:nth-child(3n)::before{background:var(--open)}
+    & .info .tile strong{font-weight:500;letter-spacing:-.015em;font-size:20px;color:var(--color-ink)}
+  }
+  /* tables are account lists in glass: rows split on the light line, the head row muted */
+  & .rep table,& .gap table{border-collapse:separate;border-spacing:0}
+  & .rep th,& .rep td,& .gap th,& .gap td{background:transparent;border:0;border-top:1px solid var(--split);border-radius:0 !important;padding:16px 22px}
+  & .rep tr:first-child th,& .gap tr:first-child th{border-top:0;padding-top:18px;padding-bottom:12px;font-size:13.5px}
+  & .rep td:first-child,& .gap td:first-child{font-weight:500;color:var(--color-ink)}
+  & .rep td,& .gap td{color:var(--color-ink-2)}
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:1px solid var(--color-rule)}
+    & .rep .stand{color:var(--color-ink-2)}
+    & .rep .body p{color:var(--color-ink-2);font-size:17px;line-height:1.55}
+    /* a hand-off in a well: the quotation as the real card on bone */
+    & .rep .body .q{background:var(--color-card);color:var(--color-well-ink);border-radius:var(--radius-inner,10px);padding:18px 20px;margin:26px 12px 22px !important;box-shadow:0 0 0 12px var(--color-well);font-size:22px}
+  }
+  &[data-s="per"]{
+    & .per .pic{padding:22px}
+    & .per h2{font-size:42px}
+    & .per .two{gap:0}
+    & .per .card{background:transparent;box-shadow:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none;border-top:1px solid var(--split);border-left:1px solid var(--split);padding:20px 22px;color:var(--color-ink-2)}
+    & .per .card:nth-child(-n+2){border-top:0}
+    & .per .card:nth-child(odd){border-left:0}
+    & .per .card h4{font-weight:500;color:var(--color-muted);padding-left:18px;position:relative}
+    & .per .card h4::before{content:"";position:absolute;left:0;top:5px;width:8px;height:8px;border-radius:50%;background:var(--color-accent)}
+    & .per .card:nth-child(2) h4::before{background:var(--open)}
+  }
+  &[data-s="gap"]{
+    & .gap table{margin-top:26px}
+    & .gap td{padding-top:20px;padding-bottom:20px}
+    /* a status word with its dot: open in the second signal, the rest in the first */
+    & .gap .lvl{border:0;padding:0 0 0 18px;border-radius:0;font-weight:500;font-size:15px;color:var(--color-ink-2);position:relative}
+    & .gap .lvl::before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:50%;background:var(--color-accent)}
+    & .gap .lvl.hi{background:transparent;color:var(--open)}
+    & .gap .lvl.hi::before{background:var(--open)}
+    & .gap tr:has(.lvl.hi) td{background:color-mix(in srgb,var(--open) 7%,transparent)}
+  }
+  /* the flashcard a white card in a bone well; the choices a ruled list with a dot */
+  &[data-s="sg"]{
+    & .sg .fc{background:var(--color-card);color:var(--color-well-ink);border-radius:var(--radius-inner,10px);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 22px var(--color-well);margin:38px 22px 22px;min-height:270px;padding:30px}
+    & .sg .fc .lab{color:var(--color-well-muted)}
+    & .sg .opt{border:0;border-top:1px solid var(--color-rule);border-radius:0;margin-top:0;padding:19px 4px;color:var(--color-muted)}
+    & .sg .opt:first-of-type{margin-top:18px}
+    & .sg .opt:last-of-type{border-bottom:1px solid var(--color-rule)}
+    & .sg .opt i{width:8px;height:8px;border:0;box-shadow:inset 0 0 0 1.5px var(--color-rule);margin:0 6px 0 4px}
+    & .sg .opt.on{box-shadow:none;color:var(--color-ink);border-color:var(--color-rule)}
+    & .sg .opt.on i{background:var(--color-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--color-accent) 22%,transparent)}
+    & .sg .pill{margin-top:8px}
+  }
+  &[data-s="mm"]{
+    & .mm rect{fill:var(--color-paper-2);stroke:var(--split);stroke-width:1;rx:12px}
+    & .mm path{stroke:color-mix(in srgb,var(--color-accent) 42%,var(--color-paper));stroke-width:1.5}
+    & .mm text{font-family:var(--font-body);font-weight:500;fill:var(--color-ink-2)}
+    & .mm .hub rect{rx:40px}
+    & .mm .hub text{font-weight:500;letter-spacing:-.015em;fill:var(--color-on-accent)}
+  }
+  &[data-s="proto"]{
+    & .proto nav{background:var(--color-paper-2);border-right:1px solid var(--color-rule);gap:0}
+    & .proto nav a{border-radius:0;border-top:1px solid var(--color-rule);padding:14px 4px 14px 24px;color:var(--color-muted);position:relative}
+    & .proto nav a::before{content:"";position:absolute;left:5px;top:22px;width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--color-rule)}
+    & .proto nav a.on{background:transparent;color:var(--color-ink)}
+    & .proto nav a.on::before{background:var(--color-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--color-accent) 22%,transparent)}
+    & .proto .list{overflow:hidden}
+    & .proto .li{background:transparent;border-bottom:1px solid var(--split);padding:18px 22px;color:var(--color-ink-2)}
+    & .proto .li strong{font-weight:500;color:var(--color-ink)}
+    & .proto .li .at{font-weight:500 !important}
+    & .proto .li:first-child .at{color:var(--open)}
+    & .proto .li:nth-child(2) .at{color:var(--color-muted)}
+    & .proto .draft{background:color-mix(in srgb,var(--open) 9%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--open) 30%,transparent);border-radius:var(--radius-inner,10px);padding:20px 22px;margin-top:22px;font-size:17px}
+    & .proto .draft .lab{color:var(--open)}
+  }
+  /* the year as a strip of nights: one slim rounded bar per event rising from a ruled baseline, the key ones open */
+  &[data-s="chr"]{
+    & .chr h2{font-size:44px}
+    & .chr .line{border-top:1px solid var(--color-rule);margin-top:170px;gap:0;padding-top:0}
+    & .chr .ev{padding:22px 18px 0 0;color:var(--color-muted);font-size:16px}
+    & .chr .ev::before{top:auto;bottom:calc(100% + 1px);left:2px;width:12px;border:0;border-radius:6px 6px 0 0;background:var(--color-accent);height:54px}
+    & .chr .ev:nth-child(2)::before{height:82px}
+    & .chr .ev:nth-child(3)::before{height:118px}
+    & .chr .ev:nth-child(4)::before{height:70px}
+    & .chr .ev:nth-child(5)::before{height:96px}
+    & .chr .ev.key::before{background:var(--open)}
+    & .chr .ev.key::after{content:"";position:absolute;left:4px;width:8px;height:8px;border-radius:50%;background:var(--open)}
+    & .chr .ev:nth-child(3)::after{bottom:calc(100% + 128px)}
+    & .chr .ev:nth-child(5)::after{bottom:calc(100% + 106px)}
+    & .chr .ev strong{font-weight:500;letter-spacing:-.02em;font-size:25px;color:var(--color-ink);margin-bottom:6px}
+  }
+}

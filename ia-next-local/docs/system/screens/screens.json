@@ -1,0 +1,86 @@
+[
+ {
+  "file": "home.png",
+  "caption": "The workspace: ask in plain words, or pick a kind of work",
+  "words": "agent message routed tool calls plan cards tasks ask request handled routing",
+  "chapter": "02"
+ },
+ {
+  "file": "governor.png",
+  "caption": "Every model runs on this computer; the live view of the graphics card",
+  "words": "local model architecture models containers seats graphics card computer runs every model call",
+  "chapter": "01"
+ },
+ {
+  "file": "data-packs.png",
+  "caption": "Data packs: trusted sources by industry, chosen before research starts",
+  "words": "data packs collection sources fetched dated judged industries trusted pages",
+  "chapter": "03"
+ },
+ {
+  "file": "task-report.png",
+  "caption": "A research report made here: five workers in turn, every quote checked against its source",
+  "words": "research report pipeline findings extraction writer verifier analyst quotes checked",
+  "chapter": "04"
+ },
+ {
+  "file": "task-flashcards.png",
+  "caption": "A finished piece of work: each step, the model that did it, and the checks it passed",
+  "words": "flashcards quiz study guide document cards checks",
+  "chapter": ""
+ },
+ {
+  "file": "themes.png",
+  "caption": "Themes: each one named from passages, with a checked quote and its source",
+  "words": "theme extraction themes passages quote listening reddit transcripts named groups",
+  "chapter": "05"
+ },
+ {
+  "file": "engagement-files.png",
+  "caption": "An engagement's files: every source with its own switch",
+  "words": "engagement files sources switch uploaded selected deselect",
+  "chapter": "12"
+ },
+ {
+  "file": "library.png",
+  "caption": "The Library: every source kept, searchable and downloadable",
+  "words": "second brain library wiki manifest passages retrieved retrieval stores source",
+  "chapter": "06"
+ },
+ {
+  "file": "memory.png",
+  "caption": "Memory: what you told it, what it noticed, and your controls",
+  "words": "memory personalization remembered person notebook control personalizes preferences",
+  "chapter": "07"
+ },
+ {
+  "file": "learning.png",
+  "caption": "Learning on its own: lessons and new instructions, each with its measured result",
+  "words": "recursive self improvement scorecards repairs lessons governed skills tests canaries tested learns",
+  "chapter": "08"
+ },
+ {
+  "file": "schedule-settings.png",
+  "caption": "Scheduled work: your sleep window and the limits that protect the computer",
+  "words": "scheduled work research schedule sleep window governor notices night",
+  "chapter": "09"
+ },
+ {
+  "file": "task-deck.png",
+  "caption": "A slide deck made here: steps, checks, and PowerPoint, PDF and image downloads",
+  "words": "deliverable pipelines part slide decks documents journey maps data tables career output types build path",
+  "chapter": "10"
+ },
+ {
+  "file": "task-infographic.png",
+  "caption": "An infographic made here, with its checks and downloads",
+  "words": "deliverable pipelines part study pages prototypes diagrams infographics audio video pictures downloads outputs quizzes",
+  "chapter": "11"
+ },
+ {
+  "file": "engagement-work.png",
+  "caption": "One engagement: all of its finished work in one place",
+  "words": "workspace page person sees does screen interface sidebar conversation engagements tools",
+  "chapter": ""
+ }
+]

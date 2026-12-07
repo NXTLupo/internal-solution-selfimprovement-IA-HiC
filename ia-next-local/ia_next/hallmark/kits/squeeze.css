@@ -1,0 +1,171 @@
+/* Squeeze: a market stall in colour. The whole page is forest green; surfaces are soft tiles one step lighter
+   (paper-2) or a sunk well one step deeper (paper-3), 24px corners, no border, no shadow. One warm-white card a page
+   (the thing a visitor pays for) is the only raised surface. Figures are Gabarito 800 set huge; labels are Manrope 700
+   in sentence case; rules are 2px, only the rule between list rows is a hairline. Controls are peach (the accent)
+   at a 16px corner beside an ink-outlined secondary; a chosen tile sinks and takes a 3px peach ring. Fruit photographed
+   bright and close. Never peach type, never a peach field, never a neutral ground, never a hairline border. */
+.stage[data-theme="squeeze"]{
+  --tile:var(--color-paper-2); --well:var(--color-paper-3);
+  --ring:inset 0 0 0 3px var(--color-accent);
+  --outline:inset 0 0 0 var(--rule-bar,2px) var(--color-ink);
+  --cardink:var(--color-card-ink); --cardmut:color-mix(in srgb,var(--color-card-ink) 72%,var(--color-card));
+  color:var(--color-ink);
+  & .d{letter-spacing:-0.025em;line-height:1}
+  & h2.d{font-weight:800}
+  & .lab,& .src,& th,& .foot{font-family:var(--font-body);font-weight:700;letter-spacing:0;text-transform:none}
+  & .lab{font-size:14px;color:var(--color-muted)}
+  & .src{font-size:13px;color:var(--color-muted)}
+  & .at{color:var(--color-ink)}
+  /* the tile: a step lighter, round, flat */
+  & .card{background:var(--tile);border:0;border-radius:var(--radius-card,24px);box-shadow:none;color:var(--color-ink)}
+  /* fruit bright and close: natural colour, a little more life, round corners, no ring, no shadow */
+  & .pic{background:var(--tile);border-radius:var(--radius-card,24px);box-shadow:none;border:0}
+  & .pic img{filter:saturate(1.12) contrast(1.04) brightness(1.02)}
+  /* the primary control: peach fill, accent-ink text, a 16px corner, Manrope 700 */
+  & .pill{border-radius:var(--radius-control,16px);padding:14px 26px;font:700 15px/1.25 var(--font-body);background:var(--color-accent);color:var(--color-on-accent)}
+  & .dot{width:8px;height:8px;background:var(--color-ink);margin:0 8px 1px 0;vertical-align:1px}
+  & .q{font-family:var(--font-display);font-weight:800;letter-spacing:-0.02em;line-height:1.14;color:var(--color-ink)}
+  & .foot{font-size:14px;color:var(--color-muted);border-top:var(--rule-bar,2px) solid var(--color-rule);padding-top:14px;align-items:center}
+  /* a chip: a pill of the lighter green */
+  & .chip,& .ins > .lab,& .cover > .lab,& .jm > .lab:first-child,& .gap > .lab:first-child,& .chr > .lab:first-child{align-self:flex-start;padding:7px 15px;border-radius:var(--radius-pill,999px);background:var(--tile);color:var(--color-ink);font-size:14px}
+
+  /* the stage hero: green ground, the head in ink, the photograph bleeding off the right edge, the foot on the deeper band */
+  &[data-s="cover"]{
+    & .cover{background:var(--color-paper);color:var(--color-ink)}
+    & .cover .band{display:block;left:0;right:0;top:auto;bottom:0;width:auto;height:118px;background:var(--well)}
+    & .cover h2{margin-top:84px !important;font-size:66px;max-width:600px}
+    & .cover p.sub{color:var(--color-muted);font-weight:500;font-size:21px;max-width:540px}
+    & .cover .pic{right:0;left:auto;top:56px;width:500px;height:500px;border-radius:var(--radius-card,24px) 0 0 var(--radius-card,24px)}
+    & .cover .foot{position:relative;z-index:2;border-top:0;padding-top:0;color:var(--color-ink)}
+  }
+  /* findings as plain rows: a Gabarito figure on the left, Manrope on the right, hairlines between; the quote is the
+     one warm-white card; the take is a statement on the deeper green */
+  &[data-s="ins"]{
+    & .ins h2{font-size:42px;margin-top:16px !important}
+    & .ins .cols{gap:44px;margin-top:30px}
+    & .ins ul{padding:0;counter-reset:n;align-self:start}
+    & .ins li{counter-increment:n;display:grid;grid-template-columns:62px 1fr;align-items:baseline;border-top:var(--rule-hair,1px) solid var(--color-rule);padding:16px 0;font-weight:500;color:var(--color-ink-2);font-size:19px;line-height:1.4}
+    & .ins li:first-child{border-top:0;padding-top:4px}
+    & .ins li::before{content:counter(n);font:800 44px/0.9 var(--font-display);letter-spacing:-0.04em;color:var(--color-ink);font-variant-numeric:lining-nums tabular-nums}
+    & .ins .card{background:var(--color-card);color:var(--cardink);box-shadow:var(--shadow-card);padding:26px 28px}
+    & .ins .card .q{color:var(--cardink);font-size:26px}
+    & .ins .card .src{color:var(--cardmut)}
+    & .ins .take{margin-top:20px;background:var(--well);color:var(--color-ink);border-radius:var(--radius-card,24px);padding:20px 24px;font:800 23px/1.15 var(--font-display);letter-spacing:-0.02em}
+  }
+  /* phases as the lighter-green pills of a stall's nav; actions as tiles, pains as sunk wells; the curve in warm white,
+     the low point ringed in peach */
+  &[data-s="jm"]{
+    & .jm h2{font-size:33px}
+    & .jm .phases{gap:12px;margin-top:22px}
+    & .jm .ph{background:var(--tile);color:var(--color-ink);border-radius:var(--radius-pill,999px);font:800 17px/1.1 var(--font-display);letter-spacing:-0.01em;padding:11px 14px;text-align:center}
+    & .jm .row{gap:12px;margin-top:12px}
+    & .jm .c{background:var(--tile);border:0;border-radius:20px;min-height:96px;padding:14px 16px;font-weight:500;color:var(--color-ink);font-size:16px}
+    & .jm .c b{font-family:var(--font-body);font-weight:700;font-size:13px;color:var(--color-muted);margin-bottom:4px}
+    & .jm > svg ~ .row .c{background:var(--well)}
+    & .jm > svg{height:118px;margin-top:8px}
+    & .jm > svg path{stroke:var(--color-ink);stroke-width:5;stroke-linecap:round}
+    & .jm > svg circle{fill:var(--well);stroke:var(--color-accent);stroke-width:4;r:12px}
+  }
+  /* a bento of tiles on the green: each fix a tile with its figure at statement size; the first is the warm-white card */
+  &[data-s="info"]{
+    & .info .left{background:var(--well);color:var(--color-ink);padding:52px 40px 44px}
+    & .info .left h2{font-size:44px}
+    & .info .left .pic{background:var(--tile)}
+    & .info .tiles{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:16px;padding:44px 40px;align-content:stretch;counter-reset:t}
+    & .info .tile{counter-increment:t;border:0;background:var(--tile);border-radius:var(--radius-card,24px);padding:18px 20px 22px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;font-weight:500;color:var(--color-ink-2);font-size:15px;min-width:0}
+    & .info .tile::before{content:counter(t);margin-bottom:auto;font:800 96px/0.85 var(--font-display);letter-spacing:-0.04em;color:var(--color-ink);font-variant-numeric:lining-nums tabular-nums}
+    & .info .tile strong{font-size:21px;font-weight:800;color:var(--color-ink);line-height:1.08}
+    & .info .tile:nth-child(1),& .info .tile:nth-child(5){grid-column:span 2}
+    & .info .tile:nth-child(1){background:var(--color-card);color:var(--cardmut);box-shadow:var(--shadow-card)}
+    & .info .tile:nth-child(1)::before,& .info .tile:nth-child(1) strong{color:var(--cardink)}
+    & .info .tile:nth-child(1)::before,& .info .tile:nth-child(5)::before{font-size:132px}
+    & .info .tile:nth-child(5){background:var(--color-paper);box-shadow:inset 0 0 0 var(--rule-bar,2px) var(--tile)}
+  }
+  /* plain terms as rows: Gabarito titles on the left, Manrope answers, a 2px rule under the head, hairlines between */
+  & .rep table,& .gap table{border-collapse:separate;border-spacing:0}
+  & .rep th,& .gap th{font-size:13.5px;color:var(--color-muted);font-weight:700;background:transparent}
+  & .rep td:first-child,& .gap td:first-child{font-family:var(--font-display);font-weight:800;font-size:18px;letter-spacing:-0.01em;color:var(--color-ink)}
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:var(--rule-bar,2px) solid var(--color-rule);font-weight:700;font-size:14px;color:var(--color-muted);align-items:center}
+    & .rep h2{font-size:46px;margin-top:28px}
+    & .rep .stand{color:var(--color-ink-2);font-weight:500}
+    & .rep .body p{font-weight:500;color:var(--color-muted);font-size:17.5px}
+    & .rep .body p.q{color:var(--color-ink);font-size:27px;font-weight:800}
+    & .rep .body p.src{font-size:13px;font-weight:700}
+    & .rep table{background:var(--tile);border-radius:var(--radius-card,24px);padding:10px 18px 12px;font-weight:500}
+    & .rep th{border-bottom:var(--rule-bar,2px) solid var(--color-rule);padding:12px 8px 10px}
+    & .rep td{border-bottom:var(--rule-hair,1px) solid var(--color-rule);padding:15px 8px;color:var(--color-ink-2)}
+    & .rep tr:last-child td{border-bottom:0}
+  }
+  /* the persona's needs as four tiles; what Dana would change is the one warm-white card */
+  &[data-s="per"]{
+    & .per{gap:40px}
+    & .per h2{font-size:44px}
+    & .per .q{font-size:24px !important}
+    & .per .two{gap:14px;margin-top:22px}
+    & .per .card{padding:18px 20px 20px;font-weight:500;font-size:15.5px;color:var(--color-ink-2)}
+    & .per .card h4{font-family:var(--font-body);font-weight:700;font-size:13.5px;color:var(--color-muted);margin-bottom:6px}
+    & .per .card:nth-child(4){background:var(--color-card);color:var(--cardink);box-shadow:var(--shadow-card)}
+    & .per .card:nth-child(4) h4{color:var(--cardmut)}
+  }
+  /* the four moments as full-width tiles; a level is a chip, a wide gap is the chosen chip: sunk and ringed in peach */
+  &[data-s="gap"]{
+    & .gap h2{font-size:40px;margin-top:14px !important}
+    & .gap table{border-spacing:0 10px;margin-top:20px}
+    & .gap td{background:var(--tile);border:0 !important;padding:20px 16px;font-weight:500;color:var(--color-ink-2);box-shadow:1px 0 0 var(--tile)}
+    & .gap td:last-child{box-shadow:none}
+    & .gap td:first-child{border-radius:var(--radius-card,24px) 0 0 var(--radius-card,24px);padding-left:24px}
+    & .gap td:last-child{border-radius:0 var(--radius-card,24px) var(--radius-card,24px) 0}
+    & .gap th{padding:0 16px}
+    & .gap th:first-child{padding-left:24px}
+    & .gap .lvl{border:0;border-radius:var(--radius-pill,999px);padding:6px 16px;font:700 14px/1.2 var(--font-body);color:var(--color-ink);background:transparent;box-shadow:var(--outline)}
+    & .gap .lvl.hi{background:var(--well);color:var(--color-ink);box-shadow:var(--ring)}
+  }
+  /* the flashcard is the warm-white card; the answers are choosable tiles, the chosen one sunk and ringed in peach */
+  &[data-s="sg"]{
+    & .sg h2{font-size:42px;margin-bottom:16px}
+    & .sg .fc{background:var(--color-card);color:var(--cardink);box-shadow:var(--shadow-card);padding:34px 36px;font-weight:500;font-size:19px}
+    & .sg .fc .lab{color:var(--cardmut)}
+    & .sg .fc .d{color:var(--cardink);font-size:30px;font-weight:800}
+    & .sg .opt{background:var(--tile);border:0;border-radius:var(--radius-control,16px);padding:18px 20px;margin-top:12px;font-weight:700;font-size:16.5px;color:var(--color-ink)}
+    & .sg .opt i{width:20px;height:20px;border:var(--rule-bar,2px) solid var(--color-ink);background:transparent}
+    & .sg .opt.on{background:var(--well);box-shadow:var(--ring)}
+    & .sg .opt.on i{border-color:var(--color-accent);background:radial-gradient(var(--color-accent) 0 45%,transparent 50%)}
+    & .sg p:has(> .pill){margin-top:24px !important}
+  }
+  /* topics as lighter-green pills on warm-white threads; the hub is the warm-white card */
+  &[data-s="mm"]{
+    & .mm path{stroke:color-mix(in srgb,var(--color-ink) 42%,var(--color-paper));stroke-width:3;stroke-linecap:round}
+    & .mm rect{fill:var(--tile);stroke:none;rx:24px}
+    & .mm text{font-family:var(--font-body);font-weight:700;font-size:16.5px;fill:var(--color-ink)}
+    & .mm .hub rect{fill:var(--color-card);rx:24px;filter:drop-shadow(0 12px 14px color-mix(in srgb,var(--color-paper-3) 80%,transparent))}
+    & .mm .hub text{font-family:var(--font-display);font-weight:800;font-size:23px;letter-spacing:-0.02em;fill:var(--color-card-ink)}
+  }
+  /* the screen: a deeper-green rail with pill links, the chosen one ringed in peach; rows on hairlines; the
+     assistant's draft is the warm-white card with the primary control */
+  &[data-s="proto"]{
+    & .proto{grid-template-columns:260px 1fr}
+    & .proto nav{background:var(--well);border-right:0;gap:8px;padding:28px 20px}
+    & .proto nav a{border-radius:var(--radius-pill,999px);padding:10px 16px;font-weight:700;color:var(--color-ink)}
+    & .proto nav a.on{background:var(--tile);color:var(--color-ink);box-shadow:var(--ring)}
+    & .proto main{padding:36px 44px}
+    & .proto h2{font-size:34px}
+    & .proto .list{border:0;border-radius:0;margin-top:20px;border-top:var(--rule-bar,2px) solid var(--color-rule)}
+    & .proto .li{background:transparent;border-bottom:var(--rule-hair,1px) solid var(--color-rule);padding:16px 4px;font-weight:500;color:var(--color-ink-2)}
+    & .proto .li:last-child{border-bottom:var(--rule-hair,1px) solid var(--color-rule)}
+    & .proto .li strong{font:800 19px/1.1 var(--font-display);letter-spacing:-0.01em;color:var(--color-ink)}
+    & .proto .li .at{justify-self:start;padding:5px 14px;border-radius:var(--radius-pill,999px);background:var(--tile);color:var(--color-ink);font-weight:700 !important;font-size:14px}
+    & .proto .draft{margin-top:22px;background:var(--color-card);color:var(--cardink);border-radius:var(--radius-card,24px);box-shadow:var(--shadow-card);padding:22px 26px 24px;font-weight:500;font-size:16.5px}
+    & .proto .draft .lab{color:var(--cardmut)}
+  }
+  /* the chronology as a stall's chalkboard timetable: one tile a season, the season huge in Gabarito, the moments
+     that mattered sunk and ringed in peach */
+  &[data-s="chr"]{
+    & .chr h2{font-size:46px}
+    & .chr .line{margin-top:84px;border-top:0;padding-top:0;gap:14px}
+    & .chr .ev{background:var(--tile);border-radius:var(--radius-card,24px);padding:26px 20px 28px;min-height:270px;font-weight:500;font-size:16.5px;color:var(--color-ink-2);line-height:1.42}
+    & .chr .ev::before{display:none}
+    & .chr .ev strong{font-size:33px;font-weight:800;letter-spacing:-0.035em;line-height:.98;color:var(--color-ink);margin-bottom:14px}
+    & .chr .ev.key{background:var(--well);box-shadow:var(--ring)}
+  }
+}

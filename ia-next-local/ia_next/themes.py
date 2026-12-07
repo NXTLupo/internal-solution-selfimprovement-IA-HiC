@@ -13,6 +13,7 @@ import re
 import threading
 import time
 
+from . import brands as _brands
 from . import config, deck, hic, providers, secondbrain, store, verify
 
 BUDGET_USD = 1.0
@@ -405,7 +406,7 @@ TOOLS = [
                      "passage verbatim, and the themes are saved as work with a page. goal: what the themes should help "
                      "answer, in the person's words. brand, source_ids and whole_engagement as in start_deck. About 0.30 USD."),
      "input_schema": {"type": "object", "additionalProperties": False, "required": ["engagement_id", "goal", "brand"],
-                      "properties": {"engagement_id": STR, "goal": STR, "brand": {"type": "string", "enum": ["deciem", "nu", "nxt"]},
+                      "properties": {"engagement_id": STR, "goal": STR, "brand": {"type": "string", "enum": _brands.ENUM},
                                      "source_ids": {"type": "array", "items": STR}, "whole_engagement": {"type": "boolean"}}}},
 ]
 

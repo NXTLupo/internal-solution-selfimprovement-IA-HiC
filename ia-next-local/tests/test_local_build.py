@@ -1,7 +1,7 @@
 """IA Next Local (owner goal 2026-11-19): the same system with every model call answered on this machine and no call to
 a paid API. These tests hold the contract of the local layer: no key, a guard on metered hosts, the Messages shape
 the agent loop reads, the seat chains, publisher-based judge independence, and HiC's paid routes answered here or
-refused. No network: conftest points the model server, the search service and HiC at a closed port."""
+refused. No network: conftest points the model server and the search service at a closed port; HiC is never called."""
 import json
 import os
 import sys
@@ -102,18 +102,18 @@ def test_the_judge_comes_from_a_different_publisher_than_the_author():
         assert config.vendor_of(verify.judge_model_for(author)) != config.vendor_of(author)
 
 
-def test_hics_paid_routes_are_answered_here_or_refused_and_free_routes_go_through(monkeypatch):
+def test_hics_paid_routes_are_answered_here_or_refused_and_nothing_goes_to_hic(monkeypatch):
     seen = []
     monkeypatch.setattr(hic, "_forward", lambda method, path, timeout, **kw: seen.append(path) or {"ok": True, "packs": []})
-    got = hic._call("GET", "/api/source-packs", 5)                                          # free: forwarded
-    # (28 Nov) IA Next Local's own packs (localpacks.py) join HiC's list; nothing of HiC's answer is changed
-    assert got["ok"] is True and {p["id"] for p in got["packs"]} == set(localpacks.names())
+    got = hic._call("GET", "/api/source-packs", 5)
+    # (3 Dec) every pack route is answered here from the copied registry; HiC is not asked
+    assert set(localpacks.names()) <= {p["id"] for p in got["packs"]} and "/api/source-packs" not in seen
     for path in ("/api/ai/anthropic", "/api/ai/gemini", "/api/journey-map/generate", "/api/artifact/revise", "/api/tts/voices"):
         with pytest.raises(hic.HicUnavailable, match="paid model"):
             hic._call("POST", path, 5, json={})
     with pytest.raises(hic.HicUnavailable, match="paid model"):
         hic._call("POST", "/api/jobs", 5, json={"op": "/api/ai/anthropic", "body": {}})
-    assert seen == ["/api/source-packs"]
+    assert seen == []                                       # nothing above went to HiC
     # a local job's cost reads as measured and free, so the document step never books HiC's estimate
     assert hic._call("GET", "/api/telemetry/events", 5, params={"run_id": "ia-next-task_1"})["rows"] == [{"cost_usd": 0.0, "model": "local"}]
 
@@ -125,9 +125,15 @@ def test_a_picture_or_scanned_page_never_goes_to_hic(monkeypatch):
     out = localhic.intercept("POST", "/api/parse-upload", {"json": {"filename": "scan.PNG", "base64": base64.b64encode(b"x").decode()}},
                              lambda *a, **k: forwarded.append(a) or {})
     assert out == {"text": "WORDS IN THE PICTURE", "method": "local vision model"} and not forwarded
-    out = localhic.intercept("POST", "/api/parse-upload", {"json": {"filename": "brief.docx", "base64": ""}},
-                             lambda *a, **k: forwarded.append(a) or {"text": "parsed by HiC's local library"})
-    assert out["text"].startswith("parsed") and forwarded                  # Office files: HiC parses them with no model
+    import io
+    import docx
+    d = docx.Document()
+    d.add_paragraph("Parsed on this machine.")
+    buf = io.BytesIO()
+    d.save(buf)
+    out = localhic.intercept("POST", "/api/parse-upload", {"json": {"filename": "brief.docx", "base64": base64.b64encode(buf.getvalue()).decode()}},
+                             lambda *a, **k: forwarded.append(a) or {"text": "parsed by HiC"})
+    assert out["text"] == "Parsed on this machine." and not forwarded        # (3 Dec) Office files are read here too
 
 
 def test_themes_are_clustered_here_with_a_fixed_seed(monkeypatch):

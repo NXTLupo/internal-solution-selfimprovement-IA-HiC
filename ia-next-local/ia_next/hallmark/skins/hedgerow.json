@@ -1,0 +1,260 @@
+{
+ "slug": "hedgerow",
+ "posture": "dark",
+ "material": "Deep leaf-green paper with cream ink: Prata's sharp high-contrast names set big over a quiet Manrope, square flat surfaces whose only depth is a paper step, hairline rules with one 1.5px chartreuse rule heading the list that matters, and a single chartreuse signal kept to pills, figures and line work, like a field guide opened on a bench.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-accent-ink)",
+   "border": "1.5px solid var(--color-accent)",
+   "radius": "999px",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "1.5px solid var(--color-accent)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1.5px solid var(--color-accent)",
+   "radius": "999px",
+   "font": "var(--font-body)",
+   "weight": "700",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "0",
+   "shadow": "none",
+   "filter": "saturate(0.9) contrast(1.08) brightness(0.92)",
+   "rotate": "0deg",
+   "blend": "normal",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "var(--color-accent)",
+   "stroke_width": "1.2px",
+   "node_bg": "transparent",
+   "node_border": "1.2px solid var(--color-accent)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-accent)",
+   "border": "1.5px solid var(--color-accent)",
+   "radius": "999px",
+   "shadow": "none",
+   "active_bg": "var(--color-accent)",
+   "active_fg": "var(--color-accent-ink)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.08"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.1"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "quote": {
+   "border-top": "1.5px solid var(--color-accent)"
+  },
+  "table": {
+   "border-top": "1.5px solid var(--color-accent)"
+  },
+  "num": {
+   "font-variant-numeric": "lining-nums tabular-nums"
+  },
+  "title": {
+   "font-synthesis": "none"
+  },
+  "head": {
+   "font-synthesis": "none"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.4,
+  "panel_edge_pt": 0.0,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 0.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.75,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "the field guide's index: big Prata names in rows under one 1.5px chartreuse rule, hairline rules between rows, a muted secondary name and one line beside",
+   "hosts": [
+    "table",
+    "subhead",
+    "rule",
+    "label"
+   ],
+   "applied": []
+  },
+  {
+   "device": "figures as a bottle label: Prata numerals at poster size parted by hairline verticals, under a chartreuse rule, one figure lit chartreuse",
+   "hosts": [
+    "num",
+    "rule",
+    "label"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the one cream band: the ground and ink swap, moss line work, hedge-green controls",
+   "hosts": [
+    "strong"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the chartreuse pill pair: a filled chartreuse pill in Manrope 700 beside one outlined in 1.5px chartreuse",
+   "hosts": [
+    "control",
+    "chip",
+    "accent_field"
+   ],
+   "applied": []
+  },
+  {
+   "device": "square, low-key photographs in true colour with a cream ring at 8% drawn inside the frame",
+   "hosts": [
+    "pic"
+   ],
+   "applied": []
+  },
+  {
+   "device": "depth as a paper step, never a shadow: wells in paper-3, bands in paper-2, all square",
+   "hosts": [
+    "panel",
+    "strong"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never a second accent; sold out is muted, not red.",
+  "Never a black or blue-black ground; the dark is leaf green.",
+  "Never a bright, high-key photograph: a berry on white or a sunny meadow reads as a hole in the green.",
+  "Never chartreuse running text, a chartreuse band, or chartreuse on cream.",
+  "No shadow, no blur, no gradient but a photograph's scrim; radius 0 on wells, photographs and inputs, pills only on controls.",
+  "No texture.",
+  "Two bands a page at most (one paper-2, one cream).",
+  "Prata never under 22px and never synthesised bold; labels sentence case and untracked, never capitals."
+ ],
+ "sources": [
+  "site/themes/hedgerow/style.css",
+  "site/themes/hedgerow/index.html",
+  "site/themes/hedgerow/tokens.css",
+  "site/themes/hedgerow/base.css",
+  "skills/hallmark/references/themes/hedgerow.md",
+  "skills/hallmark/references/themes/hedgerow.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

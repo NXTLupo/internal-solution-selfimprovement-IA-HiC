@@ -1,0 +1,336 @@
+{
+ "slug": "solstice",
+ "posture": "light",
+ "material": "An almanac's warmth: clean cream paper and warm brown ink, fat Yeseva One heads over Archivo with Archivo Narrow for the small print, gold hairlines doing the ruling, square raised wells on a 2px ink border with a gold rule inset and a hard paper offset shadow, a low sun grading the sky from cream into dusk over a dark field, photographs in low late warm light, and one vermilion signal on a pill.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "linear-gradient(180deg, var(--color-paper) 0%, var(--color-dusk-1, var(--color-paper-3)) 46%, var(--color-dusk-2, var(--color-paper-3)) 70%)",
+   "texture_size": "auto",
+   "texture_where": "bands"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "2px solid var(--color-ink)",
+   "radius": "0",
+   "shadow": "10px 10px 0 var(--color-paper-3)"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-accent-ink)",
+   "border": "0",
+   "radius": "999px",
+   "shadow": "0 10px 26px -12px var(--color-accent)"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "2px solid var(--color-ink)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-outlier)",
+   "weight": "600",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "999px",
+   "font": "var(--font-outlier)",
+   "weight": "600",
+   "transform": "none",
+   "shadow": "inset 0 0 0 1px var(--color-rule)"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "0",
+   "shadow": "none",
+   "filter": "sepia(0.28) saturate(0.94) brightness(0.96)",
+   "rotate": "0",
+   "blend": "normal",
+   "bg": "var(--color-gold)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "disc"
+  },
+  "chart": {
+   "stroke": "var(--color-gold)",
+   "stroke_width": "1px",
+   "node_bg": "var(--color-paper-2)",
+   "node_border": "2px solid var(--color-ink)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-outlier)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "999px",
+   "shadow": "inset 0 0 0 1px var(--color-rule)",
+   "active_bg": "var(--color-accent)",
+   "active_fg": "var(--color-accent-ink)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "0.98"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.0"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-outlier)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "panel": {
+   "outline-offset": "-7px",
+   "border-radius": "0"
+  },
+  "table": {
+   "border-top": "2px solid var(--color-ink)",
+   "outline-offset": "-7px",
+   "border-radius": "0"
+  },
+  "chart": {
+   "outline-offset": "-7px",
+   "border-radius": "0"
+  },
+  "title": {
+   "letter-spacing": "-0.005em",
+   "font-style": "normal"
+  },
+  "head": {
+   "letter-spacing": "-0.005em",
+   "font-style": "normal"
+  },
+  "subhead": {
+   "letter-spacing": "-0.005em",
+   "font-style": "normal"
+  },
+  "num": {
+   "letter-spacing": "-0.005em",
+   "font-style": "normal"
+  },
+  "quote": {
+   "letter-spacing": "-0.005em",
+   "font-style": "normal"
+  },
+  "body": {
+   "text-decoration-thickness": "2px",
+   "text-underline-offset": "0.35em"
+  },
+  "strong": {
+   "border-radius": "50%"
+  },
+  "pic": {
+   "border-radius": "50%"
+  },
+  "accent_field": {
+   "border-radius": "999px"
+  },
+  "chip": {
+   "border-radius": "999px"
+  },
+  "control": {
+   "border-radius": "999px"
+  },
+  "kicker": {
+   "text-transform": "none",
+   "letter-spacing": "0"
+  },
+  "cite": {
+   "text-transform": "none",
+   "letter-spacing": "0"
+  },
+  "foot": {
+   "text-transform": "none",
+   "letter-spacing": "0"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.2,
+  "panel_edge_pt": 1.5,
+  "shadow_offset_pt": 6.0,
+  "radius_pt": 0.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.5,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "hard"
+ },
+ "devices": [
+  {
+   "device": "the raised well: square, a 2px ink border, a gold hairline inset 6px, a hard paper offset shadow with no blur",
+   "hosts": [
+    "panel",
+    "table",
+    "quote",
+    "chart"
+   ],
+   "applied": [
+    "border-radius",
+    "outline-offset"
+   ]
+  },
+  {
+   "device": "a fat high-contrast serif for every head and big figure, roman, line-height 1",
+   "hosts": [
+    "title",
+    "head",
+    "subhead",
+    "num",
+    "quote"
+   ],
+   "applied": [
+    "font-style",
+    "letter-spacing"
+   ]
+  },
+  {
+   "device": "gold hairlines doing the ruling: dotted between label rows, solid under a head in a well, a gold underline on links",
+   "hosts": [
+    "rule",
+    "table",
+    "chart",
+    "body"
+   ],
+   "applied": [
+    "text-decoration-thickness",
+    "text-underline-offset"
+   ]
+  },
+  {
+   "device": "the low sun: the sky grading from cream into dusk, a sun disc behind the subject, a dark field ridge at the foot",
+   "hosts": [
+    "strong",
+    "pic"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "one vermilion pill with its own warm glow, under 5% of a screen",
+   "hosts": [
+    "accent_field",
+    "chip",
+    "control"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "Archivo Narrow 600 small print for dates, months, captions and axis labels",
+   "hosts": [
+    "kicker",
+    "cite",
+    "foot",
+    "table",
+    "chart"
+   ],
+   "applied": [
+    "letter-spacing",
+    "text-transform"
+   ]
+  }
+ ],
+ "never": [
+  "Never a second warm colour; a second orange makes a fruit stand.",
+  "Never a neutral ink; a grey-black kills the cream.",
+  "Never a rounded card or a soft shadow; a raised well is square, ruled and hard-shadowed.",
+  "Never a cold or flat-lit photograph: a blue noon sky or a flash turns the cream sickly.",
+  "Never clay or terracotta in place of vermilion; past hue 28 the theme becomes the cream, serif and clay page every generator makes.",
+  "Gold rules and never fills; gold never colours text on the cream.",
+  "Never a vermilion field or band; no texture on the cream; no drawings of produce."
+ ],
+ "sources": [
+  "site/themes/solstice/style.css",
+  "site/themes/solstice/index.html",
+  "site/themes/solstice/tokens.css",
+  "site/themes/solstice/base.css",
+  "site/themes/solstice/page.js",
+  "skills/hallmark/references/themes/solstice.md",
+  "skills/hallmark/references/themes/solstice.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

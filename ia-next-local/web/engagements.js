@@ -12,7 +12,12 @@ let D = null;
 const PERIODS = [['', 'Decide from each request'], ['1', 'Today'], ['7', 'The last 7 days'], ['30', 'The last 30 days'],
   ['90', 'The last 90 days'], ['365', 'The last 12 months'], ['any', 'Any date']];
 const DEPTHS = [['', 'Decide from each request'], ['fast', 'Fast: one writer, checks in code'], ['deep', 'Deep: more sources and a second review']];
-const BRANDS = [['', 'NXT Humans'], ['nu', 'Northeastern'], ['deciem', 'DECIEM']];
+const BRANDS = [['', 'NXT Humans'], ['nu', 'Northeastern'], ['deciem', 'DECIEM'], ['theme', 'Theme’s own (no brand)']];
+// (3 Dec) a brand added in the Looks gallery is offered here once it is live (GET /api/brands)
+export function setBrandChoices(list) {
+  const added = (list || []).filter((b) => !b.shipped && b.status === 'live').map((b) => [b.id, b.name]);
+  BRANDS.splice(3, BRANDS.length - 4, ...added);
+}
 
 export function initEngagements(deps) { D = deps; }
 
@@ -151,7 +156,7 @@ export async function openSettings(eid, back) {
     h('input', { type: 'checkbox', checked: chosen.has(p.id) ? '' : null, onchange: (ev) => { if (ev.target.checked) chosen.add(p.id); else chosen.delete(p.id); ev.target.closest('.packrow').classList.toggle('is-on', ev.target.checked); packSummary(); } }),
     h('span', { class: 'packrow__main' }, h('span', { class: 'packrow__name', text: p.name })),
     h('span', { class: 'packrow__n mono', text: `${p.sourceCount} sources` })))
-    : [h('p', { class: 'packpanel__empty', text: 'HiC is not running, so its data packs cannot be listed. The saved choice is kept.' })]);
+    : [h('p', { class: 'packpanel__empty', text: 'The data packs could not be listed. The saved choice is kept.' })]);
   const packsLine = h('summary');
   function packSummary() { packsLine.textContent = `Data packs: ${chosen.size ? `${chosen.size} chosen` : 'chosen from each request'}`; }
   packSummary();

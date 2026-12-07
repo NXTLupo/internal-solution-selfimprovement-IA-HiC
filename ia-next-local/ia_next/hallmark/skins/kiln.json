@@ -1,0 +1,255 @@
+{
+ "slug": "kiln",
+ "posture": "dark",
+ "material": "A dark workshop with the kiln door open a crack: a near-black ground with cream ink, Boska's cut high-contrast serif for heads and big lining figures over a plain Geist, smoked paper-2 wells on 1px hairlines, low-light sepia-warm photographs in 28px frames, and heat only where something is hot: a stepped ramp from oxblood to white heat on a curve, plus one ember fill for the action.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "16px",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "inset 0 1px 0 var(--color-rule), inset 0 -1px 0 var(--color-rule)"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-accent-ink)",
+   "border": "none",
+   "radius": "999px",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "1px solid var(--color-rule)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "999px",
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "inset 0 0 0 1px var(--color-rule)"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "28px",
+   "shadow": "none",
+   "filter": "sepia(0.5) saturate(0.88) contrast(1.08) brightness(0.94)",
+   "rotate": "0deg",
+   "blend": "normal",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "bar"
+  },
+  "chart": {
+   "stroke": "var(--color-ink-2)",
+   "stroke_width": "1.5px",
+   "node_bg": "var(--color-paper-2)",
+   "node_border": "1px solid var(--color-rule)"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "999px",
+   "shadow": "inset 0 0 0 1px var(--color-rule)",
+   "active_bg": "var(--color-accent)",
+   "active_fg": "var(--color-accent-ink)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "-0.02em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.04"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "-0.02em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.04"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "-0.02em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "num": {
+   "letter-spacing": "-0.03em",
+   "font-variant-numeric": "lining-nums tabular-nums"
+  },
+  "pic": {
+   "outline-offset": "-1px"
+  },
+  "title": {
+   "font-synthesis": "none"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": false,
+  "title_scale": 1.4,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 6.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.75,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "the heat ramp in steps: a rising measured curve stroked segment by segment from oxblood through ember and amber to white heat, round-capped; a short ramp-step pill keys a figure; never a fill",
+   "hosts": [
+    "chart",
+    "marker",
+    "num"
+   ],
+   "applied": []
+  },
+  {
+   "device": "Boska figures at poster size: the number that carries the story in a cut high-contrast serif, lining and tabular, its unit in the same face",
+   "hosts": [
+    "num",
+    "strong",
+    "table"
+   ],
+   "applied": []
+  },
+  {
+   "device": "smoked wells: a paper-2 step above the near-black ground with a cream hairline at 12%, 16px (well) or 28px (built screen), never blurred or nested",
+   "hosts": [
+    "panel",
+    "strong"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the warning as a statement: Boska at display size across ten columns, cream on the ground, its meta row beneath on a hairline",
+   "hosts": [
+    "quote",
+    "title"
+   ],
+   "applied": []
+  },
+  {
+   "device": "one ember pill beside a ghost pill: ember only ever a fill, every letter stays cream",
+   "hosts": [
+    "control",
+    "chip",
+    "accent_field"
+   ],
+   "applied": []
+  },
+  {
+   "device": "low-light photographs lit by the work, warmed with sepia, in a 28px frame with a cream ring at 8%",
+   "hosts": [
+    "pic"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never the ramp as a fill: no heat gradient behind text, on the ground, in a slot or across a band; heat marks temperature (a rising measured value) and nothing else, and no text sits on it.",
+  "Never orange type; the ember is a fill, and every letter stays cream.",
+  "Never a brown or warm-lit ground; it stays near-black so the heat has somewhere to rise from.",
+  "Never a bright, flat-lit photograph or a pot on white seamless; never a photograph on every screen.",
+  "Never a third hue beside the ramp.",
+  "No rule brighter than 1px --color-rule; wells never blurred, never nested; the deep drop shadow only under a standing screen, never with a ring.",
+  "Nothing pulses, flickers or glows on hover; no texture."
+ ],
+ "sources": [
+  "site/themes/kiln/style.css",
+  "site/themes/kiln/index.html",
+  "site/themes/kiln/tokens.css",
+  "site/themes/kiln/base.css",
+  "skills/hallmark/references/themes/kiln.md",
+  "skills/hallmark/references/themes/kiln.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

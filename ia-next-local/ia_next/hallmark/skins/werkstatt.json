@@ -1,0 +1,305 @@
+{
+ "slug": "werkstatt",
+ "posture": "light",
+ "material": "A design school's printed prospectus pinned to a workshop wall: warm putty ground with a lighter well, near-black ink, heavy Jost 700 capitals for every head and for dates and figures set as large as heads, plain Karla body, square 3px ink rules that box and cross the grid into cells and 2px rules under the nav and over tables, black and white photographs of the shops flush with their cells, and t",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "3px solid var(--color-ink)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "border": "0",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "3px solid var(--color-ink)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "3px solid var(--color-ink)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "style": "normal",
+   "transform": "uppercase",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "3px solid var(--color-ink)",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "600",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "600",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "2px solid currentColor",
+   "radius": "0",
+   "font": "var(--font-body)",
+   "weight": "600",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "2px solid var(--color-ink)",
+   "radius": "0",
+   "shadow": "none",
+   "filter": "grayscale(1) contrast(1.18)",
+   "rotate": "0",
+   "blend": "normal",
+   "bg": "var(--color-paper-3)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "var(--color-ink)",
+   "stroke_width": "3px",
+   "node_bg": "transparent",
+   "node_border": "3px solid var(--color-ink)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "2px solid var(--color-ink)",
+   "radius": "0",
+   "shadow": "none",
+   "active_bg": "var(--color-ink)",
+   "active_fg": "var(--color-paper)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "transform": "uppercase",
+   "tracking": "-0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.02"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "transform": "uppercase",
+   "tracking": "-0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.02"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "transform": "uppercase",
+   "tracking": "-0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink)"
+  }
+ },
+ "extra": {
+  "table": {
+   "border-top": "2px solid var(--color-ink)",
+   "border-radius": "0"
+  },
+  "panel": {
+   "border-radius": "0"
+  },
+  "chart": {
+   "border-radius": "0"
+  },
+  "title": {
+   "text-transform": "uppercase",
+   "letter-spacing": "-0.005em",
+   "font-variant-numeric": "tabular-nums"
+  },
+  "head": {
+   "text-transform": "uppercase",
+   "letter-spacing": "-0.005em",
+   "font-variant-numeric": "tabular-nums"
+  },
+  "subhead": {
+   "text-transform": "uppercase",
+   "letter-spacing": "-0.005em",
+   "font-variant-numeric": "tabular-nums"
+  },
+  "num": {
+   "text-transform": "uppercase",
+   "letter-spacing": "-0.005em",
+   "font-variant-numeric": "tabular-nums"
+  },
+  "body": {
+   "text-decoration": "underline",
+   "text-decoration-thickness": "2px",
+   "text-underline-offset": "0.18em"
+  },
+  "foot": {
+   "text-decoration": "underline",
+   "text-decoration-thickness": "2px",
+   "text-underline-offset": "0.18em"
+  }
+ },
+ "deck": {
+  "title_caps": true,
+  "quote_caps": true,
+  "strong_inverted": true,
+  "title_scale": 1.5,
+  "panel_edge_pt": 2.25,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 0.0,
+  "rule_pt": 1.5,
+  "pic_frame_pt": 1.5,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "boxed cells: 3px ink rules that box and cross the grid; a cell is what the rules enclose, never a card with a background",
+   "hosts": [
+    "panel",
+    "num",
+    "quote",
+    "chart",
+    "table"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "the colour code: one flat primary per category, the same category wherever it appears; a set of one kind takes no colour",
+   "hosts": [
+    "accent_field",
+    "chip",
+    "marker",
+    "chart"
+   ],
+   "applied": []
+  },
+  {
+   "device": "Jost 700 capitals for every head, and dates and figures set as large as heads, tabular, inside their cell",
+   "hosts": [
+    "title",
+    "head",
+    "subhead",
+    "num"
+   ],
+   "applied": [
+    "font-variant-numeric",
+    "letter-spacing",
+    "text-transform"
+   ]
+  },
+  {
+   "device": "a black and white photograph flush with a coded strip of flat primary cells beneath it, the whole boxed in 3px ink",
+   "hosts": [
+    "pic",
+    "accent_field",
+    "chip"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the blackboard band: ink ground, paper capitals for facts under a 2px paper rule, and a form as a ruled sheet boxed in paper",
+   "hosts": [
+    "strong",
+    "table",
+    "control"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the only motion: a link's 2px underline thickening to 3px on hover",
+   "hosts": [
+    "body",
+    "foot",
+    "control"
+   ],
+   "applied": [
+    "text-decoration",
+    "text-decoration-thickness",
+    "text-underline-offset"
+   ]
+  }
+ ],
+ "never": [
+  "Never a fourth colour, a tint of a primary, a primary used as type, or a photograph in colour.",
+  "Never a radius on a container, a button or an image; Werkstatt is square.",
+  "Never mixed-case display; Jost here is capitals.",
+  "Never the primaries as confetti or a pattern; each fill means one category, the same one everywhere, and a set of one kind takes no colour.",
+  "Never a card with a background or a shadow; a cell is what the ink rules enclose.",
+  "Never a primary tinting a photograph or type set on a photograph; the primary runs as the flat cell beside or under it.",
+  "Never a primary on the filled button of an ink band; it turns paper with ink type.",
+  "Never texture or gradient anywhere."
+ ],
+ "sources": [
+  "site/themes/werkstatt/style.css",
+  "site/themes/werkstatt/index.html",
+  "site/themes/werkstatt/tokens.css",
+  "site/themes/werkstatt/base.css",
+  "skills/hallmark/references/themes/werkstatt.md",
+  "skills/hallmark/references/themes/werkstatt.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

@@ -33,8 +33,10 @@ if D.HAVE_PPTX:
     from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
     from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
     from pptx.util import Inches, Pt
+    from pptx.oxml import parse_xml
+    from pptx.oxml.ns import nsdecls, qn
 
-LAYOUTS = ["cover", "statement", "cards", "layers", "table", "flow", "architecture", "quote", "bullets", "closing"]
+LAYOUTS =["cover", "statement", "cards", "layers", "table", "flow", "architecture", "quote", "bullets", "closing"]
 PHOTO_LAYOUTS = ("cover", "statement")                        # documentary photography
 ILLUSTRATION_LAYOUTS = ("cards", "layers", "quote", "bullets")  # the deck's line-illustration system, beside the content
 MAX_IMAGES = 5                     # hosted pictures were paid per image
@@ -52,6 +54,154 @@ ILLUSTRATION_STYLE = (
     "strokes and small chartreuse (#B8B800) accents, isometric or flat schematic objects, generous white space, "
     "muted and precise like an engineering sketch. No text anywhere: no words, letters, numbers, labels, captions, "
     "signage, logos or watermarks. No gradients, no photorealism, not futuristic, no glowing effects.")
+# (1 Dec, owner, with three slides: "photorealistic imagery is sometimes uncanny and the anatomy is wrong often ... I'd
+# like the default style to be all using this type of illustration and eliminate anatomical errors".) Every picture of
+# an ordinary deck is a line illustration, the cover and the statements too; no photograph is made. People are drawn
+# the way that goes wrong least: small in a whole scene, in a simple pose, hands plain or out of sight, never close up.
+# The strokes take the brand's own colors.
+DECK_PHOTOS = False            # True brings back photographs on covers and statements
+_PHOTO_WORDS = re.compile(r"(?i)\b(?:documentary|candid|editorial|cinematic|photorealistic|photo-realistic|hyper-?realistic)\b\s*|"
+                          r"\b(?:a |an )?(?:photograph|photography|photo|close-up|closeup|portrait|headshot)\b(?: of)?\s*|"
+                          r"\b(?:shot on|taken with|captured on)[^,.;]*[,.;]?\s*|\b(?:35 ?mm|50 ?mm|85 ?mm|bokeh|depth of field|shallow focus|film grain)\b,?\s*")
+
+
+def illustration_style():
+    """What every deck picture is asked for: one line-illustration style, in the brand's colors, with people drawn so
+    their anatomy holds."""
+    return (f"Style: a clean technical line illustration on a plain off-white ground, drawn with even dark strokes in #{D.TEAL} and no "
+            f"flat accents. The picture is line work only, with no filled areas, except two or three small touches of "
+            f"#{D.ACCENT} on a cup, a book and a plant pot. A calm everyday scene shown whole from a little distance, generous white space, "
+            "precise like an architect's sketch. People, when the scene has any: at most one, small and seen from a distance, in a "
+            "simple natural pose such as sitting, standing or walking, with correct anatomy: one head, two arms, two legs and "
+            "natural proportions. Hands are small, plain and empty: resting on a table or a lap, in a pocket, or hidden behind "
+            "an object, and never gripping a phone, a pen or any small thing. Never a close-up of a face "
+            "or of hands, never an extra, missing or merged limb, never an object fused to a hand. No text anywhere: no words, "
+            "letters, numbers, labels, captions, signage, logos or watermarks; screens, pages and wall frames are blank. No gradients, no photograph, no photorealism, "
+            "not futuristic, no glowing effects.")
+
+
+# (1 Dec, owner: "the illustrations are better in the default style, but the anatomical issues remain.") Wording alone
+# does not stop a picture model drawing a hand wrong. Three things are done to each deck picture: the engine is told
+# what to avoid in its own field for that; hands are asked for at rest and empty; and the local vision model looks at
+# the finished picture and, when a person is drawn wrong or letters appear, the picture is drawn again from another
+# seed, up to PICTURE_TRIES in all. The try with the fewest defects is kept.
+# (1 Dec, later the same day) Off by default. On a real deck of fourteen pictures the check took about 33 minutes: the
+# graphics card cannot hold the picture model and the vision model together, so every picture meant unloading one and
+# loading the other, several times over with redraws. The owner's deck ran 46 minutes against an expected 6. Pictures
+# are drawn once; a bad one is redone by the person with Change a picture. Set IA_NEXT_PICTURE_CHECK=1 to turn it on.
+PICTURE_CHECK = os.environ.get("IA_NEXT_PICTURE_CHECK", "") == "1"
+PICTURE_TRIES = 3 if PICTURE_CHECK else 1
+PICTURE_AVOID = ("extra fingers, missing fingers, fused fingers, six fingers, extra hand, extra arm, extra leg, missing limb, merged "
+                 "limbs, deformed hand, malformed hand, twisted wrist, distorted face, two heads, object fused to a hand, text, "
+                 "letters, numbers, logo, watermark, photograph, photorealistic")
+PICTURE_CHECK_SYSTEM = (
+    "You inspect one line illustration for drawing errors. Look at each person in it and report only defects you can "
+    "clearly see: an extra or missing arm, leg or hand; a hand with clearly too many or too few fingers, or fingers that "
+    "merge; a limb that bends the wrong way or merges into an object, a chair or another person; an object fused into a "
+    "hand; a distorted face. Also report readable letters, words, numbers or a logo anywhere in the picture. Small or "
+    "simplified hands are not a defect. If you are not sure, do not report it. Return people (how many people are drawn) "
+    "and defects (a list of short plain descriptions, empty when the picture is sound).")
+PICTURE_CHECK_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["people", "defects"],
+                        "properties": {"people": {"type": "integer"}, "defects": {"type": "array", "items": {"type": "string"}}}}
+
+
+PICTURE_NO_PEOPLE = "person, people, man, woman, student, figure, crowd, audience, silhouette, face, hand"
+
+
+def check_picture(png, ledger=None, empty=False):
+    """The defects the local vision model sees in one picture ([] when it is sound). With empty=True a picture that
+    shows anyone at all is a defect. A check that cannot be made (the model is busy or absent) reports none, so a
+    picture is never lost to the check."""
+    if not PICTURE_CHECK:
+        return []
+    try:
+        raw, _, _ = providers.chat(config.SEATS["vision"]["primary"], PICTURE_CHECK_SYSTEM,
+                                   [{"role": "user", "content": "Inspect this picture."}], ledger, max_tokens=400,
+                                   json_schema=PICTURE_CHECK_SCHEMA, images=[("image/png", png)])
+        d = providers.parse_json(raw)
+        found = [" ".join(str(x).split())[:140] for x in (d.get("defects") or []) if str(x).strip()][:6]
+        try:
+            people = int(d.get("people") or 0)
+        except (TypeError, ValueError):
+            people = 0
+        if empty:
+            # nobody was asked for: anyone drawn is the defect, and how they are drawn no longer matters
+            return ([f"{people} people are drawn in a scene that was asked for with nobody in it"] if people > 0 else []) \
+                + [x for x in found if not _PERSON.search(x)]
+        return found
+    except providers.BudgetExceeded:
+        raise
+    except Exception:
+        return []
+
+
+def draw_picture(prompt, size, ledger=None, seed=None, tries=None, empty=False):
+    """One deck picture, checked: (PNG bytes, {"tries", "defects", "seeds"}). The first try uses the given seed (the
+    engine's own when None); each further try uses another. The try with the fewest defects is returned."""
+    model = config.SEATS["image"]["primary"]
+    best, log = None, []
+    n = max(1, int(tries or PICTURE_TRIES))
+    for k in range(n):
+        sd = seed if k == 0 else (int(seed if seed is not None else 7) + 1009 * k)
+        avoid = f"{PICTURE_NO_PEOPLE}, {PICTURE_AVOID}" if empty else PICTURE_AVOID
+        from . import worlds as _worlds
+        if _worlds.current().get("avoid"):
+            avoid = f"{avoid}, {_worlds.current()['avoid']}"
+        png, _ = providers.openai_image(model, prompt, ledger, size=size, negative=avoid, seed=sd)
+        found = check_picture(png, ledger, empty) if (PICTURE_CHECK and n > 1) else []
+        log.append({"seed": sd, "defects": found})
+        if best is None or len(found) < len(best[1]):
+            best = (png, found)
+        if not found:
+            break
+    return best[0], {"tries": len(log), "defects": best[1], "log": log}
+
+
+def picture_size(layout):
+    """The cover and the statements show their picture in a tall panel, so the picture is drawn tall: a wide one was
+    cropped to its middle there, which turned a small figure in a scene back into a close-up (1 Dec)."""
+    if layout in PHOTO_LAYOUTS:
+        return "1536x1024" if DECK_PHOTOS else "1024x1280"
+    return "1024x1024"
+
+
+# (1 Dec, owner chose "fewer people") A figure that is not drawn cannot be drawn wrong. A picture shows the place and its
+# objects; a person appears only when the slide's own request names one, and then one person.
+_PERSON = re.compile(r"(?i)\b(?:person|people|man|men|woman|women|student|students|pupil|learner|teacher|professor|advisor|adviser|"
+                     r"counselor|counsellor|mentor|coach|employee|worker|staff|team|manager|leader|executive|consultant|analyst|"
+                     r"customer|client|shopper|patient|nurse|doctor|clinician|donor|alumnus|alumna|alumni|recruiter|candidate|"
+                     r"engineer|developer|designer|researcher|officer|agent|driver|farmer|parent|child|children|family|couple|"
+                     r"commuters?|riders?|passengers?|travell?ers?|visitors?|guests?|residents?|tenants?|applicants?|volunteers?|"
+                     r"someone|somebody|figure|crowd|audience|group|colleagues?|peers?|users?|he|she|they)\b")
+
+
+def names_a_person(text):
+    return bool(_PERSON.search(str(text or "")))
+
+
+def picture_request(image_prompt):
+    """The full request for one deck picture: the slide's subject with any photograph wording taken out, as a line
+    illustration in the deck's one style. A subject that names nobody gets a scene with nobody in it."""
+    subject = " ".join(_PHOTO_WORDS.sub("", str(image_prompt or "")).split()).strip(" ,.;:")
+    # (1 Dec, measured) "There are no people in the picture" drew people in three of four pictures, a full audience in
+    # one: naming a thing to leave out brings it in. An empty scene is described as empty, "people" goes in the engine's
+    # own avoid field (draw_picture, empty=True), and the vision check rejects a picture that has someone in it anyway.
+    who = ("Draw one person only, small in the scene." if names_a_person(subject)
+           # (2 Dec) the empty scene adds nothing to it: "every chair ... every desk" put an office into every picture,
+           # a station or a ward included (owner: "make sure the images match the content")
+           else "The place is empty and quiet, after hours.")
+    # (2 Dec, owner: "a more robust range of illustrative options ... applied to EVERY deliverable") the style is the
+    # world the task was started with (worlds.py); the default world is the line illustration above, word for word
+    from . import worlds
+    w = worlds.current()
+    if w["id"] != worlds.DEFAULT and w["law"]:
+        from . import showcase
+        tokens = {"TEAL": D.TEAL, "ACCENT": D.ACCENT, "RAIL": D.RAIL, "MIST": showcase.mist(), "WARN": getattr(D, "WARN", D.ACCENT)}
+        return worlds.request(subject, who, tokens, w)
+    return (f"A line illustration of this scene, seen whole from a little distance: {subject}. {who}"
+            f"\n\n{illustration_style()}")
+
+
 STR = {"type": "string"}
 ARR = {"type": "array", "items": STR}
 
@@ -88,7 +238,7 @@ SYSTEM = (
     "remember, from the findings and sources supplied. First decide the ANSWER: the single sentence the audience must "
     "leave believing. Then build the deck.\n"
     "STRUCTURE. Slide 1 is layout 'cover': its title is the answer as a short action title, its subtitle says in one "
-    "plain sentence why it matters to this audience now, and its image_prompt describes a photograph. If an OUTLINE is "
+    "plain sentence why it matters to this audience now, and its image_prompt describes the setting. If an OUTLINE is "
     "given, the slides after the cover are exactly the outline items, one slide per item, in the same order, each doing "
     "what its item asks; do not add or drop slides beyond the cover. Without an outline, write 9 to 12 slides after the "
     "cover that move from the problem to the decision, ending with layout 'closing'.\n"
@@ -112,11 +262,13 @@ SYSTEM = (
     "the statement itself (at most 30 words) and points are 0 to 2 supporting lines. quote: quote copied character for "
     "character from one source, source_id its id, and points 1 to 3 lines on what it means. bullets and closing: points "
     "2 to 4, each at most 18 words.\n"
-    "IMAGES. cover and statement: image_prompt describes a real documentary photograph of the actual setting and people "
-    "this deck is about, in bright natural light. cards (only with 2 or 3 cards), layers, quote and bullets: image_prompt "
-    "describes one concrete illustration of the slide's subject (the objects, people, tools or places involved, such as "
-    "a donor database, an event check-in desk, a dashboard on a laptop), never an abstract metaphor. Never ask for text, "
-    "labels, numbers, signage, logos or futuristic imagery. Empty for table, flow, architecture and closing.\n"
+    "IMAGES. cover, statement, cards (only with 2 or 3 cards), layers, quote and bullets: image_prompt describes one line "
+    "illustration of the place and the objects the slide is about (a library desk with an open laptop and a stack of "
+    "books, an advising office with two chairs and a table, an event check-in desk, a dashboard on a laptop), never an "
+    "abstract metaphor and never a stock scene: no handshake, lightbulb, puzzle piece, rocket, brain, cogwheel, target or "
+    "people pointing at a chart. Each slide's picture shows a different place or object from the others. Leave people out of it. Name a person only when the slide is about what one person does, and "
+    "then one person only. Never ask for text, labels, numbers, signage, logos or futuristic imagery. Empty for table, "
+    "flow, architecture and closing.\n"
     "SAY SOMETHING. Every slide makes one claim the audience could disagree with. Name the specific people, teams, "
     "systems, screens and programs from the sources by their real names; never generic consulting language. Problem "
     "slides name who is blocked, by what, and what it costs them.\n"
@@ -635,18 +787,170 @@ def visible_text(slides):
     return "\n".join(x for x in out if x)
 
 
+# ---- real screenshots in place of generated pictures (30 Nov) ------------------------------------------------------
+# A deck that walks through a product shows the product. A provider (today the system guide, for decks made in its own
+# engagement) returns {"screens": [{"path", "caption", "words"}], "only": bool}; each slide that describes a feature gets
+# the screenshot whose words match its kicker, title and subtitle, shown whole beside the text ("screen" slides), and
+# with "only" no picture is generated anywhere in the deck. Slides keep their words: cards, steps and layers become the
+# slide's points. A quote slide keeps its quote and takes no picture.
+SCREEN_SKIP = ("cover", "closing", "table", "quote")
+_NAME_RUN = re.compile(r"\b(?:[A-Z][\w'&-]*\s+){1,3}[A-Z][\w'&-]*\b")
+
+
+def proper_names(titles):
+    """Names of two to four capitalised words that the engagement's title and its sources' titles write the same way
+    at least twice, away from the start of a title ("IA Next Local", "Digital Commerce 360"). (30 Nov: sentence case
+    turned a product's name into "IA next local" on every slide.)"""
+    seen = {}
+    for t in titles:
+        words = str(t or "").split()
+        for m in _NAME_RUN.finditer(" ".join(words[1:])):         # a title's first word is capitalised anyway
+            seen[m.group(0)] = seen.get(m.group(0), 0) + 1
+    return sorted((n for n, c in seen.items() if c >= 2), key=len, reverse=True)
+
+
+def restore_names(text, names):
+    out = str(text or "")
+    for n in names:
+        out = re.sub(r"(?i)(?<![\w])" + re.escape(n) + r"(?![\w])", n, out)
+    return out
+
+
+def is_screen(s):
+    return bool(s.get("screen")) or os.path.basename(str(s.get("photo") or s.get("image") or "")).startswith("screen_")
+
+
+def _slide_points(s):
+    pts = [str(p) for p in s.get("points") or [] if str(p).strip()]
+    if not pts:
+        pts = [f"{c['heading']}: {c['body']}" if c.get("body") else str(c.get("heading") or "") for c in s.get("cards") or []]
+    if not pts:
+        pts = [f"{x['title']}: {x['body']}" if x.get("body") else str(x.get("title") or "") for x in s.get("steps") or []]
+    if not pts:
+        pts = [str(x) for x in s.get("layers") or [] if isinstance(x, str)]
+    return [p for p in pts if p.strip()][:4]
+
+
+WALKTHROUGH_ASKED = re.compile(r"(?i)\b(walk[- ]?through|product tour|tour of (?:the )?(?:product|system|app|ia\b))|#walkthrough\b")
+
+
+def place_screens(eid, slides, outdir, voice="", walkthrough=True):
+    """Give feature slides their screenshots. Returns how many were placed. (2 Dec, owner: "the deck composer used the
+    abstract visual style when I asked for the default") Every deck made in the guide's engagement used to become the
+    product walkthrough: the approved story's copy in place of the composer's slides, screenshots in place of
+    pictures, drawn scenes. That treatment is now kept for a walkthrough the person asks for (`walkthrough`); any other
+    deck there is an ordinary deck in the default style."""
+    if not walkthrough:
+        return 0
+    try:
+        from . import selfdocs
+        got = selfdocs.screens_for_deck(eid)
+    except Exception:
+        got = None
+    if not got or not got.get("screens"):
+        return 0
+    if got.get("story") and not voice:
+        # a walkthrough of the system with no voice of the person's own: the approved story, laid out by showcase.py
+        from . import showcase
+        slides[:], n = showcase.apply(slides, got, outdir)
+        return n
+    import shutil
+    # (30 Nov, owner: "some of the screenshots dont match the descriptions on the slides") A slide gets a screenshot only
+    # of its own topic. A screenshot names its topic (the guide chapter it shows); a slide's kicker names its topic. The
+    # two must be the same topic: every word of the kicker is in the topic's name, or the reverse. Loose word overlap
+    # put the graphics-card readout on the Library slide. Without a topic, a screenshot needs a strong match on the
+    # slide's own title. No match means no picture, never a near miss.
+    _small = {"the", "and", "part", "of", "a", "an", "for", "to", "in", "on", "how", "your", "its"}
+    words = lambda t: {w[:-1] if len(w) > 3 and w.endswith("s") else w
+                       for w in re.findall(r"[a-z0-9]+", str(t or "").lower()) if w not in _small and len(w) > 1}
+
+    def same_topic(kicker, topic):
+        k, t = words(kicker), words(topic)
+        return bool(k and t) and (k <= t or t <= k) and len(k & t) >= 1 and (len(k & t) >= 2 or len(k) == 1 or len(t) == 1)
+
+    if got.get("only"):
+        # a product walkthrough has no page of figures lifted from its own manual (model version numbers read as noise)
+        slides[:] = [x for x in slides if not x.get("figures")]
+    used, placed = set(), 0
+    for i, s in enumerate(slides):
+        if got.get("only"):
+            s["image_prompt"] = ""                     # no generated picture anywhere in this deck
+            s["showcase"] = True                       # and no "SO WHAT" band: it reads as a product page
+        skip = tuple(x for x in SCREEN_SKIP if x != "quote") if got.get("only") else SCREEN_SKIP
+        if s["layout"] in skip or s.get("sources_list") or s.get("figures"):
+            continue
+        best = None
+        for n, sc in enumerate(got["screens"]):
+            if n in used or not os.path.isfile(sc["path"]):
+                continue
+            if sc.get("topic"):
+                # "DELIVERABLE PIPELINES, PART A" and "..., PART B" differ only in a small word: compare them whole first
+                exact = re.sub(r"[^a-z0-9]+", " ", str(s.get("kicker") or "").lower()).strip() == re.sub(r"[^a-z0-9]+", " ", sc["topic"].lower()).strip()
+                if exact:
+                    best = n
+                    break
+                if best is None and same_topic(s.get("kicker"), sc["topic"]) and not any(
+                        re.sub(r"[^a-z0-9]+", " ", str(o.get("kicker") or "").lower()).strip() == re.sub(r"[^a-z0-9]+", " ", sc["topic"].lower()).strip()
+                        for o in slides if o is not s):
+                    best = n
+            elif best is None and len(words(s.get("title")) & set(sc.get("words") or [])) >= 3:
+                best = n
+        if best is None:
+            continue
+        used.add(best)
+        sc = got["screens"][best]
+        dst = os.path.join(outdir, f"screen_{i + 1}.png")
+        shutil.copyfile(sc["path"], dst)
+        pts = _slide_points(s)
+        if s.get("quote"):
+            s["notes"] = (str(s.get("notes") or "") + f' A source says: "{s["quote"]}"').strip()
+            s["quote"] = ""
+        s.update(layout="statement", photo=dst, screen=True, points=pts, cards=[], steps=[], image_prompt="",
+                 screen_caption=str(sc.get("caption") or "")[:140])
+        placed += 1
+    return placed
+
+
 # ---- imagery ----------------------------------------------------------------------------------------------
-def make_images(slides, outdir, ledger):
-    """Photography for the cover and statements, the line-illustration system elsewhere; never text in an image."""
+def make_images(slides, outdir, ledger, brand="nxt"):
+    """One line-illustration style for every picture of the deck, in the brand's colors; never text in an image."""
+    with D.use_brand(brand or "nxt"):
+        return _make_images(slides, outdir, ledger)
+
+
+PICTURE_SECONDS = 43     # one picture on this machine, measured 1 Dec on three decks (39 to 50 s each, drawn one at a time)
+
+
+def _make_images(slides, outdir, ledger):
     made, cap = 0, image_cap(slides)
+    from . import worlds
+    if not worlds.draws():                       # the "No picture" style: the deck is carried by type alone
+        cap = 0
+    # (1 Dec, owner: "realistic estimates in the UI") the step's time was the median of earlier decks, whatever their
+    # picture count: a deck with fourteen pictures showed "of about 6 min". The deck now counts its pictures and says
+    # how much longer they take, corrected after each one by the time the pictures of this deck really took.
+    t0, per = time.time(), PICTURE_SECONDS
+    if cap:
+        store.say(f"drawing {cap} pictures, about {per} seconds each")
+        store.expect_more(cap * per)
     for i, s in enumerate(slides):
         if not s["image_prompt"] or made >= cap:
             continue
-        photo = s["layout"] in PHOTO_LAYOUTS
-        prompt = media.image_prompt(s["image_prompt"]) if photo else f"{s['image_prompt'].strip()}\n\n{ILLUSTRATION_STYLE}"
+        if made:
+            per = (time.time() - t0) / made
+            store.say(f"drawing picture {made + 1} of {cap}")
+            store.expect_more((cap - made) * per)
+        wide = s["layout"] in PHOTO_LAYOUTS                    # the cover and the statements have a wide panel
+        photo = wide and DECK_PHOTOS
+        prompt = media.image_prompt(s["image_prompt"]) if photo else picture_request(s["image_prompt"])
         try:
-            png, _ = providers.openai_image(config.SEATS["image"]["primary"], prompt, ledger,
-                                            size="1536x1024" if photo else "1024x1024")
+            if photo:
+                png, _ = providers.openai_image(config.SEATS["image"]["primary"], prompt, ledger, size=picture_size(s["layout"]))
+            else:
+                png, seen = draw_picture(prompt, picture_size(s["layout"]), ledger, empty=not names_a_person(s["image_prompt"]))
+                s["picture_tries"] = seen["tries"]
+                if seen["defects"]:
+                    s["picture_defects"] = seen["defects"]          # shown to the person: this one is worth a look
         except providers.BudgetExceeded:
             raise
         except Exception as e:             # a failed image leaves the slide without it; the deck still ships
@@ -761,17 +1065,41 @@ def _txt(slide, x, y, w, h, name, lines, size, color, bold=False, italic=False, 
 
 
 def _shape(slide, kind, x, y, w, h, fill, name, line=None):
+    panel = kind == MSO_SHAPE.RECTANGLE
+    if panel and D.RADIUS_PT > 0:                  # (3 Dec) a theme with rounded surfaces rounds its panels
+        kind = MSO_SHAPE.ROUNDED_RECTANGLE
     s = slide.shapes.add_shape(kind, Inches(x), Inches(y), Inches(w), Inches(h))
     s.name = name
+    if kind == MSO_SHAPE.ROUNDED_RECTANGLE:
+        s.adjustments[0] = min(0.5, D.RADIUS_PT / 72 / max(0.1, min(w, h)))
     s.fill.solid()
     s.fill.fore_color.rgb = D._rgb(fill)
     if line:
         s.line.color.rgb = D._rgb(line)
         s.line.width = Pt(1.25)
+    elif panel and D.PANEL_EDGE_PT > 0:            # the theme's edge on every panel (skins: deck.panel_edge_pt)
+        s.line.color.rgb = D._rgb(D.INK)
+        s.line.width = Pt(D.PANEL_EDGE_PT)
     else:
         s.line.fill.background()
     s.shadow.inherit = False
+    if panel and D.PANEL_SHADOW in ("hard", "soft"):
+        _theme_shadow(s)
     return s
+
+
+def _theme_shadow(shape):
+    """The theme's shadow under a panel: a hard offset in the ink (Sticker, Brutal) or a soft lift."""
+    hard = D.PANEL_SHADOW == "hard"
+    dist = int(Pt(max(1.5, D.SHADOW_OFFSET_PT or 3)))
+    blur = 0 if hard else int(Pt(8))
+    alpha = 100000 if hard else 22000
+    sp_pr = shape._element.spPr
+    for old in sp_pr.findall(qn("a:effectLst")):
+        sp_pr.remove(old)
+    sp_pr.append(parse_xml(f'<a:effectLst {nsdecls("a")}><a:outerShdw blurRad="{blur}" dist="{dist}" dir="2700000" '
+                           f'algn="tl" rotWithShape="0"><a:srgbClr val="{D.INK if hard else "000000"}"><a:alpha val="{alpha}"/>'
+                           f'</a:srgbClr></a:outerShdw></a:effectLst>'))
 
 
 def _shape_text(s, lines, size, color, bold=False, align=PP_ALIGN.CENTER, face=None, sub_color=None):
@@ -791,6 +1119,12 @@ def _photo(slide, path, x, y, w, h):
     """Place an image cropped to fill its panel exactly (never stretched)."""
     pic = slide.shapes.add_picture(path, Inches(x), Inches(y), Inches(w), Inches(h))
     pic.name = "Photo"
+    if x > 0.05 and y > 0.05 and x + w < 13.28 and y + h < 7.45:     # (3 Dec) a framed picture, never a full-bleed one
+        if D.PIC_FRAME_PT > 0:
+            pic.line.color.rgb = D._rgb(D.INK)
+            pic.line.width = Pt(D.PIC_FRAME_PT)
+        if D.PIC_TILT_DEG:
+            pic.rotation = D.PIC_TILT_DEG
     iw, ih = pic.image.size
     box, img = w / h, iw / ih
     if img > box:
@@ -922,11 +1256,13 @@ def _brand_mark(slide, x, y, h, dark):
 
 
 def _lockup(slide, x, y, dark):
-    """A typeset lockup in a thin box (DECIEM's template mark), as native, editable text."""
+    """A typeset lockup in a thin box (DECIEM's template mark), as native, editable text. It sits on the cover only, so
+    it takes the cover's own type colour (3 Dec: in a dark theme the paper is dark too, and the lockup vanished)."""
     lines = D.LOCKUP or []
+    ink = _cover_ground()[1] if dark else D.INK
     box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(2.6), Inches(0.72))
     box.name = "Brand lockup"
-    box.line.color.rgb = D._rgb(D.PAPER if dark else D.INK)
+    box.line.color.rgb = D._rgb(ink)
     box.line.width = Pt(1)
     tf = D._frame(box.text_frame, MSO_ANCHOR.MIDDLE)
     tf.margin_left = tf.margin_right = Inches(0.12)
@@ -935,7 +1271,38 @@ def _lockup(slide, x, y, dark):
         r = p.add_run()
         r.text = t
         last = i == len(lines) - 1
-        D._font(r, D.DISPLAY_FONT, 15 if last else 8, D.PAPER if dark else D.INK, bold=not last, panose=D.PANOSE_ARIAL)
+        if len(lines) == 1:                  # a brand added with a one-line wordmark: centred, bold
+            p.alignment = PP_ALIGN.CENTER
+        D._font(r, D.DISPLAY_FONT, 15 if last else 8, ink, bold=not last or len(lines) == 1,
+                panose=D.PANOSE_ARIAL)
+
+
+def _cover_ground():
+    """(3 Dec, owner: the PowerPoint cover matches the page's) The cover's ground and type colour as six-digit hex: in
+    a theme with a skin, its strong surface, the one the HTML page paints the cover with (a dark theme's cover is
+    dark on both); otherwise the brand rail with paper type."""
+    from . import materials, skins
+    theme = materials.current()
+    if theme and theme != materials.BRAND and skins.load(theme):
+        bg, fg = skins.surfaces(skins.load(theme), skins.tokens(theme, D.BRAND_ID, materials.current_look()))["strong"]
+        return bg.lstrip("#").upper()[:6], fg.lstrip("#").upper()[:6]
+    return D.RAIL, D.PAPER
+
+
+def _dark_ground(layout, html=False):
+    """Whether a slide of this layout is drawn on a dark ground: the cover on RAIL, the closing on TEAL, the rest on
+    PAPER. (3 Dec) In a dark theme the paper is dark and the cover light, so the mark, footers and frame ticks follow the
+    ground itself, not the layout's name. On the HTML page a theme's skin paints the cover and the closing with its own
+    strong surface (hallmark/composition.json), so there the mark follows that surface."""
+    from . import materials, skins
+    theme = materials.current()
+    if layout == "cover" and not html:
+        return materials.luminance("#" + _cover_ground()[0]) < 0.18
+    if html and layout in ("cover", "closing") and theme and theme != materials.BRAND and skins.load(theme):
+        surf = skins.surfaces(skins.load(theme), skins.tokens(theme, D.BRAND_ID, materials.current_look()))
+        return materials.luminance(surf["strong"][0]) < 0.18
+    g = D.RAIL if layout == "cover" else D.TEAL if layout == "closing" else D.PAPER
+    return materials.luminance("#" + g) < 0.18
 
 
 def brand_mark_svg(cls, dark):
@@ -943,7 +1310,9 @@ def brand_mark_svg(cls, dark):
     lg = D.LOGO
     if not lg:
         if D.LOCKUP and dark:            # DECIEM: the lockup on dark canvases only, as its template does
-            return D.lockup_svg(D.LOCKUP, D.BRAND_NAME, cls=cls, color=f"#{D.PAPER}")
+            from . import materials       # (3 Dec) the light one of paper and ink: in a dark theme the paper is dark
+            light = max((D.PAPER, D.INK), key=lambda c: materials.luminance("#" + c))
+            return D.lockup_svg(D.LOCKUP, D.BRAND_NAME, cls=cls, color=f"#{light}", font=D.DISPLAY_FONT)
         return ""
     vb = " ".join(f"{v:g}" for v in lg["viewbox"])
     fill = lg["dark"] if dark else lg["light"]
@@ -960,11 +1329,11 @@ def _frame_marks(slide, dark=False):
 
 
 def _header(slide, s, title_w=11.55):
-    if D.CHROME_RAIL:
+    if D.CHROME_RAIL and not s.get("showcase"):          # the abstract style has no side rail on any slide
         D._rect(slide, 0, 0, 0.32, 7.5, D.RAIL, "Rail")
         D._rect(slide, 0.08, 0.5, 0.16, 0.16, D.ACCENT, "Dot mark")
     if s["kicker"]:
-        _txt(slide, 0.9, 0.34, 8, 0.32, "Kicker", [s["kicker"]], 12, D.CYAN, bold=True, space=0)
+        _txt(slide, 0.9, 0.34, 8, 0.32, "Kicker", [s["kicker"]], 12, D.KICKER_ON_LIGHT, bold=True, space=0)
     n = len(s["title"])
     size = 30 if n <= 60 else 26 if n <= 75 else 24
     lines = max(1, math.ceil(n * size * D.TITLE_WIDTH / title_w))  # the brand's title face, measured in renders
@@ -1011,24 +1380,110 @@ def _cover(slide, s, deck_kicker):
     # placeholder (created with the slide) and hide the title
     has_photo = bool(s.get("photo"))
     text_w = 6.0 if has_photo else 8.1
+    ground, ink = _cover_ground()
+    on = lambda c: c if D.contrast(c, ground) >= 4.5 else ink          # a brand tone that does not read takes the type colour
     if has_photo:
         _photo(slide, s["photo"], 7.35, 0, 5.983, 7.5)
+    elif s.get("showcase"):
+        text_w = 10.6
     else:
         D._rect(slide, 9.4, 0, 3.933, 7.5, D.TEAL, "Panel")
     if deck_kicker:
-        _txt(slide, 0.9, 1.3, text_w, 0.4, "Kicker", [D._scrub(deck_kicker).upper()[:90]], 12, D.KICKER_ON_DARK, bold=True, space=0)
+        _txt(slide, 0.9, 1.3, text_w, 0.4, "Kicker", [D._scrub(deck_kicker).upper()[:90]], 12, on(D.KICKER_ON_DARK), bold=True, space=0)
     D._rect(slide, 0.9, 1.85, 1.6, 0.09, D.ACCENT, "Accent rule")
     size = 40 if len(s["title"]) <= 60 else 34
     # lines by word wrap, not by area: a title of long words takes a line more than its length suggests, and the
     # subtitle then sat under the title's last line (22 Nov)
     h = _wrap_lines(s["title"], max(8, int(text_w / (size * D.TITLE_WIDTH) * 0.9))) * size / 72 * 1.15 + 0.15
-    D._set_title(slide, s["title"], 0.9, 2.1, text_w, h, size, D.PAPER, MSO_ANCHOR.TOP)
+    D._set_title(slide, s["title"], 0.9, 2.1, text_w, h, size, on(D.PAPER), MSO_ANCHOR.TOP)
     if s["subtitle"]:
         y = 2.1 + h + 0.3
-        _txt(slide, 0.9, y, text_w, max(1.0, 6.9 - y), "Subtitle", [s["subtitle"]], _fit(s["subtitle"], 19, 170), D.LIGHT)
+        _txt(slide, 0.9, y, text_w, max(1.0, 6.9 - y), "Subtitle", [s["subtitle"]], _fit(s["subtitle"], 19, 170), on(D.LIGHT))
+
+
+def _screen_statement(slide, s, flip=False):
+    """A product-page slide: a light canvas, the product's own screen in a window that floats on a soft tinted panel,
+    and beside it a label, a headline, one sentence and two short features. The sides swap from slide to slide."""
+    # (30 Nov, owner: "pretend this deck is an Apple like product marketing website"; "forget the So What band, and make
+    # it more elegant"; then three references: a light page, a tinted block behind the product window, a small label, a
+    # large plain headline, one sentence, two features.) No band, no bullet list, a lot of empty space.
+    vx = 0.35 if flip else 6.05                                  # the visual's side
+    tx, tw = (7.85, 4.6) if flip else (0.9, 4.6)                 # the text column
+    # the text block is centred on the slide's height, as the window beside it is: label, headline, sentence, features
+    size = 30 if len(s["title"]) <= 44 else 26
+    th = _wrap_lines(s["title"], max(8, int(tw / (size * D.TITLE_WIDTH) * 0.9))) * size / 72 * 1.15 + 0.15
+    lead, feats = screen_lead(s), screen_features(s)
+    lh = 0.0
+    if lead:
+        lsize = _fit(lead, 14, 130)
+        lh = max(1, math.ceil(len(lead) * lsize * 0.0075 / tw)) * lsize / 72 * 1.35 + 0.25
+    total = (0.4 if s["kicker"] else 0) + th + lh + 0.9 * len(feats)
+    y = max(1.0, (7.5 - total) / 2)
+    D._set_title(slide, s["title"], tx, y + (0.4 if s["kicker"] else 0), tw, th, size, D.RAIL, MSO_ANCHOR.TOP)
+    if s["kicker"]:
+        _txt(slide, tx, y, tw, 0.3, "Kicker", [s["kicker"]], 10, D.KICKER_ON_LIGHT, bold=True, space=0)
+        y += 0.4
+    y += th + 0.1
+    if lead:
+        _txt(slide, tx, y, tw, lh, "Lead", [lead], lsize, D.MUTED, space=0)
+        y += lh
+    for name, line in feats:
+        _txt(slide, tx, y, tw, 0.28, "Feature", [name], 12, D.INK, bold=True, space=0)
+        _txt(slide, tx, y + 0.28, tw, 0.5, "Feature detail", [line], 11, D.MUTED, space=0)
+        y += 0.9
+    D._rect(slide, vx + 0.75, 1.45, 6.2, 5.2, screen_tint(), "Screen tint")
+    box_x, box_y, box_w, box_h, bar = vx + 0.15, 0.95, 6.45, 5.3, 0.22
+    pic = slide.shapes.add_picture(s["photo"], Inches(box_x), Inches(box_y))
+    iw, ih = pic.image.size
+    w = box_w
+    h = w * ih / iw
+    if h > box_h - bar:
+        h = box_h - bar
+        w = h * iw / ih
+    left, top = box_x + (box_w - w) / 2, box_y + (box_h - (h + bar)) / 2
+    D._rect(slide, left, top, w, bar, D.RAIL, "Window bar")
+    for k in range(3):
+        D._rect(slide, left + 0.1 + k * 0.15, top + 0.07, 0.08, 0.08, D.PAPER, "Window dot")
+    pic.left, pic.top, pic.width, pic.height = Inches(left), Inches(top + bar), Inches(w), Inches(h)
+    pic.name = "Screenshot"
+    pic.line.color.rgb = D._rgb(D.LIGHT)
+    pic.line.width = Pt(0.75)
+    if s.get("screen_caption"):
+        _txt(slide, box_x, top + bar + h + 0.1, box_w, 0.28, "Screenshot caption", [s["screen_caption"]], MIN_PT, D.MUTED,
+             align=PP_ALIGN.CENTER, space=0)
+
+
+def screen_lead(s):
+    """The one sentence under a product-page headline: what the customer gains, else how it works."""
+    return str(s.get("takeaway") or s.get("subtitle") or "").strip().strip(chr(0x201c) + chr(0x201d) + chr(34))
+
+
+def screen_features(s):
+    """At most two short features for a product-page slide, each a name and one line, from the slide's own points
+    ("Name: what it does"). A point with no name is left for the speaker notes."""
+    out = []
+    for pt in s.get("points") or []:
+        name, sep, line = str(pt).partition(":")
+        if sep and 1 <= len(name.split()) <= 5 and line.strip():
+            line = re.split(r"(?<=[.!?])\s", line.strip())[0]            # its first sentence, whole
+            if len(line) > 120:
+                line = line[:120].rsplit(" ", 1)[0].rstrip(",;:") + "."
+            out.append((name.strip(), line[:1].upper() + line[1:]))
+        if len(out) == 2:
+            break
+    return out
+
+
+def screen_tint(share=0.16):
+    """The soft panel behind a product window: the brand's accent, mostly white. From the token, never a literal."""
+    h = D.ACCENT.lstrip("#")
+    r, g, b_ = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return "".join(f"{round(255 - (255 - c) * share):02X}" for c in (r, g, b_))
 
 
 def _statement(slide, s):
+    if s.get("photo") and is_screen(s):
+        return _screen_statement(slide, s)
     has_photo = bool(s.get("photo"))
     x0 = 5.55 if has_photo else 0.9
     if has_photo:
@@ -1036,7 +1491,7 @@ def _statement(slide, s):
     elif D.CHROME_RAIL:
         D._rect(slide, 0, 0, 0.32, 7.5, D.RAIL, "Rail")
     if s["kicker"]:
-        _txt(slide, x0, 0.6, 6.9, 0.35, "Kicker", [s["kicker"]], 12, D.CYAN, bold=True, space=0)
+        _txt(slide, x0, 0.6, 6.9, 0.35, "Kicker", [s["kicker"]], 12, D.KICKER_ON_LIGHT, bold=True, space=0)
     w = 12.45 - x0
     D._set_title(slide, s["title"], x0, 0.95, w, 1.2, 28 if len(s["title"]) <= 64 else 24, D.RAIL, MSO_ANCHOR.TOP)
     D._rect(slide, x0, 2.2, 1.2, 0.06, D.ACCENT, "Accent rule")
@@ -1214,22 +1669,43 @@ def _bullets(slide, s):
 
 
 def write_pptx(slides, sources, path, deck_title, deck_kicker):
+    from . import showcase
+    was = showcase.enter(slides)
+    try:
+        return _write_pptx(slides, sources, path, deck_title, deck_kicker)
+    finally:
+        showcase.leave(was)
+
+
+def _write_pptx(slides, sources, path, deck_title, deck_kicker):
+    from . import showcase
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
     prs.core_properties.title = deck_title[:200]
     lay = D._title_layout(prs)
     by_id = {s["id"]: s for s in sources}
+    pages_n = 0
     for n, s in enumerate(slides, 1):
         slide = prs.slides.add_slide(lay)
         L = s["layout"]
-        dark = L in ("cover", "closing")
+        page = L == "statement" and bool(s.get("photo")) and is_screen(s)          # a product-page slide
+        if page:
+            pages_n += 1
+        show = s.get("show")
+        dark = showcase.mark_dark(s) if show else _dark_ground(L)
         bg = slide.background.fill
         bg.solid()
-        bg.fore_color.rgb = D._rgb(D.RAIL if L == "cover" else D.TEAL if L == "closing" else D.PAPER)
+        bg.fore_color.rgb = D._rgb(showcase.background(s) if show else _cover_ground()[0] if L == "cover" else D.TEAL if L == "closing" else D.PAPER)
         attribution = label(by_id[s["source_id"]]) if s["quote"] and s["source_id"] in by_id else ""
         cited = "; ".join(label(by_id[c]) for c in s["cites"] if c in by_id)
-        if L == "cover":
+        if show:
+            if attribution and isinstance(s.get("card"), dict):
+                s["card"]["sub"] = attribution                 # a quote card names who said it
+            showcase.pptx(slide, s, n)
+        elif L == "cover":
             _cover(slide, s, deck_kicker)
+        elif page:
+            _screen_statement(slide, s, flip=pages_n % 2 == 0)      # the sides swap from slide to slide
         elif L == "statement":
             _statement(slide, s)
         elif L == "closing":
@@ -1247,17 +1723,20 @@ def write_pptx(slides, sources, path, deck_title, deck_kicker):
              "bullets": _bullets}.get(L, lambda sl, ss: None)(slide, s)
             if L == "quote":
                 _quote(slide, s, attribution)
-        if L != "cover":
-            x_text = 5.55 if L == "statement" and s.get("photo") else 0.9
-            _takeaway(slide, s["takeaway"], y=6.12, x=x_text)
+        if L != "cover" and not show:
+            x_text = 0.9 if page else 5.55 if L == "statement" and s.get("photo") else 0.9
+            if page:
+                cited = ""                             # a product page keeps its sources in the notes, off the slide
+            if not s.get("showcase"):                  # a product walkthrough carries no "SO WHAT" band on any slide
+                _takeaway(slide, s["takeaway"], y=6.12, x=x_text)
             _footer(slide, n, f"Sources: {cited}" if cited else "", dark, x_text)
-        if L not in ("cover", "statement"):
+        if L not in ("cover", "statement") and not show:
             _frame_marks(slide, dark)
         if L == "cover":
             h, _ = brand_mark_size(0.5, 0.32)
-            _brand_mark(slide, 0.9, 0.55, h, True)
+            _brand_mark(slide, 0.9, 0.55, h, _dark_ground("cover"))
             if D.LOCKUP:
-                _lockup(slide, 0.9, 0.42, True)
+                _lockup(slide, 0.9, 0.42, _dark_ground("cover"))
         else:
             h, w = brand_mark_size(0.34, 0.22)
             _brand_mark(slide, 12.45 - w, 0.26, h, dark)
@@ -1280,9 +1759,9 @@ def verify_pptx(path, titles):
         elif s.shapes.index(t) != 0:
             problems.append(f"slide {i} title is not the first shape")
         for sh in s.shapes:
-            if sh.shape_type not in allowed and not (sh.shape_type == MSO_SHAPE_TYPE.FREEFORM and sh.name == "Brand mark"):
+            if sh.shape_type not in allowed and not (sh.shape_type == MSO_SHAPE_TYPE.FREEFORM and sh.name in ("Brand mark", "Illustration")):
                 problems.append(f"slide {i} has a {sh.shape_type} object")
-            if sh.shape_type == MSO_SHAPE_TYPE.PICTURE and sh.name != "Photo":
+            if sh.shape_type == MSO_SHAPE_TYPE.PICTURE and sh.name not in ("Photo", "Screenshot"):     # a screen slide's panel (30 Nov)
                 problems.append(f"slide {i} has a picture outside an image panel")
         if "Sources:" not in (s.notes_slide.notes_text_frame.text if s.has_notes_slide else ""):
             problems.append(f"slide {i} has no sources in its speaker notes")
@@ -1299,6 +1778,16 @@ def verify_pptx(path, titles):
 
 # ---- the HTML preview ----------------------------------------------------------------------------------
 def render_html(deck_title, slides, sources, deck_kicker):
+    from . import showcase
+    was = showcase.enter(slides)
+    try:
+        return _render_html(deck_title, slides, sources, deck_kicker)
+    finally:
+        showcase.leave(was)
+
+
+def _render_html(deck_title, slides, sources, deck_kicker):
+    from . import showcase
     import html as H
     e = H.escape
     by_id = {s["id"]: s for s in sources}
@@ -1310,11 +1799,26 @@ def render_html(deck_title, slides, sources, deck_kicker):
             return f'<div class="{cls}"><img alt="" src="data:image/png;base64,{base64.b64encode(fh.read()).decode()}"></div>'
 
     arts = []
+    pages = 0
+    shown = 0
     for n, s in enumerate(slides, 1):
         L = s["layout"]
-        if L == "cover":
+        if s.get("show"):
+            if s.get("quote") and isinstance(s.get("card"), dict) and s.get("source_id") in by_id:
+                s["card"]["sub"] = label(by_id[s["source_id"]])          # a quote card names who said it
+            body = showcase.html_body(s, n, first=not shown)
+            shown += 1
+        elif L == "cover":
             body = (f'<div class="covtext"><div class="kick">{e(D._scrub(deck_kicker).upper())}</div><i class="rule"></i>'
-                    f'<h2>{e(s["title"])}</h2><p class="sub">{e(s["subtitle"])}</p></div>{img(s) or "<div class=ph></div>"}')
+                    f'<h2>{e(s["title"])}</h2><p class="sub">{e(s["subtitle"])}</p></div>'
+                    + (img(s) or ('<div class="solo"></div>' if s.get("showcase") else "<div class=ph></div>")))
+        elif L == "statement" and s.get("photo") and is_screen(s):
+            pages += 1
+            body = (f'<div class="shot{" flip" if pages % 2 == 0 else ""}"><div class="ptext"><span class="pill">{e(s["kicker"])}</span><h2>{e(s["title"])}</h2>'
+                    + (f'<p class="lead">{e(screen_lead(s))}</p>' if screen_lead(s) else "")
+                    + "".join(f'<p class="feat"><b>{e(a_)}</b><span>{e(b_)}</span></p>' for a_, b_ in screen_features(s))
+                    + f'</div><div class="pv"><div class="win"><div class="winbar"><i></i><i></i><i></i></div>{img(s, "shotimg")}</div>'
+                    + (f'<p class="cap">{e(s.get("screen_caption") or "")}</p>' if s.get("screen_caption") else "") + "</div></div>")
         elif L == "statement":
             body = (f'{img(s) or "<div class=ph></div>"}<div class="sttext"><div class="kick">{e(s["kicker"])}</div><h2>{e(s["title"])}</h2>'
                     f'<i class="rule"></i><p class="stmt">{e(s["subtitle"].strip(chr(0x201c) + chr(0x201d) + chr(34)))}</p>' + "".join(f"<p>{e(p)}</p>" for p in s["points"])
@@ -1356,23 +1860,30 @@ def render_html(deck_title, slides, sources, deck_kicker):
                 tag = "ol" if L == "closing" else "ul"
                 inner = f"<{tag}>" + "".join(f"<li>{e(p)}</li>" for p in s["points"]) + f"</{tag}>"
             side = img(s, "side") if L in ILLUSTRATION_LAYOUTS else ""
-            take = f'<div class="take"><b>SO WHAT</b> {e(s["takeaway"])}</div>' if s["takeaway"] else ""
+            take = f'<div class="take"><b>SO WHAT</b> {e(s["takeaway"])}</div>' if s["takeaway"] and not s.get("showcase") else ""
             body = (f'<div class="main"><div class="kick">{e(s["kicker"])}</div><h2>{e(s["title"])}</h2>'
                     f'<p class="subt">{e(s["subtitle"])}</p><div class="body{" withside" if side else ""}">{inner}{side}</div>{take}</div>')
         cited = "; ".join(label(by_id[c]) for c in s["cites"] if c in by_id)
         refs = "".join(f"<li>[{e(c)}] {e(label(by_id[c]))}</li>" for c in s["cites"] if c in by_id) or "<li>none cited on this slide</li>"
-        mark = brand_mark_svg("mark", L in ("cover", "closing"))
-        arts.append(f'<article><section class="slide {L}">{body}{mark}<footer><span>{("Sources: " + e(cited)) if cited and L != "cover" else ""}</span>'
-                    f'<span>{n}</span></footer></section><details><summary>Speaker notes and sources</summary><p>{e(s["notes"])}</p><ol>{refs}</ol></details></article>')
+        mark = brand_mark_svg("mark", showcase.mark_dark(s) if s.get("show") else _dark_ground(L, html=True))
+        if L == "statement" and s.get("photo") and is_screen(s):
+            cited = ""                                 # a product page keeps its sources in the notes, off the slide
+        arts.append(f'<article><section class="slide {L}{" sc-norail" if s.get("showcase") else ""}">{body}{mark}' + ("" if s.get("show") else f'<footer><span>{("Sources: " + e(cited)) if cited and L != "cover" else ""}</span><span>{n}</span></footer>')
+                    + f'</section><details><summary>Speaker notes and sources</summary><p>{e(s["notes"])}</p><ol>{refs}</ol></details></article>')
     ramp_css = " ".join(".ly:nth-child(%d){background:#%s}" % (i + 1, c) for i, c in enumerate(D.LAYER_RAMP))
-    fonts = D.font_faces_css([D.DISPLAY_FONT, D.BODY_FONT])
+    from . import materials, skins
+    theme = materials.current()
+    # (3 Dec) the theme's skin: each slide element takes the theme's treatment of its role (hallmark/composition.json)
+    skin = skins.rules(theme, D.BRAND_ID, materials.current_look(), "deck") if theme and theme != materials.BRAND else ""
+    fonts = D.font_faces_css([D.DISPLAY_FONT, D.BODY_FONT] + (materials.faces(theme) if skin else []))
     css = fonts + f"""
 :root{{--onaccent:#{D.ON_ACCENT};--rail:#{D.RAIL};--accent:#{D.ACCENT};--teal:#{D.TEAL};--cyan:#{D.CYAN};--ink:#{D.INK};--muted:#{D.MUTED};--light:#{D.LIGHT};--paper:#{D.PAPER};--band:#{D.BAND}}}
-*{{box-sizing:border-box}} body{{margin:0;padding:24px 16px;background:#EDEDE8;color:var(--ink);font-family:"{D.BODY_FONT}",Arial,sans-serif}}
-h1{{max-width:1100px;margin:0 auto 18px;font:600 20px "{D.BODY_FONT}",Arial,sans-serif}} .deck{{max-width:1100px;margin:0 auto;display:grid;gap:28px}}
+*{{box-sizing:border-box}} body{{margin:0;padding:24px 16px;background:color-mix(in srgb,var(--paper) 90%,var(--ink));color:var(--ink);font-family:"{D.BODY_FONT}",Arial,sans-serif}}
+h1{{max-width:1100px;margin:0 auto 18px;font:600 20px "{D.BODY_FONT}",Arial,sans-serif}} .deck{{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:28px}} .deck>article{{min-width:0}}
+section.cards,section.flow,section.layers{{display:block;height:auto}}
 .slide{{container-type:inline-size;position:relative;aspect-ratio:16/9;background:var(--paper);overflow:hidden;border-left:{'2.4cqw' if D.CHROME_RAIL else '0'} solid var(--rail)}}
 .main{{position:absolute;inset:2.6cqw 4.5cqw 5cqw 4cqw;display:grid;grid-template-rows:auto auto auto 1fr auto;gap:.5cqw}}
-.kick{{color:var(--cyan);font-weight:700;font-size:1.05cqw;letter-spacing:.1em}} h2{{margin:0;font:700 2.6cqw/1.1 "{D.DISPLAY_FONT}","Arial Narrow",sans-serif;color:var(--rail);text-transform:{'uppercase' if D.TITLE_CAPS else 'none'}}}
+.kick{{color:#{D.KICKER_ON_LIGHT};font-weight:700;font-size:1.05cqw;letter-spacing:.1em}} h2{{margin:0;font:700 2.6cqw/1.1 "{D.DISPLAY_FONT}","Arial Narrow",sans-serif;color:var(--rail);text-transform:{'uppercase' if D.TITLE_CAPS else 'none'}}}
 .subt{{margin:0 0 .6cqw;color:var(--muted);font-size:1.25cqw;line-height:1.35}} .rule{{display:block;width:9cqw;height:.45cqw;background:var(--accent);margin:.6cqw 0 1cqw}}
 .body{{min-height:0;font-size:1.4cqw;line-height:1.35}} .body.withside{{display:grid;grid-template-columns:1fr 26%;gap:2cqw}}
 .side{{overflow:hidden}} .side img{{width:100%;height:100%;object-fit:cover;display:block}}
@@ -1395,13 +1906,30 @@ cite{{font-style:normal;font-weight:700;font-size:1cqw;color:var(--light);margin
 .cover,.statement{{border-left:0}} .cover{{background:var(--rail);display:grid;grid-template-columns:55% 45%}} .covtext{{padding:9cqw 4cqw 0 6.5cqw}}
 .cover .kick{{color:#{D.KICKER_ON_DARK}}} .cover h2{{color:var(--paper);font-size:3.6cqw}} .cover .sub{{color:var(--light);font-size:1.5cqw}}
 .ph{{background:var(--teal);overflow:hidden}} .ph img{{width:100%;height:100%;object-fit:cover;display:block}}
+.cover:has(.solo){{grid-template-columns:78% 22%}} .cover:has(.solo) h2{{font-size:4.4cqw;line-height:1.04}} .cover:has(.solo) .sub{{max-width:52cqw}}
+.statement:has(.shot){{display:block;background:var(--paper)}}
+.shot{{position:absolute;inset:0;display:grid;grid-template-columns:38% 62%;align-items:center;padding:2cqw 3cqw 2cqw 6.5cqw;min-width:0}}
+.shot.flip{{grid-template-columns:62% 38%;padding:2cqw 6.5cqw 2cqw 3cqw}} .shot.flip .pv{{order:-1}}
+.ptext{{padding-right:3.5cqw;min-width:0}} .shot.flip .ptext{{padding:0 0 0 3.5cqw}}
+.pill{{display:inline-block;font:600 .78cqw/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--rail);background:color-mix(in srgb,var(--accent,#B8B800) 26%,#fff);padding:.5cqw .75cqw;border-radius:.3cqw}}
+.shot h2{{color:var(--rail);font-size:3.3cqw;line-height:1.05;margin:1.4cqw 0 0;text-wrap:balance}}
+.shot .lead{{color:var(--muted);font-size:1.35cqw;line-height:1.5;margin:1.2cqw 0 0}}
+.shot .feat{{margin:1.5cqw 0 0;font-size:1.05cqw;line-height:1.5}} .feat b{{display:block;color:var(--rail);font-weight:700}} .feat span{{color:var(--muted)}}
+.pv{{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4cqw 3.5cqw 3cqw 1.5cqw;min-width:0}} .shot.flip .pv{{padding:4cqw 1.5cqw 3cqw 3.5cqw}}
+.pv::before{{content:"";position:absolute;inset:8cqw 0 0 7cqw;border-radius:.5cqw;background-color:color-mix(in srgb,var(--accent,#B8B800) 16%,#fff);background-image:linear-gradient(rgba(255,255,255,.75) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.75) 1px,transparent 1px);background-size:2.6cqw 2.6cqw}}
+.shot.flip .pv::before{{inset:8cqw 7cqw 0 0}}
+.win{{position:relative;display:flex;flex-direction:column;max-width:100%;border-radius:.5cqw;overflow:hidden;box-shadow:0 0 0 1px rgba(13,13,13,.10),0 1.6cqw 4cqw rgba(13,13,13,.18)}}
+.winbar{{background:var(--rail);display:flex;gap:.4cqw;padding:.55cqw .8cqw}} .winbar i{{width:.55cqw;height:.55cqw;border-radius:50%;background:#fff;display:block}}
+.shotimg{{background:#fff;line-height:0}} .shotimg img{{max-width:100%;max-height:36cqw;width:auto;height:auto;display:block}}
+.shot .cap{{position:relative;font-size:.82cqw;line-height:1.4;color:var(--muted);margin:1.1cqw 0 0;text-align:center}}
+.stmt.sm{{font-size:1.45cqw}}
 .statement{{display:grid;grid-template-columns:38% 62%}} .sttext{{padding:4cqw 4cqw 0 3.5cqw}} .stmt{{font:700 2.3cqw/1.2 "{D.DISPLAY_FONT}",sans-serif;color:var(--teal)}} .sttext p{{font-size:1.25cqw}}
 .closing{{background:var(--teal);border-left:0}} .closing h2,.closing .body,.closing .subt{{color:var(--paper)}} .closing .kick{{color:#{D.CLOSING_KICKER}}}
 footer{{position:absolute;left:4cqw;right:3cqw;bottom:1.2cqw;display:flex;justify-content:space-between;font-size:.8cqw;color:var(--muted)}}
 .cover footer,.closing footer{{color:var(--light)}} .mark{{position:absolute;top:1.5cqw;right:3.3cqw;height:2.4cqw;width:auto}}
 .cover .mark{{top:4cqw;left:6.5cqw;right:auto;height:3.6cqw}} details{{font-size:13px;margin-top:6px}}"""
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>{e(deck_title)}</title><style>{css}</style></head><body><h1>{e(deck_title)}</h1><div class="deck">{"".join(arts)}</div></body></html>')
+            f'<title>{e(deck_title)}</title><style>{css}\n{skin}</style></head><body><h1>{e(deck_title)}</h1><div class="deck">{"".join(arts)}</div></body></html>')
 
 
 # ---- the build ----------------------------------------------------------------------------------------
@@ -1803,8 +2331,14 @@ def build(eid, brief, tid, ledger):
     must = material.instruction(info)
     from . import beliefs as _beliefs        # (29 Nov, memory plan approach 6) the person's preferences and voice
     _prefs = _beliefs.writer_line(brief)
+    from . import router as _router          # (30 Nov) the tone and voice the request asks for, in the person's words
+    _voice = str(brief.get("voice") or _router.voice_asked(brief.get("request")) or "").strip()
     head = (f"Audience: {brief.get('audience', '')}\nEngagement: {eng.get('title', '')}\nGoal: {goal}\n"
             + (f"{_prefs}\n" if _prefs else "")
+            + (f"VOICE ASKED FOR: {_voice}. Write every title, subtitle, takeaway, card and point in that voice, for this "
+               "audience: lead with what the audience gains, then how it works. The voice changes the wording only: "
+               "every fact, name and quote stays as the sources state it, and nothing is claimed that no source "
+               "supports.\n" if _voice else "")
             + (f"{must}\n" if must else "")
             + f"{ask}\n\nFINDINGS (each quote already checked against its source):\n{fl}")
     msg = head + f"\n\nSOURCES:\n{src}"
@@ -1912,17 +2446,38 @@ def build(eid, brief, tid, ledger):
             slides.insert(at, fig)
     if getattr(config, "LOCAL", False):          # a title is a sentence, not A Headline In Capitals
         from .localwriter import _sentence_case
+        names = proper_names([eng.get("title") or ""] + [str(x.get("title") or "") for x in sources])
         for s_ in slides:
-            s_["title"] = _sentence_case(s_["title"])
+            s_["title"] = restore_names(_sentence_case(s_["title"]), names)
             for c_ in s_["cards"]:
-                c_["heading"] = _sentence_case(c_["heading"]) if len(c_["heading"].split()) >= 3 else c_["heading"]
+                c_["heading"] = restore_names(_sentence_case(c_["heading"]), names) if len(c_["heading"].split()) >= 3 else c_["heading"]
     for s_ in slides:
         s_["title"] = re.sub(r"\.\s*$", "", s_["title"])
     outdir = store.safe_path(eid, f"results/decks/{tid}")
     os.makedirs(outdir, exist_ok=True)
     store.say(f"all {len(slides)} slides written; making {image_cap(slides)} pictures on the picture engine "
               "(one for each slide that takes a picture)")
-    images = make_images(slides, outdir, ledger)
+    from . import selfdocs as _sd
+    # the person's own voice is what they asked for, read with the default walkthrough voice taken out of the request
+    # (30 Nov: the default was read back as "a voice asked for", so the approved story was skipped)
+    _asked = re.sub(r"(?is)\.?\s*Write it in a product page.*$", "", str(brief.get("request") or ""))   # to the end: the stored request may be cut short
+    _own_voice = str(_router.voice_asked(_asked) or "").strip()
+    if str(brief.get("voice") or "").strip() and "product page" not in str(brief.get("voice")):
+        _own_voice = str(brief.get("voice")).strip()
+    _walk = str(brief.get("style") or "") == "abstract" or bool(WALKTHROUGH_ASKED.search(_asked))
+    shots = place_screens(eid, slides, outdir, voice=_own_voice, walkthrough=_walk)
+    if str(brief.get("style") or "") == "abstract" and not any(s_.get("show") for s_ in slides):
+        from . import showcase as _show            # the abstract style, picked on the plan card: any deck, any brand
+        _n = _show.restyle(slides)
+        store.say(f"laid out {_n} slides in the abstract style: a drawn scene on each, chosen from the slide's subject")
+    if shots:
+        store.say(f"placed {shots} screenshots of the system on the slides that describe a feature; no picture is generated")
+    images = make_images(slides, outdir, ledger, brief.get("brand") or "nxt") + shots
+    if str(brief.get("style") or "") == "abstract":
+        from . import showcase as _show2
+        _arts = _show2.make_art(slides, outdir, ledger)
+        images += _arts
+        store.say(f"drew {_arts} illustrations for the abstract style on the picture engine")
     store.say("laying out the slides and writing the PowerPoint")
     deck_title = clean(data.get("deck_title")) or eng.get("title") or "Deck"
     checks = verify.deterministic(visible_text(slides), sources) + [{"rule": "title", "detail": d} for d in title_checks]
@@ -2001,6 +2556,9 @@ def rerender(eid, tid, brand):
         img = os.path.basename(str(sl.pop("image", "") or ""))
         if img and os.path.isfile(os.path.join(outdir, img)):
             sl["photo"] = os.path.join(outdir, img)
+        art = os.path.basename(str(sl.get("art_image") or ""))
+        if art and os.path.isfile(os.path.join(outdir, art)):
+            sl["art"] = os.path.join(outdir, art)              # the illustration behind a walkthrough or abstract slide
         slides.append(sl)
     if not slides:
         raise ValueError("that deck has no saved slides; ask for a new deck")
@@ -2035,6 +2593,147 @@ def rerender(eid, tid, brand):
         json.dump(meta, fh, indent=1, ensure_ascii=False)
     layouts = ", ".join(dict.fromkeys(s["layout"] for s in slides))
     return f"{len(slides)} slides ({layouts}), re-rendered with no model call"
+
+
+# ---- change one picture of a finished deck -----------------------------------------------------------------------
+# (1 Dec, owner: "I need the ability to regenerate images in decks where I am unhappy with the generated images, like
+# some of the abstract background illustrations ... edit and regenerate each image after the decks are created.") Each
+# generated picture of a finished deck can be made again, from its own request or from one the person edits. Only
+# that picture changes: the slides' words are untouched, and the page and the PowerPoint are written again with no
+# writing model call. The picture before is kept beside the new one. A screenshot of the system is not a generated
+# picture, so it is not offered.
+def _picture_of(s):
+    """("illustration" | "picture" | "", file name, the request it was made from) for one saved slide. An
+    illustration is the abstract style's field art; a picture is an ordinary deck's own."""
+    art, img = os.path.basename(str(s.get("art_image") or "")), os.path.basename(str(s.get("image") or ""))
+    if art or (s.get("show") in ("hero", "feature") and s.get("art_prompt")):
+        return "illustration", art, str(s.get("art_prompt") or "")
+    if img and not img.startswith("screen_"):
+        return "picture", img, str(s.get("image_prompt") or "")
+    return "", "", ""
+
+
+def _default_picture_request(s):
+    return (f"A conceptual image, with a small human figure in it, expressing this idea: {s.get('title', '')}. "
+            f"{s.get('subtitle', '')}").strip()
+
+
+def deck_pictures(eid, tid):
+    """The generated pictures of a finished deck: [{"slide", "title", "kind", "file", "prompt"}]."""
+    outdir = store.safe_path(eid, f"results/decks/{tid}")
+    try:
+        with io.open(os.path.join(outdir, "deck.json"), encoding="utf-8") as fh:
+            meta = json.load(fh)
+    except (OSError, ValueError):
+        return []
+    out = []
+    for n, s in enumerate(meta.get("slides") or [], 1):
+        kind, name, prompt = _picture_of(s)
+        if kind:
+            out.append({"slide": n, "title": str(s.get("title") or ""), "kind": kind,
+                        "defects": list(s.get("picture_defects") or []),
+                        "can_undo": bool(name) and os.path.isfile(os.path.join(outdir, "before_" + name)),
+                        "file": name if name and os.path.isfile(os.path.join(outdir, name)) else "",
+                        "prompt": prompt or _default_picture_request(s)})
+    return out
+
+
+def regenerate_picture(eid, tid, n, prompt="", ledger=None):
+    """Make slide n's picture again, from `prompt` when given, else from the request it was first made from. Returns
+    {"slide", "kind", "prompt", "file", "message"}. Raises ValueError when the slide has no generated picture."""
+    from . import showcase
+    outdir = store.safe_path(eid, f"results/decks/{tid}")
+    try:
+        with io.open(os.path.join(outdir, "deck.json"), encoding="utf-8") as fh:
+            meta = json.load(fh)
+    except (OSError, ValueError):
+        raise ValueError("that deck's saved slides are missing, so its pictures cannot be changed; ask for a new deck")
+    slides = meta.get("slides") or []
+    if not 1 <= int(n) <= len(slides):
+        raise ValueError(f"the deck has {len(slides)} slides; there is no slide {n}")
+    s = slides[int(n) - 1]
+    kind, name, first = _picture_of(s)
+    if not kind:
+        raise ValueError(f"slide {n} has no generated picture to change (a screenshot of the system is not generated)")
+    ask = " ".join(str(prompt or first or _default_picture_request(s)).split())[:900]
+    brand = meta.get("brand") or "nxt"
+    model = config.SEATS["image"]["primary"]
+    if kind == "illustration":
+        with D.use_brand(brand):
+            was = showcase.enter([dict(s, showcase=True)])
+            try:
+                style = showcase.art_style()
+            finally:
+                showcase.leave(was)
+        png, _ = providers.openai_image(model, f"{ask} {style}", ledger, size="1024x1024", negative=PICTURE_AVOID,
+                                        seed=int(time.time()) % 1000000)
+        name = name or f"art_{int(n)}.jpg"
+        dst = os.path.join(outdir, name)
+        if os.path.isfile(dst):
+            os.replace(dst, os.path.join(outdir, "before_" + name))            # the picture before, kept
+        raw = dst + ".png"
+        with open(raw, "wb") as fh:
+            fh.write(png)
+        s["picture_before"] = first
+        s.update(showcase.keep_art(raw, dst))
+        os.remove(raw)
+        s["art_prompt"] = ask
+    else:
+        photo = s.get("layout") in PHOTO_LAYOUTS
+        with D.use_brand(brand):
+            full = media.image_prompt(ask) if (photo and DECK_PHOTOS) else picture_request(ask)
+        # asked for again: another seed each time, or the same request would return the same picture
+        png, seen = draw_picture(full, picture_size(s.get("layout")), ledger, seed=int(time.time()) % 1000000,
+                                 empty=not names_a_person(ask))
+        s["picture_tries"] = seen["tries"]
+        s["picture_defects"] = seen["defects"]
+        dst = os.path.join(outdir, name)
+        if os.path.isfile(dst):
+            os.replace(dst, os.path.join(outdir, "before_" + name))
+        with open(dst, "wb") as fh:
+            fh.write(png)
+        s["picture_before"] = first
+        s["image_prompt"] = ask
+    with io.open(os.path.join(outdir, "deck.json"), "w", encoding="utf-8") as fh:
+        json.dump(meta, fh, indent=1, ensure_ascii=False)
+    rerender(eid, tid, brand)
+    store.event("deck_picture_changed", {"slide": int(n), "kind": kind, "edited": bool(str(prompt or "").strip())}, eid, tid)
+    return {"slide": int(n), "kind": kind, "prompt": ask, "file": name,
+            "message": f"Slide {n}'s {kind} was made again. The deck's page and PowerPoint now carry it."}
+
+
+def restore_picture(eid, tid, n):
+    """Put back the picture slide n had before it was last made again: the two files change places, so undoing twice
+    returns to the newer one. Raises ValueError when there is no earlier picture."""
+    from . import showcase
+    outdir = store.safe_path(eid, f"results/decks/{tid}")
+    try:
+        with io.open(os.path.join(outdir, "deck.json"), encoding="utf-8") as fh:
+            meta = json.load(fh)
+    except (OSError, ValueError):
+        raise ValueError("that deck's saved slides are missing")
+    slides = meta.get("slides") or []
+    if not 1 <= int(n) <= len(slides):
+        raise ValueError(f"the deck has {len(slides)} slides; there is no slide {n}")
+    s = slides[int(n) - 1]
+    kind, name, now = _picture_of(s)
+    cur, old = os.path.join(outdir, name or "-"), os.path.join(outdir, "before_" + (name or "-"))
+    if not kind or not name or not os.path.isfile(old):
+        raise ValueError(f"slide {n} has no earlier picture to put back")
+    tmp = cur + ".swap"
+    os.replace(cur, tmp)
+    os.replace(old, cur)
+    os.replace(tmp, old)
+    key = "art_prompt" if kind == "illustration" else "image_prompt"
+    s[key], s["picture_before"] = str(s.get("picture_before") or now), now
+    if kind == "illustration":
+        s["art_bg"] = showcase.art_ground(cur)
+    with io.open(os.path.join(outdir, "deck.json"), "w", encoding="utf-8") as fh:
+        json.dump(meta, fh, indent=1, ensure_ascii=False)
+    rerender(eid, tid, meta.get("brand") or "nxt")
+    store.event("deck_picture_restored", {"slide": int(n), "kind": kind}, eid, tid)
+    return {"slide": int(n), "kind": kind, "prompt": s[key], "file": name,
+            "message": f"Slide {n}'s earlier {kind} is back. The deck's page and PowerPoint now carry it."}
 
 
 # ---- revise one slide in place (plan Part 6) -------------------------------------------------------------

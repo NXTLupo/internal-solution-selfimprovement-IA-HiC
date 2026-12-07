@@ -197,18 +197,20 @@ def test_deck_task_end_to_end_with_a_fake_model(monkeypatch):
 
     photos = []
     monkeypatch.setattr(providers, "claude", fake)
-    monkeypatch.setattr(providers, "openai_image", lambda model, prompt, ledger=None, size="1536x1024": (photos.append(prompt) or (PNG, None)))
+    monkeypatch.setattr(providers, "openai_image", lambda model, prompt, ledger=None, size="1536x1024", **k: (photos.append(prompt) or (PNG, None)))
     tid, _ = store.create_task(eid, "deck", {"audience": "managing partners", "outline": ["Problem", "Roles table", "Tension", "Data flow"]}, 3.0)
     deck.run_deck_task(tid)
     t = store.get_task(tid)
     assert t["status"] == "done", t["error"]
     assert "OUTLINE (one slide per item" in seen["msg"] and "4. Data flow" in seen["msg"]
-    assert t["result_path"].endswith(f"results/decks/{tid}/deck.html") and t["nodes"][0]["result_path"].endswith(f"decks/{tid}/deck.pptx")
+    slash = lambda p: str(p).replace("\\", "/")          # noqa: E731  (native Windows runs write backslash paths)
+    assert slash(t["result_path"]).endswith(f"results/decks/{tid}/deck.html") and slash(t["nodes"][0]["result_path"]).endswith(f"decks/{tid}/deck.pptx")
     data = json.load(open(store.safe_path(eid, f"results/decks/{tid}/deck.json"), encoding="utf-8"))
     assert [s["layout"] for s in data["slides"]] == ["cover", "cards", "table", "bullets", "architecture"]   # quote slide lost its fabricated quote
     assert data["dropped_quotes_not_in_source"] == 1 and data["titles_rewritten"] == 1 and len(data["slides"]) == 5
     assert data["slides"][2]["title"] == "Firms screen candidates faster with AI shortlists" and data["images"] == 2 and len(photos) == 2
-    assert "technical line illustration" in photos[1] and "technical line illustration" not in photos[0]   # cover photo, then the illustration
+    # (1 Dec, owner) every picture is a line illustration now, the cover too; no photograph is made
+    assert all("technical line illustration" in p and ("empty and quiet, after hours" in p or "one person only" in p) for p in photos)
     assert all("No text anywhere" in p for p in photos)
     text = json.dumps(data, ensure_ascii=False) + open(t["result_path"], encoding="utf-8").read()
     assert "\u2014" not in text and ".md#c0" not in text and data["slides"][1]["kicker"] == "PROBLEM STATEMENT"
@@ -342,7 +344,7 @@ def test_image_runs_directly_asks_for_no_text_and_saves_a_png(monkeypatch):
     seen = {}
     png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
 
-    def fake_image(model, prompt, ledger=None, size="1536x1024"):
+    def fake_image(model, prompt, ledger=None, size="1536x1024", **k):
         seen.update(model=model, prompt=prompt, limit=ledger.limit_usd)
         u = providers.Usage(model, extra_usd=0.10)
         ledger.add(u)
@@ -532,7 +534,8 @@ def test_brand_requests_reach_the_brand_field():
     d = spec["start_deck"]["description"]
     assert all(w in d for w in ("Northeastern", "NU", "#nu", "never in audience"))
     assert spec["rebrand_deck"]["strict"] and spec["rebrand_deck"]["input_schema"]["required"] == ["task_id", "brand"]
-    assert spec["start_deck"]["input_schema"]["properties"]["brand"]["enum"] == ["deciem", "nu", "nxt"]
+    # (3 Dec) "theme": the page theme as drawn, unbranded (owner: "a pure theme selection option for the branding")
+    assert spec["start_deck"]["input_schema"]["properties"]["brand"]["enum"] == ["deciem", "nu", "nxt", "theme"]
 
 
 def test_card_and_step_text_is_fitted_to_its_box_by_the_brand_face():
@@ -802,4 +805,17 @@ def test_a_source_name_in_a_footer_is_never_cut_inside_a_word():
     got = deckstudio.label(long)
     assert len(got) <= 64 and not got.endswith("Universi") and got.split()[-1] in long["title"].split()
     assert deckstudio.label({"id": "S2", "title": "Higher Ed Dive: Faculty lag", "url": "https://x.example"}) == "Higher Ed Dive: Faculty lag"
+
+
+def test_a_deck_counts_its_pictures_and_says_how_much_longer_they_take(monkeypatch, tmp_path):
+    """Owner, 1 Dec: "realistic estimates in the UI". A deck with fourteen pictures showed "46 min of about 6 min"."""
+    from ia_next import deckstudio, store
+    said, more = [], []
+    monkeypatch.setattr(store, "say", lambda text: said.append(text))
+    monkeypatch.setattr(store, "expect_more", lambda seconds: more.append(seconds))
+    monkeypatch.setattr(deckstudio, "draw_picture", lambda *a, **k: (b"png", {"tries": 1, "defects": []}))
+    slides = [{"layout": "bullets", "image_prompt": "A library desk with an open laptop"} for _ in range(3)]
+    assert deckstudio._make_images(slides, str(tmp_path), None) == 3
+    assert said[0] == f"drawing 3 pictures, about {deckstudio.PICTURE_SECONDS} seconds each" and said[-1] == "drawing picture 3 of 3"
+    assert more[0] == 3 * deckstudio.PICTURE_SECONDS and len(more) == 3
 

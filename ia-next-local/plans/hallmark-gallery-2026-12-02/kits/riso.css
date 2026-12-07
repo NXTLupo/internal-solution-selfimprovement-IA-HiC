@@ -1,0 +1,164 @@
+/* Riso: a small-press run from two drums and nothing else. The blue drum (the ink token) sets every word, rule and
+   mark; the second drum (the brand accent) only fills. Where the fill lands on the blue it multiplies to a third
+   colour nobody mixed. Screens of the pink are the papers: a light screen under any text, the half screen under display
+   type and the chosen row. The blue may print solid with the type knocked out to the stock. Hairline frames at 1.5px
+   blue, 2px corners, no shadow, paper specks on fills where the ink skips, and one head a hair out of register.
+   Pictures print in both drums: blue line into the light screen. Never black, never grey, never fill-coloured type. */
+.stage[data-theme="riso"]{
+  --blue:var(--color-ink);
+  --drum:var(--color-accent); --drum-ink:var(--color-on-accent);
+  --frame:1.5px solid var(--color-ink);
+  --hair:1px solid var(--color-rule);
+  --r2:var(--radius-card,2px);
+  --specks:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 -4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  color:var(--blue);
+
+  & .d{font-weight:800;letter-spacing:var(--tracking-display,-0.025em);line-height:.98;color:var(--blue)}
+  & .lab,& .src,& th,& h4,& .foot{font-family:var(--font-body);font-weight:500;letter-spacing:0;text-transform:none}
+  & .lab{font-size:15px;color:var(--blue)}
+  & .src{font-size:13.5px;color:var(--color-muted)}
+  & .at{color:var(--blue)}
+  & .card{background:var(--color-paper-2);border:0;border-radius:var(--r2);box-shadow:none}
+  /* the duotone: blue line into the light screen, specks over it */
+  & .pic{border-radius:var(--r2);background:var(--blue);isolation:isolate}
+  & .pic img{filter:grayscale(1) contrast(1.15);mix-blend-mode:screen}
+  & .pic::after{content:"";position:absolute;inset:0;background:var(--color-paper-2);mix-blend-mode:multiply;pointer-events:none}
+  & .pic::before{content:"";position:absolute;inset:0;z-index:2;background:var(--color-paper);opacity:.35;-webkit-mask:var(--specks) 0 0/200px;mask:var(--specks) 0 0/200px;pointer-events:none}
+  & .dot{border-radius:var(--r2);width:12px;height:12px;background:var(--drum);vertical-align:-1px}
+  /* the control: a drum-filled rectangle, 2px corners, the display face */
+  & .pill{border-radius:var(--r2);padding:13px 22px;font:800 15px/1 var(--font-display);letter-spacing:0;background:var(--drum);color:var(--drum-ink)}
+  & .q{font-family:var(--font-display);font-weight:700;letter-spacing:-0.015em;line-height:1.15;color:var(--blue)}
+  & .foot{border-top:var(--hair);padding-top:12px;font-size:14px;color:var(--blue)}
+  & .foot .mark{color:var(--blue)}
+  /* rows on the light screen in blue hairlines, the head row framed in 1.5px blue */
+  & .rep table,& .gap table{border-collapse:collapse;border-spacing:0;background:var(--color-paper-2);border-top:var(--frame);border-bottom:var(--frame)}
+  & .rep th,& .rep td,& .gap th,& .gap td{background:transparent;border:0;border-bottom:var(--hair);border-radius:0 !important;color:var(--blue)}
+  & .rep th,& .gap th{font-size:13.5px;padding:10px 14px;color:var(--color-muted);background:var(--color-paper)}
+  & .rep td:first-child,& .gap td:first-child{font:700 16.5px/1.15 var(--font-display);letter-spacing:-0.01em}
+
+  /* the hero head printed in both drums on its first line; the picture as a duotone plate; a drum strip across the top */
+  &[data-s="cover"]{
+    & .cover .band{left:0;right:0;top:0;bottom:auto;width:auto;height:24px;background:var(--drum)}
+    & .cover .band::after{content:"";position:absolute;inset:0;background:var(--color-paper);opacity:.3;-webkit-mask:var(--specks) 0 0/200px;mask:var(--specks) 0 0/200px}
+    & .cover .lab{margin-top:10px}
+    & .cover h2{margin-top:96px !important;font-size:66px;line-height:.93;max-width:600px}
+    & .cover h2::first-line{text-shadow:2px 3px 0 var(--drum)}
+    & .cover p.sub{font-size:20px;max-width:500px;margin-top:24px;color:var(--color-ink-2)}
+    & .cover .pic{right:64px;top:96px;width:440px;height:500px}
+    & .cover .foot{margin-right:504px}
+  }
+  /* findings in blue rows on the light screen; the quote on the solid blue drum, knocked out; the takeaway on the solid fill */
+  &[data-s="ins"]{
+    & .ins h2{font-size:42px;max-width:960px}
+    & .ins .cols{margin-top:30px;gap:36px}
+    & .ins ul{padding:4px 22px;background:var(--color-paper-2);border-radius:var(--r2);counter-reset:n;align-self:start}
+    & .ins li{counter-increment:n;border-top:var(--hair);display:grid;grid-template-columns:44px 1fr;align-items:baseline;padding:14px 0;font-size:18px;line-height:1.42}
+    & .ins li:first-child{border-top:0}
+    & .ins li::before{content:counter(n);font:800 26px/1 var(--font-display);color:var(--blue)}
+    & .ins .card{position:relative;background:var(--blue);color:var(--color-paper);padding:24px 26px 22px;overflow:hidden}
+    & .ins .card::after{content:"";position:absolute;inset:0;background:var(--color-paper);opacity:.18;-webkit-mask:var(--specks) 0 0/200px;mask:var(--specks) 0 0/200px;pointer-events:none}
+    & .ins .card .q{color:var(--color-paper);font-size:25px}
+    & .ins .card .src{color:color-mix(in srgb,var(--color-paper) 80%,transparent)}
+    & .ins .take{position:relative;margin-top:18px;background:var(--drum);color:var(--drum-ink);border-radius:var(--r2);padding:15px 18px;font:700 17.5px/1.3 var(--font-display);letter-spacing:-0.01em}
+  }
+  /* phases on the solid blue, knocked out; actions on the light screen; the low point a drum disc multiplied over the line */
+  &[data-s="jm"]{
+    & .jm h2{font-size:34px}
+    & .jm .phases{gap:6px;margin-top:20px}
+    & .jm .ph{background:var(--blue);color:var(--color-paper);border-radius:var(--r2);font:800 15.5px/1.1 var(--font-display);letter-spacing:-0.01em;padding:11px 14px}
+    & .jm .row{gap:6px;margin-top:6px}
+    & .jm .c{background:var(--color-paper-2);border:0;border-radius:var(--r2);min-height:96px;padding:12px 14px;font-size:15.5px;line-height:1.38}
+    & .jm .c b{font:500 13px/1.2 var(--font-body);color:var(--color-muted);margin-bottom:4px}
+    & .jm svg{margin-top:6px;height:116px}
+    & .jm svg path{stroke:var(--blue);stroke-width:3}
+    & .jm svg circle{r:20px;fill:var(--drum);stroke:none;mix-blend-mode:multiply}
+    & .jm svg ~ .row .c{background:transparent;border:var(--frame);padding:11px 13px}
+    & .jm svg ~ .row .c:nth-child(3){background:var(--drum);color:var(--drum-ink);border-color:var(--drum)}
+    & .jm svg ~ .row .c:nth-child(3) b{color:inherit}
+  }
+  /* the head knocked out of the solid blue; figures in blue with a drum disc multiplied across each */
+  &[data-s="info"]{
+    & .info .left{position:relative;background:var(--blue);color:var(--color-paper)}
+    & .info .left::after{content:"";position:absolute;inset:0;background:var(--color-paper);opacity:.16;-webkit-mask:var(--specks) 0 0/200px;mask:var(--specks) 0 0/200px;pointer-events:none}
+    & .info .left h2{color:var(--color-paper);font-size:46px;line-height:.95}
+    & .info .left .pic{border:1.5px solid var(--color-paper)}
+    & .info .tiles{gap:16px;padding:44px 44px;counter-reset:t}
+    & .info .tile{counter-increment:t;position:relative;border:var(--frame);border-radius:var(--r2);padding:16px 18px 20px;min-height:236px;align-content:end;font-size:15px;line-height:1.42;color:var(--blue)}
+    & .info .tile::before{content:counter(t);position:absolute;left:18px;top:12px;font:800 82px/1 var(--font-display);letter-spacing:-0.04em;color:var(--blue)}
+    & .info .tile::after{content:"";position:absolute;left:52px;top:30px;width:62px;height:62px;border-radius:50%;background:var(--drum);mix-blend-mode:multiply}
+    & .info .tile:nth-child(even)::after{left:30px;top:56px;width:54px;height:54px}
+    & .info .tile strong{font:800 19px/1.1 var(--font-display);letter-spacing:-0.015em;color:var(--blue)}
+  }
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:var(--frame);padding-bottom:12px;color:var(--blue);align-items:center}
+    & .rep h2{font-size:46px;margin-top:26px}
+    & .rep .stand{font-size:19px;color:var(--color-ink-2);max-width:840px}
+    & .rep .body{margin-top:24px;gap:48px}
+    & .rep .body p{font-size:16.5px;margin-bottom:11px}
+    & .rep .body p.q{display:inline-block;font-size:24px !important;margin:12px 0 8px !important;padding:8px 14px;background:var(--color-paper-3);border-radius:var(--r2)}
+    & .rep td{padding:13px 14px;font-size:15.5px}
+    & .rep tr:last-child td{background:var(--color-paper-3)}
+  }
+  /* the persona plate in a blue frame; the four facts on the light screen, the change on the solid fill */
+  &[data-s="per"]{
+    & .per .pic{border:var(--frame)}
+    & .per h2{font-size:44px}
+    & .per .q{font-size:24px !important}
+    & .per .two{gap:12px;margin-top:22px}
+    & .per .card{padding:15px 18px 17px;font-size:15.5px;color:var(--blue)}
+    & .per .card h4{font-size:14px;color:var(--color-muted);margin-bottom:5px}
+    & .per .card:nth-child(4){background:var(--drum);color:var(--drum-ink)}
+    & .per .card:nth-child(4) h4{color:inherit}
+  }
+  &[data-s="gap"]{
+    & .gap h2{font-size:40px}
+    & .gap table{margin-top:24px;font-size:15.5px}
+    & .gap td{padding:19px 14px}
+    & .gap .lvl{border:var(--frame);border-radius:var(--r2);color:var(--blue);font:800 13.5px/1 var(--font-display);padding:6px 11px}
+    & .gap .lvl.hi{background:var(--drum);color:var(--drum-ink);border-color:var(--drum)}
+  }
+  /* the card on the light screen in a blue frame; answers as 48px framed fields, the chosen one on the half screen */
+  &[data-s="sg"]{
+    & .sg h2{font-size:42px}
+    & .sg .fc{position:relative;border:var(--frame);margin-top:12px}
+    & .sg .fc .d{font-size:29px;line-height:1}
+    & .sg .opt{min-height:52px;border:var(--frame);border-radius:var(--r2);font-size:16.5px;color:var(--blue)}
+    & .sg .opt i{border-radius:var(--r2);border:1.5px solid var(--blue)}
+    & .sg .opt.on{background:var(--color-paper-3);box-shadow:none;border-color:var(--blue);font-weight:500}
+    & .sg .opt.on i{background:var(--blue);border-color:var(--blue)}
+    & .sg p:has(> .pill){margin-top:24px !important}
+  }
+  &[data-s="mm"]{
+    & .mm path{stroke:var(--blue);stroke-width:1.5}
+    & .mm rect{fill:var(--color-paper);stroke:var(--blue);stroke-width:1.5;rx:2px}
+    & .mm svg > g:nth-child(3) rect,& .mm svg > g:nth-child(6) rect{fill:var(--color-paper-2)}
+    & .mm text{font-family:var(--font-body);font-weight:500;font-size:16px;fill:var(--blue)}
+    & .mm .hub rect{fill:var(--drum);stroke:none}
+    & .mm .hub text{font:800 21px var(--font-display);letter-spacing:-0.015em;fill:var(--drum-ink)}
+  }
+  /* the nav on the solid blue, knocked out, the current page on the fill; the queue on the light screen */
+  &[data-s="proto"]{
+    & .proto{grid-template-columns:254px 1fr}
+    & .proto nav{position:relative;padding:26px 16px;background:var(--blue);color:var(--color-paper);border-right:0;--color-logo:currentColor}
+    & .proto nav::after{content:"";position:absolute;inset:0;background:var(--color-paper);opacity:.16;-webkit-mask:var(--specks) 0 0/200px;mask:var(--specks) 0 0/200px;pointer-events:none}
+    & .proto nav .logo .nm{color:var(--color-paper)}
+    & .proto nav a{border-radius:var(--r2);font:500 16px/1.2 var(--font-body)}
+    & .proto nav a.on{background:var(--drum);color:var(--drum-ink);font-weight:500}
+    & .proto h2{font-size:34px}
+    & .proto .list{border:0;border-top:var(--frame);border-bottom:var(--frame);border-radius:0;background:var(--color-paper-2)}
+    & .proto .li{background:transparent;border-bottom:var(--hair);color:var(--blue)}
+    & .proto .li strong{font:700 17px/1.1 var(--font-display);letter-spacing:-0.01em}
+    & .proto .li:first-child{background:var(--color-paper-3)}
+    & .proto .li .at{font-weight:500 !important;text-decoration:underline;text-decoration-color:var(--drum);text-decoration-thickness:2px;text-underline-offset:4px}
+    & .proto .draft{background:transparent;border:var(--frame);border-radius:var(--r2);margin-top:22px}
+  }
+  /* the chronology on a blue rule: plain moments a small blue square, key moments a drum disc multiplied across the rule */
+  &[data-s="chr"]{
+    & .chr h2{font-size:46px}
+    & .chr .line{margin-top:130px;border-top:var(--frame);gap:20px;padding-top:30px}
+    & .chr .ev{font-size:16.5px;line-height:1.42}
+    & .chr .ev::before{top:-37px;left:0;width:12px;height:12px;border:0;border-radius:var(--r2);background:var(--blue)}
+    & .chr .ev.key::before{top:-52px;left:-10px;width:42px;height:42px;border-radius:50%;background:var(--drum);mix-blend-mode:multiply}
+    & .chr .ev strong{font:800 24px/1.05 var(--font-display);letter-spacing:-0.02em;margin-bottom:8px}
+  }
+}

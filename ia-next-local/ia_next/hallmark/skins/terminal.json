@@ -1,0 +1,292 @@
+{
+ "slug": "terminal",
+ "posture": "dark",
+ "material": "The terminal surface itself: a near-black ground with a green cast in three lightness steps, pale phosphor ink, one bright phosphor green with a dim wash of itself for what is added or selected, every glyph Martian Mono (heads wide, text narrow), square 1px-ruled wells, diffs and tool-output figures, and pictures printed as grids of the product's own characters.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "0",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "1px solid var(--color-rule-2)"
+  },
+  "quote": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "transform": "none",
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "border": "1px solid var(--color-rule)",
+   "th_bg": "var(--color-paper-2)",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "400",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink-2)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "0",
+   "font": "var(--font-body)",
+   "weight": "400",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "1px solid var(--color-rule)",
+   "radius": "0",
+   "shadow": "none",
+   "filter": "grayscale(1) contrast(1.2)",
+   "rotate": "0",
+   "bg": "var(--color-accent)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "none"
+  },
+  "chart": {
+   "stroke": "var(--color-accent)",
+   "stroke_width": "1px",
+   "node_bg": "var(--color-paper-2)",
+   "node_border": "1px solid var(--color-rule)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-ink-2)",
+   "radius": "0",
+   "shadow": "none",
+   "active_bg": "var(--color-accent-wash)",
+   "active_fg": "var(--color-ink)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "-0.02em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.12"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "-0.02em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.12"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "-0.02em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "strong": {
+   "border-bottom": "1px solid var(--color-rule-2)"
+  },
+  "body": {
+   "font-variant-numeric": "tabular-nums",
+   "letter-spacing": "-0.02em"
+  },
+  "panel": {
+   "border-radius": "0",
+   "box-shadow": "none"
+  },
+  "table": {
+   "border-radius": "0",
+   "box-shadow": "none"
+  },
+  "title": {
+   "letter-spacing": "-0.02em",
+   "font-variant-numeric": "tabular-nums"
+  },
+  "head": {
+   "letter-spacing": "-0.02em",
+   "font-variant-numeric": "tabular-nums"
+  },
+  "subhead": {
+   "letter-spacing": "-0.02em",
+   "font-variant-numeric": "tabular-nums"
+  },
+  "num": {
+   "letter-spacing": "-0.02em",
+   "font-variant-numeric": "tabular-nums"
+  },
+  "label": {
+   "letter-spacing": "-0.02em",
+   "font-variant-numeric": "tabular-nums"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": false,
+  "title_scale": 1.1,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 0.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.75,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "one hue as a ramp of lightness: ground, a paper-2 well with a 1px rule edge, paper-3 for selection; square, never a shadow",
+   "hosts": [
+    "panel",
+    "table",
+    "quote"
+   ],
+   "applied": [
+    "border-radius",
+    "box-shadow"
+   ]
+  },
+  {
+   "device": "every glyph Martian Mono, heads stretched wide, text narrow",
+   "hosts": [
+    "title",
+    "head",
+    "subhead",
+    "body",
+    "num",
+    "label"
+   ],
+   "applied": [
+    "font-variant-numeric",
+    "letter-spacing"
+   ]
+  },
+  {
+   "device": "the diff: removed lines muted behind '-', added lines in ink on the accent wash behind a green '+', a line-number gutter, a header over the firmer rule",
+   "hosts": [
+    "table",
+    "marker",
+    "strong",
+    "quote"
+   ],
+   "applied": []
+  },
+  {
+   "device": "figures as a tool prints them: wide and light, parted by vertical rules, a '# comment' label beneath, the first in the accent",
+   "hosts": [
+    "num",
+    "label"
+   ],
+   "applied": []
+  },
+  {
+   "device": "pictures printed in the page's own glyphs on a phosphor ramp",
+   "hosts": [
+    "pic"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the square accent block and the accent-underlined tab",
+   "hosts": [
+    "accent_field",
+    "control",
+    "chip"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never a proportional face, and never a box-drawing glyph from a fallback font.",
+  "Never a second hue: no amber, no cyan, no red for a removed line.",
+  "Never a rounded corner, a pill or a soft card, and never a light section.",
+  "Never more than one photograph, and only where glyphs cannot be made; never a screen showing an interface.",
+  "No scanline, glow, bezel, title bar or traffic lights.",
+  "Prompt glyphs ($, ~ $) mark real commands only."
+ ],
+ "sources": [
+  "site/themes/terminal/style.css",
+  "site/themes/terminal/index.html",
+  "site/themes/terminal/tokens.css",
+  "site/themes/terminal/base.css",
+  "site/themes/terminal/page.js",
+  "site/themes/terminal/art.js",
+  "skills/hallmark/references/themes/terminal.md",
+  "skills/hallmark/references/themes/terminal.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

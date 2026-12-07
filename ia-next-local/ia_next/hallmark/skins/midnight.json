@@ -1,0 +1,252 @@
+{
+ "slug": "midnight",
+ "posture": "dark",
+ "material": "A cold, calm night instrument: deep midnight-blue paper to every edge, cool white ink, Mona Sans at an expanded 300 for heads and title-card figures over the same family at its normal width for reading, square-cut surfaces stepped in lighter blue with no outlines, hairline rows, moonlight duotone photographs, and one azure signal kept to the primary and a 2px meter.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-accent-ink)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "1px solid var(--color-rule-2)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "300",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink-2)",
+   "border": "none",
+   "radius": "0",
+   "font": "var(--font-body)",
+   "weight": "400",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "300",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "0",
+   "shadow": "none",
+   "filter": "grayscale(1) contrast(1.08)",
+   "rotate": "0deg",
+   "blend": "multiply",
+   "bg": "var(--color-ink-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "var(--color-rule-2)",
+   "stroke_width": "2px",
+   "node_bg": "var(--color-paper-2)",
+   "node_border": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule-2)",
+   "radius": "0",
+   "shadow": "none",
+   "active_bg": "var(--color-ink)",
+   "active_fg": "var(--color-paper)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "300",
+   "transform": "none",
+   "tracking": "-0.015em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.04"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "300",
+   "transform": "none",
+   "tracking": "-0.015em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.04"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "300",
+   "transform": "none",
+   "tracking": "-0.015em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "num": {
+   "letter-spacing": "-0.03em"
+  },
+  "pic": {
+   "outline-offset": "-1px"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": false,
+  "title_scale": 1.4,
+  "panel_edge_pt": 0.0,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 0.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.75,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "Mona Sans at an expanded 300: the wide light cut on every head and figure, the normal width for reading, one family",
+   "hosts": [
+    "title",
+    "head",
+    "subhead",
+    "num",
+    "quote"
+   ],
+   "applied": []
+  },
+  {
+   "device": "a figure as a title card: one number in the expanded cut at up to twice the display size, alone between hairlines, its unit at the normal width",
+   "hosts": [
+    "num",
+    "rule"
+   ],
+   "applied": []
+  },
+  {
+   "device": "square surfaces stepped in lightness, no outline; a lifted one casts a shadow in the ground's own dark",
+   "hosts": [
+    "panel",
+    "strong"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the meter: a 2px rule-2 track with an azure fill, the only line that moves",
+   "hosts": [
+    "chart",
+    "marker"
+   ],
+   "applied": []
+  },
+  {
+   "device": "hairline rows on the ground: the expanded title on the left, the normal width on the right, opened by the brighter rule",
+   "hosts": [
+    "table",
+    "rule",
+    "subhead"
+   ],
+   "applied": []
+  },
+  {
+   "device": "photographs as moonlight: a duotone from the midnight paper to ink-2, square, an ink hairline at 8% inside",
+   "hosts": [
+    "pic"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never a warm accent; the light here is cold.",
+  "Never a heavy display weight or a head at the normal width; the expanded 300 is the face.",
+  "Never a lamp: no radial glow, no halo, no lit edge on a card.",
+  "Never a rounded corner or a light section; dark and square end to end.",
+  "Never a photograph in its own colours beside the duotone, and never a daylight scene.",
+  "The azure stays under 5%: the one primary, a link's hover, one meter value or one figure; never a field, a gradient or a second light.",
+  "No outline around a surface; no mono anywhere; no texture, no glass, no blur, no bloom."
+ ],
+ "sources": [
+  "site/themes/midnight/style.css",
+  "site/themes/midnight/index.html",
+  "site/themes/midnight/tokens.css",
+  "site/themes/midnight/base.css",
+  "skills/hallmark/references/themes/midnight.md",
+  "skills/hallmark/references/themes/midnight.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

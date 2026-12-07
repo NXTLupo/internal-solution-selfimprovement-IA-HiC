@@ -2,3 +2,6 @@ data/
 __pycache__/
 *.pyc
 .pytest_cache/
+docs/system-engineering/recent-changes.md
+# built at install time by render/theme_fonts.py (WSL installer, render image)
+render/theme-fonts/

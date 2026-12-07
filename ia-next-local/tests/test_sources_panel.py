@@ -41,34 +41,35 @@ def test_overview_lists_every_source_with_origin_and_guide_state():
     assert rows["S2"]["guide"] == {"status": "none"} and rows["S2"]["publisher"] == "AHA News"
 
 
-def test_guide_is_made_from_the_wiki_page_and_kept(monkeypatch):
+def test_guide_is_made_from_the_sources_own_text_and_kept(monkeypatch):
+    """(3 Dec) The source is filed in the Library and its guide written from its own text; HiC is never asked."""
+    from ia_next import localhic
     eid, s1 = _eng_with_sources()
     calls = []
 
     def fake(method, path, timeout, **kw):
         calls.append(path)
-        if path == "/api/wiki/write-article":
-            return {"wikiPath": f"uploads/{eid}/abc.md"}
         if path == "/api/sources/guide":
-            assert kw["json"]["wikiPath"] == f"uploads/{eid}/abc.md"
+            assert kw["json"]["wikiPath"].startswith("lib/") and len(kw["json"]["text"]) >= 20
             return {"ok": True, "summary": "Annual Giving cannot see retention by cohort.", "keyTopics": ["retention"],
                     "suggestedQuestions": ["Which cohorts lapse first?"]}
         raise AssertionError(path)
     monkeypatch.setattr(hic, "_call", fake)
     g = secondbrain.guide(eid, s1)
-    assert g["status"] == "ready" and g["key_topics"] == ["retention"] and g["questions"]
+    assert g["status"] == "ready" and g["key_topics"] == ["retention"] and g["questions"] and calls == ["/api/sources/guide"]
     row = next(r for r in secondbrain.overview(eid) if r["id"] == s1)
     assert row["guide"]["status"] == "ready" and row["in_second_brain"]
+    assert localhic.PAID_PREFIXES[0] == "/api/sources/guide"          # the route is answered by the local guide writer
 
 
 def test_a_failed_guide_says_so(monkeypatch):
     eid, s1 = _eng_with_sources()
 
     def down(*a, **k):
-        raise hic.HicUnavailable("HiC is not running")
+        raise hic.HicUnavailable("the fast model is not answering")
     monkeypatch.setattr(hic, "_call", down)
     g = secondbrain.guide(eid, s1)
-    assert g["status"] == "failed" and "HiC is not running" in g["error"]
+    assert g["status"] == "failed" and "not answering" in g["error"]
 
 
 def test_passage_by_pointer_comes_from_the_chunks_kept_here(monkeypatch):

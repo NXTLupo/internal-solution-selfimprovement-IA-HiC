@@ -1,0 +1,177 @@
+/* Terrazzo: a materials library's sample drawer and spec sheet. Off-white paper, near-black ink, square everything.
+   The one container is the sample card: a plate-white face inside a 2px ink border over a hard 14px offset in paper-3,
+   no blur, its photograph edge to edge with a caption strip beneath. Tables are specification tables under a 2px ink
+   rule with hairlines between rows; codes, counts and millimetres are JetBrains Mono; steps hang from hairlines with
+   their numerals in Syne. Bands are ink with paper text, or paper-2. Controls are ink, square, Onest 500; a checked cell
+   is ink with paper text. Rust (the accent) is the one signal: a code, a selected row or chip. No drawn chips or
+   specks, no rounded corner, no photograph under type, no coloured primary. */
+.stage[data-theme="terrazzo"]{
+  --mono:var(--font-outlier,"JetBrains Mono",monospace);
+  --plate:var(--color-plate,var(--color-paper));
+  --bar:var(--rule-bar,2px) solid var(--color-ink);
+  --hair:var(--rule-hair,1px) solid var(--color-rule);
+  --offset:var(--shadow-card,14px 14px 0 var(--color-paper-3));
+  & .d{line-height:1;letter-spacing:-0.025em}
+  & h2.d{font-weight:700}
+  & .lab,& .src,& th,& .foot{font-family:var(--font-body);font-weight:500;letter-spacing:0;text-transform:none}
+  & .lab{font-size:14px;color:var(--color-muted)}
+  & .src{font-size:13px;color:var(--color-muted)}
+  & .mark{font-family:var(--font-body)}
+  & .at{color:var(--color-ink)}
+  /* the sample card: plate face, 2px ink border, hard paper-3 offset, square */
+  & .card{background:var(--plate);border:var(--bar);border-radius:0;box-shadow:var(--offset);color:var(--color-ink)}
+  /* a photograph lives in a card, edge to edge, a caption strip under it; true colour, a little crisper */
+  & .pic{background:var(--plate);border:var(--bar);border-radius:0;box-shadow:var(--offset);padding-bottom:44px}
+  & .pic img{border-bottom:var(--bar);filter:contrast(1.06) saturate(1.02)}
+  /* controls are ink, square, Onest 500 */
+  & .pill{border-radius:0;background:var(--color-ink);color:var(--color-paper);font:500 15px/1.2 var(--font-body);padding:14px 24px}
+  & .dot{border-radius:0;width:9px;height:9px;background:var(--color-accent);margin:0 9px 1px 0}
+  & .q{font-family:var(--font-display);font-weight:700;letter-spacing:-0.02em;line-height:1.14;color:var(--color-ink)}
+  & .foot{border-top:var(--bar);padding-top:14px;font-size:14px;color:var(--color-muted);align-items:center}
+  & .foot .mark,& .head .mark{color:var(--color-ink)}
+
+  /* the ledge hero: the head wide and short on the paper; the photograph a sample card on a paper-2 band edged in ink,
+     the label set as the card's caption */
+  &[data-s="cover"]{
+    & .cover .band{left:auto;right:0;width:560px;background:var(--color-paper-2);border-left:var(--bar)}
+    & .cover .pic{right:77px;top:72px;width:420px;height:420px}
+    & .cover > .lab{position:absolute;left:801px;top:461px;z-index:2;color:var(--color-ink);font-size:14px}
+    & .cover h2{margin-top:96px !important;font-size:54px;max-width:600px}
+    & .cover p.sub{font-size:20px;max-width:540px;color:var(--color-ink-2)}
+    & .cover .foot{position:relative;z-index:2}
+  }
+  /* steps hung from hairlines, each numeral in Syne; the quote is the sample card; the take an ink band */
+  &[data-s="ins"]{
+    & .ins h2{font-size:40px;margin-top:14px !important}
+    & .ins .cols{gap:48px;margin-top:30px}
+    & .ins ul{padding:0;counter-reset:n;border-top:var(--bar);align-self:start}
+    & .ins li{counter-increment:n;display:grid;grid-template-columns:58px 1fr;align-items:baseline;border-top:var(--hair);padding:16px 0;font-size:18.5px;line-height:1.42;color:var(--color-ink-2)}
+    & .ins li:first-child{border-top:0}
+    & .ins li:last-child{border-bottom:var(--hair)}
+    & .ins li::before{content:counter(n);font:700 30px/1 var(--font-display);letter-spacing:-0.02em;color:var(--color-ink)}
+    & .ins .card{padding:24px 26px;margin-right:14px}
+    & .ins .card .q{font-size:23px}
+    & .ins .take{margin:30px 14px 0 0;background:var(--color-ink);color:var(--color-paper);border-radius:0;padding:16px 20px;font-weight:500;font-size:18px}
+  }
+  /* phases as square cells joined edge to edge, the low point's cell checked in ink; actions as a spec strip under an
+     ink rule, pains on a paper-2 band; the curve a 2px ink line, the low point the one rust mark */
+  &[data-s="jm"]{
+    & .jm h2{font-size:31px}
+    & .jm .phases{gap:0;margin-top:22px}
+    & .jm .ph{background:var(--plate);color:var(--color-ink);border:var(--rule-hair,1px) solid var(--color-ink);border-radius:0;margin-left:-1px;font:500 15.5px/1.2 var(--font-body);padding:11px 14px}
+    & .jm .ph:nth-child(3){background:var(--color-ink);color:var(--color-paper)}
+    & .jm .row{gap:0;margin-top:14px;border-top:var(--bar)}
+    & .jm .c{background:transparent;border:0;border-left:var(--hair);border-radius:0;min-height:98px;padding:12px 16px;font-size:15.5px;color:var(--color-ink-2)}
+    & .jm .c:first-child{border-left:0;padding-left:2px}
+    & .jm .c b{font-family:var(--font-body);font-weight:500;font-size:13px;color:var(--color-muted);margin-bottom:4px}
+    & .jm > svg{height:116px;margin-top:6px}
+    & .jm > svg path{stroke:var(--color-ink);stroke-width:2}
+    & .jm > svg circle{fill:var(--color-accent);stroke:var(--color-ink);stroke-width:2;r:8px}
+    & .jm > svg ~ .row{background:var(--color-paper-2);border-top:var(--bar);border-bottom:var(--hair)}
+    & .jm > svg ~ .row .c:first-child{padding-left:16px}
+  }
+  /* the drawer read as its spec sheet: an ink band with the head and the framed picture; the six fixes as a
+     specification table under a 2px ink rule, each with its rust mono code, the name at title size, the note muted */
+  &[data-s="info"]{
+    & .info .left{background:var(--color-ink);color:var(--color-paper);padding:52px 40px 50px}
+    & .info .left h2{font-size:40px}
+    & .info .left .pic{background:var(--plate);border-color:var(--plate);box-shadow:12px 12px 0 color-mix(in srgb,var(--color-paper) 28%,var(--color-ink));padding-bottom:30px;margin-right:12px;margin-bottom:12px}
+    & .info .left .pic img{border-bottom-color:var(--color-ink)}
+    & .info .tiles{grid-template-columns:1fr;gap:0;padding:60px 56px 60px 48px;align-content:center;counter-reset:t}
+    & .info .tile{counter-increment:t;display:grid;grid-template-columns:62px minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:baseline;border:0;border-bottom:var(--hair);border-radius:0;padding:22px 0 21px;font-size:15.5px;color:var(--color-muted);background:transparent}
+    & .info .tile:first-child{border-top:var(--bar)}
+    & .info .tile::before{content:"0" counter(t);font:500 14.5px/1 var(--mono);color:var(--color-accent-text);font-variant-numeric:tabular-nums}
+    & .info .tile strong{font:500 20px/1.2 var(--font-body);color:var(--color-ink)}
+  }
+  /* specification tables: a 2px ink rule on top, hairlines between rows, the name at title size, counts in mono */
+  & .rep table,& .gap table{border-collapse:collapse;border-spacing:0;border-top:var(--bar)}
+  & .rep th,& .gap th{font-size:13px;font-weight:500;color:var(--color-muted);padding:10px 10px 9px;border-bottom:var(--hair);background:transparent}
+  & .rep td,& .gap td{background:transparent;border:0;border-bottom:var(--hair);border-radius:0 !important;color:var(--color-ink-2)}
+  & .rep td:first-child,& .gap td:first-child{font:500 18px/1.25 var(--font-body);color:var(--color-ink)}
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:var(--bar);font-weight:500;align-items:center}
+    & .rep h2{font-size:42px;margin-top:28px}
+    & .rep .stand{color:var(--color-ink-2);font-size:19.5px}
+    & .rep .body p{font-size:17px;color:var(--color-ink-2)}
+    & .rep .body p.q{font-size:25px;color:var(--color-ink);margin-top:20px !important}
+    & .rep .body p.src{font-size:13px;color:var(--color-muted)}
+    & .rep td{padding:14px 10px}
+    & .rep td:last-child,& .rep th:last-child{font-family:var(--mono);font-size:14.5px;text-align:right}
+    & .rep th:last-child{font-family:var(--font-body);font-size:13px}
+  }
+  /* the persona's picture is the sample card, the label its caption; the four needs a ruled spec grid under an ink rule */
+  &[data-s="per"]{
+    & .per{gap:52px}
+    & .per .pic{height:calc(100% - 14px)}
+    & .per > div > .lab:first-child{position:absolute;left:82px;top:620px;z-index:2;color:var(--color-ink)}
+    & .per h2{font-size:40px;margin-top:0 !important}
+    & .per .q{font-size:23px !important;margin-top:20px !important}
+    & .per .two{gap:0;margin-top:24px;border-top:var(--bar)}
+    & .per .card{background:transparent;border:0;border-bottom:var(--hair);box-shadow:none;padding:16px 18px 18px 0;font-size:15.5px;color:var(--color-ink-2)}
+    & .per .card:nth-child(even){border-left:var(--hair);padding-left:18px}
+    & .per .card h4{font:500 13.5px/1.3 var(--font-body);color:var(--color-muted);margin-bottom:6px}
+  }
+  /* a gap is a chip: square, outlined; a wide gap is the selected chip in rust and its row takes the soft tint */
+  &[data-s="gap"]{
+    & .gap h2{font-size:38px}
+    & .gap table{margin-top:26px}
+    & .gap td{padding:20px 10px}
+    & .gap tr:has(.lvl.hi) td{background:var(--color-accent-soft)}
+    & .gap .lvl{border-radius:0;border:0;box-shadow:inset 0 0 0 var(--rule-hair,1px) var(--color-ink);padding:5px 12px;font:500 13.5px/1.2 var(--font-body);color:var(--color-ink)}
+    & .gap .lvl.hi{background:var(--color-accent);color:var(--color-on-accent);box-shadow:none}
+  }
+  /* the request card: the flashcard on the plate with its hard offset; answers as square cells joined edge to edge,
+     the checked cell ink with paper text */
+  &[data-s="sg"]{
+    & .sg h2{font-size:38px;margin-bottom:18px}
+    & .sg .fc{margin-right:14px;padding:30px 32px}
+    & .sg .fc .lab{padding-bottom:12px;border-bottom:var(--hair)}
+    & .sg .fc .d{font-size:26px}
+    & .sg .opt{background:var(--plate);border:var(--rule-hair,1px) solid var(--color-ink);border-radius:0;margin-top:-1px;padding:17px 18px;font-size:16.5px;font-weight:500}
+    & .sg .opt:first-of-type{margin-top:16px}
+    & .sg .opt i{border-radius:0;width:16px;height:16px;border:var(--rule-hair,1px) solid var(--color-ink);background:var(--plate)}
+    & .sg .opt.on{background:var(--color-ink);color:var(--color-paper);box-shadow:none;border-color:var(--color-ink)}
+    & .sg .opt.on i{background:var(--color-accent);border-color:var(--color-paper)}
+    & .sg p:has(> .pill){margin-top:24px !important}
+  }
+  /* topics as square sample tags with the hard offset, threads as ink hairlines; the hub an ink block */
+  &[data-s="mm"]{
+    & .mm path{stroke:var(--color-ink);stroke-width:1.5}
+    & .mm svg > g:not(:first-child):not(.hub){filter:drop-shadow(8px 8px 0 var(--color-paper-3))}
+    & .mm rect{fill:var(--plate);stroke:var(--color-ink);stroke-width:2;rx:0}
+    & .mm text{font-family:var(--font-body);font-weight:500;font-size:16px;fill:var(--color-ink)}
+    & .mm .hub rect{fill:var(--color-ink);stroke:var(--color-ink)}
+    & .mm .hub text{font-family:var(--font-display);font-weight:700;font-size:20px;letter-spacing:-0.02em;fill:var(--color-paper)}
+  }
+  /* the catalogue screen: a paper-2 rail edged in ink, the chosen link a checked ink cell; the list a spec table; the
+     assistant's draft the one sample card */
+  &[data-s="proto"]{
+    & .proto{grid-template-columns:260px 1fr}
+    & .proto nav{background:var(--color-paper-2);border-right:var(--bar);gap:0;padding:28px 20px}
+    & .proto nav .mark{margin-bottom:22px !important}
+    & .proto nav a{border-radius:0;border:var(--rule-hair,1px) solid var(--color-ink);margin-top:-1px;padding:10px 14px;font-weight:500;background:var(--plate)}
+    & .proto nav a.on{background:var(--color-ink);color:var(--color-paper)}
+    & .proto main{padding:36px 44px}
+    & .proto h2{font-size:30px}
+    & .proto .list{border:0;border-radius:0;border-top:var(--bar);margin-top:22px;overflow:visible}
+    & .proto .li{background:transparent;border-bottom:var(--hair);padding:15px 2px;color:var(--color-muted)}
+    & .proto .li:last-child{border-bottom:var(--hair)}
+    & .proto .li strong{font:500 18px/1.2 var(--font-body);color:var(--color-ink)}
+    & .proto .li .at{justify-self:start;padding:4px 10px;box-shadow:inset 0 0 0 var(--rule-hair,1px) var(--color-ink);font-weight:500 !important;font-size:13.5px}
+    & .proto .draft{margin:28px 14px 0 0;background:var(--plate);border:var(--bar);border-radius:0;box-shadow:var(--offset);padding:20px 22px 22px}
+  }
+  /* the record as steps on a rule: a 2px ink line, each event hung from a hairline on a square mark, its mono code above
+     the season in Syne; the turning points take the rust mark */
+  &[data-s="chr"]{
+    & .chr h2{font-size:40px}
+    & .chr .line{margin-top:120px;border-top:var(--bar);padding-top:0;gap:0;counter-reset:e}
+    & .chr .ev{counter-increment:e;border-left:var(--hair);padding:28px 18px 0;font-size:16.5px;color:var(--color-ink-2);min-height:170px}
+    & .chr .ev:first-child{border-left:0;padding-left:0}
+    & .chr .ev::before{top:-8px;left:-7px;width:14px;height:14px;border-radius:0;background:var(--color-paper);border:var(--bar)}
+    & .chr .ev:first-child::before{left:0}
+    & .chr .ev.key::before{background:var(--color-accent);border-color:var(--color-ink)}
+    & .chr .ev strong{font-size:24px;letter-spacing:-0.02em;line-height:1.05;margin-bottom:8px;color:var(--color-ink)}
+    & .chr .ev strong::before{content:"0" counter(e);display:block;font:500 13.5px/1 var(--mono);letter-spacing:0;color:var(--color-muted);margin-bottom:10px}
+    & .chr .ev.key strong::before{color:var(--color-accent-text)}
+  }
+}

@@ -1,0 +1,284 @@
+{
+ "slug": "bloom",
+ "posture": "light",
+ "material": "Daylight on a working sheet: warm off-white paper with the medium's own grid (piano roll, timeline, ruler) printed into the ground and fading out from the stage, two quiet terracotta blooms, umber ink, Ranade with one roman Gambarino figure, raised warm surfaces lit from above with soft long shadows, rounded clips in part tones, and a domed rubber cap in a recessed bezel as the one terracotta cont",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "linear-gradient(to right, color-mix(in srgb, var(--color-ink) 8.5%, transparent) 1px, transparent 1px), linear-gradient(to right, color-mix(in srgb, var(--color-ink) 4.5%, transparent) 1px, transparent 1px), linear-gradient(to right, color-mix(in srgb, var(--color-ink) 2.2%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--color-ink) 3%, transparent) 1px, transparent 1px)",
+   "texture_size": "160px 100%, 40px 100%, 10px 100%, 100% 14px",
+   "texture_where": "corner"
+  },
+  "panel": {
+   "bg": "var(--color-sheet)",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "18px",
+   "shadow": "0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent), 0 1px 2px color-mix(in srgb, var(--color-ink) 6%, transparent), 0 18px 36px -18px color-mix(in srgb, var(--color-ink) 26%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-sheet) 75%, transparent)"
+  },
+  "strong": {
+   "bg": "color-mix(in srgb, var(--color-accent) 10%, var(--color-sheet))",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "16px"
+  },
+  "accent_field": {
+   "bg": "color-mix(in srgb, var(--color-accent) 88%, var(--color-sheet))",
+   "fg": "var(--color-on-accent)",
+   "border": "0",
+   "radius": "6px",
+   "shadow": "inset 0 1px 0 color-mix(in srgb, var(--color-sheet) 38%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-accent) 70%, var(--color-ink)), 0 1px 2px color-mix(in srgb, var(--color-ink) 16%, transparent)"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "1px solid color-mix(in srgb, var(--color-accent-2) 45%, var(--color-rule))"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "style": "normal",
+   "transform": "none",
+   "bg": "var(--color-sheet)",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "18px"
+  },
+  "cite": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-accent-text)"
+  },
+  "table": {
+   "border": "0",
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-display)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "var(--color-sheet)",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "999px",
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent), 0 1px 2px color-mix(in srgb, var(--color-ink) 8%, transparent), 0 8px 18px -10px color-mix(in srgb, var(--color-ink) 16%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-sheet) 75%, transparent)"
+  },
+  "num": {
+   "font": "var(--font-outlier)",
+   "weight": "400",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "0",
+   "radius": "18px",
+   "shadow": "none",
+   "filter": "sepia(0.28) saturate(0.94) brightness(1.04)",
+   "rotate": "0",
+   "blend": "normal",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "color-mix(in srgb, var(--color-accent) 82%, var(--color-ink))",
+   "stroke_width": "2.5px",
+   "node_bg": "var(--color-accent)",
+   "node_border": "1px solid color-mix(in srgb, var(--color-accent) 70%, var(--color-ink))",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-display)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "var(--color-sheet)",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "999px",
+   "active_bg": "var(--color-ink-2)",
+   "active_fg": "var(--color-paper)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "-0.035em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "-0.024em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.06"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "-0.024em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-display)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "panel": {
+   "border-radius": "18px"
+  },
+  "chip": {
+   "border-radius": "18px"
+  },
+  "control": {
+   "border-radius": "18px"
+  },
+  "table": {
+   "border-radius": "18px"
+  },
+  "strong": {
+   "border-radius": "6px"
+  },
+  "chart": {
+   "border-radius": "6px"
+  },
+  "accent_field": {
+   "border-radius": "50%"
+  },
+  "marker": {
+   "border-radius": "50%"
+  },
+  "num": {
+   "letter-spacing": "-0.03em",
+   "font-variant-numeric": "tabular-nums"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": false,
+  "title_scale": 1.0,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 4.5,
+  "radius_pt": 6.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.0,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "soft"
+ },
+ "devices": [
+  {
+   "device": "the medium's grid printed into the ground, fading out from the stage",
+   "hosts": [
+    "chart",
+    "panel"
+   ],
+   "applied": []
+  },
+  {
+   "device": "raised warm surfaces lit from above: a sheet with a shade ring and a long soft shadow, never a hairline box",
+   "hosts": [
+    "panel",
+    "chip",
+    "control",
+    "quote",
+    "table"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "rounded clips in part tones: a tinted gradient, an inset hairline in the tone, a lit top edge",
+   "hosts": [
+    "strong",
+    "chip",
+    "chart",
+    "table"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "the rubber cap in a recessed bezel: the only solid terracotta, domed and lit from the top",
+   "hosts": [
+    "accent_field",
+    "control",
+    "marker"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "one roman Gambarino figure at 160px or more, once a page",
+   "hosts": [
+    "num"
+   ],
+   "applied": [
+    "font-variant-numeric",
+    "letter-spacing"
+   ]
+  },
+  {
+   "device": "two quiet warm blooms fixed on the page, terracotta top right and the second tone bottom left",
+   "hosts": [],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never a dark canvas, a neon glow or a third bloom.",
+  "Never a terracotta field or card; terracotta is rubber, a link, a lane.",
+  "Never a grid at full strength across a whole section; it fades from the stage.",
+  "Never an italic serif, and never the serif in a head or in two places.",
+  "Raised warm surfaces, never hairline boxes.",
+  "Two bands at most, never terracotta.",
+  "Geist Mono only for a ruler's fine numerals and timecodes; three Ranade weights in all.",
+  "Photographs in daylight at home; never a studio at night."
+ ],
+ "sources": [
+  "site/themes/bloom/style.css",
+  "site/themes/bloom/index.html",
+  "site/themes/bloom/tokens.css",
+  "site/themes/bloom/base.css",
+  "site/themes/bloom/page.js and arrange.js (behaviour only)",
+  "skills/hallmark/references/themes/bloom.md",
+  "skills/hallmark/references/themes/bloom.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md (section 5, treatments)"
+ ]
+}

@@ -1,0 +1,186 @@
+/* Spore: a cellar at night. Coffee-ground black warmed toward brown, parchment Young Serif heads over Instrument Sans,
+   one oyster pink used only as a fill (a chip, the primary pill, the hub) and never as running text or an outline.
+   Objects: grained wells (paper-2, 14px corners, a speck grain screened in at low strength, never over a picture),
+   a lifted paper-3 step for whatever is live now, always carrying a small pink chip; pills for every control and chip,
+   the secondary pill outlined in 1.5px ink-2; ruled rows (1px rule) as the only dividers; names and figures set in
+   Young Serif, second lines in Instrument Sans; tables read as a timetable or a shelf; pictures warm and low-lit on
+   the dark ground with 14px corners and a faint ink ring. No glow, no second hue, no bold heads, no neutral black. */
+.stage[data-theme="spore"]{
+  --rule1:1px solid var(--color-rule);
+  --edge:inset 0 0 0 1.5px var(--color-ink-2);
+  --pink:var(--color-accent); --pink-ink:var(--color-accent-ink,var(--color-on-accent));
+  --specks:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4 -1.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  color:var(--color-ink-2);
+
+  & .d{font-weight:400;letter-spacing:-0.012em;line-height:1.02;color:var(--color-ink);text-transform:none}
+  & .lab,& .src,& th,& h4,& .foot{font-family:var(--font-body);font-weight:500;letter-spacing:0;text-transform:none;color:var(--color-muted)}
+  & .foot{font-size:14px;border-top:var(--rule1);padding-top:14px}
+  & .foot .mark,& .head .mark{color:var(--color-ink)}
+  /* a grained well: one step up the ground, soft corners, the speck grain below its words */
+  & .card{position:relative;isolation:isolate;background:var(--color-paper-2);border:0;border-radius:14px;box-shadow:none}
+  & .card::before,& .grain::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--color-ink);opacity:.075;mix-blend-mode:screen;-webkit-mask:var(--specks) 0 0/200px;mask:var(--specks) 0 0/200px;pointer-events:none}
+  /* pictures: low warm light, the line drawn in parchment out of the dark, 14px corners, a ring of ink at 8% */
+  & .pic{border-radius:14px;background:var(--color-paper-3);outline:1px solid color-mix(in srgb,var(--color-ink) 8%,transparent);outline-offset:-1px}
+  & .pic img{filter:grayscale(1) invert(1) sepia(.55) contrast(1.08) brightness(.8);mix-blend-mode:screen}
+  & .dot{width:22px;height:10px;border-radius:999px;background:var(--pink);vertical-align:1px}
+  & .q{font-family:var(--font-display);font-weight:400;letter-spacing:-0.01em;color:var(--color-ink);line-height:1.25}
+  /* the primary pill: pink fill, dark text, Instrument Sans 600 */
+  & .pill{border-radius:999px;padding:11px 24px;background:var(--pink);color:var(--pink-ink);font:600 15px/1.2 var(--font-body)}
+  & .at{color:var(--color-ink)}
+
+  /* the head in the dark beside a low-lit picture that runs off the right edge; the standfirst on a well that overlaps it */
+  &[data-s="cover"]{
+    & .cover .band{display:none}
+    & .cover .lab{align-self:flex-start;background:var(--color-paper-2);border-radius:999px;padding:8px 18px;color:var(--color-ink-2)}
+    & .cover h2{margin-top:84px !important;font-size:58px;max-width:540px}
+    & .cover .pic{left:600px;right:-24px;top:56px;width:auto;height:556px}
+    & .cover p.sub{position:absolute;z-index:2;left:64px;top:474px;width:600px;max-width:none;margin:0;padding:22px 28px;font-size:19px;line-height:1.55;color:var(--color-ink-2);background:var(--color-paper-2);border-radius:14px;box-shadow:var(--shadow-card);isolation:isolate}
+    & .cover p.sub::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--color-ink);opacity:.075;mix-blend-mode:screen;-webkit-mask:var(--specks) 0 0/200px;mask:var(--specks) 0 0/200px}
+    & .cover .foot{position:relative;z-index:1}
+  }
+
+  /* findings as ruled rows, each numbered in Young Serif; the quote on a grained well; the takeaway lifted with its chip */
+  &[data-s="ins"]{
+    & .ins h2{font-size:40px;max-width:960px}
+    & .ins .cols{gap:44px;margin-top:30px}
+    & .ins ul{padding:0;counter-reset:n;align-self:start;border-bottom:var(--rule1)}
+    & .ins li{counter-increment:n;border-top:var(--rule1);display:grid;grid-template-columns:52px 1fr;align-items:baseline;padding:16px 0;font-size:18px;line-height:1.5}
+    & .ins li::before{content:counter(n);font:400 26px/1 var(--font-display);color:var(--color-ink)}
+    & .ins .card{padding:28px 30px 24px}
+    & .ins .card .q{font-size:25px}
+    & .ins .take{position:relative;margin-top:16px;background:var(--color-paper-3);color:var(--color-ink);border-radius:14px;padding:16px 20px 16px 58px;font-weight:500;font-size:16.5px;line-height:1.45}
+    & .ins .take::before{content:"";position:absolute;left:20px;top:22px;width:24px;height:11px;border-radius:999px;background:var(--pink)}
+  }
+
+  /* phases as chips, the low point filled pink; what riders do on ruled rows; the trace in parchment; pains on wells */
+  &[data-s="jm"]{
+    & .jm h2{font-size:34px}
+    & .jm .phases{gap:10px;margin-top:20px}
+    & .jm .ph{background:transparent;color:var(--color-ink);box-shadow:var(--edge);border-radius:999px;padding:9px 16px;text-align:center;font:500 15.5px/1.3 var(--font-body)}
+    & .jm .ph:nth-child(3){background:var(--pink);color:var(--pink-ink);box-shadow:none;font-weight:600}
+    & .jm .row{gap:10px;margin-top:8px}
+    & .jm .row:nth-of-type(2) .c{background:transparent;border:0;border-top:var(--rule1);border-radius:0;padding:12px 4px 4px;min-height:96px}
+    & .jm .c{font-size:15.5px;line-height:1.45;color:var(--color-ink-2)}
+    & .jm .c b{font-family:var(--font-body);font-weight:500;font-size:13px;color:var(--color-muted)}
+    & .jm svg{height:118px;margin-top:4px}
+    & .jm svg path{stroke:var(--color-ink-2);stroke-width:2}
+    & .jm svg circle{fill:var(--pink);stroke:none}
+    & .jm .row:nth-of-type(3) .c{position:relative;isolation:isolate;background:var(--color-paper-2);border:0;border-radius:14px;padding:14px 16px;min-height:118px}
+    & .jm .row:nth-of-type(3) .c::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--color-ink);opacity:.075;mix-blend-mode:screen;-webkit-mask:var(--specks) 0 0/200px;mask:var(--specks) 0 0/200px}
+    & .jm .row:nth-of-type(3) .c:nth-child(3){background:var(--color-paper-3)}
+    & .jm .row:nth-of-type(3) .c:nth-child(3)::after{content:"";position:absolute;right:14px;top:16px;width:22px;height:10px;border-radius:999px;background:var(--pink)}
+  }
+
+  /* the head on a grained band; the six fixes as a shelf list: name in Young Serif, line beneath, its figure flush right */
+  &[data-s="info"]{
+    & .info .left{position:relative;isolation:isolate;background:var(--color-paper-3);color:var(--color-ink);padding:48px 40px 40px}
+    & .info .left::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--color-ink);opacity:.075;mix-blend-mode:screen;-webkit-mask:var(--specks) 0 0/200px;mask:var(--specks) 0 0/200px}
+    & .info .left h2{font-size:42px;color:var(--color-ink)}
+    & .info .left .pic{background:var(--color-paper-2)}
+    & .info .tiles{grid-template-columns:1fr;gap:0;padding:40px 56px;counter-reset:t}
+    & .info .tile{counter-increment:t;grid-template-columns:1fr 64px;column-gap:24px;row-gap:2px;align-items:baseline;padding:13px 16px;border-top:var(--rule1);border-radius:0;font-size:15.5px;color:var(--color-ink-2)}
+    & .info .tile:last-child{border-bottom:var(--rule1)}
+    & .info .tile strong{grid-column:1;font-weight:400;font-size:24px;line-height:1.15;color:var(--color-ink)}
+    & .info .tile span{grid-column:1}
+    & .info .tile::after{content:counter(t);grid-column:2;grid-row:1 / span 2;align-self:center;justify-self:end;font:400 34px/1 var(--font-display);color:var(--color-muted)}
+    & .info .tile:nth-child(1){background:var(--color-paper-3);border-radius:14px;border-top-color:transparent}
+    & .info .tile:nth-child(2){border-top-color:transparent}
+    & .info .tile:nth-child(1)::after{color:var(--pink-ink);background:var(--pink);border-radius:999px;font-size:24px;padding:8px 18px}
+  }
+
+  /* the table read as a timetable: station names in Young Serif, the empty row dropped to muted, the working row lifted */
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:var(--rule1);color:var(--color-muted)}
+    & .rep h2{font-size:44px;margin-top:28px}
+    & .rep .stand{font-size:19px;line-height:1.55;color:var(--color-ink-2)}
+    & .rep .body p{font-size:17px;line-height:1.55}
+    & .rep .body p.q{font-size:25px;line-height:1.25}
+    & .rep table{border-collapse:separate;border-spacing:0;font-size:15.5px}
+    & .rep th{font-size:13px;font-weight:500;padding:10px 12px;border-bottom:var(--rule1)}
+    & .rep td{padding:14px 12px;border-bottom:var(--rule1);color:var(--color-ink-2)}
+    & .rep td:first-child{font:400 21px/1.2 var(--font-display);color:var(--color-ink)}
+    & .rep tr:nth-child(2) td{color:var(--color-muted)}
+    & .rep tr:last-child td{background:var(--color-paper-3);border-bottom-color:transparent;color:var(--color-ink)}
+    & .rep tr:last-child td:first-child{border-radius:14px 0 0 14px}
+    & .rep tr:last-child td:last-child{border-radius:0 14px 14px 0}
+    & .rep tr:last-child td:last-child::after{content:"";display:inline-block;width:22px;height:10px;margin-left:12px;border-radius:999px;background:var(--pink);vertical-align:1px}
+  }
+
+  /* the portrait low-lit with soft corners; the four facts on one grained well, names in Young Serif, parted by rules */
+  &[data-s="per"]{
+    & .per{gap:48px}
+    & .per h2{font-size:44px}
+    & .per .two{position:relative;isolation:isolate;gap:0 32px;margin-top:22px;padding:6px 26px;background:var(--color-paper-2);border-radius:14px}
+    & .per .two::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--color-ink);opacity:.075;mix-blend-mode:screen;-webkit-mask:var(--specks) 0 0/200px;mask:var(--specks) 0 0/200px}
+    & .per .card{background:transparent;border-radius:0;padding:15px 0;border-bottom:var(--rule1);font-size:15.5px;isolation:auto}
+    & .per .card::before{display:none}
+    & .per .card:nth-child(n+3){border-bottom:0}
+    & .per .card h4{font:400 19px/1.2 var(--font-display);color:var(--color-ink);margin-bottom:5px}
+  }
+
+  /* moments as shelf rows: the name in Young Serif, plain rules between, the gap as a chip (wide fills pink) */
+  &[data-s="gap"]{
+    & .gap h2{font-size:40px}
+    & .gap table{border-collapse:collapse;border-spacing:0;margin-top:26px}
+    & .gap th{padding:0 14px 10px;border-bottom:var(--rule1)}
+    & .gap td{background:transparent;border:0 !important;border-bottom:var(--rule1) !important;border-radius:0 !important;padding:19px 14px;color:var(--color-ink-2)}
+    & .gap td:first-child{font:400 21px/1.2 var(--font-display);color:var(--color-ink)}
+    & .gap .lvl{border:0;border-radius:999px;padding:6px 16px;font:500 14px/1.2 var(--font-body);color:var(--color-ink);box-shadow:var(--edge)}
+    & .gap .lvl.hi{background:var(--pink);color:var(--pink-ink);box-shadow:none;font-weight:600}
+    & .gap tr:last-child .lvl{color:var(--color-muted);box-shadow:inset 0 0 0 1.5px var(--color-rule)}
+  }
+
+  /* the flashcard on a grained well; the answers as pills, the chosen one lifted with a pink chip; the pink pill to check */
+  &[data-s="sg"]{
+    & .sg h2{font-size:40px}
+    & .sg .fc{margin-top:20px;padding:34px 36px;color:var(--color-ink-2)}
+    & .sg .fc .lab{align-self:flex-start;background:var(--color-paper-3);color:var(--color-ink-2);border-radius:999px;padding:6px 14px;font-size:13px}
+    & .sg .fc .d{font-size:29px}
+    & .sg .opt{border:0;border-radius:999px;box-shadow:var(--edge);padding:15px 24px;font-size:16px;color:var(--color-ink);margin-top:12px}
+    & .sg .opt i{border:1.5px solid var(--color-ink-2);width:16px;height:16px}
+    & .sg .opt.on{background:var(--color-paper-3);box-shadow:none}
+    & .sg .opt.on i{border:0;width:26px;height:12px;border-radius:999px;background:var(--pink)}
+  }
+
+  /* nodes as chips named in Young Serif, the hub a pink pill */
+  &[data-s="mm"]{
+    & .mm path{stroke:var(--color-rule);stroke-width:1.5}
+    & .mm rect{rx:24px;ry:24px;fill:var(--color-paper-2);stroke:none}
+    & .mm text{font:400 17px var(--font-display);fill:var(--color-ink)}
+    & .mm .hub rect{rx:40px;ry:40px;fill:var(--pink)}
+    & .mm .hub text{font:400 22px var(--font-display);fill:var(--pink-ink)}
+  }
+
+  /* a grained side rail with pill links (the open page lifted, its chip pink); rows ruled, the open one lifted */
+  &[data-s="proto"]{
+    & .proto{grid-template-columns:254px 1fr}
+    & .proto nav{position:relative;isolation:isolate;background:var(--color-paper-2);border-right:0;padding:26px 16px;gap:4px}
+    & .proto nav::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--color-ink);opacity:.075;mix-blend-mode:screen;-webkit-mask:var(--specks) 0 0/200px;mask:var(--specks) 0 0/200px}
+    & .proto nav a{border-radius:999px;padding:10px 16px;color:var(--color-ink-2);font-weight:500}
+    & .proto nav a.on{position:relative;background:var(--color-paper-3);color:var(--color-ink)}
+    & .proto nav a.on::after{content:"";position:absolute;right:16px;top:50%;margin-top:-5px;width:22px;height:10px;border-radius:999px;background:var(--pink)}
+    & .proto main{padding:38px 44px}
+    & .proto h2{font-size:34px}
+    & .proto .list{border:0;border-radius:0;overflow:visible;margin-top:22px;border-top:var(--rule1)}
+    & .proto .li{background:transparent;border-bottom:var(--rule1);padding:14px 18px;color:var(--color-ink-2);grid-template-columns:1fr 180px 130px}
+    & .proto .li:last-child{border-bottom:var(--rule1)}
+    & .proto .li strong{font:400 20px/1.2 var(--font-display);color:var(--color-ink)}
+    & .proto .li .at{justify-self:start;border-radius:999px;padding:5px 14px;font:500 13.5px/1.2 var(--font-body) !important;color:var(--color-ink);box-shadow:var(--edge)}
+    & .proto .li:first-child{background:var(--color-paper-3);border-radius:14px;border-bottom-color:transparent}
+    & .proto .li:first-child .at{background:var(--pink);color:var(--pink-ink);box-shadow:none;font-weight:600 !important}
+    & .proto .draft{position:relative;isolation:isolate;margin-top:20px;padding:22px 24px;background:var(--color-paper-2);border-radius:14px;color:var(--color-ink-2)}
+    & .proto .draft::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--color-ink);opacity:.075;mix-blend-mode:screen;-webkit-mask:var(--specks) 0 0/200px;mask:var(--specks) 0 0/200px}
+    & .proto nav .logo .nm{color:var(--color-ink)}
+  }
+
+  /* the chronology as a timetable: seasons in Young Serif down the left, what happened beside, key rows lifted with a chip */
+  &[data-s="chr"]{
+    & .chr h2{font-size:44px}
+    & .chr .line{margin-top:30px;grid-template-columns:1fr;gap:0;border-top:var(--rule1);padding-top:0}
+    & .chr .ev{display:grid;grid-template-columns:250px 1fr 40px;align-items:baseline;padding:13px 20px;border-bottom:var(--rule1);font-size:17px;color:var(--color-ink-2)}
+    & .chr .ev strong{font-size:26px;font-weight:400;line-height:1.15;margin:0;color:var(--color-ink)}
+    & .chr .ev::before{display:none}
+    & .chr .ev.key{background:var(--color-paper-3);border-radius:14px;border-bottom-color:transparent;color:var(--color-ink)}
+    & .chr .ev.key::before{display:block;position:static;grid-column:3;grid-row:1;order:3;justify-self:end;align-self:center;width:22px;height:10px;border:0;border-radius:999px;background:var(--pink)}
+  }
+}

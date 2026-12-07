@@ -19,8 +19,8 @@ import re
 import threading
 import time
 
-import httpx
 
+from . import brands as _brands
 from . import config, control, deck, hic, providers, store, studiokit
 
 BUDGET_USD = 0.80                  # the script (one model call); the voices are approved separately
@@ -485,13 +485,8 @@ def _fetch(url):
     if str(url).startswith("local:"):        # IA Next Local: the voices were spoken here by Piper (localspeech)
         from . import localspeech
         return localspeech.read_local(url)
-    try:
-        r = httpx.get(hic.HIC_URL + url, headers=hic._headers(), timeout=120)
-    except httpx.HTTPError:
-        raise hic.HicUnavailable("HiC is not running, so the voices could not be fetched")
-    if r.status_code >= 400 or not r.content:
-        raise hic.HicUnavailable(f"HiC could not hand over the audio (HTTP {r.status_code})")
-    return r.content
+    # (3 Dec) voices are only ever spoken here; an address from HiC's old speech route is not fetched
+    raise hic.HicUnavailable("these voices were not made on this machine; render them again")
 
 
 _RENDERING = set()
@@ -627,7 +622,7 @@ TOOLS = [
                       "properties": {"engagement_id": STR, "goal": STR, "focus": STR,
                                      "format": {"type": "string", "enum": sorted(FORMATS)},
                                      "length": {"type": "string", "enum": sorted(LENGTH)},
-                                     "brand": {"type": "string", "enum": ["deciem", "nu", "nxt"]},
+                                     "brand": {"type": "string", "enum": _brands.ENUM},
                                      "source_ids": {"type": "array", "items": STR}, "whole_engagement": {"type": "boolean"}}}},
     {"name": "render_audio_overview", "strict": False,
      "description": ("Render the voices of a finished audio overview script through HiC's speech service. Always needs the "

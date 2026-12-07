@@ -1,0 +1,188 @@
+/* Sport: a results sheet. Cool concrete paper, blue-black ink, upright Saira Condensed capitals over Albert Sans,
+   big condensed figures for counts and JetBrains Mono for running numbers (bibs, times). Objects: two rule weights and
+   never a boxed card (a 1px rule parts rows and columns, a 2px rule-2 bar opens and closes every table and section);
+   a well is paper-2 under that bar; one ink band per page with paper type; stages numbered on one bar rule with the
+   live one on volt; 4px corners on controls and pictures, no pills; the control pair as a volt block with ink capitals
+   beside a 2px ink-bordered block. Volt is only ever a fill under ink (the primary control, an active row, one figure).
+   Pictures print in the ink, tight, with an inset ink hairline. No slant, no italic display, no texture, no shadow. */
+.stage[data-theme="sport"]{
+  --bar:2px solid var(--color-rule-2,var(--color-ink-2));
+  --hl:1px solid var(--color-rule);
+  --volt:var(--color-accent); --volt-ink:var(--color-accent-ink,var(--color-on-accent));
+  --mono:var(--font-outlier,"JetBrains Mono",monospace);
+  color:var(--color-ink-2);
+
+  & .d{font-weight:700;letter-spacing:-0.015em;line-height:1;color:var(--color-ink);text-transform:uppercase;font-style:normal}
+  & .lab,& .src,& th,& .foot{font-family:var(--font-body);font-weight:500;letter-spacing:0;text-transform:none;color:var(--color-muted)}
+  & .foot{border-top:var(--hl);padding-top:12px;font-size:14px}
+  & .foot .mark,& .head .mark{color:var(--color-ink)}
+  /* a well: paper-2 under the bar, square, no shadow */
+  & .card{background:var(--color-paper-2);border:0;border-top:var(--bar);border-radius:0;box-shadow:none}
+  /* pictures printed in the ink: the drawing's dark lines take the ink, 4px corners, an inset ink hairline */
+  & .pic{border-radius:4px;background:var(--color-paper);outline:1px solid color-mix(in srgb,var(--color-ink) 8%,transparent);outline-offset:-1px}
+  & .pic img{filter:grayscale(1) contrast(1.35)}
+  & .pic::after{content:"";position:absolute;inset:0;background:var(--color-ink);mix-blend-mode:lighten;pointer-events:none}
+  & .dot{width:10px;height:10px;border-radius:2px;background:var(--volt);box-shadow:inset 0 0 0 1px var(--color-ink);vertical-align:0}
+  & .q{font-family:var(--font-body);font-weight:500;letter-spacing:-0.005em;color:var(--color-ink);line-height:1.3}
+  /* the primary control: a volt block, ink capitals in the display face, 4px */
+  & .pill{border-radius:4px;padding:10px 22px;background:var(--volt);color:var(--volt-ink);font:700 17px/1.1 var(--font-display);text-transform:uppercase;letter-spacing:0}
+  & .at{color:var(--color-ink)}
+
+  /* the poster: the picture printed in ink across the top, the capitals in paper over its scrim, the standfirst below */
+  &[data-s="cover"]{
+    & .cover .band{display:none}
+    & .cover .pic{left:0;right:0;top:0;width:auto;height:468px;border-radius:0;outline:0;background:var(--color-ink)}
+    & .cover .pic img{filter:grayscale(1) invert(1) contrast(1.25) brightness(.9)}
+    & .cover .pic::after{background:var(--color-ink);mix-blend-mode:lighten}
+    & .cover .pic::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,var(--color-ink) 0,color-mix(in srgb,var(--color-ink) 80%,transparent) 42%,transparent 78%)}
+    & .cover .lab{position:relative;z-index:2;color:var(--color-paper)}
+    & .cover h2{position:relative;z-index:2;margin-top:118px !important;font-size:76px;max-width:780px;color:var(--color-paper)}
+    & .cover p.sub{position:relative;z-index:2;margin-top:84px;font-size:20px;max-width:600px;color:var(--color-ink-2);padding-top:0}
+    & .cover .foot{border-top:var(--bar)}
+  }
+
+  /* findings as numbered stages between bars; the quote in a well; the takeaway on the one volt fill */
+  &[data-s="ins"]{
+    & .ins h2{font-size:52px;max-width:1040px}
+    & .ins .cols{gap:44px;margin-top:28px}
+    & .ins ul{padding:0;counter-reset:n;align-self:start;border-top:var(--bar);border-bottom:var(--bar)}
+    & .ins li{counter-increment:n;border-top:var(--hl);display:grid;grid-template-columns:56px 1fr;align-items:baseline;padding:14px 0;font-size:17.5px;line-height:1.45}
+    & .ins li:first-child{border-top:0}
+    & .ins li::before{content:counter(n);font:700 34px/1 var(--font-display);color:var(--color-ink);font-variant-numeric:tabular-nums}
+    & .ins .card{padding:22px 24px 20px}
+    & .ins .card .q{font-size:22px}
+    & .ins .take{margin-top:16px;background:var(--volt);color:var(--volt-ink);border-radius:4px;padding:14px 18px;font:700 19px/1.15 var(--font-display);text-transform:uppercase}
+  }
+
+  /* phases as numbered stages on one bar rule, the live one on volt; columns parted by hairlines; pains in wells */
+  &[data-s="jm"]{
+    & .jm h2{font-size:42px}
+    & .jm .phases{gap:0;margin-top:18px;border-top:var(--bar);counter-reset:p}
+    & .jm .ph{counter-increment:p;background:transparent;color:var(--color-ink);border-radius:0;border-left:var(--hl);padding:9px 14px;font:700 20px/1.1 var(--font-display);text-transform:uppercase}
+    & .jm .ph:first-child{border-left:0}
+    & .jm .ph::before{content:counter(p);display:inline-block;width:22px;font-variant-numeric:tabular-nums}
+    & .jm .ph:nth-child(3){background:var(--volt);color:var(--volt-ink);border-left-color:transparent;border-radius:0 0 4px 4px}
+    & .jm .row{gap:0;margin-top:0}
+    & .jm .c{background:transparent;border:0;border-left:var(--hl);border-radius:0;padding:10px 14px;min-height:92px;font-size:15.5px;line-height:1.4}
+    & .jm .c:first-child{border-left:0}
+    & .jm .c b{font-family:var(--font-body);font-size:13px}
+    & .jm svg{height:104px;margin-top:2px}
+    & .jm svg circle{fill:var(--volt);stroke:var(--color-ink);stroke-width:3}
+    & .jm .row:nth-of-type(3){border-top:var(--bar);background:var(--color-paper-2)}
+    & .jm .row:nth-of-type(3) .c{min-height:100px}
+    & .jm .row:nth-of-type(3) .c:nth-child(3){background:var(--color-paper-3)}
+  }
+
+  /* the one ink band holds the head and an ink-printed picture; the fixes as a figures grid under the bar */
+  &[data-s="info"]{
+    & .info .left{background:var(--color-ink);color:var(--color-paper)}
+    & .info .left h2{font-size:56px;color:var(--color-paper)}
+    & .info .left .pic{border-radius:4px;background:var(--color-ink);outline-color:color-mix(in srgb,var(--color-paper) 14%,transparent)}
+    & .info .left .pic img{filter:grayscale(1) invert(1) contrast(1.2) brightness(.92)}
+    & .info .tiles{gap:0;padding:0 44px;align-content:center;counter-reset:t}
+    & .info .tile{counter-increment:t;padding:16px 18px 20px;border-top:var(--hl);border-left:var(--hl);gap:4px;color:var(--color-ink-2)}
+    & .info .tile:nth-child(-n+3){border-top:var(--bar)}
+    & .info .tile:nth-child(3n+1){border-left:0}
+    & .info .tile:nth-child(n+4){border-bottom:var(--bar)}
+    & .info .tile::before{content:counter(t);justify-self:start;font:700 64px/0.9 var(--font-display);color:var(--color-ink);font-variant-numeric:tabular-nums;margin-bottom:10px}
+    & .info .tile:nth-child(1)::before{background:var(--volt);color:var(--volt-ink);padding:6px 12px 2px;border-radius:4px}
+    & .info .tile strong{font-weight:700;font-size:23px;line-height:1.05;text-transform:uppercase;color:var(--color-ink)}
+  }
+
+  /* the table as a results sheet: bars open and close it, a mono place number per row, the best row lifted, its count on volt */
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:var(--bar);color:var(--color-muted)}
+    & .rep h2{font-size:58px;margin-top:26px}
+    & .rep .stand{font-size:19px;line-height:1.5;color:var(--color-ink-2)}
+    & .rep .body{margin-top:24px}
+    & .rep .body p{font-size:17px;line-height:1.5}
+    & .rep .body p.q{font-size:22px;border-left:var(--bar);padding-left:16px}
+    & .rep table{border-top:var(--bar);border-bottom:var(--bar);counter-reset:r}
+    & .rep th{font-weight:500;padding:10px 10px;border-bottom:var(--hl)}
+    & .rep td{padding:13px 10px;border-bottom:var(--hl);color:var(--color-ink-2)}
+    & .rep tr + tr{counter-increment:r}
+    & .rep td:first-child{font:700 21px/1.1 var(--font-display);text-transform:uppercase;color:var(--color-ink)}
+    & .rep td:first-child::before{content:counter(r,decimal-leading-zero);display:inline-block;width:34px;font:500 14px/1 var(--mono);color:var(--color-muted);text-transform:none}
+    & .rep tr:last-child td{background:var(--color-paper-2);border-bottom:0}
+    & .rep tr:last-child td:last-child{background:var(--volt);color:var(--volt-ink);font-weight:600}
+  }
+
+  /* the portrait printed in ink; the four facts as numbered stages under the bar, columns parted by a hairline */
+  &[data-s="per"]{
+    & .per{gap:48px}
+    & .per h2{font-size:58px}
+    & .per .two{gap:0;margin-top:20px;border-top:var(--bar);border-bottom:var(--bar);counter-reset:f}
+    & .per .card{counter-increment:f;background:transparent;border-top:0;border-bottom:var(--hl);padding:12px 20px 14px 0;font-size:15.5px}
+    & .per .card:nth-child(even){border-left:var(--hl);padding-left:20px}
+    & .per .card:nth-child(n+3){border-bottom:0}
+    & .per .card::before{content:counter(f);display:block;font:700 34px/1 var(--font-display);color:var(--color-ink);font-variant-numeric:tabular-nums;margin-bottom:6px}
+    & .per .card h4{font:700 18px/1.1 var(--font-display);text-transform:uppercase;color:var(--color-ink);margin-bottom:4px}
+  }
+
+  /* moments on a sheet between bars, names in capitals, the gap as a block: wide on volt, moderate in a 2px ink frame */
+  &[data-s="gap"]{
+    & .gap h2{font-size:52px}
+    & .gap table{border-collapse:collapse;border-spacing:0;margin-top:24px;border-top:var(--bar);border-bottom:var(--bar)}
+    & .gap th{padding:10px 14px;border-bottom:var(--hl)}
+    & .gap td{background:transparent;border:0 !important;border-bottom:var(--hl) !important;border-radius:0 !important;padding:18px 14px;color:var(--color-ink-2)}
+    & .gap tr:last-child td{border-bottom:0 !important}
+    & .gap td:first-child{font:700 21px/1.1 var(--font-display);text-transform:uppercase;color:var(--color-ink)}
+    & .gap .lvl{border:2px solid var(--color-ink);border-radius:4px;padding:4px 12px;font:700 16px/1.1 var(--font-display);text-transform:uppercase;letter-spacing:0;color:var(--color-ink)}
+    & .gap .lvl.hi{background:var(--volt);color:var(--volt-ink);border-color:transparent}
+    & .gap tr:last-child .lvl{border:1px solid var(--color-rule);color:var(--color-muted)}
+  }
+
+  /* the card in a well under the bar; answers as 4px fields, the chosen one framed in ink with its box on volt */
+  &[data-s="sg"]{
+    & .sg h2{font-size:52px}
+    & .sg .fc{margin-top:18px;padding:30px 32px;color:var(--color-ink-2)}
+    & .sg .fc .d{font-size:34px}
+    & .sg .opt{border:1px solid var(--color-rule);border-radius:4px;background:var(--color-paper);padding:16px 18px;font-size:16px;color:var(--color-ink);margin-top:10px}
+    & .sg .opt i{border-radius:2px;border:2px solid var(--color-ink-2);width:18px;height:18px}
+    & .sg .opt.on{border:2px solid var(--color-ink);box-shadow:none;background:var(--color-paper-2);padding:15px 17px}
+    & .sg .opt.on i{border-color:var(--color-ink);background:var(--volt)}
+  }
+
+  /* nodes as square-cornered tags in capitals, the hub the one volt fill */
+  &[data-s="mm"]{
+    & .mm path{stroke:var(--color-rule-2,var(--color-ink-2));stroke-width:1.5}
+    & .mm rect{rx:4px;ry:4px;fill:var(--color-paper-2);stroke:var(--color-rule);stroke-width:1}
+    & .mm text{font:700 19px var(--font-display);text-transform:uppercase;fill:var(--color-ink)}
+    & .mm .hub rect{rx:4px;ry:4px;fill:var(--volt);stroke:var(--color-ink);stroke-width:2}
+    & .mm .hub text{font:700 25px var(--font-display);fill:var(--volt-ink)}
+  }
+
+  /* the rail as the ink band with paper type, the open page on volt; rows as a sheet with mono place numbers */
+  &[data-s="proto"]{
+    & .proto{grid-template-columns:254px 1fr}
+    & .proto nav{background:var(--color-ink);color:var(--color-paper);border-right:0;padding:26px 16px;gap:4px}
+    & .proto nav .mark{--color-logo:var(--color-paper)}
+    & .proto nav .logo .nm{color:var(--color-paper)}
+    & .proto nav a{border-radius:4px;padding:9px 12px;font:700 18px/1.1 var(--font-display);text-transform:uppercase;color:color-mix(in srgb,var(--color-paper) 82%,var(--color-ink))}
+    & .proto nav a.on{background:var(--volt);color:var(--volt-ink)}
+    & .proto main{padding:36px 44px}
+    & .proto h2{font-size:44px}
+    & .proto .list{border:0;border-radius:0;overflow:visible;margin-top:20px;border-top:var(--bar);border-bottom:var(--bar);counter-reset:l}
+    & .proto .li{counter-increment:l;grid-template-columns:44px 1fr 180px 120px;background:transparent;border-bottom:var(--hl);padding:13px 12px;color:var(--color-ink-2)}
+    & .proto .li::before{content:counter(l,decimal-leading-zero);font:500 15px/1 var(--mono);color:var(--color-muted)}
+    & .proto .li strong{font:700 21px/1.1 var(--font-display);text-transform:uppercase;color:var(--color-ink)}
+    & .proto .li .at{justify-self:start;border:2px solid var(--color-ink);border-radius:4px;padding:3px 10px;font-size:14px}
+    & .proto .li:first-child{background:var(--color-paper-2)}
+    & .proto .li:last-child .at{border:1px solid var(--color-rule);color:var(--color-muted)}
+    & .proto .draft{margin-top:20px;padding:20px 22px;background:var(--color-paper-2);border-top:var(--bar);border-radius:0;color:var(--color-ink-2)}
+  }
+
+  /* the course as stages: start to finish numbered on one bar rule, a capital title and one line each, the live stage on volt */
+  &[data-s="chr"]{
+    & .chr h2{font-size:56px}
+    & .chr .line{margin-top:48px;gap:0;border-top:var(--bar);padding-top:0;counter-reset:e}
+    & .chr .ev{counter-increment:e;padding:16px 18px 24px;border-left:var(--hl);font-size:16px;color:var(--color-ink-2)}
+    & .chr .ev:first-child{border-left:0}
+    & .chr .ev::before{content:counter(e);position:static;display:block;width:auto;height:auto;border:0;border-radius:0;background:transparent;font:700 64px/0.9 var(--font-display);color:var(--color-ink);margin-bottom:34px;font-variant-numeric:tabular-nums}
+    & .chr .ev strong{font-size:25px;font-weight:700;line-height:1.05;text-transform:uppercase;color:var(--color-ink);margin-bottom:6px}
+    & .chr .ev.key{background:var(--color-paper-2)}
+    & .chr .ev.key:last-child{background:var(--volt);color:var(--volt-ink);border-left-color:transparent;border-radius:0 0 4px 4px}
+    & .chr .ev.key:last-child strong{color:var(--volt-ink)}
+    & .chr .ev.key::before{background:transparent;border:0}
+  }
+}

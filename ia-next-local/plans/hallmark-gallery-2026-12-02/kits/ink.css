@@ -1,0 +1,140 @@
+/* Ink: a notice printed in plain black on white paper. A list opens on one 1px ink rule and runs on hairlines; stages
+   are numbered in heavy numerals over a hairline; state pills say in, out or on; wells are flat paper-2 with a hairline
+   edge; the membership card is the one ink surface; controls are an ink button beside a bordered one, 10px corners.
+   The accent is a state, never a field and never running text. No resting shadow, no texture. */
+.stage[data-theme="ink"]{
+  --soft:var(--color-accent-soft,color-mix(in oklab,var(--color-accent) 18%,var(--color-paper)));
+  --soft-ink:var(--color-accent-soft-ink,var(--color-ink)); --r2:var(--color-rule-2,var(--color-rule));
+  --tag:inset 0 0 0 1px var(--color-rule);
+  color:var(--color-ink-2);
+  & h2.d{line-height:1.02;color:var(--color-ink)}
+  & .d{color:var(--color-ink)}
+  & .lab,& .src,& th,& .foot{font-weight:400;font-size:14px;color:var(--color-muted);letter-spacing:0}
+  & .mark{font-family:var(--font-display);font-weight:700;font-size:16px;letter-spacing:-.02em;color:var(--color-ink)}
+  & .foot{border-top:1px solid var(--color-rule);padding-top:14px}
+  & .card{background:var(--color-paper-2);border:1px solid var(--color-rule);border-radius:var(--radius-card);box-shadow:none}
+  & .pic{border-radius:var(--radius-card);outline:1px solid var(--color-rule);outline-offset:-1px;background:var(--color-paper-2)}
+  & .pic img{filter:saturate(.35) contrast(1.04);mix-blend-mode:multiply}
+  & .pill{background:var(--color-ink);color:var(--color-paper);border-radius:10px;padding:12px 18px;font-weight:600}
+  & .dot{width:9px;height:9px}
+  & .q{font-weight:700;letter-spacing:-.03em;color:var(--color-ink)}
+  & .at{color:var(--color-ink)}
+
+  /* the cover is the notice's head: the title over one ink rule, the picture a quiet shelf photograph */
+  &[data-s="cover"]{
+    & .cover .band{left:64px;right:64px;top:104px;bottom:auto;width:auto;height:1px;background:var(--color-ink)}
+    & .cover .lab{font-weight:600;color:var(--color-ink);font-size:16px}
+    & .cover h2{margin-top:112px !important;max-width:600px;font-size:66px;line-height:1}
+    & .cover p.sub{font-size:20px;max-width:520px}
+    & .cover .pic{top:140px;width:420px;height:430px}
+  }
+  /* steps as a notice: a heavy numeral over each hairline */
+  &[data-s="ins"]{
+    & .ins .lab{display:inline-flex;align-items:center;align-self:flex-start;background:var(--soft);color:var(--soft-ink);border-radius:999px;padding:4px 12px;font-weight:600;font-size:13px}
+    & .ins .lab .dot{display:none}
+    & .ins ul{border-top:1px solid var(--color-ink);counter-reset:n;padding:0}
+    & .ins li{border-top:0;border-bottom:1px solid var(--color-rule);display:grid;grid-template-columns:62px 1fr;align-items:center;padding:18px 0;font-size:18px;counter-increment:n}
+    & .ins li::before{content:counter(n);font-family:var(--font-display);font-weight:700;font-size:42px;line-height:1;letter-spacing:-.04em;color:var(--color-ink)}
+    & .ins .card{padding:26px}
+    & .ins .take{background:var(--color-ink);color:var(--color-paper);border-radius:10px;padding:16px 18px}
+  }
+  /* five numbered stages across the columns, each column a ruled list; the stuck stage carries the state pill */
+  &[data-s="jm"]{
+    & .jm .phases{gap:22px;border-top:1px solid var(--color-ink);counter-reset:p;margin-top:20px}
+    & .jm .ph{background:transparent;color:var(--color-ink);border-radius:0;padding:10px 0 8px;font-weight:600;font-size:16px;counter-increment:p;display:grid;gap:2px;border-bottom:1px solid var(--color-rule)}
+    & .jm .ph::before{content:counter(p);font-family:var(--font-display);font-weight:700;font-size:34px;line-height:1;letter-spacing:-.04em}
+    & .jm .row{gap:22px;margin-top:0}
+    & .jm .c{background:transparent;border:0;border-bottom:1px solid var(--color-rule);border-radius:0;padding:12px 0;min-height:88px;font-size:15.5px}
+    & .jm .c b{display:block;width:fit-content;font-weight:600;font-size:12.5px;border-radius:999px;padding:1px 10px;box-shadow:var(--tag);color:var(--color-muted);margin-bottom:6px}
+    & .jm .row:first-of-type .c:nth-child(3) b{background:var(--color-ink);color:var(--color-paper);box-shadow:none}
+    & .jm .row:last-of-type .c:nth-child(3) b{background:var(--soft);color:var(--soft-ink);box-shadow:none}
+    & .jm svg{height:104px;margin-top:10px;background:var(--color-paper-2);border:1px solid var(--color-rule);border-radius:var(--radius-card)}
+    & .jm svg path{stroke-width:2}
+    & .jm svg circle{stroke:var(--color-paper);stroke-width:3}
+    & .jm .row:last-of-type .c{border-bottom:0}
+  }
+  /* an ink band with paper text; six fixes as a numbered notice under one ink rule */
+  &[data-s="info"]{
+    & .info .left{background:var(--color-ink);color:var(--color-paper)}
+    & .info .left .mark{color:var(--color-paper)}
+    & .info .left h2{color:var(--color-paper);line-height:1.02}
+    & .info .left .pic{background:var(--color-paper);outline:0}
+    & .info .tiles{gap:0 26px;padding:52px 48px;counter-reset:t;align-content:center}
+    & .info .tile{border-top:1px solid var(--color-rule);padding:16px 0 26px;counter-increment:t;font-size:15.5px}
+    & .info .tile:nth-child(-n+3){border-top-color:var(--color-ink)}
+    & .info .tile:nth-child(3n+2){border-top-color:var(--color-rule)}
+    & .info .tile:nth-child(2){border-top-color:var(--color-ink)}
+    & .info .tile::before{content:counter(t);font-family:var(--font-display);font-weight:700;font-size:52px;line-height:1;letter-spacing:-.04em;color:var(--color-ink);margin-bottom:10px}
+    & .info .tile strong{font-weight:600;letter-spacing:-.02em;color:var(--color-ink)}
+  }
+  /* the report: a ruled table that opens on ink, the name in each row at 600 */
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:1px solid var(--color-ink);padding-bottom:16px}
+    & .rep .stand{color:var(--color-ink-2)}
+    & .rep .body p{font-size:17px;line-height:1.55}
+    & .rep .body p.q{font-size:26px;line-height:1.15}
+    & .rep table{border-top:1px solid var(--color-ink)}
+    & .rep th{border-bottom:1px solid var(--color-rule);padding:10px 10px 10px 0}
+    & .rep td{border-bottom:1px solid var(--r2);padding:16px 10px 16px 0}
+    & .rep td:first-child{font-weight:600;font-size:19px;letter-spacing:-.02em;color:var(--color-ink)}
+    & .rep td:last-child{font-family:var(--font-outlier);font-size:14.5px}
+  }
+  /* the persona as a catalogue entry: four ruled rows, name at 600, one line on what it is */
+  &[data-s="per"]{
+    & .per .lab{display:inline-block;border-radius:999px;padding:3px 12px;box-shadow:var(--tag);font-weight:600;font-size:13px}
+    & .per .two{grid-template-columns:1fr;gap:0;border-top:1px solid var(--color-ink);margin-top:26px}
+    & .per .card{display:grid;grid-template-columns:170px 1fr;align-items:baseline;background:transparent;border:0;border-bottom:1px solid var(--color-rule);border-radius:0;padding:15px 0;font-size:16px}
+    & .per .card h4{font-size:18px;font-weight:600;letter-spacing:-.02em;color:var(--color-ink);margin:0}
+    & .per .q{font-size:26px !important;line-height:1.12}
+  }
+  /* the gap table is the shelf list: rows under the ink rule, the state pill at the row's end */
+  &[data-s="gap"]{
+    & .gap table{border-collapse:collapse;border-top:1px solid var(--color-ink);margin-top:28px}
+    & .gap th{padding:10px 14px 10px 0;border-bottom:1px solid var(--color-rule)}
+    & .gap td{background:transparent;border:0;border-bottom:1px solid var(--color-rule);border-radius:0 !important;padding:21px 14px 21px 0;font-size:16px}
+    & .gap td:first-child{font-size:20px;font-weight:700;letter-spacing:-.03em;color:var(--color-ink)}
+    & .gap td:last-child{text-align:right;padding-right:0}
+    & .gap th:last-child{text-align:right;padding-right:0}
+    & .gap .lvl{border:0;box-shadow:var(--tag);color:var(--color-muted);padding:4px 12px}
+    & .gap .lvl.hi{background:var(--soft);color:var(--soft-ink);box-shadow:none}
+  }
+  /* the flashcard is the membership card: the one ink surface; choices are bordered buttons */
+  &[data-s="sg"]{
+    & .sg .fc{background:var(--color-ink);border-color:var(--color-ink);color:var(--color-paper);justify-content:space-between;min-height:300px;margin-top:14px;font-size:16px}
+    & .sg .fc .lab{color:var(--color-paper);opacity:.8}
+    & .sg .fc .d{color:var(--color-paper);font-size:34px;line-height:1.05}
+    & .sg .opt{background:var(--color-paper-2);border:1px solid var(--color-rule);border-radius:10px;font-weight:600;color:var(--color-ink);padding:16px 18px}
+    & .sg .opt i{width:auto;height:auto;border:0;border-radius:999px;order:2;margin-left:auto;padding:9px 18px;box-shadow:var(--tag)}
+    & .sg .opt.on{border-color:var(--color-ink);box-shadow:none;background:var(--color-paper)}
+    & .sg .opt.on i{background:var(--soft);box-shadow:none}
+  }
+  /* a flat diagram: bordered wells on hairlines, the subject ink-filled */
+  &[data-s="mm"]{
+    & .mm path{stroke:var(--color-rule);stroke-width:1}
+    & .mm rect{rx:10px;fill:var(--color-paper-2);stroke:var(--color-rule);stroke-width:1}
+    & .mm text{font-weight:600;fill:var(--color-ink)}
+    & .mm .hub rect{rx:12px;fill:var(--color-ink);stroke:none}
+    & .mm .hub text{fill:var(--color-paper);font-weight:700;letter-spacing:-.03em;font-size:23px}
+  }
+  /* the desk screen: a ruled shelf list with state pills, the draft in a flat well */
+  &[data-s="proto"]{
+    & .proto nav{background:var(--color-paper);border-right:1px solid var(--color-rule)}
+    & .proto nav a{border-radius:10px;font-weight:600;color:var(--color-ink)}
+    & .proto nav a.on{background:var(--color-ink);color:var(--color-paper)}
+    & .proto .list{border:0;border-top:1px solid var(--color-ink);border-radius:0}
+    & .proto .li{padding:17px 0;background:transparent;border-bottom:1px solid var(--color-rule) !important;grid-template-columns:220px 1fr auto}
+    & .proto .li strong{font-size:20px;font-weight:700;letter-spacing:-.03em;color:var(--color-ink)}
+    & .proto .li .at{border-radius:999px;padding:3px 12px;font-size:13px;box-shadow:var(--tag);color:var(--color-muted)}
+    & .proto .li:first-child .at{background:var(--soft);color:var(--soft-ink);box-shadow:none}
+    & .proto .li:last-child .at{background:var(--color-ink);color:var(--color-paper);box-shadow:none}
+    & .proto .draft{background:var(--color-paper-2);border:1px solid var(--color-rule);border-radius:var(--radius-card);padding:22px}
+  }
+  /* the chronology as a timetable: one row a season, the keyed rows carrying the state pill */
+  &[data-s="chr"]{
+    & .chr .line{margin-top:44px;grid-template-columns:1fr;gap:0;border-top:1px solid var(--color-ink);padding-top:0}
+    & .chr .ev{display:grid;grid-template-columns:300px 1fr 60px;align-items:baseline;padding:19px 0;border-bottom:1px solid var(--color-rule);font-size:17px}
+    & .chr .ev strong{font-weight:700;font-size:26px;letter-spacing:-.04em;margin:0;color:var(--color-ink)}
+    & .chr .ev::before{position:static;order:3;justify-self:end;align-self:center;width:44px;height:22px;border:0;border-radius:999px;background:transparent;box-shadow:var(--tag)}
+    & .chr .ev.key::before{background:var(--soft);box-shadow:none}
+  }
+}

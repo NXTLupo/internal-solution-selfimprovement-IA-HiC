@@ -17,6 +17,7 @@ import traceback
 
 import httpx
 
+from . import brands as _brands
 from . import config, control, providers, store, transcripts, verify
 
 REDDIT_TOKEN_URL = "https://www.reddit.com/api/v1/access_token"
@@ -949,7 +950,7 @@ TOOLS = [
                                          "description": "Subreddit names without r/, or an empty list to search all of Reddit"},
                           "objective": {"type": "string", "description": "What the analysis must answer"},
                           "limit": {"type": "integer", "description": "Posts to collect, 5 to 50; 25 when unsure"},
-                          "budget_usd": {"type": "number", "description": "Spend cap in USD; 0 for the default"}, "brand": {"type": "string", "enum": ["deciem", "nu", "nxt"]},
+                          "budget_usd": {"type": "number", "description": "Spend cap in USD; 0 for the default"}, "brand": {"type": "string", "enum": _brands.ENUM},
                           "time_window": {"type": "string", "enum": list(TIME_WINDOWS),
                                           "description": "How far back to read: hour, day, week, month, year or all; year unless the person names a period"},
                           "sort": {"type": "string", "enum": list(SORTS),

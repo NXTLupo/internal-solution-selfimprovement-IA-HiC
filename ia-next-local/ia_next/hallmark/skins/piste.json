@@ -1,0 +1,285 @@
+{
+ "slug": "piste",
+ "posture": "light",
+ "material": "Snow-white paper and cold near-black ink, Barlow Condensed 800 capitals for every head and figure, square edges ruled with 2px ink bars and parted by hairlines, flat depth, and one cobalt doing all the colour work from the primary control and the lift-board figures to an edge-to-edge field band.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-field)",
+   "fg": "var(--color-accent-ink)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "2px solid var(--color-ink)"
+  },
+  "quote": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-ink-2)"
+  },
+  "table": {
+   "border": "none",
+   "th_bg": "transparent",
+   "th_fg": "var(--color-ink)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "0",
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "uppercase",
+   "shadow": "inset 0 0 0 2px var(--color-ink)"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "color": "var(--color-accent)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "0",
+   "shadow": "none",
+   "filter": "contrast(1.1) saturate(1.08)",
+   "rotate": "0",
+   "blend": "normal",
+   "bg": "var(--color-paper-3)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "bar"
+  },
+  "chart": {
+   "stroke": "var(--color-ink)",
+   "stroke_width": "2px",
+   "node_bg": "var(--color-paper)",
+   "node_border": "2px solid var(--color-ink)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "0",
+   "shadow": "inset 0 0 0 2px var(--color-ink)",
+   "active_bg": "var(--color-accent)",
+   "active_fg": "var(--color-accent-ink)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "uppercase",
+   "tracking": "-0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.0"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "uppercase",
+   "tracking": "-0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.0"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "uppercase",
+   "tracking": "-0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-ink-2)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-ink-2)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink)"
+  }
+ },
+ "extra": {
+  "title": {
+   "text-transform": "uppercase",
+   "letter-spacing": "-0.005em"
+  },
+  "head": {
+   "text-transform": "uppercase",
+   "letter-spacing": "-0.005em"
+  },
+  "subhead": {
+   "text-transform": "uppercase",
+   "letter-spacing": "-0.005em"
+  },
+  "num": {
+   "text-transform": "uppercase",
+   "letter-spacing": "-0.005em",
+   "font-variant-numeric": "tabular-nums"
+  },
+  "chip": {
+   "border-radius": "0"
+  },
+  "control": {
+   "border-radius": "0"
+  },
+  "pic": {
+   "border-radius": "0",
+   "outline-offset": "-1px"
+  }
+ },
+ "deck": {
+  "title_caps": true,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.5,
+  "panel_edge_pt": 1.5,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 0.0,
+  "rule_pt": 1.5,
+  "pic_frame_pt": 0.5,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "Barlow Condensed 800 capitals for every head and figure, set a step larger than the scale",
+   "hosts": [
+    "title",
+    "head",
+    "subhead",
+    "num",
+    "chip"
+   ],
+   "applied": [
+    "letter-spacing",
+    "text-transform"
+   ]
+  },
+  {
+   "device": "a 2px ink bar opens every list, figure row and table head; hairlines part the rows",
+   "hosts": [
+    "rule",
+    "panel",
+    "table",
+    "marker",
+    "quote"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the lift board: huge cobalt figures on snow with one Barlow line each",
+   "hosts": [
+    "num"
+   ],
+   "applied": [
+    "font-variant-numeric"
+   ]
+  },
+  {
+   "device": "the cobalt field band edge to edge with paper capitals",
+   "hosts": [
+    "accent_field"
+   ],
+   "applied": []
+  },
+  {
+   "device": "square controls: the cobalt block beside an inset 2px ink outline",
+   "hosts": [
+    "chip",
+    "control"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "crisp daylight colour photographs cut square with an 8% ink inset hairline",
+   "hosts": [
+    "pic"
+   ],
+   "applied": [
+    "border-radius",
+    "outline-offset"
+   ]
+  }
+ ],
+ "never": [
+  "Never lowercase display or a light condensed; Barlow Condensed at 800.",
+  "Never a rounded corner, a pill or a soft card.",
+  "Never a second accent hue, never cobalt on running text or as a card fill on snow paper.",
+  "Never a sky gradient, a sunset grade, or a drawn mountain, snowflake or piste map.",
+  "No texture, no gradient but a photo scrim, no blur, no shadow for depth.",
+  "Red is the focus ring and nothing else.",
+  "Boxed panels: surfaces are ruled (2px ink bar above), never outlined all round."
+ ],
+ "sources": [
+  "site/themes/piste/style.css",
+  "site/themes/piste/index.html",
+  "site/themes/piste/tokens.css",
+  "site/themes/piste/base.css",
+  "skills/hallmark/references/themes/piste.md",
+  "skills/hallmark/references/themes/piste.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

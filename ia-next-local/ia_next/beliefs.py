@@ -22,6 +22,7 @@ import threading
 import time
 import uuid
 
+from . import brands as _brands
 from . import store
 
 SCOPES = ("always", "client", "engagement", "kind")
@@ -867,7 +868,8 @@ def apply_to_plan(tool, args, eid, said_keys=(), props=None, request=""):
         k, v = (b.get("pref") or {}).get("key"), (b.get("pref") or {}).get("value")
         if k and v:
             enum = (props.get(k) or {}).get("enum") or []
-            if k in set(said_keys or ()) or v not in enum or (k == "brand" and _BRAND_NAMED.search(request or "")):
+            if k in set(said_keys or ()) or v not in enum or (k == "brand" and (_BRAND_NAMED.search(request or "")
+                                                                                    or _brands.named(request))):
                 continue
             if args.get(k) != v:
                 args["_prefs_applied"].append({"id": b["id"], "key": k, "value": v, "was": args.get(k), "claim": b["claim"]})
@@ -945,7 +947,7 @@ def with_told_pref(b):
     if not b or (b.get("pref") or {}).get("key") or "brand" not in b["claim"].lower():
         return b
     low = b["claim"].lower()
-    val = next((v for v, rx in _BRAND_VALUES if re.search(rx, low)), "")
+    val = next((v for v, rx in _BRAND_VALUES if re.search(rx, low)), "") or _brands.named(low)   # (3 Dec) an added brand too
     if not val:
         return b
     b = _set(b["id"], pref=json.dumps({"key": "brand", "value": val}))

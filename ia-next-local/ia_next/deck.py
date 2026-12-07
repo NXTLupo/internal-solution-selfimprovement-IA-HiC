@@ -22,6 +22,9 @@ import os
 import re
 import threading
 
+from . import worlds as _worlds
+from . import materials as _materials
+from . import brands as _brands
 from . import config, providers, store, verify
 
 try:   # python-pptx is imported lazily in effect: the module (and its tool spec) loads without it.
@@ -45,7 +48,7 @@ REVISE_BUDGET_USD = 0.75        # one slide revised: one composer call and at mo
 
 # Brand constants. The values on these three lines are FALLBACKS only: at import they are replaced from
 # brand_tokens.json, IA Next's read-only copy of HiC's design system (Figma library iSQhAVM7SI4QHAWB7y9C2z, NXT mode
-# 221:0, NU mode 535:0; refreshed by scripts/sync_brand_tokens.py). They are used as-is only if that file is missing.
+# 221:0, NU mode 535:0; IA Next Local's own copy since 5 Dec 2026). They are used as-is only if that file is missing.
 RAIL, ACCENT, TEAL, CYAN = "0D0D0D", "B8B800", "115054", "00B7C3"
 INK, MUTED, LIGHT, PAPER, BAND = "1A1A1A", "6B6B6B", "E4E4DC", "FFFFFF", "F4F4EF"
 DISPLAY_FONT, BODY_FONT = "Saira Condensed", "Archivo"
@@ -54,6 +57,9 @@ DISPLAY_FONT, BODY_FONT = "Saira Condensed", "Archivo"
 PANOSE_ARIAL_NARROW, PANOSE_ARIAL = "020B0606020202030204", "020B0604020202020204"
 ON_ACCENT = RAIL                 # text on the accent band (NXT: black on chartreuse)
 KICKER_ON_DARK = CYAN            # kicker text on the dark cover
+KICKER_ON_LIGHT = TEAL           # kicker text on a white slide (NXT's cyan reads 2.5:1 there)
+ACCENT_ON_DARK = ACCENT          # accent-coloured numbers and links on the dark rail
+ACCENT_ON_DEEP = ACCENT          # large accent numbers on the dark panel
 WARN, SUCCESS = "CC6644", "0CCE6B"   # status colours (prototypes and checks)
 TITLE_PANOSE = PANOSE_ARIAL_NARROW
 TITLE_WIDTH = 0.0052             # inches per character per point of title size (wrap estimate)
@@ -75,7 +81,7 @@ _CONDENSED = {"Saira Condensed"}
 # points spanned 1.91 inches); Archivo is the wider face. PowerPoint substitutes a narrower face on a machine without
 # the brand font, so fitting to the real face keeps text inside its box everywhere.
 _BODY_FACE_WIDTH = {"Archivo": 0.0072, "Lato": 0.0066, "Josefin Sans": 0.0064}
-BRAND_NAMES = {"nxt": "NXT Humans", "nu": "Northeastern University", "deciem": "DECIEM"}
+BRAND_NAMES = _brands.names()       # (3 Dec) every brand by id, the shipped three and any added (brands.py)
 _TOKENS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "brand_tokens.json")
 
 # Hand-copied fallback palettes (16 Nov), used only when brand_tokens.json cannot be read.
@@ -142,31 +148,50 @@ def _from_tokens(name, block, fb):
 def _complete(name, b):
     """Derived roles: the kicker on the dark cover keeps the brand kicker only when it reads (4.5:1) against the
     cover, else the hairline tone; the layer ramp steps the brand's dark panel toward paper; title metrics follow
-    the display face."""
+    the display face. (3 Dec, owner: small text reads at 4.5:1, from a darker token of the same brand) the kicker on a
+    white slide keeps the brand kicker where it reads, else the brand's teal, else its ink; accent-coloured numbers
+    and links on the dark rail keep the accent where it reads there, else take paper (on the dark panel, large
+    numbers need 3:1)."""
     b["KICKER_ON_DARK"] = b["CYAN"] if contrast(b["CYAN"], b["RAIL"]) >= 4.5 else b["LIGHT"]
     b["CLOSING_KICKER"] = b["ACCENT"] if contrast(b["ACCENT"], b["TEAL"]) >= 4.5 else b["LIGHT"]
+    b["KICKER_ON_LIGHT"] = next((c for c in (b["CYAN"], b["TEAL"]) if contrast(c, b["PAPER"]) >= 4.5), b["INK"])
+    b["ACCENT_ON_DARK"] = b["ACCENT"] if contrast(b["ACCENT"], b["RAIL"]) >= 4.5 else b["PAPER"]
+    b["ACCENT_ON_DEEP"] = b["ACCENT"] if contrast(b["ACCENT"], b["TEAL"]) >= 3.0 else b["PAPER"]   # large numbers only
     b["BODY_WIDTH"] = _BODY_FACE_WIDTH.get(b["BODY_FONT"], 0.0070)
     b["LAYER_RAMP"] = [b["RAIL"], b["TEAL"]] + [_mix(b["TEAL"], b["PAPER"], t) for t in (0.14, 0.26, 0.36)]
     b["TITLE_WIDTH"] = _FACE_WIDTH.get(b["DISPLAY_FONT"], 0.0072)
     b["TITLE_PANOSE"] = PANOSE_ARIAL_NARROW if b["DISPLAY_FONT"] in _CONDENSED else PANOSE_ARIAL
     b["BRAND_NAME"] = BRAND_NAMES.get(name, name)
+    b["BRAND_ID"] = name                       # (3 Dec) the skins resolve tokens for the brand being drawn
     b.setdefault("LOGO", None)
     b.setdefault("LOCKUP", None)
     b.setdefault("CHROME_RAIL", True)
+    b.setdefault("HEAD_INK", "")              # (3 Dec) the person's type adjustments (materials._type_roles); none by default
+    b.setdefault("HEAD_SCALE", 1.0)
+    b.setdefault("HEAD_WEIGHT", 0)
+    b.setdefault("BODY_SCALE", 1.0)
     b.setdefault("TITLE_CAPS", False)
+    for k, v in (("PANEL_EDGE_PT", 0.0), ("PANEL_SHADOW", "none"), ("SHADOW_OFFSET_PT", 0.0), ("RADIUS_PT", 0.0),
+                 ("PIC_FRAME_PT", 0.0), ("PIC_TILT_DEG", 0.0), ("QUOTE_CAPS", False)):
+        b.setdefault(k, v)                    # (3 Dec) a theme's deck numbers (skins: deck); none on the brand's own decks
     return b
 
 
-def load_brands(path=_TOKENS_PATH):
-    """Brands IA Next renders in, from the token copy: NXT Humans, Northeastern and DECIEM (plan Part 7, BR6: black
-    canvases, Poppins Bold capitals, Josefin Sans, no rail, the typeset lockup; its corner art is not drawn)."""
-    try:
-        with open(path, encoding="utf-8") as fh:
-            blocks = json.load(fh)["brands"]
-    except (OSError, ValueError, KeyError):
-        blocks = {}
+def load_brands(path=None):
+    """Brands IA Next renders in: NXT Humans, Northeastern and DECIEM from the token copy (plan Part 7, BR6: black
+    canvases, Poppins Bold capitals, Josefin Sans, no rail, the typeset lockup; its corner art is not drawn), then any
+    brand added in the Looks gallery (brands.py, 3 Dec). `path` reads the shipped three from another token file."""
+    if path is None:
+        blocks, order = _brands.tokens(), _brands.ids()
+    else:
+        try:
+            with open(path, encoding="utf-8") as fh:
+                blocks = json.load(fh)["brands"]
+        except (OSError, ValueError, KeyError):
+            blocks = {}
+        order = ["nxt", "nu", "deciem"]
     out = {}
-    for name in ("nxt", "nu", "deciem"):
+    for name in order:
         block = blocks.get(name)
         if name not in _FALLBACK and not isinstance(block, dict):
             continue                     # DECIEM exists only in the token copy
@@ -179,7 +204,14 @@ def load_brands(path=_TOKENS_PATH):
                 b["LOCKUP"] = [str(x) for x in lg["lockup_lines"]][:3]
             b["TITLE_CAPS"] = str(f.get("title-transform") or "") == "uppercase"
             b["CHROME_RAIL"] = not b.get("LOCKUP")         # a template brand (typeset lockup) follows its template: no rail
+        if min(contrast(b["MUTED"], b["PAPER"]), contrast(b["MUTED"], b["BAND"])) < 4.5:
+            b["MUTED"] = b["INK"]            # (3 Dec, owner) source lines and captions read on paper and on the panel
         out[name] = _complete(name, b)
+    # (3 Dec, owner: "a pure theme selection option for the branding") the theme as drawn, with no brand mark or rail;
+    # without a theme in force its pages take the NXT values, unmarked
+    pure = {k: v for k, v in out["nxt"].items()}
+    pure.update({"LOGO": None, "LOCKUP": None, "CHROME_RAIL": False, "TITLE_CAPS": False})
+    out["theme"] = _complete("theme", pure)
     return out
 
 
@@ -188,26 +220,80 @@ globals().update(BRANDS["nxt"])     # the module constants above now carry the N
 _BRAND_LOCK = threading.Lock()
 
 
+_THEMED = {}
+
+
+def themed(brand, theme, look=None):
+    """The brand's render values with a Hallmark theme's colours and faces in place (materials.deck_roles), and the
+    person's own backgrounds and type (2 Dec) over them; on the brand's own pages only those adjustments change."""
+    from . import materials
+    look = materials.clean_look(look)
+    key = (brand_id(brand), theme, json.dumps(look, sort_keys=True))
+    if key not in _THEMED:
+        b = dict(BRANDS[key[0]])
+        roles = materials.deck_roles(theme, key[0], look)
+        b.update({k: v for k, v in roles.items() if v})
+        if materials.clean(theme):
+            b["CHROME_RAIL"] = False                # the theme's page carries no brand rail
+            from . import skins
+            dk = (skins.load(materials.clean(theme)) or {}).get("deck") or {}
+            for k, name in (("panel_edge_pt", "PANEL_EDGE_PT"), ("shadow_offset_pt", "SHADOW_OFFSET_PT"),
+                            ("radius_pt", "RADIUS_PT"), ("pic_frame_pt", "PIC_FRAME_PT"), ("pic_tilt_deg", "PIC_TILT_DEG")):
+                if isinstance(dk.get(k), (int, float)):
+                    b[name] = float(dk[k])
+            if dk.get("panel_shadow") in ("none", "hard", "soft"):
+                b["PANEL_SHADOW"] = dk["panel_shadow"]
+            if look.get("type") != "brand" and isinstance(dk.get("title_caps"), bool):
+                b["TITLE_CAPS"] = dk["title_caps"]       # the theme's type voice, unless the brand's type holds
+            b["QUOTE_CAPS"] = bool(dk.get("quote_caps"))
+        _THEMED[key] = _complete(key[0], b)
+    return _THEMED[key]
+
+
 def brand_id(value):
-    """The brand id for a request value: nxt, nu or deciem; anything else is NXT."""
+    """The brand id for a request value: nxt, nu, deciem or theme (the theme as drawn, unbranded); anything else is NXT."""
     v = str(value or "").strip().lower()
     # IA Next Local: a local model sometimes writes the brand's name where its id is asked for; the name is honoured
-    v = {"northeastern": "nu", "northeastern university": "nu", "neu": "nu", "huskies": "nu", "nxt humans": "nxt",
-         "nxt-humans": "nxt", "the abnormal beauty company": "deciem"}.get(v, v)
+    v = ({"pure": "theme", "pure theme": "theme", "theme's own": "theme", "theme only": "theme", "unbranded": "theme",
+          "no brand": "theme"} | _brands.aliases()).get(v, v)
     return v if v in BRANDS else "nxt"
+
+
+def _refresh_brands():
+    """(3 Dec) A brand was added, changed, made live or removed (brands.reload): the render tables follow in place."""
+    # the shipped three keep their entries: this module's default constants (LOGO, the colours) are those objects
+    BRAND_NAMES.clear()
+    BRAND_NAMES.update(_brands.names())            # first: load_brands names each brand's mark from it
+    new = load_brands()
+    for b in [b for b in BRANDS if b not in new]:
+        del BRANDS[b]
+    BRANDS.update({b: v for b, v in new.items() if not (b in _brands.SHIPPED and b in BRANDS)})
+    _THEMED.clear()
+    _FONT_CSS_CACHE.clear()
 
 
 class use_brand:
     """Render one deck in a brand: swaps this module's colour and face constants for the duration, under a lock so
     two decks rendering at once cannot mix palettes. The model call happens outside; only rendering is serialized."""
-    def __init__(self, brand):
+    def __init__(self, brand, theme=None):
         self.brand = brand_id(brand)
+        self.theme = theme
 
     def __enter__(self):
         _BRAND_LOCK.acquire()
         g = globals()
         self.saved = {k: g[k] for k in BRANDS["nxt"]}
         g.update(BRANDS[self.brand])
+        # (2 Dec, owner: any picture style with any theme) a theme picked on the plan card sets the colour and face roles
+        # of everything rendered for the task: the deck, its pictures (they read these roles) and pages from brand_kit
+        try:
+            from . import materials
+            theme = materials.clean(self.theme) if self.theme is not None else materials.current()
+            look = materials.current_look()
+            if theme or look:
+                g.update(themed(self.brand, theme or materials.BRAND, look))
+        except Exception:
+            pass
         return self.brand
 
     def __exit__(self, *exc):
@@ -275,60 +361,88 @@ def font_faces_css(families):
     key = tuple(sorted(set(f for f in families if f)))
     if key in _FONT_CSS_CACHE:
         return _FONT_CSS_CACHE[key]
-    try:
-        with open(os.path.join(_FONTS_DIR, "fonts.json"), encoding="utf-8") as fh:
-            faces = json.load(fh)["faces"]
-    except (OSError, ValueError, KeyError):
-        faces = []
-    rules = []
+    faces = []
+    # fonts.json: the brand faces; themes.json (3 Dec): the Hallmark themes' faces (scripts/make_theme_fonts.py). Until
+    # then a themed page named its theme's face and drew the system fallback, so most themes looked alike.
+    for name in ("fonts.json", "themes.json"):
+        try:
+            with open(os.path.join(_FONTS_DIR, name), encoding="utf-8") as fh:
+                faces += json.load(fh)["faces"]
+        except (OSError, ValueError, KeyError):
+            pass
+    faces += [dict(f, file=f["path"]) for f in _brands.font_faces()]       # (3 Dec) an added brand's faces, from its pack
+    rules, seen = [], set()
     for f in faces:
-        if f["family"] not in key:
+        style = f.get("style") or "normal"
+        if f["family"] not in key or (f["family"], f["weight"], style) in seen:
             continue
+        seen.add((f["family"], f["weight"], style))
         try:
             with open(os.path.join(_FONTS_DIR, f["file"]), "rb") as fh:
                 data = base64.b64encode(fh.read()).decode("ascii")
         except OSError:
             continue
-        rules.append(f"@font-face{{font-family:'{f['family']}';font-weight:{f['weight']};font-style:normal;"
+        rules.append(f"@font-face{{font-family:'{f['family']}';font-weight:{f['weight']};font-style:{style};"
                      f"font-display:swap;src:url(data:font/woff2;base64,{data}) format('woff2')}}")
     _FONT_CSS_CACHE[key] = "\n".join(rules)
     return _FONT_CSS_CACHE[key]
 
 
-def lockup_svg(lines, name, cls="brand-mark", color="currentColor"):
-    """A typeset lockup in a thin box as inline SVG (no xmlns, so prototypes pass their validator). Needs no brand lock."""
-    spans = "".join(f'<tspan x="10" dy="{16 if i else 20}" font-size="{11 if i < len(lines) - 1 else 18}" '
-                    f'font-weight="{700 if i < len(lines) - 1 else 400}">{html.escape(t)}</tspan>' for i, t in enumerate(lines))
+def lockup_svg(lines, name, cls="brand-mark", color="currentColor", font="Poppins"):
+    """A typeset lockup in a thin box as inline SVG (no xmlns, so prototypes pass their validator). Needs no brand lock.
+    DECIEM's two lines sit as its template sets them; a brand added with one line (3 Dec) is centred in the box, bold."""
+    if len(lines) == 1:
+        spans = f'<tspan x="130" y="39" text-anchor="middle" font-size="20" font-weight="700">{html.escape(lines[0])}</tspan>'
+    else:
+        spans = "".join(f'<tspan x="10" dy="{16 if i else 20}" font-size="{11 if i < len(lines) - 1 else 18}" '
+                        f'font-weight="{700 if i < len(lines) - 1 else 400}">{html.escape(t)}</tspan>' for i, t in enumerate(lines))
     return (f'<svg class="{cls}" viewBox="0 0 260 64" role="img" aria-label="{html.escape(name)}" style="color:{color}">'
             f'<rect x="1" y="1" width="258" height="62" fill="none" stroke="currentColor" stroke-width="1.5"/>'
-            f'<text font-family="Poppins, Arial, sans-serif" fill="currentColor">{spans}</text></svg>')
+            f'<text font-family="{html.escape(font)}, Arial, sans-serif" fill="currentColor">{spans}</text></svg>')
 
 
-def brand_kit(brand):
+def brand_kit(brand, form=None):
     """The brand for any HTML artifact (Part 8, P6): CSS custom properties and font stacks, the brand mark markup
     (no xmlns, so prototypes pass their validator) and the brand name, from the same token copy the decks use. The mark
-    uses currentColor when the brand recolours it per surface (the NXT wordmark), else its own fill (the red N)."""
+    uses currentColor when the brand recolours it per surface (the NXT wordmark), else its own fill (the red N).
+    `form` is the page's renderer (journey, document, personas, study:quiz ...): with a theme in force its skin is added
+    (skins.rules, 3 Dec), so each element of the page takes the theme's treatment of the role it plays."""
     with use_brand(brand) as b:
         narrow = "'Arial Narrow', " if DISPLAY_FONT in _CONDENSED else "Arial, "    # a condensed face falls back to a condensed one
         css = (":root {\n"
                f"  --rail: #{RAIL}; --accent: #{ACCENT}; --on-accent: #{ON_ACCENT}; --deep: #{TEAL};\n"
                f"  --cool: #{CYAN}; --ink: #{INK}; --muted: #{MUTED}; --line: #{LIGHT};\n"
                f"  --paper: #{PAPER}; --panel: #{BAND}; --warn: #{WARN}; --success: #{SUCCESS};\n"
+               f"  --accent-on-dark: #{ACCENT_ON_DARK}; --accent-on-deep: #{ACCENT_ON_DEEP};\n"
                f"  --font-display: '{DISPLAY_FONT}', {narrow}system-ui, sans-serif;\n"
                f"  --font-body: '{BODY_FONT}', system-ui, -apple-system, 'Segoe UI', sans-serif;\n"
                f"  --title-transform: {'uppercase' if TITLE_CAPS else 'none'};\n"
                "  --radius: 3px;\n}")
         mark, probe = "", ""
         if LOCKUP:
-            mark = lockup_svg(LOCKUP, BRAND_NAME)
+            mark = lockup_svg(LOCKUP, BRAND_NAME, font=DISPLAY_FONT)
         if LOGO:
             vb = " ".join(f"{v:g}" for v in LOGO["viewbox"])
             fill = "currentColor" if LOGO["light"] != LOGO["dark"] else f"#{LOGO['light']}"
             mark = (f'<svg class="brand-mark" viewBox="{vb}" role="img" aria-label="{html.escape(BRAND_NAME)}">'
                     + "".join(f'<path d="{html.escape(p)}" fill="{fill}"/>' for p in LOGO["paths"]) + "</svg>")
             probe = LOGO["paths"][0][:32]
+        from . import materials
+        rules = materials.look_rules({"head": f"#{HEAD_INK}" if HEAD_INK else "", "head_size": HEAD_SCALE,
+                                      "head_weight": HEAD_WEIGHT, "body_size": BODY_SCALE}, f"#{PAPER}")
+        families = [DISPLAY_FONT, BODY_FONT]
+        theme, look = materials.current(), materials.current_look()
+        if form and theme and theme != materials.BRAND:
+            from . import skins
+            skin = skins.rules(theme, b, look, form)
+            if skin:                                # (3 Dec) the theme's surfaces, borders, type and devices, by role
+                css += "\n/* hallmark skin: " + theme + " */\n" + skin
+                if look.get("type") != "brand":
+                    families += materials.faces(theme)
+        if rules:                                   # (3 Dec) the person's type adjustments on every page
+            css += "\n" + rules
         return {"brand": b, "name": BRAND_NAME, "css": css, "mark": mark, "probe": probe, "accent": ACCENT,
-                "fonts_css": font_faces_css([DISPLAY_FONT, BODY_FONT])}
+                "fonts_css": font_faces_css(families)}
 
 
 class DeckCheckError(RuntimeError):
@@ -551,6 +665,17 @@ def _rgb(hex6):
 
 
 def _font(run, face, size, color, bold=False, italic=False, panose=None):
+    # (3 Dec) the person's type adjustments: titles (the display face) take their size step, weight and colour, the colour
+    # only where the title is in the page's ink (a title on a dark cover keeps its light type); body text its size step.
+    # A title step is held to 1.15 on a slide, where the box is fixed and PowerPoint shrinks what outgrows it.
+    step = min(HEAD_SCALE, 1.15) if face == DISPLAY_FONT else BODY_SCALE
+    if face == DISPLAY_FONT:
+        if HEAD_WEIGHT:
+            bold = HEAD_WEIGHT >= 600
+        if HEAD_INK and color == INK:
+            color = HEAD_INK
+    if step != 1:                                 # only a stepped size is rounded, so nothing set changes nothing
+        size = round(size * step * 2) / 2
     f = run.font
     f.name, f.size, f.bold, f.italic = face, Pt(size), bold, italic
     f.color.rgb = _rgb(color)
@@ -931,9 +1056,19 @@ def run_deck_task(tid):
     store.event("task_done", {"summary": summary, "spent_usd": ledger.spent_usd, "pptx": f"results/decks/{tid}/deck.pptx"}, eid, tid)
 
 
-def start_deck_task(engagement_id, audience, budget_usd, idem_key, outline=None, brand="nxt", source_ids=None):
+def start_deck_task(engagement_id, audience, budget_usd, idem_key, outline=None, brand="nxt", source_ids=None, style="classic",
+                    pictures="", theme="", look=None):
     brief = {"audience": audience, "outline": [str(x).strip() for x in (outline or []) if str(x).strip()][:12],
              "brand": brand_id(brand)}
+    if str(style or "") == "abstract":             # (30 Nov) the abstract look, for any deck, when the person picks it
+        brief["style"] = "abstract"
+    if pictures:                                   # (2 Dec) the picture style picked on the plan card (worlds.py)
+        brief["pictures"] = pictures
+        _worlds.remember(engagement_id, pictures)
+    if theme:                                      # (2 Dec) the page theme picked on the plan card (materials.py)
+        brief["theme"] = theme
+    if look is not None:                           # given (even empty): the deliverable's default does not apply
+        brief["look"] = _materials.clean_look(look)
     if source_ids:
         brief["source_ids"] = list(source_ids)
     tid, created = store.create_task(engagement_id, "deck", brief, budget_usd, idem_key)
@@ -956,7 +1091,8 @@ TOOLS = [
                      "they want (for #slides or any deck request), pass each item in order in outline, in their own "
                      "words; otherwise pass an empty list. brand is the visual brand: \"nu\" whenever the person mentions "
                      "Northeastern, Northeastern University, NU, #nu, or Northeastern branding, colours or logo; otherwise "
-                     "\"deciem\" for DECIEM, The Abnormal Beauty Company or #deciem; otherwise \"nxt\" (NXT Humans). Put the brand only in brand, never in audience. "
+                     "\"deciem\" for DECIEM, The Abnormal Beauty Company or #deciem; \"theme\" only when the person asks for no brand "
+                     "(unbranded, the page theme's own colours and type); otherwise \"nxt\" (NXT Humans). Put the brand only in brand, never in audience. "
                      "source_ids: when the person attaches files or names particular documents or sources (for example "
                      "\"using the attached documents\"), pass exactly those sources' ids (S2, S3 and so on) and the deck is "
                      "built from them alone; files they attached earlier in the conversation count when they refer to them. "
@@ -965,6 +1101,13 @@ TOOLS = [
                       "properties": {"engagement_id": STR, "audience": STR,
                                      "outline": {"type": "array", "items": STR},
                                      "brand": {"type": "string", "enum": sorted(BRANDS)},
+                                     "style": {"type": "string", "enum": ["abstract", "classic"], "description": (
+                                         "classic unless the person asks for the abstract (illustrated) style")},
+                                     "pictures": {"type": "string", "enum": _worlds.choices(), "description": (
+                                         "the picture style, only when the person names one; leave it out otherwise")},
+                                     "theme": {"type": "string", "enum": __import__("ia_next.materials", fromlist=["x"]).choices(), "description": (
+                                         "the page theme, only when the person names one; leave it out otherwise")},
+                                     "look": __import__("ia_next.materials", fromlist=["x"]).LOOK_SCHEMA,
                                      "source_ids": {"type": "array", "items": STR},
                                      "whole_engagement": {"type": "boolean", "description": (
                                          "true only when files were attached with this message but the person asked "
@@ -1056,7 +1199,11 @@ def execute(name, args):
             return refused
         idem = hashlib.sha256(json.dumps(args, sort_keys=True).encode()).hexdigest()
         tid, created = start_deck_task(eid, str(args["audience"]).strip(), DECK_BUDGET_USD, idem, outline,
-                                       brand_id(args.get("brand")), ids)
+                                       brand_id(args.get("brand")), ids,
+                                       **({"style": "abstract"} if str(args.get("style") or "") == "abstract" else {}),
+                                       **({"pictures": _worlds.clean(args.get("pictures"))} if _worlds.clean(args.get("pictures")) else {}),
+                                       **({"theme": _materials.chosen(args.get("theme"))} if _materials.chosen(args.get("theme")) else {}),
+                                       **({"look": _materials.clean_look(args.get("look"))} if isinstance(args.get("look"), dict) else {}))
         return {"task_id": tid, "engagement_id": eid, "started": created,
                 "message": "started" if created else "an identical task already exists; reporting that one"}
     except Exception as e:

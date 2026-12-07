@@ -1,0 +1,254 @@
+{
+ "slug": "furrow",
+ "posture": "light",
+ "material": "Warm manila paper with near-black ink in 1px rules, the land drawn as a generated survey map (sienna contours with every fifth heavier, dotted hedges, solid walls, slate water, the holding edged in tangerine), records opening as waterproof notebook cards with an ink head and an 8px grid, Red Hat Display 600 over Red Hat Text with Red Hat Mono figures, moulded 6px keys, and tangerine only as a fill",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "linear-gradient(var(--color-grid, var(--color-rule)) 1px, transparent 1px), linear-gradient(90deg, var(--color-grid, var(--color-rule)) 1px, transparent 1px)",
+   "texture_size": "8px 8px",
+   "texture_where": "bands"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "14px",
+   "shadow": "0 0 0 1px var(--color-ink), 0 1px 1px color-mix(in srgb, var(--color-ink) 10%, transparent), 0 2px 4px -1px color-mix(in srgb, var(--color-ink) 10%, transparent), 0 24px 44px -20px color-mix(in srgb, var(--color-ink) 42%, transparent)"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper-2)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "inset 0 1px 0 color-mix(in srgb, var(--color-paper-2) 8%, transparent)"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "1px solid var(--color-ink)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink-2)",
+   "border": "none",
+   "radius": "4px",
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-outlier)",
+   "weight": "400",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "10px",
+   "shadow": "none",
+   "filter": "contrast(1.08) saturate(0.94)",
+   "rotate": "0",
+   "blend": "normal",
+   "bg": "var(--color-paper-3)",
+   "padding": "0"
+  },
+  "chart": {
+   "stroke": "var(--color-ink)",
+   "stroke_width": "2px",
+   "node_bg": "var(--color-paper-2)",
+   "node_border": "1px solid color-mix(in srgb, var(--color-ink) 16%, transparent)",
+   "dash": "7 6"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "6px",
+   "shadow": "inset 0 1px 0 color-mix(in srgb, var(--color-paper-2) 70%, transparent), 0 1px 1px color-mix(in srgb, var(--color-ink) 6%, transparent)",
+   "active_bg": "var(--color-accent)",
+   "active_fg": "var(--color-on-accent)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "-0.035em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "0.98"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "-0.035em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.0"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "-0.02em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-ink)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  }
+ },
+ "extra": {
+  "quote": {
+   "border-top": "1px solid var(--color-ink)"
+  },
+  "table": {
+   "border-top": "1px solid var(--color-ink)"
+  },
+  "num": {
+   "font-variant-numeric": "tabular-nums"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.35,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 3.0,
+  "radius_pt": 6.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.0,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "soft"
+ },
+ "devices": [
+  {
+   "device": "the survey map, generated never pictured: sienna contours with every fifth heavier and labelled, hedges as a line with green dots, walls solid ink, the beck in slate with a soft halo, buildings hatched, the holding edged inside in tangerine",
+   "hosts": [
+    "chart"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the waterproof notebook card: paper-2 at 14px, a 1px ink ring and a long lift, an ink head carrying the kind and the time in display tabular figures, cells on an 8px grid parted by 1px ink lines",
+   "hosts": [
+    "panel",
+    "strong",
+    "table",
+    "num"
+   ],
+   "applied": []
+  },
+  {
+   "device": "pins and tags: a 22px ink disc ringed in paper with the kind's symbol cut inside, an ink-edged paper-2 tag pill with a mono time beside it; the open one turns tangerine and its tag inverts to ink",
+   "hosts": [
+    "marker",
+    "chart",
+    "chip"
+   ],
+   "applied": []
+  },
+  {
+   "device": "moulded keys: 6px corners, 48px tall, a lit inset top edge and a shaded inset bottom; the primary tangerine with ink on it, the secondary paper-2 on a rule border; active sinks 1px",
+   "hosts": [
+    "control",
+    "accent_field"
+   ],
+   "applied": []
+  },
+  {
+   "device": "status chips in the land's two signals: grass green for what is in date, soft tangerine for what is held, a plain paper-3 chip for the kind with its map symbol",
+   "hosts": [
+    "chip",
+    "marker"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the letter-folded record: an exported sheet opened flat, 3px corners, two creases at thirds lit from above, a 2px ink rule under its title and 1px ink over each little table",
+   "hosts": [
+    "panel",
+    "table",
+    "foot"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never tangerine as type; it is a fill with ink on it.",
+  "Never a map tile, a satellite photograph or a pin-drop icon; the land is a generated survey.",
+  "Never grain or creases outside the map.",
+  "Never mono on a label, a chip or a head; mono is only for what gets copied onto a form.",
+  "Never a number without its unit, never a pastoral adjective.",
+  "Never uppercase or tracked labels.",
+  "Only the notebook card and the white sheet lift; everything else lies flat on 1px rules.",
+  "Not a pastoral lifestyle page, not a glossy dashboard and not a sat-nav."
+ ],
+ "sources": [
+  "site/themes/furrow/style.css",
+  "site/themes/furrow/index.html",
+  "site/themes/furrow/tokens.css",
+  "site/themes/furrow/base.css",
+  "site/themes/furrow/map.js (drawing inks and strokes)",
+  "skills/hallmark/references/themes/furrow.md",
+  "skills/hallmark/references/themes/furrow.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

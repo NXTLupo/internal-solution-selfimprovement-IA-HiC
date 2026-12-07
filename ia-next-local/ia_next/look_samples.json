@@ -1,0 +1,1587 @@
+{
+ "_about": "Sample content for the Looks gallery (lookpreview.py): one engagement, a transit agency's first-time riders, the subject the example pictures show (themepreview.SUBJECTS). Each deliverable is drawn from it by its own renderer, so the preview is the deliverable. Every quote is copied from a source text below; no figure stands outside a quote.",
+ "sources": [
+  {
+   "id": "S1",
+   "title": "Rider interviews: first-week commuters",
+   "text": "I stood at the machine for ages because the zones were on a map behind me. I bought the wrong ticket twice in my first week. Once I was on the platform I felt fine; it was the machine that beat me. I would have paid more just to be told which ticket to buy."
+  },
+  {
+   "id": "S2",
+   "title": "Station staff log: Central ticket hall",
+   "text": "Most questions at the window are about which zone a station is in. New riders ask us where the platform for the short trains is. The departure boards on the concourse and on the platform show different platform numbers. We point people to the zone map, but it hangs on the far wall."
+  },
+  {
+   "id": "S3",
+   "title": "r/transit: Buying a first ticket",
+   "text": "The app showed my route in a minute, but nothing told me which entrance to use. I followed the car park signs and ended up at the far end of the station. Nobody tells you the short trains stop at the front of the platform. The machine asked for a zone before it asked where I was going."
+  }
+ ],
+ "journey": {
+  "title": "Confidence drops at the machine and returns only on the platform",
+  "standfirst": "New riders plan the trip easily, then lose time and money at the ticket machine because the fare zones hang on a wall away from it [S1] [S2].",
+  "persona": {
+   "name": "Dana, a new commuter",
+   "who": "A commuter returning to rail after years of driving, who travels at the morning peak [S1].",
+   "goals": [
+    "Buy the right ticket on the first try [S1].",
+    "Reach the right platform before the train leaves [S3]."
+   ],
+   "quote": {
+    "text": "Once I was on the platform I felt fine; it was the machine that beat me.",
+    "source_id": "S1"
+   }
+  },
+  "phases": [
+   {
+    "name": "Plan the trip",
+    "window": "The evening before",
+    "level": "high",
+    "emotion": "Assured",
+    "mindset": "I can see the route, so tomorrow should be easy.",
+    "reason": "The journey planner shows the route quickly [S3].",
+    "goal": "Know the route and the departure time",
+    "actions": [
+     "Dana checks the route in the journey planner app [S3].",
+     "Dana notes the departure time.",
+     "Dana saves the station name."
+    ],
+    "touchpoints": [
+     "Journey planner app"
+    ],
+    "highs": [
+     "The route appears quickly [S3]."
+    ],
+    "pains": [
+     {
+      "pain": "Nothing says which entrance to use",
+      "severity": "low",
+      "frequency": "Every new rider",
+      "quote": {
+       "text": "The app showed my route in a minute, but nothing told me which entrance to use.",
+       "source_id": "S3"
+      }
+     }
+    ],
+    "quotes": [],
+    "opportunities": [
+     "Show the best entrance with the route [S3]."
+    ],
+    "moment_of_truth": ""
+   },
+   {
+    "name": "Arrive",
+    "window": "Morning peak",
+    "level": "neutral",
+    "emotion": "Unsure",
+    "mindset": "Which door gets me to the trains?",
+    "reason": "The car park signs lead to the far end of the station [S3].",
+    "goal": "Get from the car park to the ticket hall",
+    "actions": [
+     "Dana follows the car park signs [S3].",
+     "Dana walks the length of the station.",
+     "Dana looks for the ticket hall."
+    ],
+    "touchpoints": [
+     "Car park signs",
+     "Station entrance"
+    ],
+    "highs": [],
+    "pains": [
+     {
+      "pain": "The signs lead to the wrong end of the station",
+      "severity": "medium",
+      "frequency": "Most first visits",
+      "quote": {
+       "text": "I followed the car park signs and ended up at the far end of the station.",
+       "source_id": "S3"
+      }
+     }
+    ],
+    "quotes": [],
+    "opportunities": [
+     "Sign the ticket hall from the car park [S3]."
+    ],
+    "moment_of_truth": ""
+   },
+   {
+    "name": "Buy a ticket",
+    "window": "Minutes before the train",
+    "level": "very low",
+    "emotion": "Stuck",
+    "mindset": "Which zone am I in, and why is the map behind me?",
+    "reason": "The machine asks for a zone and the zone map hangs on the far wall [S2] [S3].",
+    "goal": "Buy the right ticket",
+    "actions": [
+     "Dana reads the zone question on the machine [S3].",
+     "Dana turns to find the zone map [S1].",
+     "Dana buys a ticket and is unsure it is right."
+    ],
+    "touchpoints": [
+     "Ticket machine",
+     "Zone map on the far wall"
+    ],
+    "highs": [],
+    "pains": [
+     {
+      "pain": "The fare zones are posted away from the machine",
+      "severity": "high",
+      "frequency": "Every purchase in the first week",
+      "quote": {
+       "text": "I stood at the machine for ages because the zones were on a map behind me.",
+       "source_id": "S1"
+      }
+     },
+     {
+      "pain": "New riders buy the wrong ticket",
+      "severity": "high",
+      "frequency": "Often in the first week",
+      "quote": {
+       "text": "I bought the wrong ticket twice in my first week.",
+       "source_id": "S1"
+      }
+     }
+    ],
+    "quotes": [
+     {
+      "text": "The machine asked for a zone before it asked where I was going.",
+      "source_id": "S3"
+     }
+    ],
+    "opportunities": [
+     "Ask for the destination first and work out the zone [S3].",
+     "Print each station's zone beside the screen [S2]."
+    ],
+    "moment_of_truth": "Whether the ticket is right decides if Dana rides again [S1]."
+   },
+   {
+    "name": "Find the platform",
+    "window": "The last few minutes",
+    "level": "low",
+    "emotion": "Rushed",
+    "mindset": "The two boards disagree. Which one is right?",
+    "reason": "The concourse and platform boards show different numbers [S2].",
+    "goal": "Reach the right platform",
+    "actions": [
+     "Dana reads the concourse board [S2].",
+     "Dana checks the platform board.",
+     "Dana asks a member of staff [S2]."
+    ],
+    "touchpoints": [
+     "Concourse departure board",
+     "Platform board",
+     "Station staff"
+    ],
+    "highs": [
+     "Staff answer quickly [S2]."
+    ],
+    "pains": [
+     {
+      "pain": "Two boards show different platform numbers",
+      "severity": "high",
+      "frequency": "Daily",
+      "quote": {
+       "text": "The departure boards on the concourse and on the platform show different platform numbers.",
+       "source_id": "S2"
+      }
+     }
+    ],
+    "quotes": [],
+    "opportunities": [
+     "Drive both boards from one feed [S2]."
+    ],
+    "moment_of_truth": ""
+   },
+   {
+    "name": "Board",
+    "window": "Departure",
+    "level": "high",
+    "emotion": "Relieved",
+    "mindset": "I made it. Next time I will know.",
+    "reason": "On the platform the trip is familiar again [S1].",
+    "goal": "Board the right train",
+    "actions": [
+     "Dana waits behind the yellow line.",
+     "Dana walks to the front for the short train [S3].",
+     "Dana boards."
+    ],
+    "touchpoints": [
+     "Platform",
+     "Train"
+    ],
+    "highs": [
+     "Dana feels fine once on the platform [S1]."
+    ],
+    "pains": [
+     {
+      "pain": "No sign says where the short train stops",
+      "severity": "medium",
+      "frequency": "Short trains only",
+      "quote": {
+       "text": "Nobody tells you the short trains stop at the front of the platform.",
+       "source_id": "S3"
+      }
+     }
+    ],
+    "quotes": [
+     {
+      "text": "Once I was on the platform I felt fine; it was the machine that beat me.",
+      "source_id": "S1"
+     }
+    ],
+    "opportunities": [
+     "Mark where short trains stop [S3]."
+    ],
+    "moment_of_truth": ""
+   }
+  ],
+  "overall_pains": [
+   {
+    "pain": "Information sits where the rider is not",
+    "why": "The zone map, the entrance and the short-train stop are each posted away from the moment a rider needs them [S1] [S2] [S3]."
+   }
+  ],
+  "opportunities": [
+   {
+    "opportunity": "Put each station's zone on the machine",
+    "addresses": "The fare zones are posted away from the machine",
+    "owner": "Station operations"
+   },
+   {
+    "opportunity": "One feed for every departure board",
+    "addresses": "Two boards show different platform numbers",
+    "owner": "Passenger information team"
+   }
+  ],
+  "takeaway": "Fix the ticket machine first: it is where new riders lose the most confidence, and the fix is a sign, not a system [S1] [S2]."
+ },
+ "document": {
+  "title": "Post the fare zones on every ticket machine before changing anything else",
+  "standfirst": "New riders lose time and buy the wrong ticket because the zone map hangs away from the machines [S1] [S2].",
+  "takeaways": [
+   "The ticket machine is where new riders give up [S1].",
+   "Each station's zone belongs on the machine itself [S2].",
+   "Both departure boards should read from one feed [S2]."
+  ],
+  "sections": [
+   {
+    "heading": "New riders stall at the ticket machine",
+    "key_point": "The machine asks for a zone the rider cannot see [S3].",
+    "paragraphs": [
+     "The machine asks for a fare zone before it asks for a destination, so a first-time rider has to know the zone system before buying anything [S3].",
+     "The zone map that answers the question hangs on the far wall, behind the rider [S1] [S2]."
+    ],
+    "quotes": [
+     {
+      "text": "I stood at the machine for ages because the zones were on a map behind me.",
+      "source_id": "S1"
+     }
+    ],
+    "table": {
+     "columns": [
+      "Change",
+      "Owner",
+      "When"
+     ],
+     "rows": [
+      [
+       "Print each station's zone beside the screen [S2]",
+       "Station operations",
+       "First"
+      ],
+      [
+       "Ask for the destination before the zone [S3]",
+       "Ticketing vendor",
+       "Next release"
+      ],
+      [
+       "Move the zone map beside the machines [S2]",
+       "Station operations",
+       "First"
+      ]
+     ]
+    }
+   },
+   {
+    "heading": "Staff answer the same question all day",
+    "key_point": "Most window questions are about zones [S2].",
+    "paragraphs": [
+     "Ticket hall staff spend most window time telling riders which zone a station is in [S2].",
+     "Answering it on the machine frees staff for the questions only they can answer."
+    ],
+    "quotes": [
+     {
+      "text": "Most questions at the window are about which zone a station is in.",
+      "source_id": "S2"
+     }
+    ],
+    "table": {
+     "columns": [],
+     "rows": []
+    }
+   },
+   {
+    "heading": "The platform boards disagree",
+    "key_point": "Two boards show different platform numbers [S2].",
+    "paragraphs": [
+     "The concourse and platform boards draw on different feeds, so a rider in a hurry sees two answers [S2]."
+    ],
+    "quotes": [],
+    "table": {
+     "columns": [],
+     "rows": []
+    }
+   }
+  ]
+ },
+ "personas": {
+  "title": "New riders split by how they buy, not by how often they travel",
+  "standfirst": "First-week commuters and occasional visitors stall at the same machine for different reasons [S1] [S3].",
+  "dimensions": [
+   {
+    "name": "Knowledge of the zones",
+    "low": "None",
+    "high": "Fluent"
+   },
+   {
+    "name": "Time at the machine",
+    "low": "Rushed",
+    "high": "Patient"
+   }
+  ],
+  "personas": [
+   {
+    "name": "Dana, the returning commuter",
+    "who": "A commuter back on rail after years of driving, travelling at the morning peak [S1].",
+    "quote": {
+     "text": "I would have paid more just to be told which ticket to buy.",
+     "source_id": "S1"
+    },
+    "positions": [
+     {
+      "dimension": "Knowledge of the zones",
+      "value": 1
+     },
+     {
+      "dimension": "Time at the machine",
+      "value": 2
+     }
+    ],
+    "goals": [
+     "Buy the right ticket on the first try [S1].",
+     "Reach the platform on time [S3]."
+    ],
+    "behaviours": [
+     "Plans the route in the app the night before [S3].",
+     "Turns to the far wall to find the zone map [S1]."
+    ],
+    "frustrations": [
+     "The zones are on a map behind the machine [S1]."
+    ],
+    "needs": [
+     "The station's zone printed on the machine [S2]."
+    ],
+    "tools": [
+     "Journey planner app",
+     "Ticket machine"
+    ],
+    "scenario": "Dana reaches the machine minutes before the train. The screen asks for a zone. Dana turns to the far wall, guesses, and buys the wrong ticket [S1].",
+    "implications": [
+     "Ask for the destination first [S3]."
+    ]
+   },
+   {
+    "name": "Sam, the weekend visitor",
+    "who": "An occasional rider who comes in for events and asks staff before buying [S2].",
+    "quote": {
+     "text": "Nobody tells you the short trains stop at the front of the platform.",
+     "source_id": "S3"
+    },
+    "positions": [
+     {
+      "dimension": "Knowledge of the zones",
+      "value": 2
+     },
+     {
+      "dimension": "Time at the machine",
+      "value": 4
+     }
+    ],
+    "goals": [
+     "Get to the event without asking twice [S2]."
+    ],
+    "behaviours": [
+     "Queues at the window to ask which zone [S2]."
+    ],
+    "frustrations": [
+     "The boards show different platforms [S2]."
+    ],
+    "needs": [
+     "One answer on every board [S2]."
+    ],
+    "tools": [
+     "Station staff"
+    ],
+    "scenario": "",
+    "implications": [
+     "Mark where short trains stop [S3]."
+    ]
+   }
+  ],
+  "closing": {
+   "heading": "Both riders need the answer at the machine",
+   "paragraphs": [
+    "Dana and Sam lose time to the same missing sign [S1] [S2]."
+   ]
+  }
+ },
+ "competitive": {
+  "title": "Peer agencies put the zone on the machine; ours leaves it on the wall",
+  "standfirst": "Two peer agencies answer the zone question at the point of purchase [S2].",
+  "takeaways": [
+   "Peers lead on zone information at the machine [S2].",
+   "Board accuracy is the widest gap [S2]."
+  ],
+  "subject": {
+   "name": "Our agency",
+   "summary": "The zone map hangs away from the machines [S2]."
+  },
+  "competitors": [
+   {
+    "name": "Northgate Transit",
+    "kind": "Regional rail",
+    "summary": "Prints each station's zone on its machines [S2]."
+   },
+   {
+    "name": "Riverside Rail",
+    "kind": "Commuter rail",
+    "summary": "Asks for the destination first [S3]."
+   }
+  ],
+  "matrix": [
+   {
+    "capability": "Zone shown at the machine",
+    "why_it_matters": "Riders buy what they can see [S1].",
+    "cells": [
+     {
+      "who": "Our agency",
+      "rating": "behind",
+      "evidence": "The zone map hangs on the far wall [S2]."
+     },
+     {
+      "who": "Northgate Transit",
+      "rating": "leads",
+      "evidence": "Each machine shows its station's zone [S2]."
+     },
+     {
+      "who": "Riverside Rail",
+      "rating": "on par",
+      "evidence": "The machine works the zone out [S3]."
+     }
+    ]
+   },
+   {
+    "capability": "One feed for departure boards",
+    "why_it_matters": "Two answers stall a rider in a hurry [S2].",
+    "cells": [
+     {
+      "who": "Our agency",
+      "rating": "behind",
+      "evidence": "The boards disagree [S2]."
+     }
+    ]
+   }
+  ],
+  "case_studies": [
+   {
+    "organization": "Northgate Transit",
+    "what_they_did": "Printed each station's zone beside every screen [S2].",
+    "what_changed": "Window queues about zones shortened [S2].",
+    "what_transfers": "A printed panel needs no software change [S2].",
+    "quote": {
+     "text": "Most questions at the window are about which zone a station is in.",
+     "source_id": "S2"
+    }
+   }
+  ],
+  "gaps": [
+   {
+    "gap": "Zone at the machine",
+    "today": "On the far wall [S2].",
+    "leaders_do": "On the machine [S2].",
+    "close_it_by": "Station operations prints a panel per machine [S2].",
+    "priority": "first"
+   },
+   {
+    "gap": "Board accuracy",
+    "today": "Two feeds [S2].",
+    "leaders_do": "One feed [S2].",
+    "close_it_by": "The passenger information team merges the feeds [S2].",
+    "priority": "later"
+   }
+  ],
+  "closing": {
+   "heading": "The panel comes before the software",
+   "paragraphs": [
+    "Start with the printed zone panel [S2]."
+   ]
+  }
+ },
+ "architecture": {
+  "title": "The fare zone table lives where no machine a rider uses can show it",
+  "standfirst": "Machines ask for a zone but read nothing that tells the rider which zone they are in [S3].",
+  "takeaways": [
+   "The zone table is reachable only by staff [S2]."
+  ],
+  "zones": [
+   {
+    "name": "People",
+    "role": "Who buys and who helps"
+   },
+   {
+    "name": "Applications",
+    "role": "What riders touch"
+   },
+   {
+    "name": "Data",
+    "role": "What the answers come from"
+   }
+  ],
+  "components": [
+   {
+    "name": "Rider",
+    "zone": "People",
+    "does": "Buys a ticket [S1].",
+    "holds": ""
+   },
+   {
+    "name": "Station staff",
+    "zone": "People",
+    "does": "Answer zone questions [S2].",
+    "holds": ""
+   },
+   {
+    "name": "Ticket machine",
+    "zone": "Applications",
+    "does": "Asks for a zone [S3].",
+    "holds": "Fares"
+   },
+   {
+    "name": "Departure boards",
+    "zone": "Applications",
+    "does": "Show platforms [S2].",
+    "holds": ""
+   },
+   {
+    "name": "Fare zone table",
+    "zone": "Data",
+    "does": "Maps stations to zones [S2].",
+    "holds": "Zones"
+   }
+  ],
+  "flows": [
+   {
+    "source": "Rider",
+    "target": "Ticket machine",
+    "carries": "a zone choice"
+   },
+   {
+    "source": "Station staff",
+    "target": "Fare zone table",
+    "carries": "zone lookups"
+   },
+   {
+    "source": "Ticket machine",
+    "target": "Fare zone table",
+    "carries": "fares only"
+   }
+  ],
+  "failures": [
+   {
+    "where": "Ticket machine",
+    "what_fails": "The machine never shows the rider's zone [S3].",
+    "who_it_hurts": "New riders [S1].",
+    "quote": {
+     "text": "The machine asked for a zone before it asked where I was going.",
+     "source_id": "S3"
+    }
+   }
+  ],
+  "target": [
+   {
+    "change": "The machine reads the zone table and asks for the destination [S3].",
+    "why": "The rider never needs to know the zone.",
+    "owner": "Ticketing vendor"
+   }
+  ]
+ },
+ "infographic": {
+  "title": "Six fixes for a rider's first week",
+  "subtitle": "Where new riders stall, and the change that removes each stall",
+  "groups": [
+   {
+    "heading": "At the machine",
+    "nodes": [
+     {
+      "label": "Zone on the machine",
+      "caption": "Print each station's zone beside the screen.",
+      "picture": "info",
+      "proof": {
+       "quote": "I stood at the machine for ages because the zones were on a map behind me.",
+       "source": "Rider interviews: first-week commuters"
+      }
+     },
+     {
+      "label": "Destination first",
+      "caption": "The machine asks where, then works out the zone.",
+      "proof": {
+       "quote": "The machine asked for a zone before it asked where I was going.",
+       "source": "r/transit: Buying a first ticket"
+      }
+     },
+     {
+      "label": "Map beside the machines",
+      "caption": "Move the zone map from the far wall.",
+      "picture": "cover",
+      "proof": {
+       "quote": "We point people to the zone map, but it hangs on the far wall.",
+       "source": "Station staff log: Central ticket hall"
+      }
+     }
+    ]
+   },
+   {
+    "heading": "On the way to the train",
+    "nodes": [
+     {
+      "label": "Entrance in the planner",
+      "caption": "Show the best entrance with the route.",
+      "proof": {
+       "quote": "The app showed my route in a minute, but nothing told me which entrance to use.",
+       "source": "r/transit: Buying a first ticket"
+      }
+     },
+     {
+      "label": "One feed for the boards",
+      "caption": "Both boards show the same platform.",
+      "picture": "per",
+      "proof": {
+       "quote": "The departure boards on the concourse and on the platform show different platform numbers.",
+       "source": "Station staff log: Central ticket hall"
+      }
+     },
+     {
+      "label": "Mark the short-train stop",
+      "caption": "Paint where short trains stop.",
+      "proof": {
+       "quote": "Nobody tells you the short trains stop at the front of the platform.",
+       "source": "r/transit: Buying a first ticket"
+      }
+     }
+    ]
+   }
+  ],
+  "takeaway": "Most first-week stalls end with a sign at the right place.",
+  "sources": [
+   "Rider interviews: first-week commuters",
+   "Station staff log: Central ticket hall",
+   "r/transit: Buying a first ticket"
+  ]
+ },
+ "report_md": "# New riders give up at the ticket machine, before the first trip\n\nFirst-time riders plan the trip without trouble and board without trouble. Between the two, the ticket machine asks for a fare zone the rider cannot see, and the zone map that answers it hangs on the far wall [S1] [S2].\n\n## The machine asks the question the rider cannot answer\n\nThe machine asks for a zone before it asks for a destination [S3]. A rider who does not know the zone system has to turn away from the screen to find the map [S1].\n\n> \"I bought the wrong ticket twice in my first week.\" (Rider interviews: first-week commuters)\n\n## Staff answer it all day\n\nMost window questions are about which zone a station is in [S2]. A printed panel on each machine answers it without a member of staff.\n\n## What to change first\n\n- Print each station's zone beside the screen [S2].\n- Ask for the destination before the zone [S3].\n- Drive both departure boards from one feed [S2].\n",
+ "datatable": {
+  "title": "Where each phase of a first trip goes wrong",
+  "standfirst": "Each row is a phase of the first trip; each cell rests on words copied from a named source.",
+  "columns": [
+   "What the rider does",
+   "Where it goes wrong"
+  ],
+  "rows": [
+   {
+    "entity": "Plan the trip",
+    "cells": {
+     "What the rider does": {
+      "value": "Checks the route in the app",
+      "quote": "The app showed my route in a minute, but nothing told me which entrance to use.",
+      "title": "r/transit: Buying a first ticket",
+      "source_id": "S3"
+     },
+     "Where it goes wrong": {
+      "value": "No entrance is named",
+      "quote": "The app showed my route in a minute, but nothing told me which entrance to use.",
+      "title": "r/transit: Buying a first ticket",
+      "source_id": "S3"
+     }
+    }
+   },
+   {
+    "entity": "Buy a ticket",
+    "cells": {
+     "What the rider does": {
+      "value": "Answers the zone question",
+      "quote": "The machine asked for a zone before it asked where I was going.",
+      "title": "r/transit: Buying a first ticket",
+      "source_id": "S3"
+     },
+     "Where it goes wrong": {
+      "value": "The zone map is behind the rider",
+      "quote": "I stood at the machine for ages because the zones were on a map behind me.",
+      "title": "Rider interviews: first-week commuters",
+      "source_id": "S1"
+     }
+    }
+   },
+   {
+    "entity": "Find the platform",
+    "cells": {
+     "What the rider does": {
+      "value": "Reads the departure boards",
+      "quote": "The departure boards on the concourse and on the platform show different platform numbers.",
+      "title": "Station staff log: Central ticket hall",
+      "source_id": "S2"
+     }
+    }
+   }
+  ],
+  "sources": [
+   {
+    "source_id": "S1",
+    "title": "Rider interviews: first-week commuters",
+    "pointers": [
+     "S1#1"
+    ]
+   },
+   {
+    "source_id": "S2",
+    "title": "Station staff log: Central ticket hall",
+    "pointers": [
+     "S2#1"
+    ]
+   },
+   {
+    "source_id": "S3",
+    "title": "r/transit: Buying a first ticket",
+    "pointers": [
+     "S3#1",
+     "S3#2"
+    ]
+   }
+  ]
+ },
+ "study": {
+  "studyguide": {
+   "title": "Explain why new riders stall at the ticket machine",
+   "standfirst": "First-time riders know the route and still buy the wrong ticket, because the zone question comes before the destination.",
+   "questions": [
+    {
+     "question": "Why does a new rider stall at the ticket machine?",
+     "answer": "The machine asks for a fare zone first, and the zone map hangs on the far wall. The rider has to turn away from the screen to answer it.",
+     "source_id": "S1",
+     "quote": "I stood at the machine for ages because the zones were on a map behind me."
+    },
+    {
+     "question": "Why do staff spend so much window time on one question?",
+     "answer": "Riders cannot see which zone their station is in, so they ask at the window.",
+     "source_id": "S2",
+     "quote": "Most questions at the window are about which zone a station is in."
+    }
+   ],
+   "essays": [
+    "Weigh a printed zone panel against a software change to the machine: which should station operations fund first, and why?",
+    "A rider says the platform felt fine and the machine did not. What does that say about where to spend on new-rider information?"
+   ],
+   "glossary": [
+    {
+     "term": "Fare zone",
+     "definition": "The band of stations a fare covers, which the machine asks for before selling a ticket.",
+     "source_id": "S3"
+    },
+    {
+     "term": "Short train",
+     "definition": "A train that stops only at the front of the platform.",
+     "source_id": "S3"
+    }
+   ]
+  },
+  "faq": {
+   "title": "Answer the questions new riders ask at the window",
+   "standfirst": "New riders ask about zones, platforms and where short trains stop.",
+   "items": [
+    {
+     "question": "Which zone is my station in?",
+     "answer": "The zone is on the map on the far wall of the ticket hall. Each machine should show it beside the screen.",
+     "source_id": "S2",
+     "quote": "We point people to the zone map, but it hangs on the far wall."
+    },
+    {
+     "question": "Which board shows the right platform?",
+     "answer": "Today the two boards can disagree. Ask a member of staff when they do.",
+     "source_id": "S2",
+     "quote": "The departure boards on the concourse and on the platform show different platform numbers."
+    }
+   ]
+  },
+  "chronology": {
+   "title": "Trace how a first trip goes wrong, step by step",
+   "standfirst": "A first trip runs from the planner at home to the platform, and stalls at the machine.",
+   "entries": [
+    {
+     "date": "The evening before",
+     "sort_key": "2026-01-01",
+     "event": "The rider checks the route in the journey planner.",
+     "source_id": "S3",
+     "quote": "The app showed my route in a minute, but nothing told me which entrance to use."
+    },
+    {
+     "date": "On arrival",
+     "sort_key": "2026-01-02",
+     "event": "The rider follows the car park signs to the wrong end of the station.",
+     "source_id": "S3",
+     "quote": "I followed the car park signs and ended up at the far end of the station."
+    },
+    {
+     "date": "At the machine",
+     "sort_key": "2026-01-03",
+     "event": "The rider looks for the zone map behind the machine.",
+     "source_id": "S1",
+     "quote": "I stood at the machine for ages because the zones were on a map behind me."
+    }
+   ]
+  },
+  "flashcards": {
+   "title": "Learn where new riders lose time on a first trip",
+   "standfirst": "Each card names one stall in a first trip and its cause.",
+   "cards": [
+    {
+     "front": "What does the ticket machine ask for first?",
+     "back": "A fare zone, before the destination.",
+     "source_id": "S3",
+     "quote": "The machine asked for a zone before it asked where I was going."
+    },
+    {
+     "front": "Where does the zone map hang?",
+     "back": "On the far wall of the ticket hall.",
+     "source_id": "S2",
+     "quote": "We point people to the zone map, but it hangs on the far wall."
+    },
+    {
+     "front": "Where do short trains stop?",
+     "back": "At the front of the platform.",
+     "source_id": "S3",
+     "quote": "Nobody tells you the short trains stop at the front of the platform."
+    }
+   ]
+  },
+  "quiz": {
+   "title": "Decide which change helps new riders most",
+   "standfirst": "Each question sets a situation a station manager faces.",
+   "questions": [
+    {
+     "stem": "A station manager sees long window queues of riders asking about zones. What explains the queues?",
+     "options": [
+      "The zone map hangs away from the machines.",
+      "The machines are often out of order.",
+      "Riders prefer to pay at the window.",
+      "The fares changed recently."
+     ],
+     "answer": 0,
+     "why_right": "Riders ask at the window because they cannot see their zone at the machine.",
+     "why_wrong": [
+      "No outage is described.",
+      "Riders queue to ask, not to pay.",
+      "No fare change is described."
+     ],
+     "source_id": "S2",
+     "quote": "Most questions at the window are about which zone a station is in."
+    }
+   ]
+  }
+ },
+ "deck": {
+  "title": "First-time riders: where the first trip goes wrong",
+  "kicker": "Transit agency",
+  "slides": [
+   {
+    "layout": "cover",
+    "kicker": "First-time riders",
+    "title": "New riders give up at the ticket machine, before the first trip",
+    "subtitle": "Rider interviews, the Central ticket hall log and r/transit agree on where the first trip goes wrong",
+    "cites": [
+     "S1",
+     "S2",
+     "S3"
+    ],
+    "picture": "cover",
+    "image_prompt": "ticket machines in a station hall"
+   },
+   {
+    "layout": "statement",
+    "kicker": "The problem",
+    "title": "The machine asks for a zone before it asks for a destination",
+    "subtitle": "The machine asked for a zone before it asked where I was going.",
+    "points": [
+     "Staff at the Central window field zone questions more than any other kind [S2].",
+     "The zone map hangs on the far wall, away from the machines [S2]."
+    ],
+    "takeaway": "Put the zone answer where the rider is standing.",
+    "cites": [
+     "S2",
+     "S3"
+    ],
+    "picture": "info",
+    "image_prompt": "a ticket machine with a fare zone panel"
+   },
+   {
+    "layout": "cards",
+    "kicker": "Three moments",
+    "title": "Three moments decide whether a first trip goes well",
+    "cards": [
+     {
+      "heading": "The ticket machine",
+      "body": "Riders choose a zone they cannot see from the screen [S1]."
+     },
+     {
+      "heading": "The entrance",
+      "body": "The journey planner gives the route but not the door to use [S3]."
+     },
+     {
+      "heading": "The platform",
+      "body": "Concourse and platform boards show different platform numbers [S2]."
+     }
+    ],
+    "takeaway": "Fix the machine first; it is where riders stop.",
+    "cites": [
+     "S1",
+     "S2",
+     "S3"
+    ]
+   },
+   {
+    "layout": "quote",
+    "kicker": "In their words",
+    "title": "Riders blame the machine, not the journey",
+    "quote": "Once I was on the platform I felt fine; it was the machine that beat me.",
+    "source_id": "S1",
+    "takeaway": "Confidence returns once the ticket is bought.",
+    "cites": [
+     "S1"
+    ],
+    "picture": "per",
+    "image_prompt": "a commuter at a ticket machine"
+   },
+   {
+    "layout": "flow",
+    "kicker": "The first trip",
+    "title": "Each step of the first trip hands the rider a new question",
+    "steps": [
+     {
+      "title": "Plan",
+      "body": "The app shows the route quickly [S3]."
+     },
+     {
+      "title": "Arrive",
+      "body": "Car park signs lead to the far end of the station [S3]."
+     },
+     {
+      "title": "Buy",
+      "body": "The machine asks for a zone first [S3]."
+     },
+     {
+      "title": "Board",
+      "body": "Short trains stop at the front of the platform, and nobody says so [S3]."
+     }
+    ],
+    "takeaway": "Answer each question at the step where it is asked.",
+    "cites": [
+     "S3"
+    ]
+   },
+   {
+    "layout": "table",
+    "kicker": "Who sees it",
+    "title": "Station staff see the zone problem every day at the window",
+    "table": {
+     "columns": [
+      "Moment",
+      "What goes wrong",
+      "Who sees it"
+     ],
+     "rows": [
+      [
+       "Buying",
+       "The wrong ticket, bought twice in a week",
+       "The rider [S1]"
+      ],
+      [
+       "Choosing a zone",
+       "The map hangs on the far wall",
+       "Window staff [S2]"
+      ],
+      [
+       "Finding the platform",
+       "The boards disagree",
+       "Window staff [S2]"
+      ]
+     ]
+    },
+    "takeaway": "The window already knows the questions the machine should answer.",
+    "cites": [
+     "S1",
+     "S2"
+    ]
+   },
+   {
+    "layout": "closing",
+    "kicker": "Decision",
+    "title": "Show the zone on the machine before the next intake of riders",
+    "points": [
+     "Print each station's zone beside the machine's touch screen.",
+     "Make the concourse and platform boards agree."
+    ],
+    "cites": [
+     "S2"
+    ]
+   }
+  ]
+ },
+ "diagrams": {
+  "architecture": {
+   "heading": "The ticket machine never reads the fare zone table",
+   "family": "architecture",
+   "hub": "",
+   "takeaway": "Linking the machine to the zone table removes the question riders ask staff most.",
+   "items": [
+    {
+     "label": "Trip planner app",
+     "detail": "Shows the route but not the entrance",
+     "group": "Channels",
+     "value": "channel",
+     "evidence": [
+      {
+       "quote": "The app showed my route in a minute, but nothing told me which entrance to use.",
+       "pointer": "S3#p1",
+       "title": "r/transit: Buying a first ticket",
+       "source_id": "S3"
+      }
+     ]
+    },
+    {
+     "label": "Ticket machine",
+     "detail": "Asks the rider for a zone first",
+     "group": "Channels",
+     "value": "channel",
+     "evidence": [
+      {
+       "quote": "The machine asked for a zone before it asked where I was going.",
+       "pointer": "S3#p1",
+       "title": "r/transit: Buying a first ticket",
+       "source_id": "S3"
+      }
+     ]
+    },
+    {
+     "label": "Departure boards",
+     "detail": "Concourse and platform boards disagree",
+     "group": "Channels",
+     "value": "channel",
+     "evidence": [
+      {
+       "quote": "The departure boards on the concourse and on the platform show different platform numbers.",
+       "pointer": "S2#p1",
+       "title": "Station staff log: Central ticket hall",
+       "source_id": "S2"
+      }
+     ]
+    },
+    {
+     "label": "Fare system",
+     "detail": "Prices a ticket from the zone chosen",
+     "group": "Applications",
+     "value": "application",
+     "evidence": [
+      {
+       "quote": "The machine asked for a zone before it asked where I was going.",
+       "pointer": "S3#p1",
+       "title": "r/transit: Buying a first ticket",
+       "source_id": "S3"
+      }
+     ]
+    },
+    {
+     "label": "Fare zone table",
+     "detail": "Maps each station to its zone",
+     "group": "Data",
+     "value": "data store",
+     "evidence": [
+      {
+       "quote": "Most questions at the window are about which zone a station is in.",
+       "pointer": "S2#p1",
+       "title": "Station staff log: Central ticket hall",
+       "source_id": "S2"
+      }
+     ]
+    },
+    {
+     "label": "Platform timetable",
+     "detail": "Feeds the boards their platform numbers",
+     "group": "Data",
+     "value": "data store",
+     "evidence": [
+      {
+       "quote": "The departure boards on the concourse and on the platform show different platform numbers.",
+       "pointer": "S2#p1",
+       "title": "Station staff log: Central ticket hall",
+       "source_id": "S2"
+      }
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "from": "Ticket machine",
+     "to": "Fare system",
+     "label": "zone choice"
+    },
+    {
+     "from": "Fare system",
+     "to": "Fare zone table",
+     "label": "fares only"
+    },
+    {
+     "from": "Platform timetable",
+     "to": "Departure boards",
+     "label": "platform numbers"
+    },
+    {
+     "from": "Trip planner app",
+     "to": "Platform timetable",
+     "label": "route times"
+    }
+   ]
+  },
+  "org-chart": {
+   "heading": "Station staff answer the questions the machines leave open",
+   "family": "org-chart",
+   "hub": "",
+   "takeaway": "Zone questions land on window staff because no team owns the rider's first purchase.",
+   "items": [
+    {
+     "label": "Customer experience lead",
+     "detail": "Owns the station experience",
+     "group": "Leadership",
+     "value": "",
+     "evidence": [
+      {
+       "quote": "Most questions at the window are about which zone a station is in.",
+       "pointer": "S2#p1",
+       "title": "Station staff log: Central ticket hall",
+       "source_id": "S2"
+      }
+     ]
+    },
+    {
+     "label": "Station operations",
+     "detail": "Runs the ticket hall and platforms",
+     "group": "Managers",
+     "value": "",
+     "evidence": [
+      {
+       "quote": "New riders ask us where the platform for the short trains is.",
+       "pointer": "S2#p1",
+       "title": "Station staff log: Central ticket hall",
+       "source_id": "S2"
+      }
+     ]
+    },
+    {
+     "label": "Digital channels",
+     "detail": "Runs the trip planner app",
+     "group": "Managers",
+     "value": "",
+     "evidence": [
+      {
+       "quote": "The app showed my route in a minute, but nothing told me which entrance to use.",
+       "pointer": "S3#p1",
+       "title": "r/transit: Buying a first ticket",
+       "source_id": "S3"
+      }
+     ]
+    },
+    {
+     "label": "Ticket window staff",
+     "detail": "Answer zone questions all day",
+     "group": "Teams",
+     "value": "",
+     "evidence": [
+      {
+       "quote": "Most questions at the window are about which zone a station is in.",
+       "pointer": "S2#p1",
+       "title": "Station staff log: Central ticket hall",
+       "source_id": "S2"
+      }
+     ]
+    },
+    {
+     "label": "Platform staff",
+     "detail": "Point new riders to the short trains",
+     "group": "Teams",
+     "value": "",
+     "evidence": [
+      {
+       "quote": "New riders ask us where the platform for the short trains is.",
+       "pointer": "S2#p1",
+       "title": "Station staff log: Central ticket hall",
+       "source_id": "S2"
+      }
+     ]
+    },
+    {
+     "label": "App team",
+     "detail": "Builds route search in the app",
+     "group": "Teams",
+     "value": "",
+     "evidence": [
+      {
+       "quote": "The app showed my route in a minute, but nothing told me which entrance to use.",
+       "pointer": "S3#p1",
+       "title": "r/transit: Buying a first ticket",
+       "source_id": "S3"
+      }
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "from": "Customer experience lead",
+     "to": "Station operations",
+     "label": "stations"
+    },
+    {
+     "from": "Customer experience lead",
+     "to": "Digital channels",
+     "label": "app"
+    },
+    {
+     "from": "Station operations",
+     "to": "Ticket window staff",
+     "label": "ticket hall"
+    },
+    {
+     "from": "Station operations",
+     "to": "Platform staff",
+     "label": "platforms"
+    },
+    {
+     "from": "Digital channels",
+     "to": "App team",
+     "label": "route search"
+    }
+   ]
+  },
+  "blueprint": {
+   "heading": "First-time riders get stuck before they board",
+   "family": "blueprint",
+   "hub": "",
+   "takeaway": "The machine and the signs fail first; staff carry the gap.",
+   "items": [
+    {
+     "label": "Rider plans the trip",
+     "detail": "",
+     "group": "step",
+     "value": "",
+     "evidence": [
+      {
+       "quote": "The app showed my route in a minute, but nothing told me which entrance to use.",
+       "pointer": "S3#p1",
+       "title": "r/transit: Buying a first ticket",
+       "source_id": "S3"
+      }
+     ]
+    },
+    {
+     "label": "Rider buys a ticket",
+     "detail": "",
+     "group": "step",
+     "value": "",
+     "evidence": [
+      {
+       "quote": "I stood at the machine for ages because the zones were on a map behind me.",
+       "pointer": "S1#p1",
+       "title": "Rider interviews: first-week commuters",
+       "source_id": "S1"
+      }
+     ]
+    },
+    {
+     "label": "Rider finds the platform",
+     "detail": "",
+     "group": "step",
+     "value": "",
+     "evidence": [
+      {
+       "quote": "I followed the car park signs and ended up at the far end of the station.",
+       "pointer": "S3#p1",
+       "title": "r/transit: Buying a first ticket",
+       "source_id": "S3"
+      }
+     ]
+    },
+    {
+     "label": "App shows the route",
+     "detail": "",
+     "group": "frontstage",
+     "value": "Rider plans the trip",
+     "evidence": [
+      {
+       "quote": "The app showed my route in a minute, but nothing told me which entrance to use.",
+       "pointer": "S3#p1",
+       "title": "r/transit: Buying a first ticket",
+       "source_id": "S3"
+      }
+     ]
+    },
+    {
+     "label": "Machine asks for a zone",
+     "detail": "",
+     "group": "frontstage",
+     "value": "Rider buys a ticket",
+     "evidence": [
+      {
+       "quote": "The machine asked for a zone before it asked where I was going.",
+       "pointer": "S3#p1",
+       "title": "r/transit: Buying a first ticket",
+       "source_id": "S3"
+      }
+     ]
+    },
+    {
+     "label": "Boards show platform numbers",
+     "detail": "",
+     "group": "frontstage",
+     "value": "Rider finds the platform",
+     "evidence": [
+      {
+       "quote": "The departure boards on the concourse and on the platform show different platform numbers.",
+       "pointer": "S2#p1",
+       "title": "Station staff log: Central ticket hall",
+       "source_id": "S2"
+      }
+     ]
+    },
+    {
+     "label": "Window staff look up zones",
+     "detail": "",
+     "group": "backstage",
+     "value": "Rider buys a ticket",
+     "evidence": [
+      {
+       "quote": "Most questions at the window are about which zone a station is in.",
+       "pointer": "S2#p1",
+       "title": "Station staff log: Central ticket hall",
+       "source_id": "S2"
+      }
+     ]
+    },
+    {
+     "label": "Platform staff direct riders",
+     "detail": "",
+     "group": "backstage",
+     "value": "Rider finds the platform",
+     "evidence": [
+      {
+       "quote": "New riders ask us where the platform for the short trains is.",
+       "pointer": "S2#p1",
+       "title": "Station staff log: Central ticket hall",
+       "source_id": "S2"
+      }
+     ]
+    },
+    {
+     "label": "Fare zone table",
+     "detail": "",
+     "group": "support",
+     "value": "Rider buys a ticket",
+     "evidence": [
+      {
+       "quote": "We point people to the zone map, but it hangs on the far wall.",
+       "pointer": "S2#p1",
+       "title": "Station staff log: Central ticket hall",
+       "source_id": "S2"
+      }
+     ]
+    },
+    {
+     "label": "Platform timetable feed",
+     "detail": "",
+     "group": "support",
+     "value": "Rider finds the platform",
+     "evidence": [
+      {
+       "quote": "The departure boards on the concourse and on the platform show different platform numbers.",
+       "pointer": "S2#p1",
+       "title": "Station staff log: Central ticket hall",
+       "source_id": "S2"
+      }
+     ]
+    },
+    {
+     "label": "No entrance guidance",
+     "detail": "",
+     "group": "pain",
+     "value": "Rider plans the trip",
+     "evidence": [
+      {
+       "quote": "The app showed my route in a minute, but nothing told me which entrance to use.",
+       "pointer": "S3#p1",
+       "title": "r/transit: Buying a first ticket",
+       "source_id": "S3"
+      }
+     ]
+    },
+    {
+     "label": "Wrong ticket bought",
+     "detail": "",
+     "group": "pain",
+     "value": "Rider buys a ticket",
+     "evidence": [
+      {
+       "quote": "I bought the wrong ticket twice in my first week.",
+       "pointer": "S1#p1",
+       "title": "Rider interviews: first-week commuters",
+       "source_id": "S1"
+      }
+     ]
+    },
+    {
+     "label": "Short trains stop at the front",
+     "detail": "",
+     "group": "pain",
+     "value": "Rider finds the platform",
+     "evidence": [
+      {
+       "quote": "Nobody tells you the short trains stop at the front of the platform.",
+       "pointer": "S3#p1",
+       "title": "r/transit: Buying a first ticket",
+       "source_id": "S3"
+      }
+     ]
+    }
+   ],
+   "edges": []
+  },
+  "systems-map": {
+   "heading": "The fare system and the boards run on separate data",
+   "family": "systems-map",
+   "hub": "",
+   "takeaway": "Two data sources disagree, and the machine reads neither for the rider's zone.",
+   "items": [
+    {
+     "label": "Ticket machine",
+     "detail": "Asks for a zone before the destination",
+     "group": "Channels",
+     "value": "channel",
+     "evidence": [
+      {
+       "quote": "The machine asked for a zone before it asked where I was going.",
+       "pointer": "S3#p1",
+       "title": "r/transit: Buying a first ticket",
+       "source_id": "S3"
+      }
+     ]
+    },
+    {
+     "label": "Departure boards",
+     "detail": "Show different platform numbers",
+     "group": "Channels",
+     "value": "channel",
+     "evidence": [
+      {
+       "quote": "The departure boards on the concourse and on the platform show different platform numbers.",
+       "pointer": "S2#p1",
+       "title": "Station staff log: Central ticket hall",
+       "source_id": "S2"
+      }
+     ]
+    },
+    {
+     "label": "Trip planner app",
+     "detail": "Gives no entrance guidance",
+     "group": "Channels",
+     "value": "channel",
+     "evidence": [
+      {
+       "quote": "The app showed my route in a minute, but nothing told me which entrance to use.",
+       "pointer": "S3#p1",
+       "title": "r/transit: Buying a first ticket",
+       "source_id": "S3"
+      }
+     ]
+    },
+    {
+     "label": "Fare system",
+     "detail": "Reads fares only, never the rider's zone",
+     "group": "Applications",
+     "value": "application",
+     "evidence": [
+      {
+       "quote": "The machine asked for a zone before it asked where I was going.",
+       "pointer": "S3#p1",
+       "title": "r/transit: Buying a first ticket",
+       "source_id": "S3"
+      }
+     ]
+    },
+    {
+     "label": "Fare zone table",
+     "detail": "Reachable only through staff and a wall map",
+     "group": "Data",
+     "value": "data store",
+     "evidence": [
+      {
+       "quote": "We point people to the zone map, but it hangs on the far wall.",
+       "pointer": "S2#p1",
+       "title": "Station staff log: Central ticket hall",
+       "source_id": "S2"
+      }
+     ]
+    },
+    {
+     "label": "Platform timetable",
+     "detail": "Two copies feed two sets of boards",
+     "group": "Data",
+     "value": "data store",
+     "evidence": [
+      {
+       "quote": "The departure boards on the concourse and on the platform show different platform numbers.",
+       "pointer": "S2#p1",
+       "title": "Station staff log: Central ticket hall",
+       "source_id": "S2"
+      }
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "from": "Ticket machine",
+     "to": "Fare system",
+     "label": "zone typed by the rider"
+    },
+    {
+     "from": "Fare system",
+     "to": "Fare zone table",
+     "label": "fares only"
+    },
+    {
+     "from": "Platform timetable",
+     "to": "Departure boards",
+     "label": "separate feeds"
+    },
+    {
+     "from": "Trip planner app",
+     "to": "Platform timetable",
+     "label": "route times"
+    }
+   ]
+  }
+ }
+}

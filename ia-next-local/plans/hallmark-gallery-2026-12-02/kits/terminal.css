@@ -1,0 +1,161 @@
+/* Terminal: the page is the terminal surface. One hue in three lightness steps, every glyph the mono face (heads wide,
+   text narrow), square wells with a 1px rule, a firmer rule under a table head. Labels are "#" comments, comparisons are
+   diffs ("-" lines muted, "+" lines in ink on the accent wash), figures print as a tool's output parted by vertical
+   rules, the brand sits in an accent block, pictures print in the accent on black as a grid of cells. No radius, no
+   shadow, no glow, no light section, no second hue. */
+.stage[data-theme="terminal"]{
+  --wash:var(--color-accent-wash,var(--color-paper-3));
+  --firm:var(--color-rule-2,var(--color-rule));
+  --wide:var(--stretch-display,112.5%); --narrow:var(--stretch-body,87.5%);
+  font-size:15px;line-height:1.6;font-stretch:var(--narrow);font-variant-numeric:tabular-nums;
+  & .d{font-stretch:var(--wide);font-weight:500;letter-spacing:-.02em;line-height:1.14;text-transform:none}
+  & .lab,& .src,& th{font-family:var(--font-body);font-weight:400;font-size:13px;letter-spacing:0;color:var(--color-muted)}
+  & .lab::before,& .src::before{content:"# ";color:var(--firm)}
+  & .lab .dot{display:none}
+  & .mark{font:700 13px/1 var(--font-body);letter-spacing:0;background:var(--color-accent);color:var(--color-on-accent);padding:9px 12px;display:inline-block}
+  & .card{background:var(--color-paper-2);border:1px solid var(--color-rule);border-radius:0;box-shadow:none}
+  /* a picture printed in the accent on black, cut into character cells */
+  & .pic{background:var(--color-accent);border:1px solid var(--color-rule);border-radius:0}
+  & .pic img{filter:grayscale(1) invert(1) contrast(1.6) brightness(1.15);mix-blend-mode:multiply}
+  & .pic::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,var(--color-paper) 0 1px,transparent 1px 6px),repeating-linear-gradient(var(--color-paper) 0 2px,transparent 2px 11px)}
+  & .pill{border-radius:0;padding:12px 18px;font-weight:700;font-size:14px}
+  & .q{font-family:var(--font-body);font-weight:400;font-stretch:var(--narrow);font-size:19px;line-height:1.5;color:var(--color-ink)}
+  & .foot{border-top:1px solid var(--color-rule);padding-top:14px;font-size:13px;align-items:center}
+  & .foot > span:last-child::before{content:"# ";color:var(--firm)}
+
+  &[data-s="cover"]{
+    & .cover .band{display:none}
+    & .cover h2{font-size:41px;max-width:640px;margin-top:92px !important}
+    & .cover p.sub{font-size:16px;max-width:560px;color:var(--color-ink-2);line-height:1.65}
+    & .cover .pic{right:64px;top:64px;width:420px;height:530px;border:0;background:var(--color-accent)}
+  }
+  /* findings as numbered lines; the conclusion is the added line of a diff */
+  &[data-s="ins"]{
+    & .ins h2{font-size:30px;max-width:1040px}
+    & .ins .cols{grid-template-columns:1.1fr 1fr;gap:32px}
+    & .ins ul{padding:0;counter-reset:n;border:1px solid var(--color-rule);background:var(--color-paper-2);align-self:start}
+    & .ins li{border-top:1px solid var(--color-rule);padding:16px 18px 16px 58px;position:relative;counter-increment:n;font-size:15px;color:var(--color-ink-2)}
+    & .ins li:first-child{border-top:0}
+    & .ins li::before{content:counter(n);position:absolute;left:18px;top:16px;color:var(--firm)}
+    & .ins .card{padding:20px 22px}
+    & .ins .take{margin-top:16px;background:var(--wash);color:var(--color-ink);border-radius:0;font-weight:500;padding:16px 18px 16px 46px;position:relative}
+    & .ins .take::before{content:"+";position:absolute;left:18px;color:var(--color-accent);font-weight:700}
+  }
+  /* phases as numbered tabs; what the rider does prints plain, each pain is a removed line */
+  &[data-s="jm"]{
+    & .jm h2{font-size:24px}
+    & .jm .phases{gap:0;counter-reset:p;border:1px solid var(--color-rule);border-bottom:1px solid var(--firm);background:var(--color-paper-2)}
+    & .jm .ph{background:transparent;color:var(--color-ink);border-radius:0;font-weight:500;font-size:14px;padding:11px 12px;counter-increment:p;border-left:1px solid var(--color-rule)}
+    & .jm .ph:first-child{border-left:0}
+    & .jm .ph::before{content:counter(p) " ";color:var(--color-muted);font-weight:400}
+    & .jm .ph:nth-child(3){box-shadow:inset 0 -2px 0 var(--color-accent)}
+    & .jm .row{gap:0;margin-top:0;border:1px solid var(--color-rule);border-top:0}
+    & .jm .c{background:transparent;border:0;border-left:1px solid var(--color-rule);border-radius:0;font-size:13.5px;line-height:1.5;padding:12px;min-height:96px;color:var(--color-ink-2)}
+    & .jm .c:first-child{border-left:0}
+    & .jm .c b{font-size:12.5px;font-weight:400}
+    & .jm .c b::before{content:"# ";color:var(--firm)}
+    & .jm svg ~ .row .c{color:var(--color-muted)}
+    & .jm svg ~ .row .c b::before{content:"- ";color:var(--color-muted)}
+    & .jm svg ~ .row .c:nth-child(3){background:var(--wash);color:var(--color-ink)}
+    & .jm svg{margin-top:0;height:118px;border-left:1px solid var(--color-rule);border-right:1px solid var(--color-rule);background:repeating-linear-gradient(90deg,var(--color-rule) 0 1px,transparent 1px 20%)}
+    & .jm svg path{stroke:var(--color-ink-2);stroke-width:1.5;stroke-dasharray:2 5}
+    & .jm svg circle{stroke:var(--color-paper);fill:var(--color-accent);r:8px}
+  }
+  /* figures as a tool's output: wide and light, parted by vertical rules, the comment beneath */
+  &[data-s="info"]{
+    & .info .left{background:var(--color-paper-2);color:var(--color-ink);border-right:1px solid var(--color-rule);padding:44px 36px;align-items:flex-start}
+    & .info .left h2{font-size:30px}
+    & .info .left .pic{background:var(--color-accent);width:100%}
+    & .info .tiles{gap:44px 0;padding:44px 40px;counter-reset:t}
+    & .info .tile{border-top:0;border-left:1px solid var(--color-rule);padding:4px 16px 4px 20px;counter-increment:t;font-size:13.5px;line-height:1.55;color:var(--color-muted);gap:10px}
+    & .info .tile:nth-child(3n+1){border-left:0;padding-left:0}
+    & .info .tile::before{content:"0" counter(t);font-weight:400;font-stretch:var(--wide);font-size:58px;line-height:1;color:var(--color-ink);letter-spacing:-.03em}
+    & .info .tile:nth-child(3n+2)::before{color:var(--color-accent)}
+    & .info .tile strong{font-size:16px;font-weight:500;font-stretch:var(--wide);color:var(--color-ink);line-height:1.3}
+    & .info .tile span::before{content:"# ";color:var(--firm)}
+  }
+  /* tables: a firm rule under the head, a 1px rule between rows, nothing else */
+  & .rep table,& .gap table{border-collapse:collapse;border-spacing:0;border:1px solid var(--color-rule);background:var(--color-paper-2)}
+  & .rep th,& .rep td,& .gap th,& .gap td{background:transparent;border:0;border-bottom:1px solid var(--color-rule);border-radius:0 !important;padding:13px 14px;font-size:14px}
+  & .rep th,& .gap th{border-bottom:1px solid var(--firm);padding:10px 14px;font-size:13px}
+  & .rep tr:last-child td,& .gap tr:last-child td{border-bottom:0}
+  & .rep td:first-child,& .gap td:first-child{font-weight:500;color:var(--color-ink)}
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:1px solid var(--color-rule);align-items:center;font-size:13px}
+    & .rep .head .mark{color:var(--color-on-accent) !important}
+    & .rep .head > span:last-child::before{content:"# ";color:var(--firm)}
+    & .rep h2{font-size:32px;margin-top:26px}
+    & .rep .stand{font-size:16px;max-width:900px;color:var(--color-ink-2)}
+    & .rep .body{grid-template-columns:minmax(0,600px) 1fr;gap:36px;margin-top:22px}
+    & .rep .body p{font-size:14px;color:var(--color-ink-2);margin-bottom:10px}
+    & .rep .body p.q{font-size:16px;color:var(--color-ink);background:var(--wash);padding:10px 14px;margin:14px 0 8px !important}
+    & .rep .body p.src{font-size:13px;color:var(--color-muted)}
+  }
+  &[data-s="per"]{
+    & .per h2{font-size:32px}
+    & .per .q{font-size:17px !important;background:var(--wash);padding:12px 16px}
+    & .per .two{gap:0;margin-top:20px;border:1px solid var(--color-rule);background:var(--color-paper-2)}
+    & .per .card{border:0;background:transparent;font-size:14px;padding:16px 18px;color:var(--color-ink-2)}
+    & .per .card:nth-child(even){border-left:1px solid var(--color-rule)}
+    & .per .card:nth-child(n+3){border-top:1px solid var(--color-rule)}
+    & .per .card h4{font-size:13px;font-weight:400}
+    & .per .card h4::before{content:"# ";color:var(--firm)}
+  }
+  /* a comparison as a diff: today is the removed line, the need is the added one */
+  &[data-s="gap"]{
+    & .gap h2{font-size:29px;max-width:1040px}
+    & .gap table{margin-top:22px}
+    & .gap td{padding:19px 14px}
+    & .gap td:nth-child(2){color:var(--color-muted)}
+    & .gap td:nth-child(2)::before{content:"- "}
+    & .gap td:nth-child(3){background:var(--wash);color:var(--color-ink)}
+    & .gap td:nth-child(3)::before{content:"+ ";color:var(--color-accent);font-weight:700}
+    & .gap .lvl{border-radius:0;border:1px solid var(--color-ink-2);font-weight:500;font-size:13px;padding:4px 10px}
+    & .gap .lvl.hi{font-weight:700;border-color:var(--color-accent)}
+  }
+  &[data-s="sg"]{
+    & .sg h2{font-size:30px;margin-bottom:14px}
+    & .sg .fc{font-size:15px;color:var(--color-ink-2);padding:30px;min-height:310px}
+    & .sg .fc .d{font-size:21px;color:var(--color-ink)}
+    & .sg p.d{font-size:19px !important}
+    & .sg .opt{border-radius:0;border:1px solid var(--color-rule);margin-top:-1px;font-size:14.5px;padding:16px 16px}
+    & .sg p.d + .opt{margin-top:16px}
+    & .sg .opt i{border-radius:0;border:1px solid var(--color-ink-2);width:16px;height:16px}
+    & .sg .opt.on{background:var(--wash);border-color:var(--color-rule);box-shadow:inset 2px 0 0 var(--color-accent);color:var(--color-ink)}
+    & .sg .opt.on i{background:var(--color-accent);border-color:var(--color-accent)}
+  }
+  /* a typed diagram: square nodes, links in dashes */
+  &[data-s="mm"]{
+    & .mm path{stroke:var(--firm);stroke-width:1.5;stroke-dasharray:6 6}
+    & .mm rect{fill:var(--color-paper-2);stroke:var(--firm);stroke-width:1;rx:0}
+    & .mm text{font-family:var(--font-body);font-size:13.5px;fill:var(--color-ink)}
+    & .mm .hub rect{fill:var(--color-accent);stroke:none}
+    & .mm .hub text{font-weight:700;font-size:15px;fill:var(--color-on-accent)}
+  }
+  &[data-s="proto"]{
+    & .proto nav{background:var(--color-paper-2);border-right:1px solid var(--color-rule);padding:0;gap:0;font-size:14px;counter-reset:v}
+    & .proto nav .mark{margin:0 !important;padding:16px 20px;display:block}
+    & .proto nav a{border-radius:0;padding:13px 20px;border-bottom:1px solid var(--color-rule);color:var(--color-ink-2);counter-increment:v}
+    & .proto nav a::before{content:counter(v) " ";color:var(--color-muted)}
+    & .proto nav a.on{background:var(--wash);color:var(--color-ink);box-shadow:inset 2px 0 0 var(--color-accent)}
+    & .proto h2{font-size:27px}
+    & .proto .list{border:1px solid var(--color-rule);border-radius:0;background:var(--color-paper-2)}
+    & .proto .li{background:transparent;border-bottom:1px solid var(--color-rule);font-size:14px;grid-template-columns:1fr 200px 130px}
+    & .proto .li:first-child{background:var(--wash)}
+    & .proto .li strong{font-weight:500;font-stretch:var(--wide);font-size:16px}
+    & .proto .li span{color:var(--color-ink-2)}
+    & .proto .li .at{color:var(--color-accent-text);font-weight:500 !important}
+    & .proto .draft{background:var(--color-paper-2);border:1px solid var(--color-rule);border-radius:0;font-size:14.5px;padding:20px}
+  }
+  /* a log: one entry a column, the key entries on the wash */
+  &[data-s="chr"]{
+    & .chr h2{font-size:32px}
+    & .chr .line{margin-top:110px;gap:0;border-top:1px solid var(--firm);border-bottom:1px solid var(--color-rule);padding-top:0;counter-reset:e}
+    & .chr .ev{counter-increment:e;border-left:1px solid var(--color-rule);padding:18px 14px 26px 16px;font-size:13.5px;line-height:1.55;color:var(--color-ink-2);min-height:200px}
+    & .chr .ev:last-child{border-right:1px solid var(--color-rule)}
+    & .chr .ev::before{content:counter(e);position:static;display:block;width:auto;height:auto;border:0;border-radius:0;background:none;color:var(--firm);margin-bottom:10px}
+    & .chr .ev.key{background:var(--wash);color:var(--color-ink);box-shadow:inset 0 2px 0 var(--color-accent)}
+    & .chr .ev.key::before{content:"+ " counter(e);color:var(--color-accent);background:none;font-weight:700}
+    & .chr .ev strong{font-size:19px;font-weight:500;font-stretch:var(--wide);color:var(--color-ink);margin-bottom:10px;line-height:1.25}
+  }
+}

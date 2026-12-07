@@ -15,7 +15,7 @@ An audit of HiC's 17 packs (3,033 sources) and of IA Next's pack reading found:
 
 Everything found is kept in the local pack index (packindex.py) under its pack, so the run's search, dates, relevance
 and reading treat it as any other pack item. pack_registry.json (each source's type, address and site) is a read-only
-copy of HiC's registry, refreshed by scripts/sync_pack_registry.py.
+copy of HiC's registry, IA Next Local's own since 5 Dec 2026 (nothing refreshes it from HiC).
 """
 import json
 import os

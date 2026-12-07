@@ -1,0 +1,301 @@
+{
+ "slug": "ultraviolet",
+ "posture": "dark",
+ "material": "A producer's tool in one pigment, pictured in its night colourway: a violet-black ground with lavender ink, Outfit set lowercase on every head, label and control over a sentence-case Onest, hairline pills everywhere, 16px surfaces a step lighter, thin Outfit 300 figures, waveform line work in one saturated violet and its soft rest, and photographs pulled into the violet.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "16px",
+   "shadow": "inset 0 0 0 1px var(--color-rule)"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "border": "0",
+   "radius": "16px",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "0",
+   "radius": "16px",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "1.5px solid var(--color-rule-2)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "style": "normal",
+   "transform": "none",
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "16px"
+  },
+  "cite": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "lowercase",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-display)",
+   "th_weight": "500",
+   "th_transform": "lowercase",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "999px",
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "lowercase",
+   "shadow": "inset 0 0 0 1.5px var(--color-rule-2)"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "300",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "0",
+   "radius": "16px",
+   "shadow": "none",
+   "filter": "grayscale(1) contrast(1.1)",
+   "rotate": "0",
+   "bg": "color-mix(in srgb, var(--color-accent) 18%, var(--color-ink))",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "disc"
+  },
+  "chart": {
+   "stroke": "var(--color-accent)",
+   "stroke_width": "1.5px",
+   "node_bg": "var(--color-paper-2)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-display)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "999px",
+   "shadow": "inset 0 0 0 1.5px var(--color-ink)",
+   "active_bg": "var(--color-accent)",
+   "active_fg": "var(--color-on-accent)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "lowercase",
+   "tracking": "-0.03em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.0"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "lowercase",
+   "tracking": "-0.03em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.0"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "lowercase",
+   "tracking": "-0.03em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "lowercase",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "lowercase",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "pic": {
+   "outline-offset": "-1px",
+   "border-radius": "16px"
+  },
+  "title": {
+   "text-transform": "lowercase",
+   "letter-spacing": "-0.03em"
+  },
+  "head": {
+   "text-transform": "lowercase",
+   "letter-spacing": "-0.03em"
+  },
+  "subhead": {
+   "text-transform": "lowercase",
+   "letter-spacing": "-0.03em"
+  },
+  "kicker": {
+   "text-transform": "lowercase",
+   "letter-spacing": "-0.03em"
+  },
+  "label": {
+   "text-transform": "lowercase",
+   "letter-spacing": "-0.03em"
+  },
+  "cite": {
+   "text-transform": "lowercase",
+   "letter-spacing": "-0.03em"
+  },
+  "chip": {
+   "border-radius": "999px",
+   "box-shadow": "none"
+  },
+  "control": {
+   "border-radius": "999px",
+   "box-shadow": "none"
+  },
+  "marker": {
+   "border-radius": "999px",
+   "box-shadow": "none"
+  },
+  "num": {
+   "letter-spacing": "-0.04em",
+   "font-variant-numeric": "tabular-nums"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.3,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 6.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.0,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "Outfit set lowercase on every head, label, pill and control; prose alone keeps capitals",
+   "hosts": [
+    "title",
+    "head",
+    "subhead",
+    "kicker",
+    "label",
+    "cite",
+    "chip",
+    "control"
+   ],
+   "applied": [
+    "letter-spacing",
+    "text-transform"
+   ]
+  },
+  {
+   "device": "hairline pills throughout, the lit one filled violet",
+   "hosts": [
+    "chip",
+    "control",
+    "marker"
+   ],
+   "applied": [
+    "border-radius",
+    "box-shadow"
+   ]
+  },
+  {
+   "device": "one violet in two strengths as real line work: the played part violet, the rest soft",
+   "hosts": [
+    "chart"
+   ],
+   "applied": []
+  },
+  {
+   "device": "thin Outfit 300 figures with lowercase units beside them, parted by hairlines",
+   "hosts": [
+    "num",
+    "strong"
+   ],
+   "applied": [
+    "font-variant-numeric",
+    "letter-spacing"
+   ]
+  },
+  {
+   "device": "the inverted lavender ink band",
+   "hosts": [
+    "strong"
+   ],
+   "applied": []
+  },
+  {
+   "device": "photographs pulled into the violet",
+   "hosts": [
+    "pic"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  }
+ ],
+ "never": [
+  "Never a capital in a head, a nav link or a button.",
+  "Never a second chromatic colour, in a photograph either; the violet is the only one.",
+  "Never a purple-to-pink gradient, a mesh behind text or a glow.",
+  "Never square controls or 4px radii; Ultraviolet is round.",
+  "No borders on cards; depth is a step to paper-2 or a hairline, never a blur.",
+  "The violet is one pigment: one filled control, the focus ring, a link's hover, a progress fill, a played line, one figure.",
+  "Bands two a page at most; the record field once."
+ ],
+ "sources": [
+  "site/themes/ultraviolet/style.css",
+  "site/themes/ultraviolet/index.html",
+  "site/themes/ultraviolet/tokens.css",
+  "site/themes/ultraviolet/base.css",
+  "skills/hallmark/references/themes/ultraviolet.md",
+  "skills/hallmark/references/themes/ultraviolet.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

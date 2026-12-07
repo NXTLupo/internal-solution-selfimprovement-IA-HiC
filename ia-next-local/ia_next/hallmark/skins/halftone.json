@@ -1,0 +1,271 @@
+{
+ "slug": "halftone",
+ "posture": "light",
+ "material": "Butter-cream stock printed in one brown-black ink and one vermilion spot: a fat Ultra slab over Chivo, 3px ink bars that open every section and table, square wells, and the spot printed solid on controls and fields and through a dot screen that fades from solid to nothing at one edge.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "radial-gradient(var(--color-accent) 3px, transparent 3.5px)",
+   "texture_size": "12px 12px",
+   "texture_where": "bands"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "3px solid var(--color-ink)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "3px solid var(--color-ink)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-ink-2)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-ink)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-ink)",
+   "radius": "999px",
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "color": "var(--color-accent-text)"
+  },
+  "pic": {
+   "border": "1px solid var(--color-ink)",
+   "radius": "0",
+   "shadow": "none",
+   "filter": "saturate(1.1) contrast(1.06)",
+   "rotate": "0",
+   "blend": "normal",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "disc"
+  },
+  "chart": {
+   "stroke": "var(--color-ink)",
+   "stroke_width": "3px",
+   "node_bg": "var(--color-paper-2)",
+   "node_border": "3px solid var(--color-ink)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  },
+  "control": {
+   "bg": "var(--color-paper)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-ink)",
+   "radius": "3px",
+   "shadow": "none",
+   "active_bg": "var(--color-accent)",
+   "active_fg": "var(--color-on-accent)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.08"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.08"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "700",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-ink)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-ink-2)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "strong": {
+   "border-bottom": "3px solid var(--color-accent)"
+  },
+  "quote": {
+   "border-top": "3px solid var(--color-ink)"
+  },
+  "table": {
+   "border-top": "3px solid var(--color-ink)"
+  },
+  "num": {
+   "letter-spacing": "-0.03em",
+   "font-variant-numeric": "tabular-nums"
+  },
+  "kicker": {
+   "text-decoration": "none"
+  },
+  "body": {
+   "text-decoration": "none"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.45,
+  "panel_edge_pt": 2.25,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 0.0,
+  "rule_pt": 2.25,
+  "pic_frame_pt": 0.75,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "the dot screen: spot dots fading from solid to nothing toward one edge, on a band or a well, never under type or a picture",
+   "hosts": [
+    "accent_field",
+    "panel",
+    "strong"
+   ],
+   "applied": []
+  },
+  {
+   "device": "3px ink bars instead of boxes: a heavy rule opens each section, table and list, hairlines between rows",
+   "hosts": [
+    "rule",
+    "head",
+    "table",
+    "panel",
+    "quote",
+    "foot"
+   ],
+   "applied": []
+  },
+  {
+   "device": "a figure as a poster: one real number in Ultra, huge, solid spot, tight",
+   "hosts": [
+    "num"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the label panel: the back of the can as ruled rows, the name in Chivo 700, the value in Ultra",
+   "hosts": [
+    "table",
+    "panel",
+    "subhead"
+   ],
+   "applied": []
+  },
+  {
+   "device": "a statement knocked out: Ultra in cream out of the ink or the spot, nothing else on the field",
+   "hosts": [
+    "strong",
+    "accent_field",
+    "quote"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the spot underline with no box: a 3px vermilion bar under a Chivo 700 word",
+   "hosts": [
+    "kicker",
+    "control",
+    "body"
+   ],
+   "applied": [
+    "text-decoration"
+   ]
+  }
+ ],
+ "never": [
+  "Never a second ink; one spot does dots, buttons and fields.",
+  "Never a gradient that is not dots; a fade is a screen from solid to nothing.",
+  "Never dots under or across type or a photograph.",
+  "Never a synthesised bold Ultra, a soft shadow or a rounded well.",
+  "Never spot type smaller than a section head on the cream; small spot type takes the deep spot (var(--color-accent-text)).",
+  "The spot never sits on body type and never tints a picture.",
+  "Two bands a page at most; one screened field per section.",
+  "Never caps or tracking on labels; no mono anywhere."
+ ],
+ "sources": [
+  "site/themes/halftone/style.css",
+  "site/themes/halftone/index.html",
+  "site/themes/halftone/tokens.css",
+  "site/themes/halftone/base.css",
+  "skills/hallmark/references/themes/halftone.md",
+  "skills/hallmark/references/themes/halftone.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

@@ -1,0 +1,276 @@
+{
+ "slug": "almanac",
+ "posture": "light",
+ "material": "Cool slate stock with a pale printed sheet laid on it (a 2px ink rule at its head, hairlines inside), Hanken Grotesk heads over Newsreader prose, every figure in Plex Mono lined up to the decimal, two rule weights, square corners and one deep chart magenta kept to a line, a pointed row or the filled control.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-sheet)",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "0",
+   "shadow": "inset 0 0 0 1px var(--color-rule)"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "border": "0",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "0",
+   "radius": "2px",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "2px solid var(--color-rule-2)"
+  },
+  "quote": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "border": "0",
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-ink)",
+   "radius": "2px",
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-outlier)",
+   "weight": "500",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "0",
+   "radius": "0",
+   "shadow": "none",
+   "filter": "saturate(0.65) contrast(0.97)",
+   "rotate": "0",
+   "blend": "normal",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "var(--color-accent)",
+   "stroke_width": "2.5px",
+   "node_bg": "var(--color-accent)",
+   "node_border": "2px solid var(--color-paper-2)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink-2)",
+   "border": "1px solid var(--color-rule-2)",
+   "radius": "0",
+   "shadow": "none",
+   "active_bg": "transparent",
+   "active_fg": "var(--color-ink)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "-0.035em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "0.95"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "-0.03em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "-0.02em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "quote": {
+   "border-top": "2px solid var(--color-rule-2)"
+  },
+  "num": {
+   "font-variant-numeric": "tabular-nums",
+   "letter-spacing": "-0.04em"
+  },
+  "panel": {
+   "border-radius": "0"
+  },
+  "table": {
+   "border-radius": "0"
+  },
+  "pic": {
+   "border-radius": "0"
+  },
+  "body": {
+   "text-underline-offset": "0.15em"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.15,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 0.0,
+  "rule_pt": 1.5,
+  "pic_frame_pt": 0.75,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "the pale printed sheet laid on the slate, a 2px ink rule at its head and a hairline frame",
+   "hosts": [
+    "panel",
+    "table",
+    "pic"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "two rule weights only: a full-measure 2px firm bar over every section head and under every table head, hairlines between rows",
+   "hosts": [
+    "head",
+    "rule",
+    "table",
+    "strong"
+   ],
+   "applied": []
+  },
+  {
+   "device": "every figure in Plex Mono, tabular and right-aligned to the decimal; a lone figure set large at -0.04em",
+   "hosts": [
+    "num",
+    "table",
+    "chart"
+   ],
+   "applied": [
+    "letter-spacing"
+   ]
+  },
+  {
+   "device": "one pointed row in magenta: a 7% accent wash with the row head and key figure in accent",
+   "hosts": [
+    "table",
+    "marker"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the ink band: one inverted section, paper text, sheet-coloured mono and a magenta-filled header line",
+   "hosts": [
+    "strong",
+    "accent_field"
+   ],
+   "applied": []
+  },
+  {
+   "device": "magenta only as a line: link underlines and the pressed control's underbar",
+   "hosts": [
+    "body",
+    "control",
+    "chart"
+   ],
+   "applied": [
+    "text-underline-offset"
+   ]
+  }
+ ],
+ "never": [
+  "Never a hot pink or a violet; the magenta holds deep enough to read as a chart's print.",
+  "Never warm or white paper; slate, always tinted.",
+  "Never a boxed card or a drop shadow; two rule weights carry every surface.",
+  "Never a giant count as the hero, a page of small charts, or one mark for each day or port: one chart, set large, carries the data.",
+  "Never a decorative wave or line drifting behind the type; a curve appears only as a chart with its axes.",
+  "Never proportional figures in a column; numerals that compare are Plex Mono, tabular, right-aligned.",
+  "Never a magenta field; magenta stays under 5% of a screen (the filled control, link underlines, the one series).",
+  "Mono sets numerals and nothing else; labels are never mono and never caps."
+ ],
+ "sources": [
+  "site/themes/almanac/style.css",
+  "site/themes/almanac/index.html",
+  "site/themes/almanac/tokens.css",
+  "site/themes/almanac/base.css",
+  "site/themes/almanac/page.js (chart drawing, classes only)",
+  "skills/hallmark/references/themes/almanac.md",
+  "skills/hallmark/references/themes/almanac.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md (section 5, treatments)"
+ ]
+}

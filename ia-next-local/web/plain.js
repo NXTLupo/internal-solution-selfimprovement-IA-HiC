@@ -150,7 +150,9 @@ export function taskTitle(task, eng) {
 }
 
 // The brands a deck renders in (ia_next/deck.py BRAND_NAMES; values from HiC's design system).
-export const BRAND_NAMES = { nxt: 'NXT Humans', nu: 'Northeastern', deciem: 'DECIEM' };
+export const BRAND_NAMES = { nxt: 'NXT Humans', nu: 'Northeastern', deciem: 'DECIEM', theme: 'the theme’s own' };
+// (3 Dec) brands added in the Looks gallery (GET /api/brands) join the list, by name
+export function setBrands(list) { for (const b of list || []) if (!(b.id in BRAND_NAMES)) BRAND_NAMES[b.id] = b.name; }
 
 export function taskDetail(task) {
   const b = task.brief || {};

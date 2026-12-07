@@ -1,0 +1,256 @@
+/* Furrow: a farm record book kept on the land. Warm manila paper, near-black ink in the rules, and the place itself as
+   a survey map: contours traced from noise in the contour tint (every fifth heavier), hedges dotted in the hedge green,
+   water in slate, two fold creases and a paper grain drawn into the map only, the holding edged in the accent like a
+   title plan, records pinned where they happened (disc, diamond, triangle; the open one in the accent) and a movement
+   as a dashed route. Entries open as the waterproof notebook card: the pale sheet at the entry radius on a 1px ink
+   ring, lifted, an ink head with the open pin, cells on an 8px notebook grid parted by ink lines, step keys at the
+   foot. A table prints on the white letter-folded sheet with two creases lit from above. Red Hat Display 600 over Red
+   Hat Text, Red Hat Mono only for figures that get copied onto a form. Controls are moulded 6px keys; the accent is a
+   fill with ink on it (the primary, the selected tab, the open pin, the holding edge, the field band, the focus ring),
+   never type. Green is what is in date. Photographs natural, a touch of contrast, 10px corners. */
+.stage[data-theme="furrow"]{
+  --ring:0 0 0 1px var(--color-ink);
+  --lift:var(--shadow-lift,0 22px 40px -20px color-mix(in srgb,var(--color-ink) 42%,transparent));
+  --sheetc:var(--color-sheet,var(--color-paper-2));
+  --gridc:var(--color-grid,var(--color-paper-3));
+  --gridk:var(--color-grid-strong,var(--color-rule));
+  --contour:var(--color-contour,var(--color-muted));
+  --water:var(--color-water,var(--color-muted));
+  --hedge:var(--color-hedge,var(--color-green,var(--color-ink-2)));
+  --green:var(--color-green,var(--color-ink-2));
+  --green-soft:var(--color-green-soft,var(--color-paper-3));
+  --soft:var(--color-accent-soft,color-mix(in srgb,var(--color-accent) 24%,var(--color-paper)));
+  --mono:var(--font-outlier,ui-monospace,monospace);
+  --notebook:linear-gradient(var(--gridc) 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,var(--gridc) 1px,transparent 1px) 0 0/8px 8px,var(--color-paper-2);
+  --key:inset 0 1px 0 color-mix(in oklab,var(--sheetc) 40%,transparent),inset 0 -1px 0 color-mix(in oklab,var(--color-ink) 12%,transparent),0 1px 1px color-mix(in oklab,var(--color-ink) 16%,transparent);
+  --head:radial-gradient(circle at 24px 50%,var(--color-accent) 0 6px,transparent 6.5px),var(--color-ink);
+  --contours:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1280' height='720'%3E%3Cpath fill='none' stroke='currentColor' stroke-width='.9' d='M630 495 630 495M705 738 701 722 694 711 683 703 674 700 660 699 645 699 584 712 576 713 574 711 580 694 593 666 653 575 666 549 671 534 674 512 672 503 668 493 665 487 656 481 648 477 636 476 615 479 596 487 582 496 567 513 549 548 495 684 493 699 494 709 504 720 525 723 567 718 569 722 566 738M32 0 0 27M732 738 723 701 720 693 712 682 703 674 694 670 656 660 650 656 646 650 646 640 648 629 675 568 684 544 688 525 689 507 684 486 675 474 667 467 658 464 636 461 609 465 584 474 567 486 552 505 540 529 510 609 469 695 464 719 466 738M53 0 0 43M762 738 756 730 753 721 743 676 736 659 725 646 695 627 691 623 688 615 686 606 687 595 699 546 702 521 701 498 696 478 687 466 675 457 657 451 636 449 604 452 575 459 556 468 547 476 540 485 531 504 506 587 491 622 451 702 445 721 442 738M943 738 935 730 930 727 921 724 910 723 885 726 839 738M160 0 129 16 81 35 61 44 36 63 23 80 19 91 18 99 31 134 35 152 37 174 35 199 31 226 24 249 13 269 0 284M1005 738 999 728 997 717 994 672 991 664 982 661 971 662 955 666 889 693 849 706 834 709 820 709 811 707 801 702 793 691 790 681 788 629 784 610 774 594 748 574 738 559 732 539 725 498 720 477 712 459 705 450 687 437 665 430 552 421 531 423 512 431 498 443 488 460 485 469 484 483 489 523 489 541 484 577 470 615 427 701 412 738M1296 694 1279 738M195 0 99 63 81 79 72 90 65 107 60 127 48 246 42 276 35 288 27 295 0 310M90 287 90 287M1296 611 1277 606 1259 606 1233 612 1212 621 1192 631 1167 648 1104 703 1083 714 1063 720 1052 720 1045 718 1036 710 1034 705 1033 694 1035 683 1046 647 1049 631 1046 619 1036 612 1018 612 997 620 912 665 879 680 849 688 829 686 818 678 813 665 811 649 811 611 807 591 796 576 766 555 752 541 743 521 729 469 720 451 711 441 695 430 673 422 610 414 565 405 538 404 514 411 495 422 477 441 467 458 464 471 463 485 464 498 473 546 473 564 469 583 456 620 415 703 401 738M1252 738 1253 728 1252 718 1245 714 1239 712 1227 714 1215 720 1188 738M219 0 134 62 111 83 98 98 88 114 80 133 75 152 70 199 71 219 74 233 81 243 91 249 138 258 147 261 156 268 162 280 162 291 160 305 152 321 134 341 116 355 90 369 66 375 53 376 42 372 36 369 16 348 8 342 0 340M1296 578 1268 582 1234 591 1204 603 1137 633 1116 639 1106 637 1100 630 1090 602 1084 594 1078 588 1072 584 1061 582 1041 583 1016 591 990 602 921 642 894 655 872 662 854 662 845 658 838 646 836 633 834 595 828 576 821 566 812 558 781 541 764 527 755 513 732 453 724 440 715 432 702 422 676 414 621 404 566 391 550 390 534 391 512 398 485 414 466 432 459 442 451 459 446 476 445 494 447 512 457 555 457 570 454 588 450 604 440 629 405 701 390 738M241 0 158 61 126 90 114 105 104 120 97 136 91 156 88 177 88 195 91 206 98 219 106 226 114 229 150 237 163 242 173 250 180 261 183 276 182 291 179 306 170 323 155 343 135 360 104 380 65 397 44 404 27 405 19 403 11 398 0 387M1296 557 1260 567 1185 592 1153 597 1134 594 1106 571 1095 565 1079 561 1059 562 1037 567 1013 576 910 627 892 632 879 632 873 630 864 620 854 578 844 559 831 548 791 527 774 514 762 496 738 444 729 432 720 423 705 414 690 408 630 396 577 380 557 377 534 379 506 388 478 405 459 423 450 433 440 450 432 476 430 498 432 522 441 568 438 597 427 631 394 702 379 738M315 0 252 30 199 63 164 91 141 118 132 136 127 154 127 168 132 180 144 191 191 209 201 218 207 226 210 235 215 255 215 278 213 303 207 324 202 336 193 350 171 369 144 387 68 431 37 454 16 477 7 493 0 510M1296 525 1232 548 1209 553 1191 555 1167 551 1125 531 1108 528 1088 529 1046 540 955 573 935 578 918 577 910 573 901 566 880 542 866 530 851 522 810 506 792 495 783 486 775 475 746 424 737 414 722 403 702 395 639 378 586 359 559 356 531 360 492 375 457 395 435 416 424 432 418 444 408 474 402 507 402 537 407 586 405 612 396 641 358 738M404 0 389 16 377 25 360 36 345 42 323 47 289 45 273 46 251 52 231 61 209 74 188 89 170 107 159 123 153 135 151 143 151 152 153 162 162 171 197 186 207 192 216 202 224 219 228 242 230 273 230 327 227 350 222 359 211 370 124 413 78 441 54 459 40 474 31 487 22 503 15 521 10 541 9 561 10 576 13 588 28 623 30 642 27 657 22 669 0 708M1296 510 1269 522 1242 531 1207 537 1194 536 1180 533 1152 520 1135 515 1122 513 1104 515 1071 522 973 555 954 558 935 558 917 551 892 530 874 518 819 497 800 487 783 468 760 429 749 414 739 404 726 395 703 386 647 371 604 353 588 348 561 346 531 351 486 368 451 387 438 397 424 411 408 435 397 467 390 505 387 541 388 600 385 624 378 649 347 738M425 0 409 19 391 35 372 49 350 62 326 73 305 79 289 82 253 82 233 87 225 90 209 100 199 109 191 119 186 132 188 144 198 153 216 162 225 169 234 186 240 213 246 280 252 306 260 318 269 325 305 339 315 344 322 351 324 356 325 370 315 385 303 395 284 405 267 411 252 414 237 415 199 412 183 412 165 415 143 422 117 434 90 450 73 463 60 477 46 495 40 507 34 523 32 541 33 555 37 566 55 593 59 604 61 618 59 631 54 647 45 666 0 738M1296 494 1277 504 1252 513 1234 518 1218 519 1196 517 1153 500 1137 498 1122 499 1086 507 987 539 964 543 944 542 926 535 895 514 881 507 827 489 807 478 790 461 765 422 755 407 743 396 729 387 708 379 656 364 611 344 593 339 566 336 531 342 484 359 444 379 426 391 414 402 405 414 398 425 389 451 381 487 363 633 336 738M441 0 417 29 387 54 354 77 299 109 277 125 266 138 259 156 256 186 255 231 258 260 264 280 271 293 282 303 296 309 333 322 350 334 358 345 363 361 364 375 360 387 351 396 336 405 296 423 270 432 242 439 222 443 204 444 165 441 143 444 126 450 108 459 83 479 72 492 66 503 62 513 60 525 63 541 80 569 85 582 87 597 84 618 76 638 65 659 14 738M1296 283 1287 306 1284 323 1287 339 1296 349M1296 476 1279 486 1260 494 1232 500 1209 498 1169 483 1153 482 1137 484 1101 493 1002 525 975 529 955 528 936 522 892 498 834 480 810 468 793 449 769 413 756 396 745 387 729 378 666 358 614 334 597 329 568 327 531 334 480 351 418 378 397 389 388 396 382 404 377 424 368 496 359 555 336 658 322 738M468 0 449 26 430 46 403 69 330 125 314 140 303 155 289 182 285 199 283 215 284 231 286 244 289 252 297 264 305 271 316 276 352 288 371 296 385 306 414 332 431 338 444 338 465 335 540 315 570 309 597 308 621 314 675 342 735 363 756 375 775 393 809 441 819 450 830 457 852 466 910 481 962 502 980 505 998 505 1018 501 1044 494 1090 477 1155 450 1191 433 1207 423 1216 415 1223 403 1243 335 1259 297 1275 268 1296 239M287 738 279 700 281 676 288 657 314 601 325 574 335 541 341 510 340 485 334 467 324 459 309 457 295 458 276 463 224 482 185 502 162 522 154 532 146 548 122 609 105 642 86 674 40 738M481 0 461 28 440 52 415 73 346 127 328 145 315 162 303 186 298 213 301 235 305 244 311 252 326 262 378 279 395 290 423 314 433 320 444 323 460 324 478 322 555 303 579 299 604 298 624 303 638 309 680 334 741 357 763 369 782 388 812 431 822 441 837 450 857 458 919 473 969 491 987 494 1007 493 1029 489 1054 482 1090 468 1128 451 1153 437 1175 421 1192 406 1205 386 1251 288 1270 257 1296 222M256 738 250 723 247 712 248 699 251 684 260 665 306 585 317 559 324 531 325 507 321 492 314 482 304 477 296 476 269 481 234 495 205 512 182 532 162 560 129 627 112 656 54 738M493 0 477 27 452 55 432 74 362 127 345 144 331 161 320 181 314 204 316 223 324 237 332 244 343 250 379 261 396 268 409 277 434 299 445 306 458 309 474 310 494 308 566 292 594 288 612 288 631 292 647 301 686 326 702 333 747 350 766 360 784 377 818 425 838 441 863 451 924 463 975 480 993 483 1014 482 1036 479 1059 472 1089 459 1115 447 1141 431 1163 415 1180 397 1194 378 1247 273 1267 242 1296 205M212 738 213 717 222 690 236 666 286 594 297 571 304 550 308 530 306 513 297 501 289 498 280 497 258 501 233 513 207 531 189 549 171 576 139 638 124 664 71 738M507 0 486 36 465 61 442 82 378 129 361 145 348 160 337 179 332 196 334 212 341 225 357 235 390 245 406 251 420 261 449 288 469 297 485 298 504 296 600 277 620 277 638 281 652 289 694 319 710 327 755 343 772 353 791 371 817 409 829 423 847 435 872 444 933 455 987 470 1011 472 1035 469 1063 461 1089 450 1118 434 1136 423 1154 408 1179 378 1195 351 1225 290 1241 261 1260 234 1296 186M170 738 183 705 196 684 261 603 279 572 285 552 285 537 283 530 278 524 267 521 253 524 234 532 215 547 198 566 180 594 157 642 140 672 93 738M538 0 529 62 522 79 514 90 504 100 493 107 432 135 408 152 398 162 394 171 393 181 397 189 429 203 438 211 450 225 467 253 476 262 488 269 503 272 521 272 541 269 615 253 637 252 651 255 666 263 692 289 713 304 768 329 788 341 803 356 828 395 837 405 856 420 870 425 885 429 946 437 998 448 1018 449 1038 448 1062 442 1085 432 1105 421 1126 406 1144 388 1159 369 1170 351 1217 254 1230 231 1270 172 1283 145 1286 132 1286 116 1279 57 1275 0M558 0 565 51 563 66 559 82 549 99 539 113 493 164 484 177 479 188 477 204 479 222 484 236 493 247 498 252 507 255 530 258 559 254 629 237 647 236 660 239 676 248 702 279 721 296 739 305 775 320 794 332 810 350 839 394 851 405 864 413 879 419 894 422 955 428 1005 436 1023 437 1041 436 1060 431 1080 423 1098 414 1117 400 1132 386 1145 369 1159 348 1170 324 1202 249 1215 225 1251 170 1263 143 1267 123 1269 100 1266 0M583 0 590 37 590 53 586 72 578 92 568 109 525 165 511 187 507 201 506 213 508 224 514 233 530 240 550 241 579 236 642 219 660 217 674 220 684 225 690 233 712 269 728 285 747 297 785 313 801 324 818 343 845 387 855 397 865 404 881 410 899 414 966 418 1027 424 1043 423 1059 419 1072 414 1090 405 1106 394 1120 381 1143 351 1157 321 1175 267 1185 242 1198 217 1234 163 1247 132 1254 105 1258 71 1259 30 1256 0M608 0 611 19 611 35 609 53 604 72 587 110 551 164 541 182 538 192 537 201 538 209 542 215 552 220 570 220 593 216 663 195 681 194 693 197 703 206 720 251 732 269 747 281 792 303 810 316 823 332 849 376 857 386 868 394 885 402 908 406 1025 409 1054 406 1080 396 1105 377 1126 351 1138 323 1152 270 1162 243 1178 215 1220 154 1237 118 1244 89 1249 57 1249 26 1247 0M648 0 642 51 627 123 626 134 630 144 640 148 649 148 696 140 714 138 726 139 738 144 745 153 748 160 750 174 751 224 756 242 763 252 774 261 816 284 829 295 838 310 858 352 873 372 881 379 897 385 909 388 928 389 978 384 1034 372 1061 359 1071 351 1079 341 1089 324 1107 278 1125 243 1143 216 1192 152 1206 129 1216 109 1225 81 1231 51 1230 24 1224 0M664 0 655 78 656 99 660 107 667 113 678 116 728 115 745 116 755 120 763 126 768 134 771 147 769 208 772 224 776 234 783 243 792 250 822 267 837 279 847 295 865 342 872 354 880 363 890 370 901 375 928 379 969 374 1013 360 1031 352 1044 342 1062 324 1109 241 1130 213 1182 147 1206 108 1216 78 1221 46 1219 21 1215 9 1210 0M680 0 675 28 674 53 676 70 682 83 692 90 703 93 748 94 764 96 773 100 783 108 789 120 791 132 789 195 791 207 794 217 800 226 809 234 838 251 852 264 860 282 874 331 885 350 893 358 903 363 917 367 930 368 960 364 989 355 1016 342 1035 326 1053 306 1107 225 1175 141 1189 119 1198 101 1206 81 1210 60 1211 39 1208 24 1202 10 1192 0M695 0 692 19 692 39 694 51 702 64 712 70 720 73 766 75 782 77 792 81 801 90 807 102 809 116 810 178 816 199 820 206 828 214 858 231 863 235 870 244 876 262 883 313 892 336 899 344 909 351 921 355 933 356 957 353 982 345 1005 332 1026 315 1045 293 1094 224 1153 154 1172 128 1185 107 1194 87 1199 66 1200 48 1197 29 1191 18 1181 8 1167 0M731 0 732 10 734 19 739 26 746 30 766 34 820 32 829 35 838 42 842 53 845 66 849 129 856 151 864 162 872 167 909 180 915 184 920 188 925 197 927 207 927 215 915 271 914 298 918 310 925 319 935 325 946 326 961 323 981 315 997 303 1011 290 1073 216 1137 144 1155 119 1167 98 1173 80 1175 64 1174 51 1168 37 1161 30 1152 24 1111 9 1095 0M764 0 773 5 782 6 793 5 808 0M898 0 887 9 880 17 871 36 866 73 867 109 873 126 884 139 899 146 939 156 950 162 956 169 959 183 958 199 940 258 937 278 938 287 944 298 957 301 970 299 980 294 990 287 1008 270 1055 216 1125 142 1143 117 1156 91 1160 78 1161 66 1158 55 1152 45 1136 35 1089 18 1067 0M934 0 910 18 896 37 890 52 887 64 886 80 888 93 894 108 900 115 907 119 924 124 969 130 981 135 988 144 992 156 993 174 984 233 986 241 989 244 999 241 1008 234 1098 153 1128 117 1136 102 1141 87 1141 71 1137 63 1132 57 1119 50 1088 41 1073 34 1062 26 1040 0M963 6 963 6'/%3E%3Cpath fill='none' stroke='currentColor' stroke-width='1.8' d='M85 0 33 35 14 52 0 66M0 255 7 241 13 226 17 195 16 181 13 168 9 159 0 147M972 738 961 711 954 702 942 699 917 701 849 721 820 727 798 727 782 721 774 711 771 701 764 649 758 630 749 618 725 597 717 584 715 566 714 501 711 485 704 468 692 454 676 444 656 439 627 437 579 439 552 443 531 450 521 459 512 477 505 541 494 584 479 621 439 699 431 719 426 738M266 0 189 54 150 85 136 100 124 117 115 135 109 153 106 168 107 181 109 189 116 201 129 210 165 221 178 226 189 235 195 246 200 264 199 287 195 307 186 327 169 350 145 370 107 393 28 435 7 449 0 456M1296 540 1215 567 1194 572 1176 574 1162 573 1151 570 1117 549 1108 546 1092 544 1072 545 1054 549 1027 558 935 597 917 601 903 602 890 595 882 584 868 557 853 541 836 531 801 516 783 504 769 485 742 433 732 421 721 413 696 401 636 387 581 369 557 366 532 369 498 381 467 401 443 424 427 451 419 478 415 505 417 530 424 575 423 603 412 636 382 703 369 738M455 0 433 28 407 53 321 115 298 136 288 148 280 162 275 177 271 195 269 219 270 243 275 262 284 278 298 288 345 304 360 312 372 322 389 342 401 352 415 356 435 354 525 327 561 319 586 317 609 321 624 327 670 350 728 369 747 378 767 396 804 448 815 459 828 467 847 474 897 488 948 511 969 516 991 516 1020 510 1133 472 1169 463 1191 462 1230 475 1241 476 1252 475 1273 467 1287 459 1296 451M1296 258 1281 282 1269 306 1261 332 1259 350 1261 363 1269 376 1277 381 1296 388M307 738 308 687 310 665 343 561 352 524 355 492 356 467 352 447 342 437 330 435 299 440 201 470 141 481 126 486 116 494 108 505 107 512 108 523 113 546 114 561 111 586 104 611 95 633 82 658 27 738M521 0 503 43 496 55 484 69 465 86 395 134 380 147 368 161 361 172 356 186 356 197 360 207 371 216 406 228 422 235 432 243 458 272 468 279 483 284 498 285 519 284 588 269 611 265 631 266 648 270 659 277 687 301 705 313 756 334 776 344 793 359 823 402 835 417 856 430 879 437 939 446 992 459 1020 461 1043 457 1069 449 1089 440 1117 424 1133 413 1150 397 1171 370 1188 342 1228 260 1245 234 1283 181 1296 161M1284 0 1288 44 1296 80M243 566 243 566M630 0 629 33 623 66 610 105 579 168 578 179 582 187 584 190 591 190 605 190 666 171 687 166 703 166 714 170 720 175 725 183 734 237 739 250 747 261 758 271 802 293 819 306 830 322 855 368 864 378 873 385 885 392 900 396 928 398 1020 393 1047 389 1061 385 1075 378 1088 369 1097 359 1108 344 1114 330 1129 273 1142 243 1160 215 1205 152 1217 132 1226 111 1235 82 1240 53 1240 24 1236 0M712 0 710 15 711 28 714 37 720 46 739 54 786 55 800 57 811 62 820 71 827 93 830 152 835 173 839 180 847 189 882 207 892 215 896 226 898 235 895 289 899 316 910 333 924 340 937 343 955 340 978 332 998 320 1016 305 1035 283 1087 216 1148 145 1172 110 1181 91 1187 70 1188 51 1185 37 1180 26 1170 18 1153 9 1130 0'/%3E%3C/svg%3E");
+  /* map only: an irregular speck grain, a faint fibre, two fold creases lit from above */
+  --grain:radial-gradient(color-mix(in srgb,var(--color-ink) 5%,transparent) .6px,transparent 1.1px) 0 0/7px 11px,
+          radial-gradient(color-mix(in srgb,var(--color-ink) 4%,transparent) .8px,transparent 1.4px) 3px 5px/13px 17px,
+          radial-gradient(color-mix(in srgb,var(--color-paper-2) 55%,transparent) .9px,transparent 1.5px) 6px 2px/19px 23px,
+          repeating-linear-gradient(17deg,color-mix(in srgb,var(--color-ink) 2.5%,transparent) 0 1px,transparent 1px 23px),
+          repeating-linear-gradient(-71deg,color-mix(in srgb,var(--color-ink) 2%,transparent) 0 1px,transparent 1px 37px);
+  --creases:linear-gradient(90deg,transparent calc(52% - 16px),color-mix(in srgb,var(--color-ink) 4%,transparent) calc(52% - 1px),color-mix(in srgb,var(--color-ink) 12%,transparent) 52%,color-mix(in srgb,var(--color-paper-2) 85%,transparent) calc(52% + 1px),transparent calc(52% + 12px)),
+            linear-gradient(180deg,transparent calc(50% - 12px),color-mix(in srgb,var(--color-paper-2) 70%,transparent) calc(50% - 1px),color-mix(in srgb,var(--color-ink) 13%,transparent) 50%,color-mix(in srgb,var(--color-ink) 4%,transparent) calc(50% + 2px),transparent calc(50% + 16px));
+  --sheet-creases:linear-gradient(180deg,transparent calc(33.3% - 1px),color-mix(in srgb,var(--color-ink) 9%,transparent) calc(33.3% - 1px) 33.3%,color-mix(in srgb,var(--color-ink) 3%,transparent) 33.3%,transparent calc(33.3% + 10px)),
+                  linear-gradient(180deg,transparent calc(66.6% - 1px),color-mix(in srgb,var(--color-ink) 9%,transparent) calc(66.6% - 1px) 66.6%,color-mix(in srgb,var(--color-ink) 3%,transparent) 66.6%,transparent calc(66.6% + 10px));
+  & h2.d{line-height:1.02}
+  & .lab{font:500 14px/1.4 var(--font-body);color:var(--color-muted);letter-spacing:0;text-transform:none}
+  & .src{font-size:13px;color:var(--color-muted)}
+  & .at{color:var(--color-ink)}
+  /* the open pin: the accent disc in a pale ring and a fine ink ring */
+  & .dot{width:12px;height:12px;margin-right:12px;vertical-align:-1px;background:var(--color-accent);box-shadow:0 0 0 2px var(--color-paper-2),0 0 0 3px var(--color-ink)}
+  & .card{background:var(--color-paper-2);border:1px solid var(--color-rule);border-radius:var(--radius-card,10px);box-shadow:var(--shadow-card)}
+  /* the photograph: the holding in ordinary weather, natural, a touch of contrast, 10px corners */
+  & .pic{border-radius:var(--radius-card,10px);background:var(--color-paper-3)}
+  & .pic img{filter:contrast(1.08) saturate(.94)}
+  & .q{font-family:var(--font-display);font-weight:var(--display-weight,600);letter-spacing:-.02em;line-height:1.2;color:var(--color-ink)}
+  /* the moulded key: 6px, 48px tall, the accent with ink on it, a lit inset top edge and a shaded inset bottom */
+  & .pill{display:inline-flex;align-items:center;min-height:48px;box-sizing:border-box;padding:0 22px;border-radius:var(--radius-pill,6px);background:var(--color-accent);color:var(--color-on-accent);
+    border:1px solid color-mix(in oklab,var(--color-accent) 78%,var(--color-ink));box-shadow:var(--key);font:500 15.5px/1 var(--font-body);letter-spacing:0}
+  & .foot{border-top:1px solid var(--color-ink);padding-top:12px;font:400 13.5px/1.3 var(--font-body);color:var(--color-muted);align-items:center}
+
+  /* the land as a survey map above the foot: contours fading under the title, hedges, a stream, the holding edged in
+     the accent with a pale band inside, three pins and a dashed route; the photograph opens as a notebook entry */
+  &[data-s="cover"]{
+    & .band{left:0;right:0;top:0;bottom:124px;width:auto;background:none;z-index:-1}
+    & .band::before,& .band::after{content:"";position:absolute;left:0;top:0;width:1280px;height:596px}
+    & .band::before{background:var(--color-accent);
+      mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1280' height='720'%3E%3Cg fill='none' stroke='currentColor' stroke-linejoin='round'%3E%3Cpath stroke-opacity='.26' stroke-width='16' d='M716 52L1000 38L1250 64L1262 340L1244 576L980 582L726 570L708 330Z'/%3E%3Cpath stroke-width='2.5' d='M716 52L1000 38L1250 64L1262 340L1244 576L980 582L726 570L708 330Z'/%3E%3C/g%3E%3C/svg%3E") 0 0/1280px 720px no-repeat}
+    & .band::after{background:var(--color-ink);
+      mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1280' height='720'%3E%3Cpath fill='none' stroke='currentColor' stroke-width='2.2' stroke-dasharray='7 6' d='M770 460C736 420 818 362 784 306'/%3E%3C/svg%3E") 0 0/1280px 720px no-repeat}
+    & .orn.a{display:block;left:0;top:0;width:1280px;height:596px;z-index:-2;background:color-mix(in srgb,var(--contour) 72%,transparent);
+      mask:var(--contours) 0 0/1280px 720px no-repeat,linear-gradient(90deg,color-mix(in srgb,var(--color-ink) 26%,transparent) 0 50%,var(--color-ink) 60%);mask-composite:intersect}
+    & .orn.b{display:block;left:0;top:0;width:1280px;height:596px;z-index:-2;background:var(--creases),var(--grain);border-bottom:1px solid var(--color-ink)}
+    & .orn.b::before,& .orn.b::after{content:"";position:absolute;left:0;top:0;width:1280px;height:596px}
+    & .orn.b::before{background:var(--hedge);
+      mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1280' height='720'%3E%3Cpath fill='none' stroke='currentColor' stroke-width='3.4' stroke-linecap='round' stroke-dasharray='0 7' d='M712 212C758 204 800 224 850 214M718 400C764 388 806 408 850 396M0 128C190 146 420 104 704 132'/%3E%3C/svg%3E") 0 0/1280px 720px no-repeat}
+    & .orn.b::after{background:var(--water);
+      mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1280' height='720'%3E%3Cpath fill='none' stroke='currentColor' stroke-width='3' d='M0 556C150 542 300 572 460 562C620 552 700 528 860 552C1020 576 1140 582 1280 566'/%3E%3C/svg%3E") 0 0/1280px 720px no-repeat}
+    & .orn.c{display:block;left:773px;top:291px;width:22px;height:22px;border-radius:50%;z-index:-1;background:var(--color-accent);
+      box-shadow:0 0 0 2.5px var(--color-paper-2),0 0 0 3.5px var(--color-ink),0 4px 8px color-mix(in srgb,var(--color-ink) 22%,transparent)}
+    & .orn.c::before{content:"";position:absolute;left:17px;top:-147px;width:13px;height:13px;background:var(--color-ink);rotate:45deg;box-shadow:0 0 0 2px var(--color-paper-2)}
+    & .orn.c::after{content:"";position:absolute;left:-11px;top:168px;width:16px;height:14px;background:var(--color-ink);clip-path:polygon(50% 0,100% 100%,0 100%)}
+    & h2{font-size:62px;max-width:600px;margin-top:84px !important;line-height:1}
+    & p.sub{max-width:540px;font-size:20px;color:var(--color-muted)}
+    & .pic{right:56px;top:96px;width:380px;height:470px;border-radius:var(--radius-entry,14px);background:var(--color-paper-2);box-shadow:var(--ring),var(--lift)}
+    & .pic::before{content:"";position:absolute;left:0;right:0;top:0;height:44px;background:var(--head)}
+    & .pic img{height:calc(100% - 100px);margin-top:44px}
+    & .pic::after{content:"\002039\000020\00203A";position:absolute;left:0;right:0;bottom:0;height:56px;box-sizing:border-box;padding:0 21px;border-top:1px solid var(--color-ink);
+      background:linear-gradient(90deg,transparent 55px,var(--color-ink) 55px 56px,transparent 56px calc(100% - 56px),var(--color-ink) calc(100% - 56px) calc(100% - 55px),transparent calc(100% - 55px)),var(--sheetc);
+      font:500 26px/52px var(--font-body);color:var(--color-ink);text-align:justify;text-align-last:justify}
+    & .foot{border-top:0;padding-top:0}
+  }
+
+  /* the findings as a ruled list, each marked with the pin of its kind; the quote opens as a notebook entry whose
+     step key is the recommendation */
+  &[data-s="ins"]{
+    & ul{padding:0;border-top:1px solid var(--color-ink);align-self:start}
+    & li{position:relative;border-top:0;border-bottom:1px solid var(--color-rule);padding:16px 0 16px 34px;font-size:19px;line-height:1.45;color:var(--color-ink-2)}
+    & li::before{content:"";position:absolute;left:4px;top:24px;width:12px;height:12px;border-radius:50%;background:var(--color-ink)}
+    & li:nth-child(2)::before{border-radius:1px;width:11px;height:11px;left:5px;top:24.5px;rotate:45deg}
+    & li:nth-child(3)::before{border-radius:0;width:14px;height:12px;left:3px;clip-path:polygon(50% 0,100% 100%,0 100%)}
+    & .cols > div:last-child{align-self:start;display:flex;flex-direction:column;border-radius:var(--radius-entry,14px);background:var(--notebook);box-shadow:var(--ring),var(--lift);overflow:hidden}
+    & .cols > div:last-child::before{content:"";flex:none;height:44px;background:var(--head)}
+    & .card{background:transparent;border:0;border-bottom:1px solid var(--color-ink);border-radius:0;box-shadow:none;padding:20px 22px}
+    & .take{margin:14px;min-height:56px;box-sizing:border-box;display:flex;align-items:center;padding:10px 18px;border-radius:var(--radius-pill,6px);background:var(--color-accent);color:var(--color-on-accent);
+      border:1px solid color-mix(in oklab,var(--color-accent) 78%,var(--color-ink));box-shadow:var(--key);font:500 17px/1.35 var(--font-body)}
+  }
+
+  /* the phases as a segmented filter, the low point selected; cells as ruled rows under an ink line with a pin of
+     their kind; the confidence line plotted on the notebook grid with the open pin at its lowest */
+  &[data-s="jm"]{
+    & .phases{gap:0;padding:3px;background:var(--color-paper-2);border:1px solid var(--color-rule);border-radius:var(--radius-pill,6px);box-shadow:inset 0 1px 0 var(--sheetc),0 1px 1px var(--color-rule)}
+    & .ph{background:transparent;color:var(--color-ink);border-radius:4px;border-left:1px solid var(--color-rule);padding:9px 12px;font:500 15px/1.3 var(--font-body)}
+    & .ph:first-child,& .ph:nth-child(4){border-left-color:transparent}
+    & .ph:nth-child(3){background:var(--color-accent);color:var(--color-on-accent);border-left-color:transparent;box-shadow:var(--key)}
+    & .row{gap:0;margin-top:12px;border-top:1px solid var(--color-ink)}
+    & .c{background:transparent;border:0;border-left:1px solid var(--color-rule);border-radius:0;padding:12px 14px 10px;min-height:100px;color:var(--color-ink-2)}
+    & .c:first-child{border-left:0;padding-left:2px}
+    & .c b{display:flex;align-items:center;gap:7px}
+    & .c b::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--color-ink)}
+    & .jm > svg + .row .c b::before{border-radius:0;width:10px;height:9px;clip-path:polygon(50% 0,100% 100%,0 100%)}
+    & .jm > svg{height:124px;margin-top:12px;border-top:1px solid var(--color-ink);
+      background:linear-gradient(var(--gridk) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,var(--gridk) 1px,transparent 1px) 0 0/40px 40px,var(--notebook)}
+    & .jm > svg path{stroke-width:2.5}
+  }
+
+  /* the bill over the land: the statement on the accent field with a contour fragment, a hedge with its gate gap and
+     one pin behind it; the six fixes as ruled lines, each with an ink tag carrying its pin and number */
+  &[data-s="info"]{
+    & .left{position:relative;z-index:0;overflow:hidden}
+    & .left::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--color-on-accent) 20%,transparent);mask:var(--contours) -600px -60px/1280px 720px no-repeat}
+    & .left::after{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--color-on-accent) 60%,transparent);
+      mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='720'%3E%3Cpath fill='none' stroke='currentColor' stroke-width='3.4' stroke-linecap='round' stroke-dasharray='0 7' d='M0 694C70 688 150 700 214 694M250 692C300 686 350 700 400 690'/%3E%3C/svg%3E") 0 0/400px 720px no-repeat}
+    & .left h2{line-height:1}
+    & .left .pic{background:var(--color-paper-2);box-shadow:var(--ring),var(--shadow-card)}
+    & .orn.a{display:block;left:349px;top:73px;width:14px;height:14px;border-radius:50%;background:var(--color-ink);box-shadow:0 0 0 2px var(--color-paper-2)}
+    & .tiles{gap:0 28px;padding:44px 48px 44px 44px;counter-reset:fix}
+    & .tile{counter-increment:fix;border-top:1px solid var(--color-ink);padding:16px 0 28px;gap:8px}
+    & .tile:nth-child(3n+2){border-top-color:var(--color-ink)}
+    & .tile::before{content:"\0025CF\0000A0" counter(fix,decimal-leading-zero);justify-self:start;padding:3px 8px;border-radius:4px;background:var(--color-ink);color:var(--color-paper-2);font:500 13px/1.3 var(--mono)}
+    & .tile:nth-child(3n+2)::before{content:"\0025C6\0000A0" counter(fix,decimal-leading-zero)}
+    & .tile:nth-child(3n)::before{content:"\0025B2\0000A0" counter(fix,decimal-leading-zero)}
+    & .tile:first-child::before{background:var(--color-accent);color:var(--color-on-accent)}
+    & .tile span{color:var(--color-muted)}
+  }
+
+  /* a report page under an ink rule; the table prints on the white letter-folded sheet with two creases */
+  &[data-s="rep"]{
+    & .head{border-bottom:1px solid var(--color-ink);align-items:center}
+    & h2{line-height:1}
+    & .stand{color:var(--color-ink-2)}
+    & .body p{color:var(--color-muted);line-height:1.55}
+    & .body p.q{color:var(--color-ink);line-height:1.2}
+    & table{border-collapse:separate;border-spacing:0;border:16px solid transparent;border-top-width:10px;background:var(--sheet-creases),var(--sheetc);border-radius:3px;box-shadow:var(--shadow-card)}
+    & th{border-bottom:1px solid var(--color-ink);padding:8px 10px;font:500 13px/1.3 var(--font-body);color:var(--color-muted)}
+    & td{padding:12px 10px;color:var(--color-ink-2)}
+    & tr:last-child td{border-bottom:0}
+    & td:first-child{font-weight:500;color:var(--color-ink)}
+  }
+
+  /* the four facts as one notebook entry: ink head, cells on the grid parted by ink lines, step keys at the foot */
+  &[data-s="per"]{
+    & h2{line-height:1}
+    & .two{gap:1px;background:var(--color-ink);border-radius:var(--radius-entry,14px);overflow:hidden;box-shadow:var(--ring),var(--lift)}
+    & .two::before{content:"";grid-column:1/-1;height:40px;background:var(--head)}
+    & .two::after{content:"\002039\000020\00203A";grid-column:1/-1;height:50px;padding:0 21px;
+      background:linear-gradient(90deg,transparent 55px,var(--color-ink) 55px 56px,transparent 56px calc(100% - 56px),var(--color-ink) calc(100% - 56px) calc(100% - 55px),transparent calc(100% - 55px)),var(--sheetc);
+      font:500 26px/48px var(--font-body);color:var(--color-ink);text-align:justify;text-align-last:justify}
+    & .card{background:var(--notebook);border:0;border-radius:0;box-shadow:none;padding:11px 16px 14px;font:500 16px/1.4 var(--font-body);color:var(--color-ink)}
+    & .card h4{font:500 13px/1.3 var(--font-body);color:var(--color-muted);margin-bottom:4px}
+  }
+
+  /* the book as an index: the moments on the white sheet, the gap as chips (wide in the accent wash with the open
+     pin, narrow in date green) */
+  &[data-s="gap"]{
+    & table{border-spacing:0;border:16px solid transparent;border-top-width:10px;background:var(--sheet-creases),var(--sheetc);border-radius:3px;box-shadow:var(--shadow-card);margin-top:22px}
+    & th{padding:8px 14px 10px;border-bottom:1px solid var(--color-ink);font:500 13px/1.3 var(--font-body);color:var(--color-muted)}
+    & td{background:transparent;border:0;border-bottom:1px solid var(--color-rule);border-radius:0 !important;padding:16px 14px;color:var(--color-ink-2)}
+    & td:first-child{font-weight:500;color:var(--color-ink);border-left:0}
+    & td:last-child{border-right:0}
+    & tr:last-child td{border-bottom:0}
+    & .lvl{border:0;border-radius:var(--radius-pill,6px);padding:4px 10px;font:500 13px/1.3 var(--font-body);background:var(--color-paper-3);color:var(--color-ink-2)}
+    & .lvl.hi{display:inline-flex;align-items:center;gap:7px;background:var(--soft);color:var(--color-ink)}
+    & .lvl.hi::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--color-accent);box-shadow:0 0 0 1px var(--color-ink)}
+    & tr:last-child .lvl{background:var(--green-soft);color:var(--green)}
+  }
+
+  /* the flashcard a notebook entry (its label the ink head, step keys at the foot); answers as secondary keys, the
+     chosen one with the accent focus ring and the open pin */
+  &[data-s="sg"]{
+    & .fc{border:0;border-radius:var(--radius-entry,14px);background:var(--notebook);box-shadow:var(--ring),var(--lift);padding:0 26px;justify-content:flex-start;gap:12px;overflow:hidden;margin-top:6px}
+    & .fc > .lab:first-child{margin:0 -26px 6px;padding:12px 20px 12px 44px;background:radial-gradient(circle at 26px 50%,var(--color-accent) 0 6px,transparent 6.5px),var(--color-ink);color:var(--color-paper-2)}
+    & .fc .d{line-height:1.05}
+    & .fc > p:last-child{color:var(--color-muted)}
+    & .fc::after{content:"\002039\000020\00203A";flex:none;margin:auto -26px 0;height:50px;padding:0 21px;border-top:1px solid var(--color-ink);
+      background:linear-gradient(90deg,transparent 55px,var(--color-ink) 55px 56px,transparent 56px calc(100% - 56px),var(--color-ink) calc(100% - 56px) calc(100% - 55px),transparent calc(100% - 55px)),var(--sheetc);
+      font:500 26px/48px var(--font-body);color:var(--color-ink);text-align:justify;text-align-last:justify}
+    & .opt{min-height:52px;box-sizing:border-box;padding:0 16px;background:var(--color-paper-2);border:1px solid var(--color-rule);border-radius:var(--radius-pill,6px);
+      box-shadow:inset 0 1px 0 var(--sheetc),0 1px 1px var(--color-rule);font:500 16px/1.3 var(--font-body);color:var(--color-ink)}
+    & .opt.on{border-color:var(--color-ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--color-accent) 78%,transparent)}
+    & .opt i{width:16px;height:16px;border:1.5px solid var(--color-muted);background:var(--color-paper-2)}
+    & .opt.on i{border:2px solid var(--color-ink);background:var(--color-accent)}
+  }
+
+  /* the map of the topic: contours, creases, a stream; the branches are hedges dotted between fields; topics are
+     tags pinned on the land, the hub the open pin in the accent */
+  &[data-s="mm"]{
+    & .orn.a{display:block;left:0;top:0;width:1280px;height:606px;z-index:-2;background:color-mix(in srgb,var(--contour) 62%,transparent);mask:var(--contours) 0 0/1280px 720px no-repeat}
+    & .orn.b{display:block;left:0;top:0;width:1280px;height:606px;z-index:-2;background:var(--creases),var(--grain);border-bottom:1px solid var(--color-ink)}
+    & .orn.b::after{content:"";position:absolute;inset:0;background:var(--water);
+      mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1280' height='720'%3E%3Cpath fill='none' stroke='currentColor' stroke-width='3' d='M0 590C180 576 360 600 560 588C760 576 900 602 1080 590C1160 585 1220 582 1280 586'/%3E%3C/svg%3E") 0 0/1280px 720px no-repeat}
+    & .mm > svg > g:first-child{stroke:var(--hedge);stroke-width:3.4;stroke-dasharray:0 8;stroke-linecap:round}
+    & .mm > svg rect{rx:6px;stroke-width:1;filter:drop-shadow(0 6px 8px color-mix(in srgb,var(--color-ink) 18%,transparent))}
+    & .mm > svg text{font-weight:500;fill:var(--color-ink)}
+    & .mm > svg .hub rect{stroke:var(--color-ink);stroke-width:1.5}
+    & .mm > svg .hub text{fill:var(--color-on-accent)}
+    & .mmfoot .foot{border-top:0;padding-top:0}
+  }
+
+  /* the app: tabs with the selected one in the accent, the records as a ruled list with status chips (done in date
+     green), the draft a notebook entry with the primary key, and the day on the map below */
+  &[data-s="proto"]{
+    & .proto{grid-template-columns:258px 1fr}
+    & nav{background:var(--color-paper);border-right:1px solid var(--color-ink);padding:26px 18px;gap:4px}
+    & nav a{border-radius:var(--radius-pill,6px);border:1px solid transparent;padding:9px 12px;font:500 15px/1.3 var(--font-body);color:var(--color-ink-2)}
+    & nav a.on{background:var(--color-accent);color:var(--color-on-accent);border-color:color-mix(in oklab,var(--color-accent) 78%,var(--color-ink));box-shadow:var(--key)}
+    & .list{border:0;border-top:1px solid var(--color-ink);border-radius:0;overflow:visible}
+    & .li{background:transparent;border-bottom:1px solid var(--color-rule);padding:13px 4px;color:var(--color-muted)}
+    & .li strong{font-weight:500;color:var(--color-ink)}
+    & .li .at{justify-self:start;padding:4px 10px;border-radius:var(--radius-pill,6px);font:500 13px/1.3 var(--font-body) !important}
+    & .li:nth-child(1) .at{background:var(--soft);color:var(--color-ink)}
+    & .li:nth-child(2) .at{background:var(--color-paper-3);color:var(--color-ink-2)}
+    & .li:nth-child(3) .at{background:var(--green-soft);color:var(--green)}
+    & .draft{margin-top:22px;padding:0 20px 18px;border-radius:var(--radius-entry,14px);background:var(--notebook);box-shadow:var(--ring),var(--lift);overflow:hidden;color:var(--color-ink)}
+    & .draft > .lab{margin:0 -20px 14px !important;padding:11px 20px 11px 44px;background:var(--head);color:var(--color-paper-2);font-size:13.5px}
+    & .orn.a{display:block;left:298px;top:472px;width:942px;height:214px;border-radius:var(--radius-card,10px);background:color-mix(in srgb,var(--contour) 62%,transparent);mask:var(--contours) -180px -300px/1280px 720px no-repeat}
+    & .orn.b{display:block;left:298px;top:472px;width:942px;height:214px;border-radius:var(--radius-card,10px);background:var(--creases),var(--grain);box-shadow:var(--ring)}
+    & .orn.b::before,& .orn.b::after{content:"";position:absolute;inset:0}
+    & .orn.b::before{background:var(--hedge);
+      mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='942' height='214'%3E%3Cpath fill='none' stroke='currentColor' stroke-width='3.4' stroke-linecap='round' stroke-dasharray='0 7' d='M0 64C220 84 460 40 942 70M520 0C530 80 500 150 520 214'/%3E%3C/svg%3E") 0 0/942px 214px no-repeat}
+    & .orn.b::after{background:var(--color-ink);
+      mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='942' height='214'%3E%3Cpath fill='none' stroke='currentColor' stroke-width='2.2' stroke-dasharray='7 6' d='M152 142C200 100 300 140 350 104'/%3E%3C/svg%3E") 0 0/942px 214px no-repeat}
+    & .orn.c{display:block;left:647px;top:565px;width:22px;height:22px;border-radius:50%;background:var(--color-accent);
+      box-shadow:0 0 0 2.5px var(--color-paper-2),0 0 0 3.5px var(--color-ink),0 4px 8px color-mix(in srgb,var(--color-ink) 22%,transparent)}
+    & .orn.c::before{content:"";position:absolute;left:345px;top:48px;width:13px;height:13px;background:var(--color-ink);rotate:45deg;box-shadow:0 0 0 2px var(--color-paper-2)}
+    & .orn.c::after{content:"";position:absolute;left:-205px;top:46px;width:16px;height:14px;background:var(--color-ink);clip-path:polygon(50% 0,100% 100%,0 100%)}
+  }
+
+  /* one season by the hour: the land above, the record as a dashed route with a pin of each kind on it, the key
+     moments the open pin */
+  &[data-s="chr"]{
+    & .line{margin-top:320px;border-top:0;padding-top:30px;background:repeating-linear-gradient(90deg,var(--color-ink) 0 9px,transparent 9px 15px) 0 0/100% 2px no-repeat}
+    & .line::before{content:"";position:absolute;left:-64px;right:-64px;top:-312px;height:300px;z-index:-1;background:color-mix(in srgb,var(--contour) 70%,transparent);
+      mask:var(--contours) 0 -120px/1280px 720px no-repeat,linear-gradient(transparent,var(--color-ink) 26%,var(--color-ink) 74%,transparent);mask-composite:intersect}
+    & .line::after{content:"";position:absolute;left:-64px;right:-64px;top:-312px;height:300px;z-index:-1;background:var(--hedge);
+      mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1280' height='300'%3E%3Cpath fill='none' stroke='currentColor' stroke-width='3.4' stroke-linecap='round' stroke-dasharray='0 7' d='M0 200C220 170 420 236 640 196C860 156 1060 214 1280 176'/%3E%3C/svg%3E") 0 0/1280px 300px no-repeat}
+    & .ev{font-size:16.5px;color:var(--color-muted)}
+    & .ev strong{color:var(--color-ink);margin-bottom:6px}
+    & .ev::before{top:-36px;left:0;width:14px;height:14px;border:0;border-radius:50%;background:var(--color-ink);box-shadow:0 0 0 2px var(--color-paper)}
+    & .ev:nth-child(2)::before,& .ev:nth-child(4)::before{border-radius:0;width:16px;height:14px;top:-37px;clip-path:polygon(50% 0,100% 100%,0 100%);box-shadow:none}
+    & .ev.key::before{width:20px;height:20px;top:-39px;left:-3px;box-sizing:border-box;background:var(--color-accent);border:2px solid var(--color-ink);box-shadow:0 0 0 2px var(--color-paper-2)}
+    & .ev.key:nth-child(5)::before{border-radius:2px;width:17px;height:17px;top:-37.5px;left:-1px;rotate:45deg}
+  }
+}

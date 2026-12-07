@@ -44,7 +44,7 @@ RESEARCH_STEPS = [
 KINDS = {
     "start_research_report": ("Research report", RESEARCH_STEPS),
     "start_diagram": ("Picture", [("Information Designer (HiC renderer)", "Chooses the form, writes every label from the evidence, draws it", 95)]),
-    "start_deck": ("Deck", [("Deck Composer", "Writes the slides, makes the photographs, builds the PowerPoint", 840)]),
+    "start_deck": ("Deck", [("Deck Composer", "Writes the slides, draws the pictures, builds the PowerPoint", 840)]),
     "start_journey_map": ("Journey map", [("Journey Cartographer", "Maps the journey stage by stage from quoted evidence", None)]),
     "start_artifact": ("Document", [("Artifact Studio (local author)", "Writes the document from the evidence", None),
                                     ("Verifier", "A second model checks it against the sources", None)]),
@@ -82,7 +82,8 @@ what when where which who why will with would you your our about across after al
 could do does each more most much new not other over some such than then there these they those through under use used
 using very were while within without make makes made draw draws drawn create build write show give get please want need
 map mind mindmap diagram picture deck slides slide report document table themes theme journey audio overview prototype
-engagement work study research analysis based usage""".split())
+engagement work study research analysis based usage detailed concise standard brand branded style classic
+abstract portrait landscape square short long audience""".split())
 
 
 def _db():
@@ -112,7 +113,7 @@ def subject(request, args=None):
     s, _ = _router.presentation_free(s)             # brand, audience and setting words are never the subject (E9)
     s = _router.sources_free(s)
     s = re.sub(r"[\[\]]", "", s)
-    s = re.sub(r"\b(from|in|for|using|with) (this|the|my) engagement\b", " ", s, flags=re.I)
+    s = re.sub(r"\b(from|in|for|using|with|about|on|of) (this|the|my) engagement\b", " ", s, flags=re.I)
     s = re.sub(r"^\s*(please\s+)?(draw|make|create|build|map|write|give me|show me|produce|generate)\s+(me\s+)?", "", s, flags=re.I)
     s = " ".join(s.split()).strip(" .,:;")
     if not s and isinstance(args, dict):
@@ -155,7 +156,13 @@ def coverage(eid, request):
     """Which of the request's content words the engagement's material mentions. Covered when it holds material and at
     most a third of the words are missing."""
     held = holdings(eid)
-    words = request_words(request)
+    # (1 Dec, owner's card: "They do not mention: nxt, executives, fargp") The brand, the audience and "from this
+    # engagement" say how the work looks, who reads it and what it rests on. Only what the work is about is compared
+    # with what the engagement holds; a request about "this engagement" with nothing else is about what it holds.
+    from . import router as _router
+    about = _router.sources_free(_router.presentation_free(str(request or ""))[0])
+    about = re.sub(r"(?i)\b(from|in|for|using|with|about|on|of) (this|the|my) engagement\b", " ", about)
+    words = request_words(about)
     have = set(re.findall(r"[a-z][a-z'-]*", held["text"]))
     stems = {_stem(w) for w in have}
     missing = [w for w in words if w not in have and _stem(w) not in stems]
@@ -389,8 +396,11 @@ def build_steps(tool, args, turn):
 # audio and decks). Here the same choices sit on the plan card. Only choices the tool really takes are offered: they
 # are read from the tool's own argument list, so the card cannot offer something the studio would ignore.
 OPTION_LABELS = {"mode": "Kind", "orientation": "Shape", "density": "Detail", "format": "Format", "length": "Length",
-                 "render_mode": "Layout", "brand": "Brand", "time_window": "Period", "sort": "Order"}
-VALUE_LABELS = {"nxt": "NXT", "nu": "Northeastern", "deciem": "DECIEM", "diagram": "One picture", "infographic": "Infographic",
+                 "render_mode": "Layout", "brand": "Brand", "style": "Style", "pictures": "Pictures", "theme": "Theme", "time_window": "Period", "sort": "Order"}
+from . import worlds as _worlds                  # (2 Dec) the picture styles a deliverable can be drawn in
+from . import materials as _materials            # (2 Dec) the page themes (Hallmark), any of them with any picture style
+from . import brands as _brands                  # (3 Dec) brands as data: an added brand is offered once it is live
+VALUE_LABELS = _worlds.labels() | _materials.labels() | {"classic": "Classic", "abstract": "Abstract", "nxt": "NXT", "nu": "Northeastern", "deciem": "DECIEM", "theme": "Theme's own", "diagram": "One picture", "infographic": "Infographic",
                 "deep-dive": "Deep dive", "document": "Document", "slides": "Slides", "all": "All time",
                 # career documents (28 Nov)
                 "resume": "Resume", "cover_letter": "Cover letter", "portfolio": "Portfolio", "improve": "Improve it",
@@ -400,7 +410,7 @@ VALUE_LABELS = {"nxt": "NXT", "nu": "Northeastern", "deciem": "DECIEM", "diagram
 # (28 Nov) the career task's choices: its own labels, since "mode" there is the work to do, not a diagram's kind
 CAREER_OPTIONS = [("kind", "Document", "resume"), ("mode", "Work", "improve"), ("length", "Length", "one_page")]
 OPTION_DEFAULTS = {"mode": "diagram", "orientation": "landscape", "density": "standard", "format": "deep-dive", "length": "default",
-                   "render_mode": "document", "brand": "nxt", "time_window": "year", "sort": "relevance"}
+                   "render_mode": "document", "brand": "nxt", "style": "classic", "pictures": _worlds.DEFAULT, "theme": _materials.BRAND, "time_window": "year", "sort": "relevance"}
 
 
 PLAN_LABELS = {"1": "Today", "7": "Last 7 days", "30": "Last 30 days", "90": "Last 90 days", "365": "Last 12 months",
@@ -534,8 +544,12 @@ def options_for(tool, args, request=""):
         if key == "density":
             order = [v for v in ("concise", "standard", "detailed") if v in enum]
         value = args.get(key) if args.get(key) in enum else (OPTION_DEFAULTS[key] if OPTION_DEFAULTS[key] in enum else enum[0])
+        if key in ("theme", "pictures") and not args.get(key):   # (2 Dec) the look the person set for this kind of work
+            saved = (_materials.defaults().get(_materials.TOOL_KIND.get(tool, "")) or {}).get(key)
+            value = saved if saved in enum else value
         out.append({"key": key, "label": label, "value": value,
-                    "choices": [{"value": v, "label": VALUE_LABELS.get(v) or v.replace("-", " ").capitalize()} for v in order]})
+                    "choices": [{"value": v, "label": VALUE_LABELS.get(v) or (_brands.shorts().get(v) if key == "brand" else "")
+                                 or v.replace("-", " ").capitalize()} for v in order]})
     return out + _files_option(tool, args, request) + _evidence_options(tool, args, request)
 
 
@@ -802,6 +816,8 @@ def apply_options(tool, args, chosen, request=""):
         vpicks = (chosen or {}).get("video_picks")
         out["video_picks"] = [str(x) for x in vpicks if str(x) in vids][:10] if isinstance(vpicks, list) else []
         out["video_offered"] = True
+    if "theme" in allowed and isinstance((chosen or {}).get("look"), dict):     # (2 Dec) backgrounds and type from the Look
+        out["look"] = _materials.clean_look(chosen["look"])
     if (chosen or {}).get("files_set") in allowed.get("files_set", ()):       # the set chosen on the card is the set used
         ids = next((c[2] for c in _files_choices(str(out.get("engagement_id") or "")) if c[0] == chosen["files_set"]), None)
         if ids:
@@ -862,9 +878,29 @@ def is_question(request):
 from .router import NAMED_OUTPUTS, brand_asked, named_instead_of_report  # noqa: E402,F401
 
 
+def needs_pictures(tool, args):
+    """True for a deliverable that draws pictures: decks, slide redraws, journey maps, personas, illustrated
+    infographics, pictures and clips."""
+    a = args if isinstance(args, dict) else {}
+    if tool in ("start_deck", "revise_slide", "start_journey_map", "generate_image", "generate_video"):
+        return True
+    if tool == "start_artifact":
+        return "persona" in str(a.get("kind") or "").lower()
+    if tool == "start_diagram":
+        return str(a.get("mode") or "infographic") != "diagram"
+    return False
+
+
 def gate(tool, args, conversation):
     """Called for every tool the agent runs. Returns a plan proposal for an artifact asked for inside a conversation,
     None when the tool should simply run (not an artifact, not in a conversation, or started from a plan)."""
+    if needs_pictures(tool, args):
+        # (2 Dec) the picture engine starts while the person reads the plan card (host helper, localmedia.want)
+        try:
+            from . import localmedia
+            localmedia.want(f"{tool} asked for")
+        except Exception:
+            pass
     if tool not in KINDS or not conversation or FROM_PLAN.get():
         return None
     if not isinstance(args, dict):
@@ -887,10 +923,16 @@ def gate(tool, args, conversation):
         args["brand"] = brand_asked(args["brand"], turn.get("request"))
     from . import agent as _agent            # a hashtag names its tool: a plan for any other tool is refused
     want = _agent.hashtag_tool(turn.get("request") or "")
-    if want and tool != want[1] and not (want[1] == "start_diagram" and tool == "start_artifact"):
+    named_diagram = want and want[1] == "start_diagram" and __import__("ia_next.router", fromlist=["x"]).diagram_family(want[0])
+    if want and tool != want[1] and not (want[1] == "start_diagram" and tool == "start_artifact" and not named_diagram):
         return {"error": (f"The person wrote {want[0]}, which is work for the tool {want[1]}"
                           + (f" with kind {want[0].lstrip('#').lower()}" if want[1] == "start_artifact" else "")
                           + f". Do not plan with {tool}. Call {want[1]} once.")}
+    if tool == "start_diagram":              # (3 Dec) a named diagram kind is set in code, never left to the model
+        from . import router as _rt
+        fam = _rt.diagram_family(turn.get("request") or "")
+        if fam:
+            args["family"], args["mode"] = fam, "diagram"
     tag = _agent.hashtag_kind(turn.get("request") or "") if tool == "start_artifact" else None
     if tag and str(args.get("kind") or "").strip().lower() != tag[1]:
         return {"error": (f"The person wrote {tag[0]}, which is the document kind {tag[1]}. Do not plan kind "
@@ -951,6 +993,12 @@ def _node_state(task, specialist):
     return "failed" if n["state"] == "failed" else "done"
 
 
+def _look_kind(tool, args):
+    """The deliverable id a plan's look is saved under: materials.kind_of for the task it will start."""
+    k = _materials.TOOL_KIND.get(tool, "")
+    return _materials.kind_of({"kind": k, "brief": args or {}}) if k else ""
+
+
 def get(pid):
     r = _db().execute("SELECT * FROM plans WHERE id = ?", (pid,)).fetchone()
     if not r:
@@ -992,6 +1040,10 @@ def get(pid):
             "updated": p["updated"],
             "library": [o for o in (args.get("_library_offer") or []) if isinstance(o, dict)],     # offered, unticked
             "library_picks": list(args.get("library_picks") or []),
+            # (2 Dec) the backgrounds and type for this work: the agent's, else the look saved for this kind of work
+            "look": _materials.clean_look(args.get("look")) if isinstance(args.get("look"), dict)
+            else _materials.default_look(_look_kind(p["tool"], args), args.get("theme") or ""),
+            "look_kind": _look_kind(p["tool"], args),          # (3 Dec) diagram:<family> for a named diagram
             # (28 Nov) videos recommended for transcription: "finding", then the list; only ticked ones are transcribed
             "video_status": str(args.get("_video_status") or ""),
             "videos": [o for o in (args.get("_video_offer") or []) if isinstance(o, dict)],
@@ -1157,7 +1209,7 @@ def _run(pid, wait=_wait):
                 "engagement_id": eid0, "engagement_title": "" if eid0 else subject(request[0], args),
                 "query": red.get("query") or subject(request[0], args), "subreddits": red["subreddits"],
                 "objective": subject(request[0], args), "limit": 25, "budget_usd": 0,
-                "brand": args.get("brand") if args.get("brand") in ("nxt", "nu", "deciem") else "nxt",
+                "brand": args.get("brand") if args.get("brand") in _brands.ENUM else "nxt",
                 "start_date": str(w.get("since") or "")[:10], "end_date": str(w.get("until") or "")[:10]})
             stid = (out or {}).get("task_id")
             if not stid:

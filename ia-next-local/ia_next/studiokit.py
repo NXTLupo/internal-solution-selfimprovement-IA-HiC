@@ -59,13 +59,25 @@ def passages_xml(chunks, each=2500):
     return "\n".join(out)
 
 
+BIND_MIN = 16      # a quote this long (normalised) is bound to the passage that holds it when its id is wrong
+
+
 def check_quote(quote, pointer, by_ptr, min_chars=6):
     """The verified evidence {quote, pointer, source_id, title} when `quote` is in the passage at `pointer`, else None.
     A quote copied across a table row narrows to its longest cell (verify.narrow_table_quote)."""
     c = by_ptr.get(str(pointer or "").strip())
     q = verify.narrow_table_quote(quote)
-    if not c or len(norm(q)) < min_chars or norm(q) not in norm(c.get("text")):
+    nq = norm(q)
+    if len(nq) < min_chars:
         return None
+    if not c or nq not in norm(c.get("text")):
+        # (1 Dec, owner's screen: "no section of the diagram survived the check") The local model copied every quote
+        # exactly and every passage id wrongly ("lib/ev_cc90740c25#c13" for "uploads/eng-.../cc90740c25.md#c9"), so
+        # twelve sound quotes were thrown out and nothing was drawn. The quote is the evidence; the id is bookkeeping.
+        # Code finds the passage that holds the quote. A quote in no passage is still refused.
+        c = next((x for x in by_ptr.values() if nq in norm(x.get("text"))), None) if len(nq) >= BIND_MIN else None
+        if not c:
+            return None
     return {"quote": q.strip(), "pointer": c["pointer"], "source_id": c["source_id"], "title": c.get("title") or c["source_id"]}
 
 

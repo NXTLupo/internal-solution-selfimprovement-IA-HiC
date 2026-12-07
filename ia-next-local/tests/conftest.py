@@ -1,5 +1,6 @@
-"""Shared test guard: no test ever reaches the live HiC proxy (its wiki is the shared second brain; a test write there
-would pollute real work). HiC is pointed at a closed local port; tests that exercise the link mock hic._call."""
+"""Shared test guard: no test reaches a live service. HiC is never called by the code (hic._forward refuses, 3 Dec);
+the render container, the model server, search, the picture engine and Social Research point at a closed local port,
+and every network read (pages, YouTube, Reddit, pack feeds and APIs) is stubbed. Tests that exercise one pass a fake."""
 import os
 import sys
 
@@ -7,6 +8,14 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from ia_next import config, hic  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _no_picture_check(monkeypatch):
+    """(1 Dec) Deck pictures are looked at by the local vision model and drawn again when a person is drawn wrong. The
+    offline suite has no model, so the look is off unless a test turns it on and supplies its own."""
+    from ia_next import deckstudio
+    monkeypatch.setattr(deckstudio, "PICTURE_CHECK", False)
 
 
 @pytest.fixture(autouse=True)
@@ -38,8 +47,6 @@ def _person_idle(request, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _no_live_hic(monkeypatch, tmp_path):
-    monkeypatch.setattr(hic, "HIC_URL", "http://127.0.0.1:9")
-    monkeypatch.setattr(hic, "RUNTIME_CONFIG", str(tmp_path / "no-hic-config.json"))
     monkeypatch.setattr(config, "RENDER_URL", "http://127.0.0.1:9")       # nor the prototype renderer
     from ia_next import social                                             # nor Social Research, the shared Reddit engine
     monkeypatch.setattr(social, "SHARED_URL", "http://127.0.0.1:9")
@@ -69,7 +76,10 @@ def _no_live_hic(monkeypatch, tmp_path):
     monkeypatch.setattr(packsocial, "search_packs", lambda *a, **k: ([], {}))
     monkeypatch.setattr(packsocial, "search_names", lambda *a, **k: ([], {"kept": 0}))
     from ia_next import packsources                                        # and an empty pack registry: every source goes to
-    monkeypatch.setattr(packsources, "_CACHE", {"reg": {}})                 # HiC's multi-search unless a test says otherwise
+    monkeypatch.setattr(packsources, "_CACHE", {"reg": {}})                 # the multi-search unless a test says otherwise
+    from ia_next import localpacks                                         # (3 Dec) the multi-search is answered here now, so
+    monkeypatch.setattr(localpacks, "_get", lambda url: (0, b"", ""))      # no pack feed or API is fetched (a test passes its own)
+    localpacks._FEEDS.clear()
     youtube._PROBED.clear()
     youtube._COOL.update(until=0, blocked_until=0)
     from ia_next import localmedia

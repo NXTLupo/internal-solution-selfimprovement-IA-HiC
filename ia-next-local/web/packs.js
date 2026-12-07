@@ -69,8 +69,8 @@ function render() {
   if (btn && label) {
     label.textContent = packsLabel();
     btn.setAttribute('aria-pressed', ids.length ? 'true' : 'false');
-    btn.title = st.available === false ? 'HiC is not running, so its data packs are unavailable'
-      : 'Choose the HiC data packs research searches';
+    btn.title = st.available === false ? 'The data packs could not be listed'
+      : 'Choose the data packs research searches';
   }
   drawList();                                      // the flyout, when it is open
 }
@@ -95,7 +95,7 @@ function drawList() {
       D.h('h3', { class: 'packgroup__title', text: title }), ...items.map(row)) : null;
   };
   list.replaceChildren(...(st.available === false
-    ? [D.h('p', { class: 'packpanel__empty', text: 'HiC is not running, so its data packs are unavailable. Research still searches the web.' })]
+    ? [D.h('p', { class: 'packpanel__empty', text: 'The data packs could not be listed. Research still searches the web.' })]
     : st.available === null ? [D.h('p', { class: 'packpanel__empty', text: 'Loading the data packs…' })]
       : [group('Industries', 'industry'), group('Themes', 'theme'),
          st.packs.some(match) ? null : D.h('p', { class: 'packpanel__empty', text: 'No pack matches that.' })].filter(Boolean)));

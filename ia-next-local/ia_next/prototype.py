@@ -26,6 +26,7 @@ from html.parser import HTMLParser
 
 import httpx
 
+from . import brands as _brands
 from . import config, providers, store, verify
 
 # The page may run its own inline script and style and show data: images, and nothing else: no network
@@ -386,7 +387,7 @@ _PATTERNS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "desig
 
 
 def patterns():
-    """HiC's AI Experience Patterns catalog (read-only copy, scripts/sync_design_patterns.py); [] when absent."""
+    """HiC's AI Experience Patterns catalog (copied once, IA Next Local's own since 5 Dec 2026); [] when absent."""
     try:
         with open(_PATTERNS_PATH, encoding="utf-8") as fh:
             return json.load(fh).get("patterns") or []
@@ -485,7 +486,9 @@ def direct(brief, findings, kit, ledger, model):
     if getattr(config, "LOCAL", False):       # the studio standard rides in the message; the governed skill text is unchanged
         from . import craft
         msg += "\n\nThe standard this studio works to:\n" + craft.STANDARD
-    from . import skills                     # the governed Creative Director skill (plan P7)
+        from . import materials               # (3 Dec) and the page theme in force beside it; "" without one
+        msg += materials.reference()
+    from . import skills                    # the governed Creative Director skill (plan P7)
     skills.record_prompt(brief.get("_eid"), getattr(ledger, "task_id", ""), "creative_director", model, msg, 8000, "medium")
     try:
         text, _, _ = providers.claude(model, skills.active_text("creative_director", DIRECTOR_SYSTEM), [{"role": "user", "content": msg}],
@@ -1148,7 +1151,7 @@ TOOLS = [
                           "experience": {"type": "string", "description": "The experience to prototype"},
                           "audience": {"type": "string", "description": "Who uses it"},
                           "must_include": {"type": "array", "items": STR, "description": "Screens, features or content it must show"},
-                          "brand": {"type": "string", "enum": ["deciem", "nu", "nxt"]},
+                          "brand": {"type": "string", "enum": _brands.ENUM},
                           "source_ids": {"type": "array", "items": STR, "description": (
                               "Ids of the files the person attached or named for this prototype (S2, S3 and so on); "
                               "the prototype then uses findings from them alone. Otherwise an empty list.")},

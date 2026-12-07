@@ -14,6 +14,7 @@ import re
 import threading
 import time
 
+from . import brands as _brands
 from . import config, control, memory, providers, store, studio
 
 MAX_STEPS = 10
@@ -52,7 +53,7 @@ TOOLS = [
                      "a cited report and has it verified by another vendor's model. This is paid work (new web searches). When "
                      "the engagement already has findings, build decks, maps and other outputs from those instead, unless the "
                      "person asks for new research. Returns a task id, a pending approval, or a request to confirm with the "
-                     "person first. packs are HiC data packs to search first, by id: fundraising, agriculture, energy, "
+                     "person first. packs are data packs to search first, by id: fundraising, agriculture, energy, "
                      "executive_search, financial_services, government, healthcare, higher_ed, insurance, retail, social_clubs, "
                      "travel_tourism, workforce, ai_trends, academic, creative_ai, social_listening. Use them when the person "
                      "names a pack, an industry or its publications; otherwise pass an empty list. publications: every "
@@ -85,7 +86,12 @@ TOOLS = [
                      "source_ids: the ids of files the person attached or named for this map (S2, S3 and so on), so the map "
                      "is built from them alone; otherwise an empty list."),
      "input_schema": {"type": "object", "additionalProperties": False, "required": ["engagement_id", "persona", "scope", "brand"],
-                      "properties": {"engagement_id": STR, "persona": STR, "scope": STR, "brand": {"type": "string", "enum": ["deciem", "nu", "nxt"]},
+                      "properties": {"engagement_id": STR, "persona": STR, "scope": STR, "brand": {"type": "string", "enum": _brands.ENUM},
+                                     "pictures": {"type": "string", "enum": __import__('ia_next.worlds', fromlist=['x']).choices(), "description": (
+                                         "the picture style, only when the person names one; leave it out otherwise")},
+                                     "theme": {"type": "string", "enum": __import__("ia_next.materials", fromlist=["x"]).choices(), "description": (
+                                         "the page theme, only when the person names one; leave it out otherwise")},
+                                     "look": __import__("ia_next.materials", fromlist=["x"]).LOOK_SCHEMA,
                                      "source_ids": {"type": "array", "items": STR},
                                      "whole_engagement": {"type": "boolean", "description": (
                                          "true only when files were attached with this message but the person asked "
@@ -580,8 +586,8 @@ def _live_note(t):
 
 
 def _recall(args):
-    """Memory, this system's evidence index, and the second brain: passages from HiC's manifest ranked against the
-    question, each with its chunk pointer (plan Part 2). The second brain is skipped quietly when HiC is down."""
+    """Memory, this system's evidence index, and the second brain: passages from the Library ranked against the
+    question, each with its passage pointer (plan Part 2; secondbrain.recall)."""
     from . import secondbrain
     from .attachments import current as _att
     cur = _att()
@@ -898,6 +904,14 @@ def execute_tool(name, args):
 
 
 def _execute_tool(name, args):
+    if name == "start_deck" and isinstance(args, dict) and (store.TURN.get() or {}).get("system_guide"):
+        # (30 Nov) a deck about IA Next Local itself: the tour as its outline when the request is broad, and the audience
+        # in the person's own words (the model once passed "company looking")
+        from . import selfdocs
+        said_now = str((store.TURN.get() or {}).get("system_guide") or "")
+        tour = selfdocs.deck_outline(said_now) if not args.get("outline") else None
+        who = selfdocs.audience_of(said_now)
+        args = dict(args, **({"outline": tour} if tour else {}), **({"audience": who} if who else {}))
     if name == "find_tools":                     # (WS-H6) loads the tools a request needs for the rest of the turn
         return find_tools((args or {}).get("query"))
     if name == "update_plan":                    # (WS-H14b) the turn's own plan, re-shown before each step
@@ -954,7 +968,10 @@ def _execute_tool(name, args):
                 return refused
             idem = hashlib.sha256(json.dumps(args, sort_keys=True).encode()).hexdigest()
             tid, created = studio.start_journey_task(args["engagement_id"], args["persona"], args["scope"], 1.0, idem,
-                                                     args.get("brand") or "nxt", ids)
+                                                     args.get("brand") or "nxt", ids,
+                                                     pictures=__import__("ia_next.worlds", fromlist=["x"]).clean(args.get("pictures")),
+                                                     theme=__import__("ia_next.materials", fromlist=["x"]).chosen(args.get("theme")),
+                                                     look=args.get("look") if isinstance(args.get("look"), dict) else None)
             return {"task_id": tid, "started": created}
         if name == "task_status":
             return _task_status(args)
@@ -1693,6 +1710,38 @@ def _turn(cid, conv, text, call):
                                                                "running": [r["label"] for r in ctx["running"]],
                                                                "waiting": ctx["waiting"], "name_known": bool(ctx["name"]),
                                                                "suggest": got["suggest"]}}], ledger)
+        from . import selfdocs
+        if selfdocs.is_on() and selfdocs.about_system(said):
+            # (30 Nov, owner's goal) a question about IA Next Local itself is answered from its system guide, in one call
+            # on the model in memory; a request to MAKE something about it is pointed at the guide's own engagement,
+            # so the native outputs work from the chapters like any uploaded file
+            if selfdocs.wants_made(said):
+                try:
+                    selfdocs.sync()
+                    selfdocs.prepare_work()
+                    sys_eid = selfdocs.engagement_id()
+                    turn_ctx["focus"] = sys_eid
+                    turn_ctx["system_guide"] = said or "yes"        # the person's own words, before the brief is expanded
+                    turn_ctx["request"] = selfdocs.work_request(said)
+                    note = (f"(This request is about IA Next Local itself. Its system guide is the engagement {sys_eid} "
+                            f"\"{selfdocs.TITLE}\": make the output there, from that engagement's uploaded files only, "
+                            "with no web search and no data packs.)")
+                    conv.messages[-1]["content"] = note + "\n" + str(conv.messages[-1]["content"])
+                    store.event("system_guide_work", {"conversation": cid, "engagement": sys_eid, "said": said[:200]}, sys_eid)
+                except Exception as e:
+                    store.event("selfdocs_error", {"error": f"{type(e).__name__}: {str(e)[:200]}"})
+            else:
+                store.event("agent_step", {"conversation": cid, "step": 0, "model": model, "desk": bool(running), "loaded": True})
+                try:
+                    got = selfdocs.answer(said, ledger, stream=live_writer(cid))
+                except providers.ProviderError:
+                    got = None
+                if got:
+                    return _say(cid, conv, got["reply"], [{"tool": "system_guide", "input": {"question": said[:300]},
+                                                            "output": {"answered_from": "the system guide", "chapters": got["chapters"],
+                                                                       "sections": got["sections"], "model": got["model"],
+                                                                       "seconds": got["seconds"], "dropped": got["dropped"],
+                                                                       "engagement_id": selfdocs.engagement_id(create=False)}}], ledger)
         from . import webanswer
         by_toggle = bool(turn_ctx.get("web")) and webanswer.allowed(said)      # (27 Nov) the composer's toggle
         if by_toggle or webanswer.wants(said):
@@ -1710,7 +1759,7 @@ def _turn(cid, conv, text, call):
                 store.event("agent_error", {"conversation": cid, "error": f"web_answer: {type(e).__name__}: {str(e)[:300]}"})
             store.event("agent_tool", {"conversation": cid, "tool": "web_answer", "state": "done", "call": "web", "ok": bool(got)})
             if got:
-                store.event("web_answer", {k: got.get(k) for k in ("topic", "window", "seconds", "found", "kept", "model", "sources")})
+                store.event("web_answer", {k: got.get(k) for k in ("topic", "window", "seconds", "found", "kept", "model", "sources", "pages_read")})
                 # (29 Nov, owner) a data pack selected with the question: the web answer shows first, then deep research
                 # with the pack begins on its plan card, built on the web answer's pages (deep_after_web)
                 follow = deep_after_web(cid, said, q, got, turn_ctx)
@@ -1911,7 +1960,7 @@ def deep_after_web(cid, said, q, got, turn_ctx, begin=None):
 
         def run():
             try:                                 # the web answer's pages join this engagement first...
-                webfiling.keep(q, got, focus=eid, conversation=cid, archive=os.environ.get("IA_NEXT_KEEP_READY", "1") != "0")
+                webfiling.keep(q, got, focus=eid, conversation=cid)
             except Exception as e:
                 store.event("web_answer_filing_failed", {"error": str(e)[:300]}, eid)
             try:                                 # ...then the deep run begins (a card already started stays as it is)

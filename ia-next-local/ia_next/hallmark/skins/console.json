@@ -1,0 +1,285 @@
+{
+ "slug": "console",
+ "posture": "dark",
+ "material": "An instrument kept by careful people: a neutral graphite ground stepped in three lightnesses with no lamp, hairline panels cut from one surface with 1px seams, Host Grotesk 500 for what a person reads, Atkinson Hyperlegible Mono for what an instrument measured, one reading set huge with the struck value it replaced, amber for a person and cool blue for an instrument, and nothing that glows.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink-2)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "10px",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "10px",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "1px solid var(--color-accent)",
+   "radius": "6px",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "1px solid var(--color-rule-2)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "style": "normal",
+   "transform": "none",
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "10px",
+   "mark": "“",
+   "mark_color": "var(--color-ink)"
+  },
+  "cite": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-accent-text)"
+  },
+  "table": {
+   "border": "1px solid var(--color-rule)",
+   "th_bg": "var(--color-paper-2)",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-display)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink-2)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "4px",
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-outlier)",
+   "weight": "400",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "1px solid var(--color-rule)",
+   "radius": "10px",
+   "shadow": "none",
+   "filter": "grayscale(1) contrast(1.08)",
+   "rotate": "0",
+   "blend": "multiply",
+   "bg": "var(--color-ink)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "disc"
+  },
+  "chart": {
+   "stroke": "var(--color-cool)",
+   "stroke_width": "1px",
+   "node_bg": "var(--color-paper)",
+   "node_border": "1px solid var(--color-cool)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-display)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule-2)",
+   "radius": "6px",
+   "shadow": "none",
+   "active_bg": "var(--color-paper-3)",
+   "active_fg": "var(--color-cool)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "-0.03em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.0"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "-0.03em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.04"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "-0.03em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  }
+ },
+ "extra": {
+  "panel": {
+   "border-radius": "10px",
+   "box-shadow": "none"
+  },
+  "table": {
+   "border-radius": "10px",
+   "box-shadow": "none"
+  },
+  "strong": {
+   "border-radius": "10px",
+   "box-shadow": "none"
+  },
+  "chip": {
+   "border-radius": "10px"
+  },
+  "control": {
+   "border-radius": "10px"
+  },
+  "num": {
+   "letter-spacing": "-0.05em"
+  },
+  "quote": {
+   "letter-spacing": "-0.05em"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": false,
+  "title_scale": 1.0,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 6.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.75,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "panels cut from one surface, parted by 1px seams",
+   "hosts": [
+    "panel",
+    "table",
+    "strong",
+    "chip",
+    "control"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "three steps of graphite and no lamp: the deepest step marks what changed",
+   "hosts": [
+    "panel",
+    "strong",
+    "table"
+   ],
+   "applied": [
+    "box-shadow"
+   ]
+  },
+  {
+   "device": "one reading at display size in the measured face, the struck value it replaced above it",
+   "hosts": [
+    "num",
+    "quote"
+   ],
+   "applied": [
+    "letter-spacing"
+   ]
+  },
+  {
+   "device": "two meanings: amber is a person, cool is an instrument, measured values in mono",
+   "hosts": [
+    "cite",
+    "chip",
+    "chart",
+    "marker",
+    "label"
+   ],
+   "applied": []
+  },
+  {
+   "device": "diffs on soft tints with a plus-minus gutter",
+   "hosts": [
+    "table"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the audit trail on a rule-2 spine with cool dots, each entry a version, a person, a time and a reason",
+   "hosts": [
+    "chart",
+    "marker",
+    "table"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never swap the meanings; an amber reading or a cool deviation is the theme lying.",
+  "Never a floating card with a shadow under it; no glow, bloom or spotlight.",
+  "Never a third signal or a photograph in colour.",
+  "Never mono on a label, a head or a button; mono is what an instrument wrote.",
+  "Never a page of small panels only; one value or one record a page is set large.",
+  "Never an amber field or band; amber fills only the one primary control.",
+  "No texture and no gradient on a surface; display never 700.",
+  "It is not a neon terminal, a glass dashboard or a science-fiction control room."
+ ],
+ "sources": [
+  "site/themes/console/style.css",
+  "site/themes/console/index.html",
+  "site/themes/console/tokens.css",
+  "site/themes/console/base.css",
+  "skills/hallmark/references/themes/console.md",
+  "skills/hallmark/references/themes/console.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md (section 5, treatments)"
+ ]
+}

@@ -1,0 +1,133 @@
+/* Loom: a weaving studio's pattern book. Ecru paper with sand steps, a display roman for heads and large figures over
+   a plain grotesk, the page ruled like a specification sheet: hairlines between rows, one 2px ink rule above a list
+   and under a table head, columns parted by hairlines like a week scale, a sand bar for a span and an indigo line for
+   the moment that matters. Square everywhere, flat, wells are paper steps without borders, the primary a square
+   indigo block beside a link on a 2px underline. No radius, no shadow, no drawn thread, no indigo wash. The display
+   face never sets under 32px. */
+.stage[data-theme="loom"]{
+  --ink-rule:var(--rule-ink,2px) solid var(--color-rule-ink,var(--color-ink)); --hl:1px solid var(--color-rule);
+  & .d{font-weight:400;letter-spacing:-.01em;line-height:1.04;font-synthesis:none}
+  & .lab,& .src,& th,& .foot{font-family:var(--font-body);font-weight:500;font-size:14px;color:var(--color-muted);letter-spacing:0}
+  & .mark{font-family:var(--font-display);font-weight:400;font-size:24px;letter-spacing:-.01em;line-height:1}
+  & .card{background:var(--color-paper-2);border:0;border-radius:0;box-shadow:none}
+  & .pic{border-radius:0;background:var(--color-paper-2);outline:1px solid color-mix(in oklab,var(--color-ink) 8%,transparent);outline-offset:-1px}
+  & .pic img{filter:saturate(.88) contrast(.96);mix-blend-mode:multiply}
+  & .pill{border-radius:0;padding:16px 26px;font-weight:500;font-size:15px}
+  & .dot{border-radius:0;width:9px;height:9px;background:var(--color-ink)}
+  & .q{font-size:34px;line-height:1.1;font-weight:400}
+  & .at{color:var(--color-ink);border-bottom:2px solid currentColor;padding-bottom:2px;justify-self:start}
+
+  /* the cover: the one indigo band carrying the photograph, the head on ecru under the ink rule */
+  &[data-s="cover"]{
+    & .cover .lab{border-bottom:var(--ink-rule);padding-bottom:14px;max-width:600px;color:var(--color-ink);font-family:var(--font-display);font-size:24px;font-weight:400}
+    & .cover h2{font-size:72px;line-height:1;max-width:600px;margin-top:100px !important}
+    & .cover p.sub{color:var(--color-muted);font-size:19px;max-width:480px}
+    & .cover .band{width:42%}
+    & .cover .pic{right:70px;top:70px;width:398px;height:520px;background:var(--color-paper)}
+    & .cover .foot span:last-child{color:var(--color-on-accent);position:relative}
+  }
+  /* the points as specification rows under the ink rule; the takeaway is the indigo block */
+  &[data-s="ins"]{
+    & .ins h2{font-size:50px}
+    & .ins ul{border-top:var(--ink-rule);padding:0}
+    & .ins li{border-top:0;border-bottom:var(--hl);padding:19px 0;font-size:18px}
+    & .ins .card{background:var(--color-paper-3);padding:28px}
+    & .ins .take{border-radius:0;font-weight:500;padding:18px 22px;margin-top:0}
+  }
+  /* the journey as a ruled scale: columns parted by hairlines, the stuck stage a sand bar, the curve an indigo line */
+  &[data-s="jm"]{
+    & .jm h2{font-size:40px}
+    & .jm .phases{gap:0;margin-top:18px;border-bottom:var(--ink-rule)}
+    & .jm .ph{background:transparent !important;color:var(--color-ink) !important;border-radius:0;font-weight:500;font-size:17px;padding:10px 14px 12px}
+    & .jm .ph + .ph{border-left:var(--hl)}
+    & .jm .row{gap:0;margin-top:0;border-bottom:var(--hl)}
+    & .jm .c{background:transparent;border:0;border-radius:0;min-height:92px;padding:13px 14px;font-size:15.5px}
+    & .jm .c + .c{border-left:var(--hl)}
+    & .jm .c:nth-child(3){background:var(--color-paper-3)}
+    & .jm svg{height:104px;margin-top:0;border-bottom:var(--hl);background:linear-gradient(90deg,transparent calc(100% - 1px),var(--color-rule) 0) 0 0/20% 100%}
+    & .jm svg path{stroke:var(--color-accent);stroke-width:3}
+    & .jm svg circle{fill:var(--color-ink);stroke:none}
+  }
+  /* the indigo band beside a pattern-book sheet: the name of each fix in the display roman, its fact beside it */
+  &[data-s="info"]{
+    & .info .left h2{font-size:52px}
+    & .info .left .pic{background:var(--color-paper)}
+    & .info .tiles{grid-template-columns:1fr;gap:0;padding:44px 56px;align-content:center}
+    & .info .tile{grid-template-columns:330px 1fr;align-items:baseline;gap:0 22px;border-top:var(--hl);padding:19px 0 20px;font-size:16px;color:var(--color-ink-2)}
+    & .info .tile:nth-child(n){border-top:var(--hl)}
+    & .info .tile:first-child{border-top:var(--ink-rule)}
+    & .info .tile:last-child{border-bottom:var(--hl)}
+    & .info .tile strong{font-weight:400;font-size:34px;line-height:1.04;letter-spacing:-.01em;color:var(--color-ink)}
+  }
+  /* the report: an ink rule under the running head and under the table head, hairlines between rows */
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:var(--ink-rule);align-items:end}
+    & .rep h2{font-size:56px}
+    & .rep .stand{color:var(--color-muted)}
+    & .rep th{border-bottom:var(--ink-rule);padding:10px 10px 12px 0}
+    & .rep td{border-bottom:var(--hl);padding:17px 10px 17px 0}
+    & .rep td:first-child{font-weight:500;font-size:18px}
+    & .rep td:last-child{font-family:var(--font-outlier);font-size:15px}
+  }
+  /* the persona: a comparison in two columns parted by one ink rule, rows aligned on hairlines */
+  &[data-s="per"]{
+    & .per h2{font-size:52px}
+    & .per .q{font-size:34px !important}
+    & .per .two{gap:0;border-top:var(--ink-rule);margin-top:24px}
+    & .per .card{background:transparent;border-bottom:var(--hl);padding:16px 22px 18px 0;font-size:16px}
+    & .per .card:nth-child(even){border-left:var(--ink-rule);padding-left:22px;padding-right:0}
+    & .per .card h4{font-weight:500;color:var(--color-muted)}
+  }
+  /* the gap table as a specification: ink rule under the head, the widest gaps on the indigo block */
+  &[data-s="gap"]{
+    & .gap h2{font-size:48px}
+    & .gap table{border-collapse:collapse;margin-top:26px}
+    & .gap th{padding:10px 14px 12px 0;border-bottom:var(--ink-rule)}
+    & .gap td{background:transparent;border:0;border-bottom:var(--hl);border-radius:0 !important;padding:22px 14px 22px 0}
+    & .gap td:first-child{font-weight:500;font-size:19px}
+    & .gap .lvl{border:0;border-radius:0;padding:0 0 2px;font-weight:500;font-size:14px;border-bottom:2px solid currentColor}
+    & .gap .lvl.hi{padding:7px 14px;border-bottom:0}
+  }
+  /* the flashcard is a sand well; choices are square hairline fields, the chosen one the indigo block */
+  &[data-s="sg"]{
+    & .sg h2{font-size:48px}
+    & .sg .fc{background:var(--color-paper-3);margin-top:14px;font-size:17px}
+    & .sg .fc .d{font-size:36px}
+    & .sg p.d{font-size:34px !important}
+    & .sg .opt{border:var(--hl);border-radius:0;font-weight:500;padding:17px 18px;margin-top:-1px}
+    & .sg .opt:first-of-type{margin-top:16px}
+    & .sg .opt i{border-radius:0;border:1px solid var(--color-muted);width:14px;height:14px}
+    & .sg .opt.on{background:var(--color-accent);color:var(--color-on-accent);border-color:var(--color-accent);box-shadow:none}
+    & .sg .opt.on i{background:var(--color-on-accent);border-color:var(--color-on-accent)}
+  }
+  &[data-s="mm"]{
+    & .mm path{stroke:var(--color-rule);stroke-width:1}
+    & .mm rect{rx:0;fill:var(--color-paper-2);stroke:none}
+    & .mm text{font-weight:500}
+    & .mm .hub rect{rx:0}
+    & .mm .hub text{font-weight:400;font-size:32px;letter-spacing:-.01em}
+  }
+  /* the order screen: a sand-step side band, a ruled list under the ink rule, states as underlined links */
+  &[data-s="proto"]{
+    & .proto nav{background:var(--color-paper-2);border-right:0;gap:0}
+    & .proto nav .mark{margin-bottom:22px !important}
+    & .proto nav a{border-radius:0;font-weight:500;padding:13px 12px;border-bottom:var(--hl)}
+    & .proto nav a.on{background:var(--color-accent);color:var(--color-on-accent);border-bottom-color:var(--color-accent)}
+    & .proto h2{font-size:42px}
+    & .proto .list{border:0;border-top:var(--ink-rule);border-radius:0}
+    & .proto .li{background:transparent;padding:17px 0;border-bottom:var(--hl) !important}
+    & .proto .li strong{font-weight:500;font-size:18px}
+    & .proto .li span:nth-child(2){color:var(--color-muted)}
+    & .proto .draft{background:var(--color-paper-3);border-radius:0;padding:24px}
+  }
+  /* time as a ruled scale: seasons parted by hairlines under the ink rule, a sand bar for each span, indigo where it lands */
+  &[data-s="chr"]{
+    & .chr h2{font-size:56px}
+    & .chr .line{border-top:var(--ink-rule);gap:0;padding-top:0;margin-top:110px}
+    & .chr .ev{padding:62px 16px 30px;font-size:16px;color:var(--color-ink-2);border-bottom:var(--hl)}
+    & .chr .ev + .ev{border-left:var(--hl)}
+    & .chr .ev strong{font-weight:400;font-size:36px;letter-spacing:-.01em;color:var(--color-ink);margin-bottom:10px}
+    & .chr .ev::before{top:22px;left:0;right:0;width:auto;height:16px;border:0;border-radius:0;background:var(--color-paper-3)}
+    & .chr .ev.key::before{background:var(--color-accent);height:4px;top:28px}
+  }
+}

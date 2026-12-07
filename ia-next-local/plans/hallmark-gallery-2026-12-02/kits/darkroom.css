@@ -1,0 +1,138 @@
+@import url("https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@200;400&family=Barlow:wght@300;400&display=swap");
+/* Darkroom: a print room with the lights off. Warm print-black ground, grained wells a step lighter, fibre-white hairline
+   capitals at poster size, full-width hairlines for a collector's sheet, vertical hairlines for a contact strip, black and
+   white prints with no frame and no mat, one safelight on a control or a number. No band, no glow, no drawn frame. */
+.stage[data-theme="darkroom"]{
+  --k:1.5;
+  --speck:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 -4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  & .d{font-weight:200;text-transform:uppercase;line-height:1;letter-spacing:var(--tracking-display)}
+  & .lab,& .src,& th,& .foot{font-family:var(--font-body);font-weight:400;font-size:14px;letter-spacing:0;color:var(--color-muted);text-transform:none}
+  & .mark{font-family:var(--font-display);font-weight:400;font-size:19px;text-transform:uppercase;letter-spacing:.01em;color:var(--color-ink)}
+  /* a well: the ground one step lighter, with the speck grain; no keyline, no shadow */
+  & .card{background:var(--color-paper-2);border:0;border-radius:0;box-shadow:none;position:relative;isolation:isolate}
+  & .card::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--color-ink);opacity:var(--grain,.07);-webkit-mask:var(--speck) 0 0/200px 200px;mask:var(--speck) 0 0/200px 200px}
+  /* a print: black and white, deep, no frame, no mat, never tinted */
+  & .pic{background:var(--color-paper-3);border:0;border-radius:0}
+  & .pic img{filter:grayscale(1) contrast(1.18) brightness(.8)}
+  & .pill{border-radius:0;font-family:var(--font-display);font-weight:400;font-size:19px;text-transform:uppercase;line-height:48px;padding:0 24px;letter-spacing:.01em}
+  & .dot{border-radius:0;width:7px;height:7px;margin:0 10px 2px 0}
+  & .q{font-family:var(--font-display);font-weight:200;text-transform:uppercase;line-height:1.04}
+  & .foot{border-top:1px solid var(--color-rule);padding-top:14px}
+  & .foot .mark{color:var(--color-ink)}
+
+  /* the print full-bleed across the top, the head at poster size beneath it on the ground */
+  &[data-s="cover"]{
+    & .cover{padding-top:318px}
+    & .cover .band{display:none}
+    & .cover .pic{left:0;right:0;top:0;width:auto;height:296px}
+    & .cover .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,color-mix(in srgb,var(--color-paper) 70%,transparent))}
+    & .cover h2{margin-top:10px !important;font-size:98px;max-width:none}
+    & .cover p.sub{font-weight:300;max-width:none;margin-top:14px;color:var(--color-ink-2)}
+  }
+  /* the points as plates: a hairline numeral, a full-width hairline between rows */
+  &[data-s="ins"]{
+    & .ins ul{counter-reset:n;border-bottom:1px solid var(--color-rule)}
+    & .ins li{counter-increment:n;border-top:1px solid var(--color-rule);padding:14px 0 14px 78px;position:relative;min-height:74px;display:flex;align-items:center}
+    & .ins li::before{content:"0" counter(n);position:absolute;left:0;top:10px;font-family:var(--font-display);font-weight:200;font-size:56px;line-height:1;color:var(--color-ink)}
+    & .ins .card{padding:26px 26px 22px}
+    & .ins .q{font-size:40px}
+    & .ins .take{background:transparent;color:var(--color-ink);border-radius:0;border:1px solid var(--color-ink);font-family:var(--font-display);font-weight:400;font-size:24px;text-transform:uppercase;line-height:1.1;padding:13px 18px 12px}
+  }
+  /* a process as a contact strip: a hairline numeral over each stage, verticals between, nothing drawn */
+  &[data-s="jm"]{
+    & .jm .phases{gap:0;margin-top:16px;counter-reset:p;border-top:1px solid var(--color-rule)}
+    & .jm .ph{background:transparent;color:var(--color-ink);border-radius:0;counter-increment:p;font-family:var(--font-display);font-weight:400;font-size:22px;text-transform:uppercase;line-height:1;padding:10px 14px 10px 16px;border-left:1px solid var(--color-rule)}
+    & .jm .ph:first-child,& .jm .c:first-child{border-left:0;padding-left:0}
+    & .jm .ph::before{content:"0" counter(p);display:block;font-weight:200;font-size:58px;line-height:1;margin-bottom:4px}
+    & .jm .row{gap:0;margin-top:0;border-top:1px solid var(--color-rule)}
+    & .jm .c{background:transparent;border:0;border-left:1px solid var(--color-rule);border-radius:0;min-height:118px;padding:12px 14px 12px 16px;font-size:17px}
+    & .jm .c b{font-size:13px;color:var(--color-muted);font-weight:400}
+    & .jm svg{height:120px;margin-top:0;background:var(--color-paper-2);border-top:1px solid var(--color-rule)}
+    & .jm svg path{stroke:var(--color-ink);stroke-width:1.5}
+    & .jm svg circle{stroke:var(--color-paper-2);stroke-width:3}
+  }
+  /* figures as an edition: the count in the hairline at size, vertical hairlines between, a muted line beneath */
+  &[data-s="info"]{
+    & .info .left{background:var(--color-paper-2);color:var(--color-ink);padding:44px 40px 0}
+    & .info .left h2{font-size:64px}
+    & .info .left .pic{margin:0 -40px;background:var(--color-paper-3)}
+    & .info .tiles{gap:0;padding:44px 48px;counter-reset:t;align-content:center;row-gap:34px}
+    & .info .tile{border-top:0;border-left:1px solid var(--color-rule);padding:0 20px 4px 22px;counter-increment:t;color:var(--color-muted)}
+    & .info .tile:nth-child(3n+1){border-left:0;padding-left:0}
+    & .info .tile::before{content:"0" counter(t);font-family:var(--font-display);font-weight:200;font-size:112px;line-height:.9;color:var(--color-ink)}
+    & .info .tile:nth-child(2)::before{color:var(--color-accent-text)}
+    & .info .tile strong{font-weight:400;font-size:27px;text-transform:uppercase;line-height:1;color:var(--color-ink)}
+  }
+  /* a collector's sheet: rows under full-width hairlines, the label muted, the value in display capitals */
+  & .rep table,& .gap table{border-collapse:collapse;border-spacing:0}
+  & .rep th,& .rep td,& .gap th,& .gap td{background:transparent;border:0;border-bottom:1px solid var(--color-rule);border-radius:0 !important;padding:13px 16px 13px 0}
+  & .rep th,& .gap th{padding-bottom:9px}
+  & .rep td:first-child,& .gap td:first-child{font-family:var(--font-display);font-weight:400;font-size:26px;text-transform:uppercase;line-height:1;white-space:nowrap;padding-right:28px}
+  & .rep td,& .gap td{color:var(--color-ink-2)}
+  & .rep td:first-child,& .gap td:first-child{color:var(--color-ink)}
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:1px solid var(--color-rule)}
+    & .rep .stand{font-weight:300;font-size:21px}
+    & .rep .body p{font-size:17px;line-height:1.6}
+    & .rep .body .q{font-size:38px;line-height:1.04}
+    & .rep table{border-top:1px solid var(--color-rule)}
+  }
+  &[data-s="per"]{
+    & .per{grid-template-columns:420px 1fr;padding:0 64px 0 0;gap:52px}
+    & .per > div:last-child{padding:52px 0;align-self:center}
+    & .per h2{font-size:66px}
+    & .per .q{font-size:34px !important}
+    & .per .two{grid-template-columns:1fr;gap:0;border-bottom:1px solid var(--color-rule)}
+    & .per .card{background:transparent;display:grid;grid-template-columns:150px 1fr;align-items:baseline;padding:14px 0;font-size:17px;border-top:1px solid var(--color-rule);color:var(--color-ink-2)}
+    & .per .card::before{display:none}
+    & .per .card h4{font-family:var(--font-body);font-weight:400;font-size:14px;color:var(--color-muted);margin:0}
+  }
+  &[data-s="gap"]{
+    & .gap table{margin-top:28px;border-top:1px solid var(--color-rule)}
+    & .gap td{padding-top:17px;padding-bottom:17px}
+    & .gap .lvl{border-radius:0;font-family:var(--font-display);font-weight:400;font-size:19px;text-transform:uppercase;line-height:1;padding:6px 12px 5px;border-color:var(--color-muted)}
+  }
+  /* a choice set as numerals in 1px rule cells, the chosen one lit by the safelight */
+  &[data-s="sg"]{
+    & .sg .fc{padding:38px;min-height:380px}
+    & .sg .fc .d{font-size:46px}
+    & .sg > div:last-child{counter-reset:o}
+    & .sg .opt{counter-increment:o;border-radius:0;border:1px solid var(--color-rule);margin-top:-1px;padding:10px 18px;gap:18px}
+    & .sg .opt:first-of-type{margin-top:16px}
+    & .sg .opt i{width:auto;height:auto;border:0;border-radius:0;background:none;font-style:normal}
+    & .sg .opt i::before{content:"0" counter(o);font-family:var(--font-display);font-weight:200;font-size:44px;line-height:1;color:var(--color-ink)}
+    & .sg .opt.on{border-color:var(--color-accent);box-shadow:none;position:relative;z-index:1}
+    & .sg .opt.on i{background:none}
+    & .sg .opt.on i::before{color:var(--color-accent-text)}
+  }
+  &[data-s="mm"]{
+    & .mm rect{fill:var(--color-paper-2);stroke:var(--color-rule);stroke-width:1;rx:0}
+    & .mm path{stroke:var(--color-muted);stroke-width:1}
+    & .mm text{font-family:var(--font-display);font-weight:400;font-size:22px;text-transform:uppercase;fill:var(--color-ink)}
+    & .mm .hub rect{fill:var(--color-paper);stroke:var(--color-accent);stroke-width:1}
+    & .mm .hub text{font-weight:200;font-size:36px;fill:var(--color-ink)}
+  }
+  &[data-s="proto"]{
+    & .proto nav{background:var(--color-paper-2);border-right:1px solid var(--color-rule)}
+    & .proto nav a{border-radius:0;color:var(--color-muted);padding:9px 0;border-bottom:1px solid var(--color-rule)}
+    & .proto nav a.on{background:transparent;color:var(--color-ink);border-bottom-color:var(--color-accent)}
+    & .proto h2{font-size:56px}
+    & .proto .list{border:0;border-top:1px solid var(--color-rule);border-radius:0}
+    & .proto .li{background:transparent;border-bottom:1px solid var(--color-rule) !important;padding:18px 0;font-size:17px;color:var(--color-ink-2)}
+    & .proto .li strong{font-family:var(--font-display);font-weight:400;font-size:26px;text-transform:uppercase;line-height:1;color:var(--color-ink)}
+    & .proto .li .at{font-weight:400 !important}
+    & .proto .draft{background:var(--color-paper-2);border-radius:0;position:relative;isolation:isolate;padding:28px;margin-top:28px;font-size:19px}
+    & .proto .draft::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--color-ink);opacity:var(--grain,.07);-webkit-mask:var(--speck) 0 0/200px 200px;mask:var(--speck) 0 0/200px 200px}
+  }
+  /* the year as a contact strip: each season a hairline figure, verticals between, the safelight on the key ones */
+  &[data-s="chr"]{
+    & .chr h2{font-size:72px}
+    & .chr .line{margin-top:70px;gap:0;border-top:1px solid var(--color-rule);border-bottom:1px solid var(--color-rule);padding-top:0}
+    & .chr .ev{border-left:1px solid var(--color-rule);padding:22px 18px 30px 20px;color:var(--color-ink-2);font-size:16.5px}
+    & .chr .ev:first-child{border-left:0;padding-left:0}
+    & .chr .ev::before{top:-4px;left:20px;width:7px;height:7px;border:0;border-radius:0;background:var(--color-muted)}
+    & .chr .ev:first-child::before{left:0}
+    & .chr .ev.key::before{background:var(--color-accent)}
+    & .chr .ev strong{font-weight:200;font-size:62px;text-transform:uppercase;line-height:.95;margin-bottom:12px;color:var(--color-ink)}
+  }
+}

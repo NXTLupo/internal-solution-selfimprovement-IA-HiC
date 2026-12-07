@@ -1,0 +1,171 @@
+/* Carnival: a screen-printed register pinned to a wall. Tinted paper, deep warm ink, Big Shoulders Display 800
+   capitals poster-large over Golos Text. Every raised surface is a flat fill with a 2px ink edge on a hard 4px ink
+   offset (zero blur), radius 2px at most. Two accents compete as whole fields, one per surface, never blended: the
+   first fills controls, wells and figure fields under ink type, the second fills statements under paper type and
+   carries the 2px rules between rows. Photographs come close and hot, pinned up with a tilt, a flat fact block over a
+   corner. A halftone screen sits in one corner of a field, never under a figure, a line of text or a photograph. */
+.stage[data-theme="carnival"]{
+  --a2:var(--color-accent-2,var(--color-rule));
+  --edge:var(--rule-bar,2px) solid var(--color-ink);
+  --row:var(--rule-bar,2px) solid var(--a2);
+  --drop:4px 4px 0 var(--color-ink);
+  --tone:radial-gradient(color-mix(in srgb,var(--color-ink) 55%,transparent) 1.4px,transparent 1.9px) 0 0/10px 10px;
+  & h2.d{text-transform:uppercase;font-weight:800;line-height:.98;letter-spacing:var(--tracking-display,.015em)}
+  & .lab,& .src,& th{font-family:var(--font-body);font-weight:500;font-size:14px;letter-spacing:0;text-transform:none;color:var(--color-muted)}
+  & .at{color:var(--color-ink)}
+  & .dot{width:12px;height:12px;border-radius:2px;background:var(--a2);vertical-align:0;margin-right:9px}
+  /* the well: a flat fill, a 2px ink edge, the hard offset */
+  & .card{background:var(--color-paper-2);border:var(--edge);border-radius:2px;box-shadow:var(--drop)}
+  /* the photograph: pinned up, close and hot, edged in ink on the hard offset, a degree off true */
+  & .pic{border:var(--edge);border-radius:2px;box-shadow:var(--drop);background:var(--color-paper-3);overflow:hidden;rotate:1.5deg}
+  & .pic img{filter:saturate(1.2) contrast(1.12)}
+  /* the control: a first-accent block in the display capitals, untracked, on the hard offset */
+  & .pill{border-radius:2px;border:var(--edge);box-shadow:var(--drop);background:var(--color-accent);color:var(--color-on-accent);padding:11px 20px;
+    font:800 19px/1 var(--font-display);text-transform:uppercase;letter-spacing:0}
+  & .q{font-weight:800;text-transform:uppercase;line-height:1.02;letter-spacing:.01em}
+  & .foot{border-top:var(--row);padding-top:12px;font:500 13.5px/1.2 var(--font-body);color:var(--color-muted)}
+  /* the halftone, in one corner of a field */
+  & .orn.a{background:var(--tone);-webkit-mask:linear-gradient(225deg,var(--color-ink) 20%,transparent 85%);mask:linear-gradient(225deg,var(--color-ink) 20%,transparent 85%)}
+
+  /* rows ruled 2px in the second accent; the name in capitals on the left */
+  & .rep table,& .gap table{border-collapse:collapse;border-spacing:0;border-top:var(--row)}
+  & .rep th,& .gap th{border-bottom:var(--row);padding:9px 12px;background:transparent}
+  & .rep td,& .gap td{background:transparent;border:0;border-bottom:var(--row);border-radius:0 !important;padding:14px 12px}
+  & .rep td:first-child,& .gap td:first-child{font:800 21px/1 var(--font-display);text-transform:uppercase;letter-spacing:.01em}
+
+  /* a first-accent field with the print pinned on it; the label a second-accent fact block over its corner */
+  &[data-s="cover"]{
+    & .cover .band{width:44%;left:auto;right:0;background:var(--color-accent)}
+    & .orn.a{display:block;right:0;top:0;width:320px;height:86px}
+    & .cover h2{font-size:84px;max-width:620px;margin-top:84px !important}
+    & .cover p.sub{max-width:560px;font-size:20px;color:var(--color-ink-2)}
+    & .cover .pic{right:86px;top:104px;width:400px;height:452px;rotate:2deg}
+    & .cover > .lab{position:absolute;right:366px;top:530px;z-index:3;rotate:-3deg;background:var(--a2);color:var(--color-paper);border:var(--edge);border-radius:2px;box-shadow:var(--drop);
+      padding:9px 16px 8px;font:800 24px/1 var(--font-display);text-transform:uppercase;letter-spacing:.01em}
+    & .cover .foot{border-top-color:transparent;position:relative;z-index:2}
+    & .cover .foot > span:last-child{color:var(--color-on-accent)}
+  }
+  /* findings as rows ruled in the second accent, a poster numeral to each; the quote a first-accent well; the action a
+     second-accent statement under paper type */
+  &[data-s="ins"]{
+    & .ins h2{font-size:52px}
+    & .ins .cols{gap:44px;margin-top:28px}
+    & .ins ul{padding:0;counter-reset:n;border-bottom:var(--row);align-self:start}
+    & .ins li{display:grid;grid-template-columns:54px 1fr;align-items:baseline;counter-increment:n;border-top:var(--row);padding:14px 0;font-size:18.5px;line-height:1.4}
+    & .ins li::before{content:counter(n);font:800 44px/.9 var(--font-display);color:var(--a2)}
+    & .ins .card{background:var(--color-accent);color:var(--color-on-accent);padding:22px 24px;rotate:-1deg}
+    & .ins .card .q{font-size:34px}
+    & .ins .card .src{color:var(--color-on-accent);opacity:.85}
+    & .ins .take{margin-top:26px;border:var(--edge);border-radius:2px;box-shadow:var(--drop);background:var(--a2);color:var(--color-paper);padding:16px 20px;
+      font:800 24px/1.05 var(--font-display);text-transform:uppercase;letter-spacing:.01em}
+  }
+  /* phases as alternating flat fields on the hard offset, cells as rows under the second-accent rule, the curve on a
+     paper-2 band */
+  &[data-s="jm"]{
+    & .jm h2{font-size:44px}
+    & .jm .phases{gap:12px;margin-top:20px}
+    & .jm .ph{border:var(--edge);border-radius:2px;box-shadow:var(--drop);font:800 22px/1 var(--font-display);text-transform:uppercase;letter-spacing:.01em;padding:10px 12px}
+    & .jm .ph:nth-child(odd){background:var(--color-accent);color:var(--color-on-accent)}
+    & .jm .ph:nth-child(even){background:var(--a2);color:var(--color-paper)}
+    & .jm .row{gap:12px;margin-top:12px}
+    & .jm .c{background:transparent;border:0;border-top:var(--row);border-radius:0;padding:10px 2px 6px;min-height:92px;font-size:15.5px}
+    & .jm .c b{font:500 13px/1.2 var(--font-body);color:var(--color-muted)}
+    & .jm > svg{height:112px;margin-top:6px;background:var(--color-paper-2);border-radius:2px}
+    & .jm > svg path{stroke-width:4}
+  }
+  /* two competing fields: the head as a second-accent statement under paper type with the print pinned to it; the six
+     facts on a first-accent field, numerals at poster size, parted by 2px ink bars, the halftone in its corner */
+  &[data-s="info"]{
+    & .info .left{background:var(--a2);color:var(--color-paper);padding:48px 40px 46px}
+    & .info .left h2{font-size:58px}
+    & .info .left .pic{rotate:-2deg;margin:4px 8px 4px 4px}
+    & .info .tiles{background:var(--color-accent);color:var(--color-on-accent);gap:0;padding:96px 44px 48px;counter-reset:t;align-content:center}
+    & .orn.a{display:block;right:0;top:0;width:340px;height:84px}
+    & .info .tile{counter-increment:t;border-top:var(--edge);border-top-color:var(--color-ink);padding:10px 18px 22px;gap:6px;font-size:15.5px}
+    & .info .tile:not(:nth-child(3n+1)){border-left:var(--edge)}
+    & .info .tile:nth-child(n+4){border-top:var(--edge)}
+    & .info .tile::before{content:counter(t);font:800 92px/.86 var(--font-display);letter-spacing:-.005em}
+    & .info .tile strong{font:800 24px/1 var(--font-display);text-transform:uppercase;letter-spacing:.01em}
+  }
+  /* a running head under the second-accent rule, rows ruled in it, the pull quote a second-accent block pinned at a tilt */
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:var(--row);font:500 13.5px/1.2 var(--font-body)}
+    & .rep h2{font-size:58px;margin-top:26px}
+    & .rep .stand{font-size:19px;max-width:900px}
+    & .rep .body p{font-size:17px}
+    & .rep .body p.q{display:inline-block;margin:12px 0 14px 4px !important;rotate:-1.5deg;background:var(--a2);color:var(--color-paper);border:var(--edge);border-radius:2px;box-shadow:var(--drop);padding:10px 16px 9px;font-size:28px}
+  }
+  /* the sitter's print pinned up; four facts as flat wells, each its own fill */
+  &[data-s="per"]{
+    & .per .pic{rotate:-1.5deg;margin:6px 4px 10px}
+    & .per h2{font-size:56px}
+    & .per .q{font-size:30px !important;margin-top:16px !important}
+    & .per .two{gap:20px 22px;margin-top:22px}
+    & .per .card{padding:14px 18px 16px;font-size:15.5px}
+    & .per .card h4{font:500 13.5px/1.2 var(--font-body);color:inherit;opacity:.8}
+    & .per .card:nth-child(2){background:var(--color-accent);color:var(--color-on-accent)}
+    & .per .card:nth-child(3){background:var(--a2);color:var(--color-paper)}
+    & .per .card:nth-child(4){background:var(--color-paper)}
+  }
+  /* rows ruled in the second accent; the level a block in the display capitals, the wide gaps filled with the first
+     accent, the rest the outlined ink block */
+  &[data-s="gap"]{
+    & .gap h2{font-size:50px}
+    & .gap table{margin-top:26px;font-size:16px}
+    & .gap td{padding:19px 12px}
+    & .gap .lvl{border-radius:2px;border:var(--edge);box-shadow:3px 3px 0 var(--color-ink);padding:6px 12px 5px;font:800 17px/1 var(--font-display);text-transform:uppercase;letter-spacing:.01em;background:var(--color-paper);color:var(--color-ink)}
+    & .gap .lvl.hi{background:var(--color-accent);color:var(--color-on-accent);border-color:var(--color-ink)}
+  }
+  /* the flashcard a second-accent well under paper type; answers as ruled rows, the chosen one inverted to ink */
+  &[data-s="sg"]{
+    & .sg h2{font-size:58px;margin-bottom:16px}
+    & .sg .fc{background:var(--a2);color:var(--color-paper);rotate:-1deg;min-height:300px}
+    & .sg .fc .lab{color:var(--color-paper);opacity:.85}
+    & .sg .fc .d{font-weight:800;text-transform:uppercase;font-size:34px;line-height:1}
+    & .sg > div:nth-child(2) > p.d{font-weight:800;text-transform:uppercase;font-size:32px !important;margin-bottom:12px}
+    & .sg .opt{border:0;border-top:var(--row);border-radius:0;margin-top:0;padding:16px 14px;font-weight:500;font-size:17px}
+    & .sg .opt:last-of-type{border-bottom:var(--row)}
+    & .sg .opt i{border-radius:2px;border:var(--edge);width:18px;height:18px}
+    & .sg .opt.on{background:var(--color-ink);color:var(--color-paper);box-shadow:none;border-top-color:var(--color-ink)}
+    & .sg .opt.on i{border-color:var(--color-paper);background:var(--color-accent)}
+    & .sg p:has(> .pill){margin-top:26px !important}
+  }
+  /* topics as flat prints on the hard offset, the threads ruled in the second accent, the hub a first-accent block */
+  &[data-s="mm"]{
+    & .mm path{stroke:var(--a2);stroke-width:2.5}
+    & .mm svg > g:not(:first-child){filter:drop-shadow(4px 4px 0 var(--color-ink))}
+    & .mm rect{fill:var(--color-paper-2);stroke:var(--color-ink);stroke-width:2;rx:2px}
+    & .mm svg > g:nth-child(3) rect,& .mm svg > g:nth-child(7) rect{fill:var(--a2)}
+    & .mm svg > g:nth-child(3) text,& .mm svg > g:nth-child(7) text{fill:var(--color-paper)}
+    & .mm text{font-family:var(--font-display);font-weight:800;font-size:21px;text-transform:uppercase;letter-spacing:.01em;fill:var(--color-ink)}
+    & .mm .hub rect{fill:var(--color-accent);rx:2px}
+    & .mm .hub text{font-size:30px;fill:var(--color-on-accent)}
+  }
+  /* the screen as a register: the picked nav row inverted to ink, rows ruled in the second accent, the draft a well */
+  &[data-s="proto"]{
+    & .proto{grid-template-columns:258px 1fr}
+    & .proto nav{background:var(--color-paper-2);border-right:var(--row);gap:0;padding:28px 18px}
+    & .proto nav .mark{margin-bottom:18px !important}
+    & .proto nav a{border-radius:2px;border-top:var(--row);padding:10px 12px;font:800 20px/1 var(--font-display);text-transform:uppercase;letter-spacing:.01em}
+    & .proto nav a.on{background:var(--color-ink);color:var(--color-paper);border-top-color:var(--color-ink)}
+    & .proto h2{font-size:48px}
+    & .proto .list{border:0;border-radius:0;border-top:var(--row);overflow:visible;margin-top:22px}
+    & .proto .li{background:transparent;border-bottom:var(--row);padding:14px 4px}
+    & .proto .li strong{font:800 22px/1 var(--font-display);text-transform:uppercase;letter-spacing:.01em}
+    & .proto .li .at{font-weight:500 !important;color:var(--color-ink)}
+    & .proto .draft{margin-top:28px;background:var(--color-paper-2);border:var(--edge);border-radius:2px;box-shadow:var(--drop);padding:20px 22px}
+  }
+  /* the chronology: a second-accent rule, square markers, each season a flat print; the key seasons filled with the two
+     accents in turn */
+  &[data-s="chr"]{
+    & .chr h2{font-size:60px}
+    & .chr .line{margin-top:96px;border-top:var(--row);gap:16px;padding-top:30px}
+    & .chr .ev{background:var(--color-paper-2);border:var(--edge);border-radius:2px;box-shadow:var(--drop);padding:16px 16px 18px;font-size:16px;min-height:190px}
+    & .chr .ev::before{top:-41px;left:12px;width:18px;height:18px;border-radius:2px;border:var(--edge);background:var(--color-paper)}
+    & .chr .ev strong{font:800 32px/1 var(--font-display);text-transform:uppercase;letter-spacing:.01em;margin-bottom:8px}
+    & .chr .ev.key{background:var(--color-accent);color:var(--color-on-accent)}
+    & .chr .ev.key::before{background:var(--color-accent);border-color:var(--color-ink)}
+    & .chr .ev.key ~ .ev.key{background:var(--a2);color:var(--color-paper)}
+    & .chr .ev.key ~ .ev.key::before{background:var(--a2)}
+  }
+}

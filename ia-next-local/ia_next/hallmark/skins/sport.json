@@ -1,0 +1,306 @@
+{
+ "slug": "sport",
+ "posture": "light",
+ "material": "A race results sheet on cool concrete paper: blue-black ink, Saira Condensed 800 in upright capitals over an Albert Sans body, huge condensed figures and JetBrains Mono stopwatch times, two rule weights (a 1px hairline and a 2px bar), photographs printed in the ink, one ink band, and volt as the only colour, always a small fill with ink on it.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-accent-ink)",
+   "border": "none",
+   "radius": "0 0 4px 4px",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "2px solid var(--color-rule-2)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "style": "normal",
+   "transform": "uppercase",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "var(--color-paper)",
+   "fg": "var(--color-ink-2)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "4px",
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "4px",
+   "shadow": "inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent)",
+   "filter": "grayscale(1) contrast(1.2)",
+   "rotate": "0",
+   "blend": "multiply",
+   "bg": "var(--color-paper)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "var(--color-ink)",
+   "stroke_width": "2px",
+   "node_bg": "var(--color-paper)",
+   "node_border": "1px solid var(--color-rule)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "2px solid var(--color-ink)",
+   "radius": "4px",
+   "shadow": "none",
+   "active_bg": "var(--color-accent)",
+   "active_fg": "var(--color-accent-ink)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "uppercase",
+   "tracking": "-0.015em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "uppercase",
+   "tracking": "-0.015em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.02"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "uppercase",
+   "tracking": "-0.015em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink)"
+  }
+ },
+ "extra": {
+  "panel": {
+   "border-top": "2px solid var(--color-rule-2)",
+   "border-left": "0"
+  },
+  "strong": {
+   "border-bottom": "2px solid var(--color-rule-2)"
+  },
+  "quote": {
+   "border-top": "2px solid var(--color-rule-2)"
+  },
+  "table": {
+   "border-top": "2px solid var(--color-rule-2)",
+   "border-left": "0",
+   "border-radius": "0 0 4px 4px"
+  },
+  "rule": {
+   "border-left": "0"
+  },
+  "num": {
+   "border-left": "0",
+   "letter-spacing": "-0.015em",
+   "font-variant-numeric": "tabular-nums",
+   "text-transform": "uppercase"
+  },
+  "chart": {
+   "border-left": "0",
+   "border-radius": "0 0 4px 4px"
+  },
+  "label": {
+   "letter-spacing": "-0.015em",
+   "font-variant-numeric": "tabular-nums",
+   "text-transform": "uppercase"
+  },
+  "accent_field": {
+   "border-radius": "0 0 4px 4px"
+  },
+  "control": {
+   "border-radius": "0 0 4px 4px"
+  },
+  "marker": {
+   "border-radius": "0 0 4px 4px"
+  },
+  "pic": {
+   "border-radius": "4px",
+   "outline-offset": "-1px"
+  }
+ },
+ "deck": {
+  "title_caps": true,
+  "quote_caps": true,
+  "strong_inverted": true,
+  "title_scale": 1.5,
+  "panel_edge_pt": 1.5,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 3.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.0,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "two rule weights and never a boxed card: a 2px bar in rule-2 opens and closes, 1px hairlines part rows and columns",
+   "hosts": [
+    "rule",
+    "table",
+    "panel",
+    "num",
+    "chart"
+   ],
+   "applied": [
+    "border-left"
+   ]
+  },
+  {
+   "device": "the race in figures: condensed capitals at display size under the bar rule, the plain label beneath",
+   "hosts": [
+    "num",
+    "label"
+   ],
+   "applied": [
+    "font-variant-numeric",
+    "letter-spacing",
+    "text-transform"
+   ]
+  },
+  {
+   "device": "one volt cell with every word in ink: the live stage, the finish split, the projected time",
+   "hosts": [
+    "accent_field",
+    "table",
+    "chart",
+    "control",
+    "marker"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "mono as the stopwatch: times, splits and bibs in JetBrains Mono 500, a step larger than their label",
+   "hosts": [
+    "num",
+    "table"
+   ],
+   "applied": []
+  },
+  {
+   "device": "photographs printed in the ink like a race programme, paper type over an ink scrim from the edge",
+   "hosts": [
+    "pic",
+    "title"
+   ],
+   "applied": [
+    "border-radius",
+    "outline-offset"
+   ]
+  },
+  {
+   "device": "the one ink band with paper type, its rules and quiet text mixed from paper into ink",
+   "hosts": [
+    "strong",
+    "table",
+    "control"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never slant or italicise the display; the upright condensed cap is the speed.",
+  "Never loosen the display tracking past zero, or tighten it until two capitals touch.",
+  "Never warm paper; the ground is cool concrete, hue 250.",
+  "Never volt type, a volt hairline on paper or a second accent; photographs print in the ink, never in their own colour.",
+  "Never a medal, trophy, podium or jersey texture, drawn or photographed; the race is the road and the runners.",
+  "Never boxed cards, pills, shadows, texture or a gradient but a photograph's scrim.",
+  "Never more than two bands a page, and never a volt band; volt stays under 5% of a screen.",
+  "Mono is a stopwatch, never a label or a head."
+ ],
+ "sources": [
+  "site/themes/sport/style.css",
+  "site/themes/sport/index.html",
+  "site/themes/sport/tokens.css",
+  "site/themes/sport/base.css",
+  "skills/hallmark/references/themes/sport.md",
+  "skills/hallmark/references/themes/sport.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

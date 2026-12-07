@@ -1,0 +1,174 @@
+/* Dose: a pill organiser on a kitchen table in morning light. Warm paper with a fibre grain, window light across the
+   cover, translucent tinted plastic (a glint along the top edge, a deeper shade at the foot) for bands, trays and
+   compartments, white pharmacy labels with a dashed tear-off rule and DM Mono, moulded 10px controls with a 3px rim,
+   one signal colour, mint for what is checked. No red, no alarm, no gloss. */
+.stage[data-theme="dose"]{
+  --mono:var(--font-outlier,ui-monospace,monospace);
+  --fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 8 -3.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --t:var(--p-thu);
+  --rim:0 0 0 1px var(--color-rule),0 3px 0 var(--color-rule);
+  /* the fibre grain of the paper, under everything */
+  &::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--color-ink);opacity:.05;-webkit-mask:var(--fibre);mask:var(--fibre)}
+  & .d{font-weight:700;letter-spacing:var(--tracking-display);line-height:1.04}
+  & .lab{font-family:var(--font-body);font-weight:500;color:var(--color-muted)}
+  & .src{font-family:var(--mono);font-size:13px;color:var(--color-muted)}
+  & .mark{font-family:var(--font-display);font-weight:700;font-size:19px;letter-spacing:-.02em}
+  /* plastic: a pale tint you can see the paper through, a glint on top, a shade at the foot */
+  & .ins li,& .jm .ph,& .info .left,& .info .tile,& .per .card,& .gap td,& .sg .fc,& .proto .draft,& .chr .ev{
+    background:linear-gradient(color-mix(in oklab,var(--glint) 34%,transparent),transparent 18%),color-mix(in oklab,var(--t) 62%,transparent);
+    box-shadow:inset 0 1.5px 0 var(--glint),inset 0 -24px 36px -28px color-mix(in oklab,var(--t) 45%,var(--color-ink));
+    border:0;border-radius:var(--radius-card,14px);color:var(--color-ink)}
+  /* a label: grained white paper on the plastic, a dashed tear-off rule, the attribution in mono */
+  & .card{background:var(--light);border:0;border-radius:10px;box-shadow:var(--shadow-lift)}
+  & .pic{border-radius:var(--radius-card,14px);background:var(--light);box-shadow:var(--shadow-lift)}
+  & .pic img{filter:saturate(.85) contrast(.94)}
+  /* a moulded control: 52px, a rim below, it would sink on press */
+  & .pill{border-radius:var(--radius-input,10px);line-height:52px;padding:0 24px;font-family:var(--font-body);font-weight:500;font-size:16px;box-shadow:inset 0 1px 0 color-mix(in oklab,var(--glint) 45%,transparent),0 0 0 1px var(--color-accent-deep),0 3px 0 var(--color-accent-deep)}
+  & .q{font-family:var(--font-display);font-weight:700;letter-spacing:-.02em;line-height:1.18}
+  & .foot{font-family:var(--font-body);color:var(--color-muted)}
+  & .foot span:last-child{font-family:var(--mono);font-size:13px}
+
+  &[data-s="cover"]{
+    & .cover .band{display:none}
+    /* window light: four soft panes skewed across the paper */
+    & .orn.a{display:block;z-index:-1;left:120px;top:-80px;width:620px;height:900px;transform:skewX(-22deg);filter:blur(22px);opacity:.9;
+      background:linear-gradient(90deg,var(--light) 0 130px,transparent 130px 164px,var(--light) 164px 294px,transparent 294px 328px,var(--light) 328px 458px,transparent 458px 492px,var(--light) 492px 620px)}
+    /* the organiser: seven compartments, a day each */
+    & .orn.b{display:block;right:64px;top:520px;width:440px;height:58px;border-radius:12px;
+      background:linear-gradient(color-mix(in oklab,var(--glint) 40%,transparent),transparent 30%),linear-gradient(90deg,var(--p-mon) 0 14.28%,var(--p-tue) 0 28.57%,var(--p-wed) 0 42.85%,var(--p-thu) 0 57.14%,var(--p-fri) 0 71.42%,var(--p-sat) 0 85.71%,var(--p-sun) 0);
+      -webkit-mask:repeating-linear-gradient(90deg,var(--color-ink) 0 58px,transparent 58px 63.66px);mask:repeating-linear-gradient(90deg,var(--color-ink) 0 58px,transparent 58px 63.66px);opacity:.8}
+    & .cover .pic{right:64px;top:64px;width:440px;height:430px}
+    & .cover h2{font-size:60px;max-width:600px;margin-top:104px !important}
+    & .cover p.sub{color:var(--color-ink-2);max-width:520px}
+  }
+  /* a sequence as plastic bands: each point its own tint, its number in the display face */
+  &[data-s="ins"]{
+    & .ins ul{counter-reset:n;display:grid;gap:10px;align-content:start}
+    & .ins li{counter-increment:n;border-top:0;padding:16px 20px 16px 76px;position:relative;font-size:18px;line-height:1.4}
+    & .ins li:nth-child(1){--t:var(--p-wed)}
+    & .ins li:nth-child(2){--t:var(--p-thu)}
+    & .ins li:nth-child(3){--t:var(--p-fri)}
+    & .ins li::before{content:counter(n);position:absolute;left:22px;top:8px;font-family:var(--font-display);font-weight:700;font-size:50px;line-height:1.1;letter-spacing:-.03em;color:color-mix(in oklab,var(--t) 50%,var(--color-ink-2))}
+    & .ins .card{padding:22px 22px 16px}
+    & .ins .card .src{border-top:1px dashed var(--color-muted);padding-top:12px;margin-top:16px !important}
+    & .ins .take{background:var(--color-ink);color:var(--color-paper);border-radius:var(--radius-card,14px);font-family:var(--font-display);font-weight:700;font-size:21px;letter-spacing:-.02em;line-height:1.2;padding:20px 22px;margin-top:20px}
+  }
+  /* the stages as the organiser's lids, the notes as labels under each */
+  &[data-s="jm"]{
+    & .jm .ph{font-family:var(--font-display);font-weight:700;letter-spacing:-.02em;font-size:17px;border-radius:12px 12px 5px 5px;padding:12px 14px}
+    & .jm .ph:nth-child(1){--t:var(--p-mon)}
+    & .jm .ph:nth-child(2){--t:var(--p-tue)}
+    & .jm .ph:nth-child(3){--t:var(--p-wed)}
+    & .jm .ph:nth-child(4){--t:var(--p-thu)}
+    & .jm .ph:nth-child(5){--t:var(--p-fri)}
+    & .jm .c{background:var(--light);border:0;border-radius:10px;box-shadow:0 0 0 1px var(--color-rule),0 10px 18px -14px color-mix(in oklab,var(--color-ink) 50%,transparent);min-height:104px;font-size:15.5px}
+    & .jm .c b{font-family:var(--mono);font-size:12.5px;border-bottom:1px dashed var(--color-rule);padding-bottom:5px;margin-bottom:6px}
+    & .jm svg{height:120px}
+    & .jm svg path{stroke:var(--color-ink-2);stroke-width:2.5}
+    & .jm svg circle{stroke:var(--light);stroke-width:4;r:11px}
+  }
+  /* six compartments, a tint each, on the paper beside one tall band */
+  &[data-s="info"]{
+    & .info{padding:28px;gap:24px;grid-template-columns:380px 1fr}
+    & .info .left{--t:var(--p-thu);padding:34px 30px 30px}
+    & .info .left h2{font-size:40px}
+    & .info .tiles{padding:0;gap:14px;align-content:stretch}
+    & .info .tile{padding:22px 20px;font-size:15.5px;align-content:end;position:relative}
+    & .info .tile:nth-child(1){--t:var(--p-mon)}
+    & .info .tile:nth-child(2){--t:var(--p-tue)}
+    & .info .tile:nth-child(3){--t:var(--p-wed)}
+    & .info .tile:nth-child(4){--t:var(--p-fri)}
+    & .info .tile:nth-child(5){--t:var(--p-sat)}
+    & .info .tile:nth-child(6){--t:var(--p-sun)}
+    & .info .tiles{counter-reset:t}
+    & .info .tile{counter-increment:t}
+    & .info .tile::before{content:counter(t);position:absolute;left:20px;top:14px;font-family:var(--font-display);font-weight:700;font-size:64px;line-height:1;letter-spacing:-.03em;color:color-mix(in oklab,var(--t) 55%,var(--color-ink-2));opacity:.75}
+    & .info .tile strong{font-weight:700;letter-spacing:-.02em;font-size:22px}
+  }
+  /* the table as a pharmacy label: white paper, dashed rules, mono */
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:1px solid var(--color-rule)}
+    & .rep .head span:last-child{font-family:var(--mono);font-size:13px}
+    & .rep .body .q{border-left:4px solid var(--color-accent);padding-left:18px}
+    & .rep .body .src{padding-left:22px}
+    & .rep table{background:var(--light);border-radius:10px;box-shadow:var(--shadow-lift);border-collapse:separate;border-spacing:0;font-family:var(--mono);font-size:15px}
+    & .rep th,& .rep td{border-bottom:1px dashed var(--color-rule);padding:15px 16px}
+    & .rep th{font-family:var(--font-body);font-weight:500;font-size:13.5px;border-bottom-style:solid}
+    & .rep tr:last-child td{border-bottom:0}
+    & .rep td:first-child{font-family:var(--font-body);font-weight:500;font-size:16.5px}
+  }
+  &[data-s="per"]{
+    & .per .two{gap:12px}
+    & .per .card{padding:16px 18px 18px;box-shadow:inset 0 1.5px 0 var(--glint),inset 0 -24px 36px -28px color-mix(in oklab,var(--t) 45%,var(--color-ink))}
+    & .per .card:nth-child(1){--t:var(--p-mon)}
+    & .per .card:nth-child(2){--t:var(--p-wed)}
+    & .per .card:nth-child(3){--t:var(--p-fri)}
+    & .per .card:nth-child(4){--t:var(--p-sun)}
+    & .per .card h4{font-family:var(--mono);font-weight:500;font-size:13px;color:var(--color-ink-2)}
+    & .per .q{font-size:24px !important}
+  }
+  /* each moment a full-width plastic band; the gap a tag, mint when small */
+  &[data-s="gap"]{
+    & .gap table{border-spacing:0 10px;margin-top:18px}
+    & .gap th{font-family:var(--font-body);font-weight:500;padding:0 18px}
+    & .gap td{border-radius:0;padding:19px 18px}
+    & .gap td:first-child{border-radius:14px 0 0 14px !important;font-family:var(--font-display);font-weight:700;letter-spacing:-.02em;font-size:18px}
+    & .gap td:last-child{border-radius:0 14px 14px 0 !important}
+    & .gap tr:nth-child(2){--t:var(--p-mon)}
+    & .gap tr:nth-child(3){--t:var(--p-tue)}
+    & .gap tr:nth-child(4){--t:var(--p-wed)}
+    & .gap tr:nth-child(5){--t:var(--p-fri)}
+    & .gap .lvl{font-family:var(--mono);font-weight:500;font-size:13px;border:0;background:var(--light);box-shadow:0 0 0 1px var(--color-rule);padding:5px 12px}
+    & .gap .lvl.hi{background:var(--color-accent);color:var(--color-on-accent);box-shadow:0 0 0 1px var(--color-accent-deep)}
+  }
+  /* the flashcard a label on a sunken tray, the choices plastic keys */
+  &[data-s="sg"]{
+    & .sg .fc{--t:var(--p-thu);padding:0;display:block;min-height:0;box-shadow:inset 0 3px 8px -2px color-mix(in oklab,var(--t) 40%,var(--color-ink)),inset 0 -1.5px 0 var(--glint)}
+    & .sg .fc > *{background:var(--light);margin:0 22px;padding:0 24px}
+    & .sg .fc > :first-child{margin-top:22px;padding-top:22px;border-radius:10px 10px 0 0;font-family:var(--mono);font-size:13px;padding-bottom:12px}
+    & .sg .fc > .d{padding-bottom:16px;border-bottom:1px dashed var(--color-muted);font-size:27px}
+    & .sg .fc > :last-child{margin-bottom:22px;padding:16px 24px 26px;border-radius:0 0 10px 10px;box-shadow:0 14px 20px -14px color-mix(in oklab,var(--color-ink) 45%,transparent)}
+    & .sg .opt{border:0;border-radius:var(--radius-input,10px);background:var(--light);box-shadow:inset 0 1px 0 var(--glint),var(--rim);min-height:52px;padding:0 18px;margin-top:14px;font-weight:500}
+    & .sg .opt i{border:1.5px solid var(--color-muted)}
+    & .sg .opt.on{background:var(--color-accent-soft);box-shadow:inset 0 1px 0 var(--glint),0 0 0 1px var(--color-accent-deep),0 3px 0 var(--color-accent-deep)}
+    & .sg .opt.on i{border-color:var(--color-accent-deep);background:radial-gradient(var(--color-accent-deep) 0 45%,transparent 50%)}
+  }
+  &[data-s="mm"]{
+    & .mm rect{rx:12px;stroke:var(--color-rule);stroke-width:1}
+    & .mm g:nth-of-type(2) rect{fill:var(--p-mon)}
+    & .mm g:nth-of-type(3) rect{fill:var(--p-tue)}
+    & .mm g:nth-of-type(4) rect{fill:var(--p-wed)}
+    & .mm g:nth-of-type(5) rect{fill:var(--p-fri)}
+    & .mm g:nth-of-type(6) rect{fill:var(--p-sat)}
+    & .mm g:nth-of-type(7) rect{fill:var(--p-sun)}
+    & .mm rect{fill-opacity:.7}
+    & .mm path{stroke:var(--color-rule);stroke-width:2.5}
+    & .mm text{font-family:var(--font-body);font-weight:500;font-size:16px}
+    & .mm .hub rect{fill:var(--color-accent);fill-opacity:1;rx:14px;stroke:var(--color-accent-deep)}
+    & .mm .hub text{font-weight:700;letter-spacing:-.02em;font-size:23px}
+  }
+  /* the product as an app: keys in the rail, a white lifted list, the draft on a tray */
+  &[data-s="proto"]{
+    & .proto nav{background:transparent;border-right:1px solid var(--color-rule);gap:10px}
+    & .proto nav a{border-radius:10px;background:var(--light);box-shadow:inset 0 1px 0 var(--glint),var(--rim);padding:12px 14px;font-weight:500}
+    & .proto nav a.on{background:var(--color-accent-soft);color:var(--color-ink);box-shadow:inset 0 1px 0 var(--glint),0 0 0 1px var(--color-accent-deep),0 3px 0 var(--color-accent-deep)}
+    & .proto .list{border:0;border-radius:14px;box-shadow:var(--shadow-lift);background:var(--light)}
+    & .proto .li{background:var(--light);padding:17px 20px;border-bottom:1px dashed var(--color-rule)}
+    & .proto .li strong{font-family:var(--font-display);font-weight:700;letter-spacing:-.02em;font-size:18px}
+    & .proto .li span{font-family:var(--mono);font-size:14px}
+    & .proto .draft{--t:var(--p-wed);padding:22px;margin-top:24px;font-size:17px}
+  }
+  /* the year as the organiser: five compartments in a row, the key ones ticked */
+  &[data-s="chr"]{
+    & .chr .line{border-top:0;margin-top:70px;gap:12px;padding-top:0;align-items:stretch}
+    & .chr .ev{padding:66px 18px 26px;font-size:16px;min-height:250px}
+    & .chr .ev:nth-child(1){--t:var(--p-mon)}
+    & .chr .ev:nth-child(2){--t:var(--p-tue)}
+    & .chr .ev:nth-child(3){--t:var(--p-wed)}
+    & .chr .ev:nth-child(4){--t:var(--p-fri)}
+    & .chr .ev:nth-child(5){--t:var(--p-sat)}
+    & .chr .ev::before{top:20px;left:18px;width:26px;height:26px;border:0;border-radius:8px;background:var(--light);box-shadow:0 0 0 1px var(--color-rule)}
+    & .chr .ev.key::before{background:radial-gradient(circle,var(--color-accent-deep) 0 6px,var(--light) 7px)}
+    & .chr .ev strong{font-weight:700;letter-spacing:-.03em;font-size:27px;margin-bottom:8px}
+  }
+}

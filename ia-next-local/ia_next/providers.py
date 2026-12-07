@@ -768,13 +768,14 @@ def gemini_generate(model, prompt, ledger: Ledger = None, system=None, search=Fa
                      "model": resp.model}
 
 
-def openai_image(model, prompt, ledger: Ledger = None, size="1536x1024"):
+def openai_image(model, prompt, ledger: Ledger = None, size="1536x1024", negative=None, seed=None):
     """One still image from the local image engine. Returns (PNG bytes, usage)."""
     from . import localmedia
     from . import lanes
     with lanes.card("image"):                    # a picture and a writing call never share the card
         t0 = time.time()
-        png, engine = localmedia.image(prompt, size)
+        png, engine = localmedia.image(prompt, size, negative=negative, seed=seed) if (negative or seed is not None) \
+            else localmedia.image(prompt, size)
     u = Usage(engine, 0, 0, 0, round(time.time() - t0, 2))
     if ledger is not None:
         ledger.add(u)

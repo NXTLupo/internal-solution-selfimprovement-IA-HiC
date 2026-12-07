@@ -1,0 +1,150 @@
+/* Ribbon: the hour before sleep. Quiet upright heads at 400, soft grey reading text on hairlines, and machined parts
+   lit from above: panels in a top-to-bottom gradient with a bright top edge and a deep shadow, a recessed bed, fader
+   slots with knurled metal caps carrying a lit index line, switches with a metal knob, machined pills. The night is
+   drawn on the dark band: fine slow rain, a low horizon, a far row of lit points. No italic, no heavy head, no star,
+   no moon, no waveform, no flat control. */
+.stage[data-theme="ribbon"]{
+  --edge:inset 0 1px 0 color-mix(in oklab,var(--color-paper) 70%,transparent);
+  --sh:color-mix(in oklab,var(--color-ink) 30%,transparent);
+  --part:var(--edge),0 1px 0 var(--sh),0 10px 18px -6px var(--sh);
+  --panel:var(--edge),0 1px 0 color-mix(in oklab,var(--color-ink) 20%,transparent),0 24px 48px -16px color-mix(in oklab,var(--color-ink) 38%,transparent);
+  --bed:inset 0 2px 5px color-mix(in oklab,var(--color-ink) 22%,transparent),inset 0 0 0 1px color-mix(in oklab,var(--color-ink) 8%,transparent),0 1px 0 var(--color-paper);
+  --metal:repeating-linear-gradient(0deg,transparent 0 2px,color-mix(in oklab,var(--color-ink) 16%,transparent) 2px 3px),linear-gradient(var(--metal-hi),var(--metal-lo));
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .3 0 0 0 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --rain:color-mix(in oklab,var(--color-band-ink) 30%,transparent);
+  --night:var(--grain) 0 0/160px 160px,
+    repeating-linear-gradient(98deg,transparent 0 173px,var(--rain) 173px 174px,transparent 174px 311px),
+    linear-gradient(to top,color-mix(in oklab,var(--color-band) 55%,var(--color-ink)) 0 13%,color-mix(in oklab,var(--color-accent) 16%,var(--color-band)) 13.4%,var(--color-band) 30%,color-mix(in oklab,var(--color-band) 72%,var(--color-ink)) 100%);
+  & .d{font-weight:400;text-transform:none;line-height:1.05;font-synthesis:none}
+  & .lab,& .src,& th,& .foot{font-family:var(--font-body);font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums}
+  & .mark{font-family:var(--font-display);font-weight:500;font-size:18px;letter-spacing:-0.02em;color:var(--color-ink)}
+  /* a panel: machined, lit from above */
+  & .card{background:linear-gradient(var(--color-paper-2),var(--color-paper-3));border:0;border-radius:20px;box-shadow:var(--panel);padding:24px 26px}
+  & .pic{border-radius:20px;background:var(--color-paper-2);border:0}
+  & .pic img{filter:sepia(.14) saturate(.82) contrast(.97)}
+  & .pill{min-height:52px;padding:0 26px;display:inline-flex;align-items:center;font-family:var(--font-body);font-weight:500;background:linear-gradient(color-mix(in oklab,var(--color-accent) 86%,var(--color-paper)),var(--color-accent));box-shadow:inset 0 1px 0 color-mix(in oklab,var(--color-paper) 55%,transparent),0 1px 0 var(--sh),0 10px 18px -6px var(--sh)}
+  & .q{font-weight:400;letter-spacing:-0.03em}
+  & .foot{border-top:1px solid var(--color-rule);padding-top:14px;align-items:center}
+  & .dot{width:8px;height:8px;box-shadow:0 0 0 4px color-mix(in oklab,var(--color-accent) 22%,transparent)}
+
+  /* the night drawn edge to edge, a one-line head, the picture set in a machined panel, a far row of lit points */
+  &[data-s="cover"]{
+    & .cover{background:var(--night);color:var(--color-band-ink);z-index:1}
+    & .cover .band{display:none}
+    & .cover .lab{color:color-mix(in oklab,var(--color-band-ink) 72%,transparent)}
+    & .cover h2{font-size:60px;max-width:610px;margin-top:84px !important}
+    & .cover p.sub{color:color-mix(in oklab,var(--color-band-ink) 72%,transparent);font-size:19px;max-width:480px}
+    & .cover .pic{right:64px;top:72px;width:404px;height:470px;padding:14px;background:linear-gradient(color-mix(in oklab,var(--color-band-ink) 26%,var(--color-band)),color-mix(in oklab,var(--color-band-ink) 8%,var(--color-band)));box-shadow:inset 0 1px 0 color-mix(in oklab,var(--color-band-ink) 30%,transparent),0 30px 50px -18px var(--color-ink)}
+    & .cover .pic img{border-radius:8px;box-shadow:inset 0 2px 6px var(--color-ink)}
+    & .cover .foot{border-top:0;color:color-mix(in oklab,var(--color-band-ink) 72%,transparent)}
+    & .cover .mark{color:var(--color-band-ink)}
+    & .orn.a{display:block;z-index:2;left:560px;bottom:92px;width:180px;height:5px;background:radial-gradient(circle,var(--color-accent) 0 1.6px,transparent 2.2px) 0 0/10px 5px}
+  }
+  /* rows as a list of levels on hairlines, the row number as a display figure; the quote sits in a machined panel */
+  &[data-s="ins"]{
+    & .ins ul{counter-reset:n;padding:0;border-bottom:1px solid var(--color-rule)}
+    & .ins li{padding:20px 70px 20px 0;position:relative;counter-increment:n;border-top:1px solid var(--color-rule);color:var(--color-muted);font-size:18px}
+    & .ins li::after{content:counter(n);position:absolute;right:4px;top:14px;font:400 38px/1.2 var(--font-display);color:var(--color-ink);letter-spacing:-0.03em}
+    & .ins .card{padding:16px}
+    & .ins .card .q{background:var(--color-paper-3);box-shadow:var(--bed);border-radius:12px;padding:22px 22px}
+    & .ins .card .src{padding:0 8px 4px}
+    & .ins .take{border-radius:999px;font-weight:500;padding:16px 28px;margin-top:24px;background:linear-gradient(color-mix(in oklab,var(--color-accent) 86%,var(--color-paper)),var(--color-accent));box-shadow:inset 0 1px 0 color-mix(in oklab,var(--color-paper) 55%,transparent),0 1px 0 var(--sh),0 10px 18px -6px var(--sh)}
+  }
+  /* stages as knurled fader caps with a lit index line; the curve drawn in a recessed bed with a metal handle */
+  &[data-s="jm"]{
+    & .jm .phases{gap:12px}
+    & .jm .ph{background:var(--metal);background-size:22px 100%,auto;background-repeat:no-repeat;background-position:10px 0,0 0;color:var(--color-ink);border-radius:6px;box-shadow:var(--part);font-family:var(--font-body);font-weight:500;font-size:15.5px;padding:11px 12px 11px 44px;position:relative}
+    & .jm .ph::after{content:"";position:absolute;left:10px;width:22px;top:50%;height:2px;margin-top:-1px;background:var(--color-accent);box-shadow:0 0 6px var(--color-accent)}
+    & .jm .row{gap:12px;margin-top:14px;border-bottom:1px solid var(--color-rule)}
+    & .jm .c{background:transparent;border:0;border-top:1px solid var(--color-rule);border-radius:0;padding:12px 8px 12px 0;min-height:96px;color:var(--color-muted)}
+    & .jm .c b{color:var(--color-ink);font-family:var(--font-display);font-size:14px}
+    & .jm svg{background:linear-gradient(color-mix(in oklab,var(--color-accent) 0%,transparent) 55%,color-mix(in oklab,var(--color-accent) 14%,transparent)),var(--color-paper-3);box-shadow:var(--bed);border-radius:14px;height:122px;margin-top:16px}
+    & .jm svg path{stroke:var(--color-accent-text);stroke-width:2}
+    & .jm svg circle{fill:var(--metal-hi);stroke:var(--color-muted);stroke-width:1.5;r:9px;filter:drop-shadow(0 3px 3px var(--sh))}
+    & .jm .foot{border-top:0}
+  }
+  /* the night on the left with the picture in a machined frame; the six fixes as machined parts lit from above */
+  &[data-s="info"]{
+    & .info .left{background:var(--night);color:var(--color-band-ink)}
+    & .info .left .mark{color:var(--color-band-ink)}
+    & .info .left h2{font-size:42px}
+    & .info .left .pic{padding:12px;background:linear-gradient(color-mix(in oklab,var(--color-band-ink) 26%,var(--color-band)),color-mix(in oklab,var(--color-band-ink) 8%,var(--color-band)));box-shadow:inset 0 1px 0 color-mix(in oklab,var(--color-band-ink) 30%,transparent),0 24px 40px -16px var(--color-ink)}
+    & .info .left .pic img{border-radius:8px}
+    & .info .tiles{gap:20px;padding:48px 44px;counter-reset:t}
+    & .info .tile{border-top:0 !important;background:linear-gradient(var(--color-paper-2),var(--color-paper-3));border-radius:20px;box-shadow:var(--panel);padding:20px 22px 24px;color:var(--color-muted);position:relative;counter-increment:t;min-height:158px}
+    & .info .tile::before{content:"";height:8px;border-radius:999px;background:linear-gradient(90deg,var(--color-accent) 0 var(--lv,40%),transparent 0),var(--color-paper-3);box-shadow:var(--bed);margin-bottom:10px}
+    & .info .tile:nth-child(2){--lv:62%}
+    & .info .tile:nth-child(3){--lv:28%}
+    & .info .tile:nth-child(4){--lv:74%}
+    & .info .tile:nth-child(5){--lv:50%}
+    & .info .tile:nth-child(6){--lv:18%}
+    & .info .tile strong{font-weight:400;font-size:24px;color:var(--color-ink);letter-spacing:-0.03em}
+  }
+  /* reading tables: rules, not boxes; the first column in the display face */
+  & .rep table,& .gap table{border-collapse:collapse;border-spacing:0;border-top:1px solid var(--color-rule)}
+  & .rep th,& .gap th{border:0;border-bottom:1px solid var(--color-rule);padding:12px 12px 12px 0;color:var(--color-muted);font-size:13.5px}
+  & .rep td,& .gap td{background:transparent;border:0 !important;border-bottom:1px solid var(--color-rule) !important;border-radius:0 !important;padding:17px 12px 17px 0;color:var(--color-muted)}
+  & .rep td:first-child,& .gap td:first-child{font-family:var(--font-display);font-weight:400;font-size:23px;color:var(--color-ink);letter-spacing:-0.03em}
+  &[data-s="rep"]{
+    & .rep .stand{color:var(--color-ink-2)}
+    & .rep .body p{color:var(--color-muted)}
+    & .rep .q{color:var(--color-ink);font-size:27px}
+    & .rep td:last-child{font-family:var(--font-display);font-size:23px;color:var(--color-ink);text-align:right}
+    & .rep th:last-child{text-align:right}
+  }
+  &[data-s="per"]{
+    & .per .pic{box-shadow:var(--panel)}
+    & .per .q{color:var(--color-ink)}
+    & .per .two{gap:0 32px;border-bottom:1px solid var(--color-rule)}
+    & .per .card{background:transparent;box-shadow:none;border-radius:0;border-top:1px solid var(--color-rule);padding:16px 0 18px;color:var(--color-muted)}
+    & .per .card h4{font-family:var(--font-display);font-weight:500;font-size:19px;color:var(--color-ink);letter-spacing:-0.02em}
+  }
+  /* the gap as a switch position: a recessed pill track, the knob lit when the gap is wide */
+  &[data-s="gap"]{
+    & .gap table{margin-top:28px}
+    & .gap td{padding-top:21px;padding-bottom:21px}
+    & .gap td:last-child,& .gap th:last-child{text-align:right;padding-right:0}
+    & .gap .lvl{border:1px solid var(--color-rule);background:linear-gradient(var(--color-paper-2),var(--color-paper-3));box-shadow:var(--part);font-weight:500;padding:7px 16px;color:var(--color-ink)}
+    & .gap .lvl.hi{background:linear-gradient(color-mix(in oklab,var(--color-accent) 86%,var(--color-paper)),var(--color-accent));color:var(--color-on-accent);border-color:transparent}
+  }
+  /* the flashcard a machined panel with a recessed bed; each answer a machined pill with a switch that lights when on */
+  &[data-s="sg"]{
+    & .sg .fc{padding:18px;gap:0;justify-content:flex-start}
+    & .sg .fc .lab{padding:6px 10px 14px}
+    & .sg .fc .d{background:var(--color-paper-3);box-shadow:var(--bed);border-radius:12px;padding:28px 24px;font-size:30px;flex:1;display:flex;align-items:center}
+    & .sg .fc p:last-child{padding:18px 10px 6px;color:var(--color-muted);font-size:17.5px}
+    & .sg .opt{border:1px solid var(--color-rule);border-radius:999px;min-height:54px;padding:0 20px 0 14px;background:linear-gradient(var(--color-paper-2),var(--color-paper-3));box-shadow:var(--part);color:var(--color-ink-2);margin-top:12px}
+    & .sg .opt i{width:40px;height:24px;border:0;border-radius:999px;background:radial-gradient(circle at 12px 50%,var(--metal-hi) 0 8px,var(--metal-lo) 9px,transparent 10px),var(--color-paper-3);box-shadow:var(--bed)}
+    & .sg .opt.on{box-shadow:var(--part);border-color:var(--color-rule);color:var(--color-ink)}
+    & .sg .opt.on i{border:0;background:radial-gradient(circle at 28px 50%,var(--metal-hi) 0 8px,var(--metal-lo) 9px,transparent 10px),var(--color-accent);box-shadow:var(--bed),0 0 10px color-mix(in oklab,var(--color-accent) 60%,transparent)}
+  }
+  /* branches as machined caps wired to the lit pill by hairlines */
+  &[data-s="mm"]{
+    & .mm rect{rx:8px;fill:var(--color-paper-2);stroke:var(--color-rule);stroke-width:1;filter:drop-shadow(0 1px 0 var(--sh)) drop-shadow(0 9px 8px var(--sh))}
+    & .mm path{stroke:var(--color-muted);stroke-width:1;opacity:.7}
+    & .mm text{font-family:var(--font-body);font-weight:500;font-size:16px}
+    & .mm .hub rect{rx:40px;fill:var(--color-accent);stroke:none}
+    & .mm .hub text{font-family:var(--font-display);font-weight:500;font-size:22px;letter-spacing:-0.03em}
+  }
+  &[data-s="proto"]{
+    & .proto{grid-template-columns:260px 1fr}
+    & .proto nav{background:linear-gradient(var(--color-paper-2),var(--color-paper-3));border-right:1px solid var(--color-rule);gap:8px}
+    & .proto nav a{border-radius:999px;padding:11px 16px;color:var(--color-muted);font-weight:500}
+    & .proto nav a.on{background:linear-gradient(var(--color-paper),var(--color-paper-2));color:var(--color-ink);box-shadow:var(--part);border:1px solid var(--color-rule)}
+    & .proto h2{font-size:38px}
+    & .proto .list{border:0;border-top:1px solid var(--color-rule);border-radius:0;overflow:visible}
+    & .proto .li{background:transparent;padding:17px 0;border-bottom:1px solid var(--color-rule) !important;color:var(--color-muted)}
+    & .proto .li strong{font-family:var(--font-display);font-weight:400;font-size:24px;color:var(--color-ink);letter-spacing:-0.03em}
+    & .proto .li span:last-child{text-align:right}
+    & .proto .draft{background:linear-gradient(var(--color-paper-2),var(--color-paper-3));border-radius:20px;box-shadow:var(--panel);padding:22px 24px;margin-top:28px;color:var(--color-ink);font-size:16.5px}
+  }
+  /* the year as one long fader: a sunk slot whose glow fills to the last key moment, a knurled cap at every event */
+  &[data-s="chr"]{
+    & .chr .line{border-top:0;margin-top:200px;gap:20px;padding-top:50px}
+    & .chr .line::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;border-radius:999px;background:linear-gradient(90deg,var(--color-accent) 0 82%,transparent 82%),var(--color-paper-3);box-shadow:var(--bed)}
+    & .chr .ev{color:var(--color-muted);font-size:16.5px}
+    & .chr .ev::before{border:0;border-radius:6px;width:30px;height:52px;top:-71px;left:0;background:linear-gradient(transparent 0 25px,var(--color-muted) 25px 27px,transparent 27px),var(--metal);box-shadow:var(--part)}
+    & .chr .ev.key::before{background:linear-gradient(transparent 0 24px,var(--color-accent) 24px 28px,transparent 28px),var(--metal);box-shadow:var(--part),0 0 12px color-mix(in oklab,var(--color-accent) 55%,transparent)}
+    & .chr .ev strong{font-weight:400;font-size:27px;color:var(--color-ink);letter-spacing:-0.03em}
+  }
+}

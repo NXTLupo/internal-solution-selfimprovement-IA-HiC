@@ -1,6 +1,6 @@
 """Plan Part 6 studio outputs: diagrams and infographics (S8, S4), data tables (S7) and audio overviews (S1), each built
 from the engagement's manifest chunks with every label, cell and spoken line checked against its passage. No network:
-the second brain, the model and HiC are replaced (conftest points HiC at a closed port for everything else)."""
+the second brain, the model and the renderer are replaced (HiC is never called)."""
 import base64
 import io
 import json
@@ -337,12 +337,15 @@ def test_an_illustrated_canvas_groups_ideas_gives_each_a_picture_and_keeps_text_
     picked = illustrated.pick(fig, "standard")[0]["nodes"]
     assert [n["label"] for n in picked] == ["Weekly use", "Policy lag"]
     assert picked[1]["caption"] == "Most U.S. colleges leave the rules to each instructor."
+    # (2 Dec, owner: "stick to the illustrative line art style for all graphics in the infographic") every picture is a
+    # line illustration by the deck's illustration pipeline, in the brand's own strokes
     asked = []
-    monkeypatch.setattr(localmedia, "image", lambda prompt, size, negative=None: asked.append((prompt, size, negative)) or (b"\x89PNG-bytes", "comfyui:sd3.5-large"))
+    monkeypatch.setattr(localmedia, "available", lambda wait=0: True)
+    monkeypatch.setattr(illustrated, "_line_art", lambda subject, brand, size="1024x1024": asked.append((subject, brand, size)) or b"PNG-bytes")
     illustrated.illustrate(groups, brand="deciem")
-    assert len(asked) == 6 and all(illustrated.style("deciem") in p and s == "768x768" for p, s, _ in asked)   # one style for every picture
-    assert all("illustration" not in neg for _, _, neg in asked)             # the photograph's refusals are not sent for a drawing
-    assert "pink" in illustrated.style("deciem") and "yellow-green" in illustrated.style("nxt") and "red" in illustrated.style("nu")
+    assert len(asked) == 6 and all(b_ == "deciem" for _, b_, _ in asked)                 # one style, one brand, for every picture
+    assert "line illustration" in illustrated.style("deciem") and illustrated.style("deciem") != illustrated.style("nxt")
+    assert "photograph" not in illustrated.style("nxt").lower().replace("no photograph", "")
     # owner, 25 Nov: an illustration always accompanies an idea, with or without a quotation, on every shape and brand
     quoted = [{"heading": g["heading"], "nodes": [dict(n, proof={"quote": "A sentence a source wrote about this idea in full.", "source": "Freight Weekly"})
                                                     for n in g["nodes"]]} for g in groups]

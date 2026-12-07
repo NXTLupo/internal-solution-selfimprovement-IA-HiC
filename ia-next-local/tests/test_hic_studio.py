@@ -1,5 +1,5 @@
 """Plan Part 2: HiC's artifact studio, themes from HiC's topic model, and recall from the second brain. No network:
-hic._call is replaced (conftest points HiC at a closed port for everything else)."""
+hic._call is replaced (and hic._forward refuses anything not answered here)."""
 import json
 import os
 import sys
@@ -184,21 +184,16 @@ def test_themes_come_from_hics_topic_model_and_quotes_are_checked(monkeypatch):
 
 
 def test_recall_reads_the_second_brain_with_pointers(monkeypatch):
-    def fake(method, path, timeout, **kw):
-        if path == "/api/manifest/chunks-by-goal":
-            assert kw["params"]["goal"] == "donor retention by cohort"
-            return {"chunk_ids": ["articles/x/a.md#c2", "articles/x/b.md#c0"], "pages": {"articles/x/a.md": {"title": "Chronicle: retention"}}}
-        if path.startswith("/api/wiki/read-article/"):
-            ref = urllib.parse.unquote(path[len("/api/wiki/read-article/"):])
-            return {"chunk": f"Passage at {ref}."}
-        raise AssertionError(path)
-    monkeypatch.setattr(hic, "_call", fake)
+    """(3 Dec) The second brain is the Library; HiC's wiki is never asked."""
+    from ia_next import librarysearch
+    monkeypatch.setattr(hic, "_call", lambda *a, **k: (_ for _ in ()).throw(AssertionError("HiC was asked")))
+    hit = {"pointer": "lib/articles/x/a.md#c2", "title": "Chronicle: retention", "excerpt": "Passage a.", "via": "the Library"}
+    monkeypatch.setattr(librarysearch, "recall", lambda q, k=5, call=None: [hit] if q == "donor retention by cohort" else [])
     got = agent._recall({"query": "donor retention by cohort"})
-    assert got["second_brain"][0] == {"pointer": "articles/x/a.md#c2", "title": "Chronicle: retention", "excerpt": "Passage at articles/x/a.md#c2."}
-    assert len(got["second_brain"]) == 2
+    assert got["second_brain"] == [hit]
 
 
-def test_recall_still_works_when_hic_is_down():
+def test_recall_still_works_when_the_library_is_empty():
     got = agent._recall({"query": "anything"})
     assert got["second_brain"] == [] and "memory" in got
 

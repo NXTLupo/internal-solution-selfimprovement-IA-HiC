@@ -1,0 +1,170 @@
+/* Vantage: reality capture at night. A blue-black ground, pale steel ink, Geologica light with its corners sharpened.
+   Frames are hairline boxes drawn only at their four corners (10px ticks); a full hairline box is kept for inputs.
+   Pictures are read as the cloud: the print inverted to light points on the dark, screened, fading to the ground at
+   its edges. Curves and timelines are profiles of points (a dotted section cut). A measured point carries a leader:
+   a hairline ending in a 3px dot. Figures are tabular Geologica, a statement figure at 200. Lists are ruled; choices
+   are switches. Lime (the accent) marks only what is found, live or primary: a dot, a switch, the primary pill.
+   No lines between points, no glow, no tinted band, no mono, no tracked capitals. */
+.stage[data-theme="vantage"]{
+  --tk:var(--tick,10px);
+  --hair:var(--rule-hair,1px) solid var(--color-rule);
+  --hair2:var(--rule-hair,1px) solid var(--color-rule-2);
+  --tickline:var(--rule-hair,1px) solid color-mix(in srgb,var(--color-muted) 62%,var(--color-rule-2));
+  --tickmask:conic-gradient(at var(--tk) var(--tk),transparent 75%,var(--color-ink) 0) 0 0/calc(100% - var(--tk)) calc(100% - var(--tk));
+  --points:radial-gradient(circle,var(--point-mid,var(--color-muted)) 0 1.3px,transparent 1.8px);
+  & .d{font-weight:300;font-variation-settings:"SHRP" 100;letter-spacing:-0.035em;line-height:1}
+  & .lab,& .src,& th,& .foot,& .head{font-family:var(--font-body);font-weight:400;letter-spacing:0;text-transform:none;font-variation-settings:"SHRP" 0}
+  & .lab{font-size:14px;color:var(--color-muted)}
+  & .src{font-size:13px;color:var(--color-muted)}
+  & p,& li,& td{font-variant-numeric:tabular-nums}
+  & .at{color:var(--color-ink-2)}
+  /* a frame drawn only at its corners */
+  & .card{background:transparent;border:0;border-radius:var(--radius-card,4px);box-shadow:none;position:relative;color:var(--color-ink)}
+  & .card::after,& .pic::after{content:"";position:absolute;inset:0;border:var(--tickline);pointer-events:none;-webkit-mask:var(--tickmask);mask:var(--tickmask)}
+  /* the picture read as the cloud: inverted to light on the dark, muted, screened, fading out at its edges */
+  & .pic{background:var(--color-paper);border-radius:var(--radius-card,4px)}
+  & .pic img{filter:grayscale(1) invert(1) contrast(1.06) brightness(.82) saturate(.8);mix-blend-mode:screen;-webkit-mask:radial-gradient(closest-side,var(--color-ink) 70%,transparent);mask:radial-gradient(closest-side,var(--color-ink) 70%,transparent)}
+  & .pill{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:var(--radius-pill,999px);background:var(--color-accent);color:var(--color-on-accent);font:400 16px/1 var(--font-body)}
+  /* the found mark: a lime dot */
+  & .dot{width:7px;height:7px;background:var(--color-accent);margin:0 9px 1px 0}
+  & .q{font-family:var(--font-display);font-weight:300;font-variation-settings:"SHRP" 100;letter-spacing:-0.02em;line-height:1.2;color:var(--color-ink)}
+  & .foot{font-size:14px;color:var(--color-muted);align-items:center}
+
+  /* the stage hero: a short head on plain ground, the picture as the cloud beside it, the label a callout with its
+     leader to a measured point */
+  &[data-s="cover"]{
+    & .cover .band{display:none}
+    & .cover h2{margin-top:150px !important;font-size:66px;max-width:560px}
+    & .cover p.sub{font-weight:300;color:var(--color-ink-2);font-size:20px;max-width:470px}
+    & .cover .pic{right:48px;top:48px;width:600px;height:560px}
+    & .cover .pic::after{display:none}
+    & .cover > .lab{position:absolute;left:792px;top:150px;z-index:2;padding:8px 12px;background:var(--color-paper-2);color:var(--color-ink-2);border-radius:var(--radius-card,4px)}
+    & .cover > .lab::after{content:"";position:absolute;left:24px;top:100%;width:1px;height:76px;background:var(--color-rule-2)}
+    & .cover > .lab::before{content:"";position:absolute;left:22px;top:calc(100% + 76px);width:5px;height:5px;border-radius:50%;background:var(--color-accent)}
+  }
+  /* findings as a ruled list with tabular figures; the quote framed at its corners; the take on the quiet band,
+     marked found */
+  &[data-s="ins"]{
+    & .ins h2{font-size:44px;margin-top:14px !important}
+    & .ins .cols{gap:48px;margin-top:32px}
+    & .ins ul{padding:0;counter-reset:n;align-self:start}
+    & .ins li{counter-increment:n;display:grid;grid-template-columns:62px 1fr;align-items:baseline;border-top:var(--hair);padding:17px 0;font-weight:300;color:var(--color-ink-2);font-size:18.5px;line-height:1.5}
+    & .ins li:last-child{border-bottom:var(--hair)}
+    & .ins li::before{content:"0" counter(n);font:400 15px/1 var(--font-body);color:var(--color-muted)}
+    & .ins .card{padding:26px 28px}
+    & .ins .card .q{font-size:25px}
+    & .ins .take{margin-top:18px;background:var(--color-paper-2);color:var(--color-ink);border-radius:var(--radius-card,4px);padding:16px 20px 16px 38px;font-weight:400;font-size:17.5px;position:relative}
+    & .ins .take::before{content:"";position:absolute;left:18px;top:25px;width:7px;height:7px;border-radius:50%;background:var(--color-accent)}
+  }
+  /* the journey as a section cut: phases numbered on a hairline, actions and pains as ruled columns, the curve a profile
+     of points with the found point in lime */
+  &[data-s="jm"]{
+    & .jm h2{font-size:34px}
+    & .jm .phases{gap:0;margin-top:24px;counter-reset:p;border-bottom:var(--hair2)}
+    & .jm .ph{counter-increment:p;background:transparent;color:var(--color-ink);border-radius:0;padding:6px 14px 10px 0;font:400 16px/1.2 var(--font-body)}
+    & .jm .ph::before{content:"0" counter(p);display:block;font-size:13px;color:var(--color-muted);margin-bottom:4px}
+    & .jm .row{gap:0;margin-top:0}
+    & .jm .c{background:transparent;border:0;border-left:var(--hair);border-radius:0;min-height:100px;padding:14px 14px 12px;font-weight:300;font-size:15.5px;color:var(--color-ink-2)}
+    & .jm .c:first-child{border-left:0;padding-left:0}
+    & .jm .c b{font-weight:400;font-size:13px;color:var(--color-muted);margin-bottom:4px}
+    & .jm > svg{height:122px;margin:4px 0;border-top:var(--hair);border-bottom:var(--hair)}
+    & .jm > svg path{stroke:var(--point-mid,var(--color-ink-2));stroke-width:3.2;stroke-dasharray:0 7;stroke-linecap:round}
+    & .jm > svg circle{fill:var(--color-accent);stroke:none;r:6px}
+  }
+  /* the quiet band holds the head and the cloud; each fix a figure measured inside corner ticks */
+  &[data-s="info"]{
+    & .info .left{background:var(--color-paper-2);color:var(--color-ink);padding:52px 40px 44px}
+    & .info .left h2{font-size:42px}
+    & .info .left .pic{background:var(--color-paper-2)}
+    & .info .left .pic img{mix-blend-mode:screen}
+    & .info .tiles{gap:22px;padding:52px 48px;align-content:stretch;counter-reset:t}
+    & .info .tile{counter-increment:t;position:relative;border:0;padding:22px 22px 24px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;font-weight:300;font-size:15px;color:var(--color-muted)}
+    & .info .tile::after{content:"";position:absolute;inset:0;border:var(--tickline);pointer-events:none;-webkit-mask:var(--tickmask);mask:var(--tickmask)}
+    & .info .tile::before{content:"0" counter(t);margin-bottom:auto;font:200 76px/0.9 var(--font-display);letter-spacing:-0.04em;color:var(--color-ink);font-variant-numeric:tabular-nums}
+    & .info .tile strong{font-weight:400;font-size:19px;letter-spacing:-0.01em;color:var(--color-ink)}
+  }
+  /* the scan log: hairline rows, tabular figures, heads in the label voice */
+  & .rep table,& .gap table{border-collapse:collapse;border-spacing:0}
+  & .rep th,& .gap th{font-size:13px;font-weight:400;color:var(--color-muted);padding:8px 12px;border-bottom:var(--hair2);background:transparent}
+  & .rep td,& .gap td{background:transparent;border:0;border-bottom:var(--hair);border-radius:0 !important;font-weight:300;color:var(--color-ink-2)}
+  & .rep td:first-child,& .gap td:first-child{font-weight:400;font-size:17px;color:var(--color-ink)}
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:var(--hair);align-items:center}
+    & .rep h2{font-size:46px;margin-top:30px}
+    & .rep .stand{font-weight:300;color:var(--color-ink-2)}
+    & .rep .body p{font-weight:300;font-size:17px;color:var(--color-ink-2)}
+    & .rep .body p.q{font-size:26px;color:var(--color-ink)}
+    & .rep .body p.src{font-weight:400;font-size:13px;color:var(--color-muted)}
+    & .rep td{padding:15px 12px}
+    & .rep table{position:relative}
+  }
+  /* the persona: the picture as the cloud inside corner ticks, the four needs as a ruled list of layers */
+  &[data-s="per"]{
+    & .per h2{font-size:42px}
+    & .per .q{font-size:24px !important}
+    & .per .two{grid-template-columns:1fr;gap:0;margin-top:22px}
+    & .per .card{display:grid;grid-template-columns:150px 1fr;align-items:baseline;border-top:var(--hair);border-radius:0;padding:14px 0;font-weight:300;font-size:16px;color:var(--color-ink-2)}
+    & .per .card:last-child{border-bottom:var(--hair)}
+    & .per .card::after{display:none}
+    & .per .card h4{font-weight:400;font-size:14px;color:var(--color-muted);margin:0}
+  }
+  /* each gap a hairline pill; a wide gap carries the found dot */
+  &[data-s="gap"]{
+    & .gap h2{font-size:40px}
+    & .gap table{margin-top:26px}
+    & .gap td{padding:20px 12px}
+    & .gap .lvl{border:0;border-radius:var(--radius-pill,999px);box-shadow:inset 0 0 0 var(--rule-hair,1px) var(--color-rule-2);padding:5px 14px;font:400 13.5px/1.2 var(--font-body);color:var(--color-ink-2);background:transparent}
+    & .gap .lvl.hi{color:var(--color-ink);background:transparent;box-shadow:inset 0 0 0 var(--rule-hair,1px) var(--color-ink-2)}
+    & .gap .lvl.hi::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--color-accent);margin:0 7px 1px 0;vertical-align:1px}
+  }
+  /* the flashcard framed at its corners; the answers a ruled list of switches, the chosen switch lime */
+  &[data-s="sg"]{
+    & .sg h2{font-size:42px;margin-bottom:16px}
+    & .sg .fc{padding:32px 34px;font-weight:300;color:var(--color-ink-2)}
+    & .sg .fc .d{font-size:28px;color:var(--color-ink)}
+    & .sg .opt{border:0;border-top:var(--hair);border-radius:0;padding:17px 0;margin-top:0;font-weight:300;font-size:17px;color:var(--color-ink);justify-content:space-between}
+    & .sg .opt:first-of-type{margin-top:16px}
+    & .sg .opt:nth-of-type(3){border-bottom:var(--hair)}
+    & .sg .opt i{order:2;width:38px;height:22px;border:0;border-radius:var(--radius-pill,999px);background:radial-gradient(circle at 11px 50%,var(--color-ink-2) 0 7px,transparent 7.5px),var(--color-rule-2)}
+    & .sg .opt.on{box-shadow:none;border-color:var(--color-rule)}
+    & .sg .opt.on i{background:radial-gradient(circle at 27px 50%,var(--color-on-accent) 0 7px,transparent 7.5px),var(--color-accent)}
+    & .sg p:has(> .pill){margin-top:24px !important}
+  }
+  /* topics as hairline-framed plates on threads of points */
+  &[data-s="mm"]{
+    & .mm path{stroke:var(--point-mid,var(--color-muted));stroke-width:3;stroke-dasharray:0 7;stroke-linecap:round}
+    & .mm rect{fill:var(--color-paper-2);stroke:var(--color-rule-2);stroke-width:1;rx:4px}
+    & .mm text{font-family:var(--font-body);font-weight:300;font-size:16.5px;fill:var(--color-ink)}
+    & .mm .hub rect{fill:var(--color-paper-3);stroke:var(--color-ink-2);stroke-width:1}
+    & .mm .hub text{font-family:var(--font-display);font-weight:300;font-size:23px;letter-spacing:-0.02em;fill:var(--color-ink)}
+  }
+  /* the instrument screen: a quiet paper-2 rail, rows of the scan log, the live row's state marked lime, the draft
+     framed at its corners with the primary pill */
+  &[data-s="proto"]{
+    & .proto{grid-template-columns:260px 1fr}
+    & .proto nav{background:var(--color-paper-2);border-right:var(--hair);gap:4px;padding:28px 20px}
+    & .proto nav a{border-radius:var(--radius-pill,999px);padding:10px 16px;font-weight:300;color:var(--color-ink-2)}
+    & .proto nav a.on{background:transparent;color:var(--color-ink);box-shadow:inset 0 0 0 var(--rule-hair,1px) var(--color-rule-2);font-weight:400}
+    & .proto main{padding:36px 44px}
+    & .proto h2{font-size:34px}
+    & .proto .list{border:0;border-radius:0;margin-top:22px;border-top:var(--hair2)}
+    & .proto .li{background:transparent;border-bottom:var(--hair);padding:16px 2px;font-weight:300;color:var(--color-ink-2)}
+    & .proto .li:last-child{border-bottom:var(--hair)}
+    & .proto .li strong{font-weight:400;font-size:17px;color:var(--color-ink)}
+    & .proto .li .at{font-weight:400 !important;color:var(--color-ink-2)}
+    & .proto .li .at::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--color-rule-2);margin-right:9px;vertical-align:1px}
+    & .proto .li:first-child .at::before{background:var(--color-accent)}
+    & .proto .draft{margin-top:26px;background:transparent;border-radius:var(--radius-card,4px);position:relative;padding:22px 24px 24px;font-weight:300;color:var(--color-ink-2)}
+    & .proto .draft::after{content:"";position:absolute;inset:0;border:var(--tickline);pointer-events:none;-webkit-mask:var(--tickmask);mask:var(--tickmask)}
+  }
+  /* the record as a profile of points: each event hung on a leader from the line, the turning points found in lime */
+  &[data-s="chr"]{
+    & .chr h2{font-size:46px}
+    & .chr .line{margin-top:130px;border-top:0;padding-top:46px;gap:22px;background:var(--points) 0 0/8px 6px repeat-x}
+    & .chr .ev{font-weight:300;font-size:16.5px;color:var(--color-ink-2);line-height:1.5}
+    & .chr .ev::before{top:-44px;left:2px;width:1px;height:34px;border:0;border-radius:0;background:color-mix(in srgb,var(--color-muted) 60%,var(--color-rule-2))}
+    & .chr .ev::after{content:"";position:absolute;top:-50px;left:-1px;width:7px;height:7px;border-radius:50%;background:var(--point-hi,var(--color-ink))}
+    & .chr .ev.key::after{background:var(--color-accent);width:9px;height:9px;top:-51px;left:-2px}
+    & .chr .ev strong{font-weight:300;font-variation-settings:"SHRP" 100;font-size:30px;letter-spacing:-0.03em;line-height:1.05;margin-bottom:10px;color:var(--color-ink)}
+  }
+}

@@ -1,0 +1,204 @@
+/* Werkstatt: a design school's printed prospectus pinned to a workshop wall. Warm putty ground, near-black ink,
+   Jost 700 capitals for every head, date and figure over a plain Karla body. The material is the ruled cell: square
+   3px ink rules box and cross the grid, a 2px ink bar runs under a nav and over every table, hairlines part rows. No
+   card has a background; a cell is what the rules enclose, and the lighter putty is only ever a well inside one.
+   The objects: figures in boxed cells, dates as a ruled schedule, the categories as a coded grid of flush primary
+   cells, forms as a ruled entry sheet with an ink submit block, the ink-filled square button. Photographs are black
+   and white, square-cornered in a 2px ink frame, with their primary cell flush beneath carrying the caption. The
+   primaries (the brand's accent, and accent-2 deepened; accent-3 sits too close to the accent in the brands) are
+   flat fills that each code one category, never type, never a tint, never confetti; a set of one kind takes no
+   colour, and a third state is an ink-ruled tag. Zero radius, zero shadow, no
+   gradient, no texture, no mixed-case head. */
+.stage[data-theme="werkstatt"]{
+  --box:var(--rule-box,3px) solid var(--color-ink);
+  --bar:var(--rule-bar,2px) solid var(--color-ink);
+  --hairline:var(--rule-hair,1px) solid var(--color-rule);
+  --blue:var(--color-accent);
+  --on-blue:var(--color-on-accent);
+  --red:var(--color-accent-2-deep,var(--color-accent-2));
+  --on-red:var(--color-paper-3);
+  font-variant-numeric:tabular-nums;
+
+  /* capitals are the material */
+  & .d{font-weight:700;text-transform:uppercase;letter-spacing:var(--tracking-display,-0.005em);line-height:1.02}
+  & .q{font-family:var(--font-display);font-weight:700;text-transform:uppercase;letter-spacing:0;line-height:1.12;color:var(--color-ink)}
+  & .lab,& .src,& th,& .foot,& .head{font-family:var(--font-body);letter-spacing:0;text-transform:none}
+  & .lab{font-size:14px;font-weight:600;color:var(--color-muted)}
+  & .src{font-size:13px;font-weight:600;color:var(--color-muted)}
+  /* a primary is never type */
+  & .at{color:var(--color-ink)}
+  /* the cell: what 3px ink rules enclose, no fill, no corner, no shadow */
+  & .card{background:transparent;border:var(--box);border-radius:0;box-shadow:none;color:var(--color-ink)}
+  /* the photograph: black and white, square corners, in the 2px ink frame */
+  & .pic{border:var(--bar);border-radius:0;background:var(--color-paper-3)}
+  & .pic img{filter:grayscale(1) contrast(1.08)}
+  /* the ink-filled square button, Karla 600 capitals */
+  & .pill{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border:var(--bar);border-radius:0;background:var(--color-ink);color:var(--color-paper);font:600 15px/1 var(--font-body);text-transform:uppercase;letter-spacing:0}
+  /* the mark beside a label: a small square cell, uncoloured */
+  & .dot{width:11px;height:11px;border-radius:0;background:var(--color-ink);margin:0 9px 1px 0}
+  /* the 2px bar runs over the foot like the rule under a nav */
+  & .foot{border-top:var(--bar);padding-top:12px;font-size:14px;font-weight:600;color:var(--color-muted);align-items:center}
+  & .foot .mark,& .head .mark,& nav .mark{color:var(--color-ink)}
+
+  /* deck cover: the prospectus front. The head sits in a ruled cell; the photograph stands square-cornered at the
+     right with its primary cell flush beneath it, carrying the caption. */
+  &[data-s="cover"]{
+    & .cover .band{left:auto;right:64px;top:476px;bottom:auto;width:420px;height:64px;background:var(--blue);border:var(--bar);border-top:0}
+    & .cover .pic{right:64px;top:56px;width:420px;height:420px}
+    & .cover .lab{position:absolute;right:64px;top:476px;width:420px;height:62px;padding:0 20px;display:flex;align-items:center;color:var(--on-blue);font-size:15px;font-weight:600;text-transform:uppercase;z-index:1}
+    & .cover h2{margin-top:96px !important;max-width:660px;font-size:56px;border-top:var(--box);padding-top:20px}
+    & .cover p.sub{font-size:20px;max-width:600px;margin-top:20px;color:var(--color-ink-2)}
+  }
+
+  /* insight slide: the points as numbered rows of a ruled schedule; the quote boxed in a cell with the one blue
+     field flush beneath it holding the takeaway */
+  &[data-s="ins"]{
+    & .ins h2{font-size:38px;max-width:1040px}
+    & .ins .cols{margin-top:28px;gap:44px}
+    & .ins ul{counter-reset:pt;padding:0;border-top:var(--bar)}
+    & .ins li{counter-increment:pt;display:grid;grid-template-columns:62px 1fr;align-items:baseline;padding:14px 0;border-top:0;border-bottom:var(--hairline);font-size:18.5px}
+    & .ins li::before{content:"0" counter(pt);font:700 30px/1 var(--font-display);color:var(--color-ink)}
+    & .ins .card{padding:24px 26px}
+    & .ins .card .q{font-size:23px}
+    & .ins .take{margin-top:0;padding:16px 26px;border:var(--box);border-top:0;border-radius:0;background:var(--blue);color:var(--on-blue);font:700 19px/1.2 var(--font-display);text-transform:uppercase}
+  }
+
+  /* journey map: phases as square cells joined edge to edge under 3px ink rules, a set of one kind, uncoloured;
+     the Does row boxed flush beneath; the Pain row coded by its red cell */
+  &[data-s="jm"]{
+    & .jm h2{font-size:31px}
+    & .jm .phases{gap:0;margin-top:20px;border:var(--box)}
+    & .jm .ph{background:transparent;color:var(--color-ink);border-radius:0;border-left:var(--box);padding:9px 14px;font:700 15px/1.2 var(--font-display);text-transform:uppercase}
+    & .jm .ph:first-child{border-left:0}
+    & .jm .row{gap:0;margin-top:0;border:var(--box);border-top:0}
+    & .jm .c{background:transparent;border:0;border-left:var(--box);border-radius:0;padding:12px 14px;min-height:100px;font-size:15.5px}
+    & .jm .c:first-child{border-left:0}
+    & .jm .c b{font-size:13px;font-weight:600;color:var(--color-muted)}
+    & .jm > svg{height:104px}
+    & .jm > svg path{stroke:var(--color-ink)}
+    & .jm > svg circle{fill:var(--blue);stroke:var(--color-ink);r:10px}
+    & .jm svg + .row{border-top:var(--box)}
+    & .jm svg + .row .c b{display:block;width:fit-content;margin:0 0 8px;padding:3px 10px;background:var(--red);color:var(--on-red)}
+  }
+
+  /* infographic: the left as the ink band of the prospectus; the six fixes as figures in boxed cells across the
+     grid, each numeral in Jost 700 at display size, no primary since the set is of one kind */
+  &[data-s="info"]{
+    & .info .left{background:var(--color-ink);color:var(--color-paper);padding:48px 40px}
+    & .info .left h2{font-size:40px}
+    & .info .left .pic{border-color:var(--color-paper);background:var(--color-ink-2)}
+    & .info .tiles{gap:0;padding:44px 40px;counter-reset:fx}
+    & .info .tile{counter-increment:fx;border:var(--box);border-top:var(--box);margin:-3px 0 0 -3px;padding:18px 18px 20px;gap:8px;font-size:15px}
+    & .info .tile:nth-child(3n+2),& .info .tile:nth-child(3n){border-top-color:var(--color-ink)}
+    & .info .tile::before{content:"0" counter(fx);font:700 50px/0.95 var(--font-display);color:var(--color-ink)}
+    & .info .tile strong{font-size:18px;text-transform:uppercase;line-height:1.1}
+  }
+
+  /* report page: the 2px bar under the running head like the rule under a nav; the table opens on the bar with
+     its head boxed off by a 3px rule; the quote set in capitals in a ruled cell */
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:var(--bar);font-weight:600;align-items:center}
+    & .rep h2{font-size:40px;margin-top:26px}
+    & .rep .stand{font-size:19px;color:var(--color-ink-2)}
+    & .rep .body{margin-top:24px}
+    & .rep .body p{font-size:17px}
+    & .rep .body p.q{font-size:22px;border-top:var(--box);padding-top:12px;margin:16px 0 6px !important}
+    & .rep .body p.src{font-size:13px}
+    & .rep table{border-top:var(--bar);border-bottom:var(--box)}
+    & .rep th{border-bottom:var(--box);font-weight:600;font-size:13px;color:var(--color-muted)}
+    & .rep td{border-bottom:var(--hairline)}
+    & .rep td:first-child{font:700 16px/1.2 var(--font-display);text-transform:uppercase}
+  }
+
+  /* persona: the black and white photograph in its 2px frame with the primary cell flush beneath carrying the
+     label; the four facts as a 2 by 2 grid of boxed cells sharing their 3px rules */
+  &[data-s="per"]{
+    & .per .pic{align-self:start;height:calc(100% - 64px)}
+    & .per .lab{position:absolute;left:64px;bottom:56px;width:360px;height:64px;padding:0 20px;display:flex;align-items:center;background:var(--blue);color:var(--on-blue);border:var(--bar);border-top:0;font-size:15px;text-transform:uppercase}
+    & .per h2{font-size:40px;margin-top:0 !important}
+    & .per .q{font-size:21px !important;margin-top:20px !important}
+    & .per .two{gap:0;margin-top:24px;border:var(--box)}
+    & .per .card{border:0;padding:16px 20px;font-size:15.5px}
+    & .per .card:nth-child(2n){border-left:var(--box)}
+    & .per .card:nth-child(n+3){border-top:var(--box)}
+    & .per .card h4{font:600 13.5px/1.2 var(--font-body);color:var(--color-muted);margin-bottom:6px}
+  }
+
+  /* gap analysis: a ruled sheet, 3px ink round the outside, 2px ink between columns, hairlines between rows; a
+     wide gap is coded by its flat primary cell, flush in the grid */
+  &[data-s="gap"]{
+    & .gap h2{font-size:36px}
+    & .gap table{border-collapse:collapse;border-spacing:0;border:var(--box);margin-top:22px;font-size:15px}
+    & .gap th{padding:10px 14px;border-bottom:var(--box);font-weight:600;font-size:13px;color:var(--color-muted);text-align:left}
+    & .gap th + th,& .gap td + td{border-left:var(--bar)}
+    & .gap td{padding:14px;background:transparent;border:0;border-bottom:var(--hairline);border-radius:0}
+    & .gap td:first-child{font:700 15px/1.2 var(--font-display);text-transform:uppercase;border:0;border-bottom:var(--hairline);border-radius:0}
+    & .gap td:last-child{border-right:0;border-radius:0;border-left:var(--bar);width:150px}
+    & .gap tr:last-child td{border-bottom:0}
+    & .gap .lvl{border-radius:0;border:var(--bar);padding:4px 10px;font-weight:600;font-size:13px;text-transform:uppercase;color:var(--color-ink)}
+    & .gap tr:has(.lvl.hi) td:last-child{background:var(--blue)}
+    & .gap .lvl.hi{background:transparent;border-color:var(--on-blue);color:var(--on-blue)}
+  }
+
+  /* study guide: the flashcard as a boxed cell with its head ruled off and the answer in a lighter well; the check
+     as a ruled entry sheet, options stacked as cells sharing their rules, the chosen one in its primary, the submit
+     an ink block across the foot of the sheet */
+  &[data-s="sg"]{
+    & .sg h2{font-size:38px}
+    & .sg .fc{background:transparent;border:var(--box);padding:0 0 22px;gap:16px;min-height:320px;justify-content:flex-start}
+    & .sg .fc .lab{padding:12px 24px;border-bottom:var(--bar);text-transform:uppercase;color:var(--color-ink)}
+    & .sg .fc .d{font-size:27px;padding:8px 24px 0}
+    & .sg .fc p:last-child{margin:0 24px;padding:14px 16px;background:var(--color-paper-3);font-size:17px}
+    & .sg > div:nth-child(2) > .d{font-size:24px !important}
+    & .sg .opt{margin-top:0;border:var(--box);border-radius:0;padding:15px 18px;font-size:16px;font-weight:600}
+    & .sg .opt + .opt{border-top:0}
+    & .sg > div:nth-child(2) > .lab + .d + .opt{margin-top:16px}
+    & .sg .opt i{border-radius:0;border:var(--bar);width:18px;height:18px;background:transparent}
+    & .sg .opt.on{background:var(--blue);color:var(--on-blue);border-color:var(--color-ink);box-shadow:none}
+    & .sg .opt.on i{border-color:var(--on-blue);background:var(--on-blue)}
+    & .sg > div:nth-child(2) > p:last-of-type{margin-top:0 !important}
+    & .sg .pill{display:flex;justify-content:center;width:100%;min-height:52px;border:var(--box);border-top:0}
+  }
+
+  /* mind map: nodes as square ruled cells with capital labels, the hub an ink block holding the subject */
+  &[data-s="mm"]{
+    & .mm > svg g[fill="none"]{stroke:var(--color-ink)}
+    & .mm > svg rect{rx:0;fill:transparent;stroke:var(--color-ink);stroke-width:3px}
+    & .mm > svg text{font-family:var(--font-display);font-weight:700;font-size:15px;text-transform:uppercase;fill:var(--color-ink)}
+    & .mm > svg .hub rect{fill:var(--color-ink);stroke:var(--color-ink)}
+    & .mm > svg .hub text{font-size:19px;fill:var(--color-paper)}
+  }
+
+  /* prototype screen: the nav as a column of ruled cells with the 3px rule at its edge, the current one an ink
+     block; the list as a ruled table whose statuses are coded by their flat primary cells; the draft a lighter well
+     inside a ruled cell with the ink submit */
+  &[data-s="proto"]{
+    & .proto{grid-template-columns:260px 1fr}
+    & .proto nav{background:transparent;border-right:var(--box);padding:28px 20px;gap:0}
+    & .proto nav .mark{margin-bottom:24px !important}
+    & .proto nav a{border-radius:0;padding:11px 12px;border-top:var(--bar);font-weight:600;font-size:14.5px;text-transform:uppercase}
+    & .proto nav a:last-child{border-bottom:var(--bar)}
+    & .proto nav a.on{background:var(--color-ink);color:var(--color-paper)}
+    & .proto h2{font-size:30px}
+    & .proto .list{border:0;border-top:var(--bar);border-bottom:var(--box);border-radius:0}
+    & .proto .li{background:transparent;border-bottom:var(--hairline);padding:13px 4px;grid-template-columns:1fr 170px 130px}
+    & .proto .li strong{font:700 16px/1.2 var(--font-display);text-transform:uppercase}
+    & .proto .li .at{justify-self:start;padding:4px 10px;font-size:13px;text-transform:uppercase}
+    & .proto .li:nth-child(1) .at{background:var(--red);color:var(--on-red)}
+    & .proto .li:nth-child(2) .at{background:transparent;box-shadow:inset 0 0 0 2px var(--color-ink);color:var(--color-ink)}
+    & .proto .li:nth-child(3) .at{background:var(--blue);color:var(--on-blue)}
+    & .proto .draft{border:var(--box);border-radius:0;background:var(--color-paper-3);padding:18px 20px}
+  }
+
+  /* chronology: the dates as a ruled schedule, each season in capitals as large as a section head at the left,
+     what happens at the right, the 2px bar over the first row; the key dates coded by their primary cell */
+  &[data-s="chr"]{
+    & .chr h2{font-size:40px}
+    & .chr .line{margin-top:30px;grid-template-columns:1fr;gap:0;border-top:var(--bar);padding-top:0;border-bottom:var(--box)}
+    & .chr .ev{display:grid;grid-template-columns:330px 1fr;align-items:center;padding:9px 0;border-bottom:var(--hairline);font-size:17px}
+    & .chr .ev:last-child{border-bottom:0}
+    & .chr .ev::before{display:none}
+    & .chr .ev strong{font:700 28px/1.05 var(--font-display);text-transform:uppercase;margin:0;justify-self:start;padding:4px 0}
+    & .chr .ev.key strong{background:var(--blue);color:var(--on-blue);padding:4px 12px}
+  }
+}

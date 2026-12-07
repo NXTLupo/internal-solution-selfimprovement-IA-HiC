@@ -2,7 +2,8 @@
 
 22 Nov: HiC's embedder (the Social Research backend) had been stopped for hours after a Docker restart. Whole-second-
 brain search returned nothing and no screen said why; 9,398 wiki pages were left without embeddings. `deep()` checks
-each service IA Next Local depends on and says, in words, what is down and what that disables.
+each service IA Next Local depends on and says, in words, what is down and what that disables. Since 3 Dec HiC is not
+one of them: packs, the renderer and the second brain all run on this machine.
 """
 import os
 import time
@@ -62,24 +63,15 @@ def _check_search():
             "" if code == 200 else "web research, the gap analysis's web step")
 
 
-def _check_hic():
-    from . import hic
-    code, _ = _get(hic.HIC_URL + "/health")
-    if code != 200:
-        return False, "HiC's research proxy is not answering", "data packs, the second brain (archiving and search), PowerPoint export"
-    return True, "answering", ""
-
-
-# 26 Nov: this check ran with every deep health read (every 20 s while the page is open). Each run made HiC count its
-# chunk store on its event loop and embed a test sentence; during a deep research run HiC logged 99 loop stalls in 40
-# minutes and the run's archive step waited on HiC. The result now holds for five minutes (one minute while it fails).
+# 26 Nov: this check ran with every deep health read (every 20 s while the page is open) and made HiC embed a test
+# sentence each time. The result now holds for five minutes (one minute while it fails).
 EMBEDDER_OK_SECONDS, EMBEDDER_DOWN_SECONDS = 300, 60
 _EMBEDDER = {"at": 0.0, "value": None}
 
 
 def _check_embedder():
-    """HiC embeds wiki chunks with its local embedder; when that is down, new pages get no embeddings and second-brain
-    search returns nothing (it still answers HTTP 200, which is why this needs its own check)."""
+    """The Library's local embedding model (qwen3-embedding in Ollama): without it new passages get no vectors and
+    search by meaning falls back to words. (3 Dec) HiC's embedder was checked here until IA Next Local stopped using HiC."""
     v = _EMBEDDER["value"]
     if v is not None and time.time() - _EMBEDDER["at"] < (EMBEDDER_OK_SECONDS if v[0] else EMBEDDER_DOWN_SECONDS):
         return v
@@ -89,23 +81,17 @@ def _check_embedder():
 
 
 def _embedder_now():
-    from . import hic
-    try:
-        st = hic._forward("GET", "/api/wiki/embed-status", 20)
-    except Exception as e:
-        return False, f"HiC's embedding status could not be read ({str(e)[:80]})", "second-brain search"
-    chunked = st.get("chunked") or {}
-    if not chunked.get("available"):
-        return False, "HiC's chunk store is unavailable", "second-brain search and new embeddings"
-    try:                                          # a fresh document text each time: query embeddings are cached
-        got = hic._forward("POST", "/api/embed", 20, json={"texts": [f"health check {time.time()}"], "task_type": "document"})
-        if not (got.get("embeddings") or [None])[0]:
-            raise ValueError("no vector returned")
-    except Exception:
-        return False, ("HiC's embedder is not answering (on this machine it is the Social Research backend; start it "
-                       "with docker compose -f docker-compose-all.yml up -d social-research-backend)"), \
-            "second-brain search; pages written now get no embeddings until it returns"
-    return True, f"{chunked.get('articles', 0):,} pages and {chunked.get('chunks', 0):,} chunks embedded", ""
+    """Present in the model server's list, with the Library's passage counts. Nothing is embedded here: a health read
+    never takes the graphics card."""
+    from . import librarysearch
+    code, r = _get(config.OLLAMA_URL + "/api/tags")
+    names = {m.get("name") for m in (r.json().get("models") or [])} if code == 200 else set()
+    if librarysearch.EMBED_MODEL not in names:
+        return (False, f"the embedding model {librarysearch.EMBED_MODEL} is not in the local model server",
+                "search by meaning in the Library (search by words still works)")
+    c = librarysearch.ensure_schema()
+    row = c.execute("SELECT COUNT(*) AS n, SUM(vec IS NULL) AS waiting FROM library_chunks").fetchone()
+    return True, f"{int(row['n'] or 0):,} passages in the Library, {int(row['waiting'] or 0):,} waiting for a vector", ""
 
 
 def _check_whisper():
@@ -132,7 +118,7 @@ def _check_speed():
 
 
 CHECKS = (("models", _check_ollama), ("pictures", _check_comfy), ("renderer", _check_render), ("search", _check_search),
-          ("hic", _check_hic), ("embedder", _check_embedder), ("transcription", _check_whisper), ("speed", _check_speed))
+          ("embedder", _check_embedder), ("transcription", _check_whisper), ("speed", _check_speed))
 
 
 def deep(force=False):

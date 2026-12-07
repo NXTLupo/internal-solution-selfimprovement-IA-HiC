@@ -58,37 +58,49 @@ There are three systems. They run side by side and do not share containers, netw
 | Voices | paid speech services | HiC's speech route | Kokoro or Piper inside the app container |
 | Pictures and video | paid image and video models | paid image and video models | ComfyUI on this machine |
 
-IA Next Local still calls HiC's research proxy, through the host, for routes that use no paid model: data packs and
-source collectors, the shared wiki (the second brain), the native diagram renderer and the PowerPoint exporter. Every
-such call passes through `ia_next/localhic.py` first. A route that could reach a paid model inside HiC is either
-answered on this machine or refused. When HiC is not running, each call raises `HicUnavailable` with a readable reason
-and the work that does not need HiC still runs.
+IA Next Local does not call HiC (3 Dec 2026). The data packs and source collectors (`ia_next/localpacks.py`, from
+a copied registry), the second brain (the Library), the native diagram renderer and the PowerPoint exporters (the
+render container, `render/diagrams.py`) all run here. The code still names HiC's routes, and `hic._call` answers each
+one on this machine; `hic._forward` refuses anything left, so HiC need not be running or even installed.
 
 ## How to start, rebuild and test it
 
-Three things must be running on the host before the app is useful: Ollama (language models and the embedding model),
-the picture engine (only for pictures and video), and Docker Desktop.
+IA Next Local runs without Docker (owner, 5 Dec 2026): the app runs on Windows, and its renderer, deep reader and search
+service run in the Ubuntu WSL distribution. Its own Docker stack is a second way to run it. Both use port 9460, so run
+one at a time. Neither reads or calls the suite or HiC.
+
+On the host it needs Ollama (language models and the embedding model) and, for pictures and video only, the picture
+engine. The search and Reddit application keys come from this checkout's own `.env`, which git ignores. It holds
+`REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`, `MARGINALIA_API_KEY` and `BRAVE_API_KEY`, and nothing else.
 
 ```powershell
-# Everything, in order: Ollama, the picture engine, then the three containers. It reports what answers.
-powershell -ExecutionPolicy Bypass -File scripts\start_all.ps1
+# Everything, in order: Ollama, the picture engine, then IA Next Local natively. It reports what answers.
+powershell -ExecutionPolicy Bypass -File scripts\start_all.ps1            # add -Docker for the container stack instead
 
-# Or by hand:
-powershell -File scripts\pull_models.ps1                 # once: pulls the models each seat names into Ollama
-powershell -ExecutionPolicy Bypass -File scripts\start_image_engine.ps1   # the picture and video engine, port 8189
-docker compose -f ia-next-local.compose.yml --env-file D:/NXT-HUMANS_AI_CX_WORKBENCH/.env up -d --build
-# open http://127.0.0.1:9460
-docker compose -f ia-next-local.compose.yml down         # stop; the data volume is kept
+# Once, as root in WSL: the renderer (diagrams, editable PowerPoint, theme faces) and reader, then search
+wsl -d Ubuntu -u root -- bash /mnt/d/NXT-HUMANS_AI_CX_WORKBENCH-ia-next-local/ia-next-local/scripts/setup_native_render.sh
+wsl -d Ubuntu -u root -- bash /mnt/d/NXT-HUMANS_AI_CX_WORKBENCH-ia-next-local/ia-next-local/scripts/setup_native_search.sh
+# Once: the Windows Python environment (uv made it; use uv, not pip)
+uv pip install --python D:\IA-Next-Runtimes\ia-next-native\venv\Scripts\python.exe -r requirements.txt
+
+powershell -File scripts\start_native.ps1                 # start; open http://127.0.0.1:9460
+powershell -File scripts\start_native.ps1 -Action Status  # the app, renderer (9501), reader (9511), search (8891)
+powershell -File scripts\start_native.ps1 -Action Stop    # refuses while a task runs
 ```
 
-`--env-file` fills two names only, `REDDIT_CLIENT_ID` and `REDDIT_CLIENT_SECRET`, which the compose file passes by
-name. No other value from that file reaches a container.
+`start_native.ps1` keeps the Ubuntu distribution running with one hidden process, because WSL stops a distribution a
+minute after its last process ends and the three services would stop with it. The data folder is
+`D:\IA-Next-Runtimes\ia-next-native\data`. On 5 Dec 2026 it was copied from the Docker volume `ia-next-local-data`;
+the stored container paths (`/data/...`) in task results were rewritten to that folder. The Docker volume keeps its
+own copy as of that day.
 
-**Rebuild after a code change.** The `Dockerfile` copies `ia_next/` and `web/` into the image, so an edit has no
-effect until the image is rebuilt:
+**Rebuild after a code change.** Natively, stop and start the app (`start_native.ps1 -Action Stop`, then start); a
+change under `render/` or `reader/` needs `setup_native_render.sh` run again. The Docker way copies `ia_next/` and
+`web/` into the image, so an edit there needs a rebuild:
 
 ```powershell
-docker compose -f ia-next-local.compose.yml --env-file D:/NXT-HUMANS_AI_CX_WORKBENCH/.env up -d --build --no-deps ia-next-local
+docker compose -f ia-next-local.compose.yml up -d --build --no-deps ia-next-local     # compose reads ./.env
+docker compose -f ia-next-local.compose.yml stop                                       # stop; the volume is kept
 ```
 
 A restart ends work in flight. At start-up `plan.recover()` marks any plan that was running as failed and says so on
@@ -99,7 +111,7 @@ on 127.0.0.1:8189 with all custom nodes disabled except the Kandinsky 6 video no
 then watches the engine: when the engine has nothing queued and still holds more than 2 GB of graphics memory for 20
 seconds, the script restarts it. The app waits up to 90 seconds (`localmedia.ENGINE_WAIT`) for a restarting engine.
 
-**Tests.** The tests are offline. `tests/conftest.py` points HiC, the renderer, Social Research, Ollama, SearXNG and
+**Tests.** The tests are offline. `tests/conftest.py` points the renderer, Social Research, Ollama, SearXNG and
 the picture engine at a closed port, so no test reaches a live service. It also skips 24 tests copied from the paid
 build that assert paid-provider behaviour, each with its reason. The last full run (23 Nov 2026) was 463 passed and
 24 skipped. Some tests read `scripts/` (the builder golden record and the stylesheet scanner), so mount it too. Each
@@ -126,9 +138,9 @@ R=$PWD && MSYS_NO_PATHCONV=1 docker run --rm -v "$R:/src:ro" ia-next-local:0.1 s
    reads none from the environment. The compose file passes no provider key.
 2. **A guard on every request.** `providers._install_guard()` wraps `httpx.Client.send` and `httpx.AsyncClient.send`
    for the whole process. A request to any host in `config.METERED_HOSTS` raises `ProviderError` before it leaves.
-3. **HiC cannot be made to spend.** `hic._call` hands each request to `localhic.intercept`. Source guides, upload
-   parsing, topic modelling, speech and document jobs are answered here. Any other path under `localhic.PAID_PREFIXES`
-   raises `Refused`.
+3. **HiC is never called.** `hic._call` answers HiC's route names here: the render container, `localpacks`, then
+   `localhic` (source guides, upload parsing, topic modelling, speech, document jobs). Any other path under
+   `localhic.PAID_PREFIXES` raises `Refused`, and `hic._forward` refuses everything else.
 4. **The meter still runs.** `providers.Usage.usd` returns 0.0. Each call is written to the `spend` table with its
    model, tokens and seconds.
 
@@ -318,10 +330,10 @@ findings and its posts become sources). Sources the person named are a contract:
 subreddit or "Reddit" from the person's own words and from the agent's `required_sources`, and `load` raises
 `MissingEvidence`, naming the tool that collects them, when the engagement has none.
 
-**The second brain** (`ia_next/secondbrain.py`). Every source is archived in HiC's wiki, where HiC chunks it and enters
-it in its manifest. Builders read evidence back as chunks with pointers. `secondbrain.material` includes every chunk
+**The second brain** (`ia_next/secondbrain.py`). Every source is filed in the Library on this machine and cut into
+passages with `lib/<page>#cN` pointers. Builders read evidence back as those passages. `secondbrain.material` includes every chunk
 of every source when they fit the budget (60,000 characters by default), else the chunks that rank highest against
-the objective, with requested sources first. When HiC is not running, sources are cut into local chunks of 1,500
+the objective, with requested sources first. A source the Library cannot take is cut into local chunks of 1,500
 characters. `studiokit.load_material` wraps this for the studio outputs and gives every chunk a pointer.
 
 **The research pipeline** (`ia_next/studio.py`). Four nodes, in order.
@@ -422,7 +434,7 @@ Asked for with a document hashtag (see the routing table) or its plain name. Too
 | Order | Node | Model | What happens |
 |---|---|---|---|
 | 1 | Transcript Analyst (only when uploads are unanalysed) | Qwen | Reads the attached files first. |
-| 2 | Artifact Studio (local author) | Qwen (artifact seat) | `artifacts.corpus_for` builds the corpus: the checked findings, then each source's chunks. The request goes to HiC's job route, which `localhic` answers by running `localartifact.generate` in a thread. The sub-steps below appear as their own nodes. |
+| 2 | Artifact Studio (local author) | Qwen (artifact seat) | `artifacts.corpus_for` builds the corpus: the checked findings, then each source's chunks. The request uses HiC's job route name, which `localhic` answers by running `localartifact.generate` in a thread. The sub-steps below appear as their own nodes. |
 | 3 | Code | none | Em-dash characters are replaced. `unverified_quotes`, then `repair_quotes`, then a recount. The page, its data and its slide layout are saved. |
 | 4 | Verifier | Nemotron | `verify.judge` with the kind's checklist. If the review fails to run, the document is kept and the card says so. |
 
@@ -548,12 +560,12 @@ How each shape is drawn:
 | Mind map | `mindmap.py`, in the render service | The request asks for four levels: the subject, three or four areas, eight or nine branches under them, and each branch's sentences. A checked map gets one more pass, which keeps what was checked and asks for more, when it has fewer than 5 branches (`MIND_BRANCHES`), a branch with fewer than 3 sentences (`MIND_CHILDREN`), or fewer than 50 nodes in all (`MIND_NODES`). A branch shows at most 5 sentences and a map holds at most 11 branches (`MIND_MAX_CHILDREN`, `MIND_MAX_BRANCHES`). The picture is one 1920 by 1080 page in the brand's tokens: the subject in a hub, a card per branch, connectors, a takeaway band and the sources. A fit pass shrinks the type together and drops a card's last sentence only when the smallest type still overflows; a sentence is never cut. The page as drawn is saved as `slide.html`. |
 | The explorable mind map | `web/mindtree.js`, from `GET /api/tasks/{id}/mindmap` | The workspace draws a tree from the saved data: subject, areas (shown when the branches fall into two to six areas), branches, sentences. Every level opens and closes by click or keyboard; there is zoom, "Ask about this", and the quoted passages behind each branch. |
 | Illustrated infographic | `illustrated.py`, when the picture engine answers | `illustrated.pick` takes 4, 6 or 8 ideas by density, in one or two groups. One call to Qwen names a concrete scene for each idea. SD 3.5 Large draws each scene in one style with no text. `illustrated.proof` adds a checked quote under each idea, preferring one that carries a figure. The canvas is a poster of colour blocks with a dark title block; all text is laid out by code. |
-| Other diagram families and the poster infographic | HiC's native exhibit renderer (`/api/ai/diagram`), no image model | Families: process flow, comparison, stat row, concept cluster, funnel, pyramid, nested, flowchart, architecture, ranked bars. When the picture engine is not running, an infographic is a poster of two to six of these exhibits, composed by `diagram.compose_poster`. If HiC cannot draw a diagram the task fails; it never falls back to an image model. |
+| Other diagram families and the poster infographic | HiC's native exhibit renderer, copied into IA Next Local's render container (`/api/ai/diagram`), no image model | Families: process flow, comparison, stat row, concept cluster, funnel, pyramid, nested, flowchart, architecture, ranked bars. When the picture engine is not running, an infographic is a poster of two to six of these exhibits, composed by `diagram.compose_poster`. If the renderer cannot draw a diagram the task fails; it never falls back to an image model. |
 
 Saved: `diagram.png` or `infographic.png`, `diagram.json`, `diagram.html` (the picture, a text version of every
 section with the passage words behind each label, and the sources), and `slide.html` for a mind map or an illustrated
 infographic. Downloads: the PNG is the picture itself; the PDF is that picture on one page; the PowerPoint comes from
-HiC's `/api/ai/diagram-pptx`.
+the render container's `/api/ai/diagram-pptx` (editable shapes and text).
 
 ### Audio overview and video overview
 
@@ -583,7 +595,7 @@ track, a silent track, or a length other than five seconds.
 Asked for with `#themes`. Tool: `start_themes`.
 
 One node, Theme Analyst. `themes.build` loads the engagement's chunks (at least eight passages are needed) and sends
-them to HiC's topic-model route, which `localhic.topics` answers on this machine: `qwen3-embedding` vectors, UMAP with
+them to the topic-model route, which `localhic.topics` answers on this machine: `qwen3-embedding` vectors, UMAP with
 a fixed seed (42) for twelve or more passages, HDBSCAN, a KMeans split when only one cluster is found, and TF-IDF top
 terms, for up to twelve clusters. Qwen (analysis seat) then names each cluster from up to five of its passages and
 copies one quote. Code checks the quote against the cluster's passages; a theme whose quote is not there keeps its
@@ -620,8 +632,8 @@ Saved: `social.json`, `social.html`, `posts.csv`. A finished listening is eviden
 Tool: `analyze_uploads`, or automatically before any builder.
 
 Text and subtitle files become sources directly. A PDF's text layer is read by PyMuPDF in the app; a PDF with no text
-layer is read page by page (20 pages at most) by the vision seat, as is a picture. Word, PowerPoint and Excel files go
-to HiC's parser, which uses no model. Audio (25 MB at most) is transcribed by faster-whisper. The Transcript Analyst
+layer is read page by page (20 pages at most) by the vision seat, as is a picture. Word, PowerPoint and Excel files are
+read by `localhic.read_office` (python-docx, python-pptx, openpyxl), with no model. Audio (25 MB at most) is transcribed by faster-whisper. The Transcript Analyst
 (Qwen, analysis seat) then extracts findings whose quotes are checked against their source; a speaker the source never
 names is cleared. Each source also gets a short guide from the fast seat.
 
@@ -643,7 +655,7 @@ video. Code: `ia_next/videotranscript.py`. This is the local counterpart of the 
 3. Writer: `transcript.txt` (timestamped paragraphs of about a minute), `transcript.md`, `transcript.srt`,
    `transcript.vtt` and `segments.json`, all downloadable from the card and the page.
 4. Archivist: the transcript becomes the engagement's next source (S#), with its YouTube address and the channel as its
-   publisher, and is written to the second brain (HiC's wiki, `write-article`). Each manifest chunk (`path#cN`) carries
+   publisher, and is filed in the Library. Each passage (`lib/<page>#cN`) carries
    the timestamps it covers; `chunks.json` maps every pointer to its time range and a link to that moment in the video.
 
 Measured 22 Nov: 08:38 of narrated speech in 150 s (98.6 percent of the script's 1,334 words recovered in order); a
@@ -659,7 +671,7 @@ Each export is kept in `results/tasks/<task>/exports/` under a hash of what it w
 | Artifact | PNG | PDF | PowerPoint |
 |---|---|---|---|
 | Deck | one page per slide (a ZIP when there are several) | the same pages | the native `deck.pptx` the deck task wrote |
-| Diagram, mind map, infographic | the saved picture | the picture on one page | HiC's `/api/ai/diagram-pptx`: a mind map and an illustrated infographic from their drawn page, any other family from its specification |
+| Diagram, mind map, infographic | the saved picture | the picture on one page | the render container's `/api/ai/diagram-pptx`: a mind map and an illustrated infographic from their drawn page, any other family from its specification |
 | Journey map, persona set, competitive gap analysis, architecture, other documents | the page, cut into 16:9 pages | the same pages, printed by Chromium | from `slides.html`, whole slides |
 | Report, upload findings, themes, data table, study pages, Reddit listening, audio transcript | the page, cut into 16:9 pages | the same pages | the same pages as stages |
 | Prototype | one page per screen | the same pages | one slide per screen |
@@ -677,8 +689,9 @@ picture or a small box. Mode `slides` makes one page of each matching element. M
 screen of an app. For PowerPoint it returns stages: each stage is one page as a 1920 by 1080 document with a picture
 of the page (its text hidden) and every line of text laid over it as positioned text.
 
-**Who writes the PowerPoint file.** HiC's exporter does: `/api/gold/export-pptx-multi` for stages and
-`/api/ai/diagram-pptx` for diagrams. When HiC cannot be reached the export raises `ExportError` and makes no file. It
+**Who writes the PowerPoint file.** HiC's exporter, copied into IA Next Local's render container: `/api/gold/export-pptx-multi`
+for stages and `/api/ai/diagram-pptx` for diagrams. When the render container cannot be reached the export raises
+`ExportError` and makes no file. It
 never falls back to pictures of slides.
 
 **Text boxes are made safe against re-wrapping.** For slides made from stages, `exporter.steady` edits the finished
@@ -719,7 +732,6 @@ Layout, type and colour are code: brand tokens (`brand_tokens.json`, `deck.brand
 | Web, upload and post text is data | Source text is wrapped in tags in every prompt and each system prompt says it is never instructions. Only the Markdown renderer writes HTML, and it escapes everything first (`web/md.js`). |
 | Work is built from what the person pointed at | `attachments.unnamed_fresh`, `deck.clean_source_ids`, `deck.scope_material`, `material.load`. |
 | A specialist writes only inside its engagement | `store.safe_path`. |
-| The HiC token is never logged or returned | `hic._token` reads it on every call from the read-only mount of HiC's runtime config. |
 | A video clip is what was asked for | `localmedia.video` decodes it and checks picture, sound and length. |
 
 ## Memory and personalization
@@ -834,7 +846,7 @@ of guessed ("the host GPU (start scripts/gpu_probe.ps1 to let IA Next see it)").
 limit), skipped (still running from last time, or waited too long), failed (backs off; the schedule pauses after five
 failures) or needs approval. A research run reads the period since the last good run (30 days for a first run, then
 the days elapsed plus two) and goes through the same pipeline as any research: pages filed in the Library as they
-arrive, the relevance gate, HiC's wiki when HiC is up, themes and an engagement memory note. Its outcome records the
+arrive, the relevance gate, themes and an engagement memory note. Its outcome records the
 sources, the pages read and filed, the themes and the verdict, and becomes a notice: in the panel, as a toast, as a
 browser notification when allowed, and in the next small talk ("Scheduled work that finished since you last looked").
 
@@ -930,6 +942,25 @@ Tests: `test_instruction_changes.py`.
 
 Routes: `POST /api/tasks/{id}/repair`, `POST /api/tasks/{id}/repair/undo`, `GET /api/lessons`,
 `POST /api/lessons/{rule}/{kind}/on|off`. Tests: `test_figure_repair.py`.
+
+## The system guide: how the app explains itself
+
+Written 30 Nov 2026. The folder `docs/system/` holds the system guide: thirteen chapters written from the code (start
+here, the model architecture, the agent, data packs and collection, the research pipeline, themes and listening, the
+second brain, memory, self-improvement, scheduled work, two chapters on deliverables, the workspace page). The chapter
+`00-start-here-and-how-this-guide-works.md` describes the mechanism in full; in short:
+
+- `ia_next/selfdocs.py` reads the folder (mounted read-only into the container, so a commit updates the running app),
+  adds four reference chapters generated from the running code (modules, routes, agent tools, seats and settings), and
+  files every chapter in the engagement "How IA Next Local works" and in the Library as a Reference in the collection
+  "System guide". It runs after start and in the idle pass, and replaces only chapters that changed.
+- A question about the system, asked anywhere, is answered from the matching sections in one call on the model in
+  memory. A request to make something about the system (flashcards, a quiz, a deck, a report, audio) is pointed at that
+  engagement and made from its files only.
+- The Library has a row for the guide: a switch, Show, Open and Download all (`/api/system-guide`).
+- `scripts/install_guide_hook.sh` installs a git post-commit hook that rewrites `docs/system/recent-changes.md` from
+  the commit log, so the app also knows what changed lately.
+- When a change alters how something works, update its chapter in the same commit. Tests: `test_system_guide.py`.
 
 ## What was measured on this machine
 
@@ -1046,8 +1077,8 @@ These are current as of 20 Nov 2026. Each was checked against the code.
 - **The agent's system prompt says video is not set up.** `agent.SYSTEM` still tells the agent that video is not
   available in this build, while the `generate_video` tool exists and makes a clip when the engine has the Kandinsky
   nodes. The `generate_image` and `start_diagram` tool descriptions still quote a price.
-- **HiC is needed for some work.** Data packs, named publications, second-brain reuse, non-mind-map diagrams, Word,
-  PowerPoint and Excel uploads, and every PowerPoint export other than a deck's need HiC's research proxy on port 5012.
+- **HiC's packs and renderer began as copies.** Since 5 Dec 2026 they are IA Next Local's own and nothing refreshes them
+  from HiC; a change made inside HiC does not reach IA Next Local.
 - **Long material is read in parts.** A prompt that cannot fit `IA_NEXT_MAX_CTX` is refused with a message.
 - **Open items in the record.** `PLAN-COMPLETION-2026-11-19.md` lists as open: parity of Reddit listening with Social
   Research, an independent screenshot judge, scanned PDFs run end to end, and most of the 19 document kinds, which
@@ -1091,7 +1122,7 @@ These are current as of 20 Nov 2026. Each was checked against the code.
 | `docpage.py` | The pages for a persona set, a competitive gap analysis, an architecture and any other document. |
 | `exporter.py` | PNG, PDF and PowerPoint for every finished task with a page. |
 | `health.py` | The deep health check (23 Nov): every dependency, whether it answers, and what its outage disables. |
-| `hic.py` | The link to HiC's research proxy: token, calls, data packs, named publications. |
+| `hic.py` | HiC's route names, answered on this machine (render container, `localpacks`, `localhic`; `_forward` refuses the rest): data packs, named publications. |
 | `illustrated.py` | The illustrated infographic: ideas, scenes, illustrations, proof quotes, the poster page. |
 | `improve.py` | The self-improvement loop (23 Nov): repeated scorecard failures and the owner's rejections become gated skill candidates or attention items. |
 | `journey.py` | The journey task's entry point; hands the work to `journeymap.py` in this build. |
@@ -1100,7 +1131,8 @@ These are current as of 20 Nov 2026. Each was checked against the code.
 | `library.py` | The imported research library and the pages it seeds into research. |
 | `lifecycle.py` | Stop and Try again for tasks. |
 | `localartifact.py` | The local document author: outlines, shaped schemas, steps, `bounded`, `calm`, `no_figures`, `lifestyle_images`, `CHECKLISTS`. |
-| `localhic.py` | HiC's paid routes answered here (guides, upload reading, topics, speech, documents) or refused. |
+| `localhic.py` | HiC's paid routes answered here (guides, upload reading including Word, PowerPoint and Excel, topics, speech, documents) or refused. |
+| `localpacks.py` | Every data pack read on this machine from the copied registry; named publications (`named`). |
 | `localmedia.py` | Pictures and video through ComfyUI; graphics memory release. |
 | `localrank.py` | Scores collected sources against the goal with the embedding model. |
 | `localsearch.py` | Model-written queries and SearXNG results in the shape the Research Lead reads. |
@@ -1137,7 +1169,7 @@ These are current as of 20 Nov 2026. Each was checked against the code.
 | `packsources.py`, `packsocial.py` | Every kind of source a data pack holds, and its subreddits on every deep run. |
 | `career.py` | Resumes, cover letters, portfolios and the job finder. |
 | `scorecard.py` | The code-computed scorecard on every finished task (23 Nov) and the "Needs review" mark. |
-| `secondbrain.py` | Archiving sources in HiC's wiki, reading them back as chunks, reuse, source guides, passages. |
+| `secondbrain.py` | Filing sources in the Library, reading them back as passages, reuse, source guides, passages behind citations. |
 | `skills.py` | Versioned creator skills and the held-out evaluation gate. |
 | `slidepage.py` | The same data laid out as whole 16:9 slides for the PowerPoint export. |
 | `social.py` | Reddit collection, the shared-engine attempt, the local analysis, the page and CSV. |
@@ -1172,20 +1204,23 @@ These are current as of 20 Nov 2026. Each was checked against the code.
 | File | What it does |
 |---|---|
 | `render/app.py` | The render service: `/shots` (prototype screens and browser checks) and `/pages` (16:9 pages, PDF, stages). |
-| `render/Dockerfile` | Python 3.11 with Playwright and Chromium, run as an unprivileged user. |
+| `render/diagrams.py`, `render/engine/`, `render/design-system/` | The diagram engine and editable PowerPoint exporter (begun as HiC's, IA Next Local's own since 5 Dec), with the brand tokens, icon glyphs and DECIEM template they read. |
+| `render/theme_fonts.py` | Builds the Hallmark theme web fonts into TrueType at install time, so a themed deck embeds the faces it uses. |
+| `render/Dockerfile` | Python 3.11 with Playwright and Chromium, run as an unprivileged user (the Docker way; `setup_native_render.sh` installs the same natively). |
 | `search/settings.yml` | SearXNG settings: JSON output on, no limiter, internal use only. |
 
 ### `scripts/`
 
 | File | What it does |
 |---|---|
-| `start_all.ps1` | Starts Ollama, the picture engine and the containers, and reports what answers, including HiC. |
+| `start_all.ps1` | Starts Ollama, the picture engine and IA Next Local (natively, or with `-Docker` the containers), and reports what answers. |
 | `start_image_engine.ps1` | Starts the dedicated ComfyUI and restarts it when it sits idle holding graphics memory. |
 | `pull_models.ps1` | Pulls the six models the seats and embeddings name into Ollama. |
 | `grade.py` | Grades a finished artifact against the benchmark checks. |
 | `benchmark_prototypes.py` | Compares a prototype with reference prototypes. |
 | `make_brand_fonts.py` | Makes the embedded brand typeface subsets. |
-| `sync_brand_tokens.py`, `sync_design_patterns.py` | Refresh the read-only copies of HiC's tokens and pattern catalog. |
+| `start_native.ps1` | Starts, checks or stops IA Next Local without Docker (the main way to run it). |
+| `setup_native_render.sh`, `setup_native_search.sh` | Install the renderer, reader and search service in WSL Ubuntu, as root. |
 | `bakeoff_seats.py`, `bakeoff_analysis.py` | Seat bake-offs written for the paid build's container. |
 | `bakeoff_orchestration.py` | Which model should hold the conversation seat: Nemotron beside Qwen, or Qwen alone (23 Nov). |
 | `calibrate_tokens.py` | Measures characters per token for each model; writes `/data/token_calibration.json`. |
@@ -1202,7 +1237,7 @@ These are current as of 20 Nov 2026. Each was checked against the code.
 | `conftest.py` | Points every outside service at a closed port; skips the 24 paid-mechanics tests with reasons. |
 | `test_attention.py` | Hidden engagements, rehomed files, "that deck", the conversation spend limit. |
 | `test_capability_catalog.py` | The page's catalog matches what the agent can do. |
-| `test_collection_second_brain.py` | Collection through the second brain and HiC's source registry. |
+| `test_collection_second_brain.py` | Collection through the Library and the copied pack registry, with no call to HiC. |
 | `test_core.py` | Core rules, offline: a step with no result is failed, tasks are idempotent, approvals cover the exact call, the deterministic checks, the reviewer's publisher, journey quotes. |
 | `test_creator_skills.py` | Governed skills: seeded, read, edited only as evaluated candidates. |
 | `test_data_packs.py` | Every data pack and general source reachable from research. |
@@ -1210,7 +1245,7 @@ These are current as of 20 Nov 2026. Each was checked against the code.
 | `test_docpage.py` | The persona, competitive and document pages. |
 | `test_exports.py` | Mind map text in full; PNG, PDF and editable PowerPoint exports. |
 | `test_frontend_api.py` | Static assets, engagement focus on a message, the media listing. |
-| `test_hic_link.py` | The link to HiC: the token, readable errors, uploads through HiC, data packs in research. |
+| `test_hic_link.py` | HiC's route names answered here: no route is ever sent to HiC, uploads (Word, PowerPoint, Excel, pictures) read on this machine, readable errors, data packs in research. |
 | `test_hic_studio.py` | The document task, themes and recall from the second brain. |
 | `test_journeymap.py` | The local journey map: steps, checked quotes, the drawn curve. |
 | `test_labels_reviewer.py` | Labels, judge calibration, the memory reviewer, spend recording. |

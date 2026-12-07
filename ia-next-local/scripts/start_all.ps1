@@ -4,11 +4,12 @@
 #   1. Ollama (the language models). After a reboot it does not start by itself.
 #   2. The picture and video engine on port 8189, in its own window, under its memory watchdog
 #      (scripts\start_image_engine.ps1).
-#   3. The app, the page renderer and the search service (docker compose), on http://127.0.0.1:9460
+#   3. The app on Windows with its render, reader and search services in WSL (scripts/start_native.ps1), on
+#      http://127.0.0.1:9460. With -Docker: IA Next Local's own Docker stack instead (Docker Desktop running).
 #
-# It needs Docker Desktop running. HiC's research proxy (port 5012, from the main workbench's compose file) is used
-# for data packs, the second brain and the PowerPoint exporter; this script reports whether it answers and does not
-# start it, because it belongs to the main project.
+# Nothing here needs the suite or HiC (5 Dec 2026): data packs, the second brain, the diagram renderer and the
+# PowerPoint exporter all run in IA Next Local's own services.
+param([switch]$Docker)
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $root = Split-Path -Parent $here
 
@@ -35,17 +36,18 @@ if (-not (Test-Url 'http://127.0.0.1:8189/system_stats')) {
 }
 $engine = Wait-Url 'http://127.0.0.1:8189/system_stats' 120
 
-# 3. the app
-$envFile = 'D:/NXT-HUMANS_AI_CX_WORKBENCH/.env'      # read by compose only for the two free Reddit application names
-Push-Location $root
-docker compose -f ia-next-local.compose.yml --env-file $envFile up -d | Out-Null
-Pop-Location
+# 3. the app: natively by default; with -Docker, IA Next Local's own containers (compose reads this checkout's .env)
+if ($Docker) {
+    Push-Location $root
+    docker compose -f ia-next-local.compose.yml up -d | Out-Null
+    Pop-Location
+} else {
+    try { & (Join-Path $here 'start_native.ps1') | Out-Null } catch { Write-Output $_.Exception.Message }
+}
 $appUp = Wait-Url 'http://127.0.0.1:9460/health' 90
-$hic = Test-Url 'http://127.0.0.1:5012/health'
 
 $word = { param($ok) if ($ok) { 'up' } else { 'NOT ANSWERING' } }
 Write-Output ("Language models (Ollama, 11434):      " + (& $word $ollama))
 Write-Output ("Pictures and video (ComfyUI, 8189):   " + (& $word $engine))
 Write-Output ("IA Next Local (9460):                 " + (& $word $appUp))
-Write-Output ("HiC research proxy (5012, main suite): " + (& $word $hic) + $(if (-not $hic) { '  - data packs, the second brain and PowerPoint export need it' } else { '' }))
 if ($appUp) { Write-Output 'Open http://127.0.0.1:9460' }

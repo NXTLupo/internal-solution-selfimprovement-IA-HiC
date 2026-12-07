@@ -73,6 +73,45 @@ def test_reddit_is_searched_site_wide_through_the_apps_own_access(monkeypatch):
     assert got[0]["publisher"] == "Reddit r/tressless" and got[0]["url"] == "https://www.reddit.com/r/tressless/comments/x/"
 
 
+def test_a_reddit_thread_in_a_web_answer_is_read_with_its_top_comments(monkeypatch):
+    # (6 Dec, owner: "can you search reddit as part of the standard web search?") Reddit refuses a plain page read, so
+    # the thread is read through the API: the post's text, then its top comments, AutoModerator and deleted ones left out
+    from ia_next import social, webanswer
+    monkeypatch.setattr(social, "credentials", lambda: ("id", "secret", "ua"))
+    seen = {}
+
+    def get(token, ua, path, params):
+        seen["path"] = path
+
+        def c(body, author="someone"):
+            return {"kind": "t1", "data": {"body": body, "author": author}}
+        return [{"data": {"children": [{"kind": "t3", "data": {"selftext": "Six months on finasteride, photos attached."}}]}},
+                {"data": {"children": [c("Rules reminder.", "AutoModerator"), c("[deleted]"), c("Same here, shedding stopped by month four."),
+                                       c("My dermatologist added minoxidil at month three.")]}}]
+    got = websources.reddit_thread("https://www.reddit.com/r/tressless/comments/Ab12cd/six_months/", get=get, token_fn=lambda *a: "tok")
+    assert seen["path"] == "/comments/ab12cd"
+    assert got.startswith("Six months on finasteride") and "Top comments:\n- Same here, shedding stopped by month four." in got
+    assert "Rules reminder" not in got and "[deleted]" not in got and "minoxidil" in got
+    assert websources.reddit_thread("https://www.reddit.com/r/tressless/", get=get) == ""          # not a thread
+
+    # in a web answer: a Reddit thread cut from the 24 items by stories many outlets carry still joins, and is read
+    items = [{"title": f"Finasteride study{i:02d} findings{i:02d}", "url": f"https://news{i}.example/s{i}", "publisher": f"Outlet {i}",
+              "date": "", "snippet": "", "via": "web search"} for i in range(30)]
+    items.append({"title": "Finasteride after 6 months", "url": "https://www.reddit.com/r/tressless/comments/ab12cd/x/",
+                  "publisher": "Reddit r/tressless", "date": "", "snippet": "My results so far.", "via": "Reddit search"})
+    monkeypatch.setattr(webanswer, "gather", lambda q, w, news: list(items))
+    monkeypatch.setattr(webanswer, "media", lambda *a, **k: [])
+    monkeypatch.setattr(websources, "reddit_thread", lambda url, chars=2000: "My results so far.\nTop comments:\n- Shedding stopped.")
+    sent = {}
+
+    def call(model, system, messages, ledger, **kw):
+        sent["user"], sent["system"] = messages[0]["content"], system
+        return '{"stories": []}', None, None
+    webanswer.answer("finasteride results", call=call)
+    assert "Reddit r/tressless" in sent["user"] and "Top comments:\n- Shedding stopped." in sent["user"]
+    assert "naming the subreddit" in sent["system"]
+
+
 def test_key_slots_are_off_until_a_key_exists_and_read_their_api_when_it_does(monkeypatch):
     for k in ("BRAVE_SEARCH_KEY", "MARGINALIA_KEY", "BRAVE_API_KEY", "MARGINALIA_API_KEY"):
         monkeypatch.delenv(k, raising=False)

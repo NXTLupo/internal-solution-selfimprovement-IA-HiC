@@ -1,0 +1,3092 @@
+{
+ "deck": [
+  {
+   "selector": "body",
+   "role": "page",
+   "on": "page",
+   "what": "viewer ground behind the slides"
+  },
+  {
+   "selector": "body > h1",
+   "role": "title",
+   "on": "page",
+   "what": "deck name above the slides"
+  },
+  {
+   "selector": "section.slide",
+   "role": "page",
+   "on": "page",
+   "what": "slide ground"
+  },
+  {
+   "selector": "section.cover",
+   "role": "strong",
+   "on": "page",
+   "what": "cover slide ground"
+  },
+  {
+   "selector": "section.closing",
+   "role": "strong",
+   "on": "page",
+   "what": "closing slide ground"
+  },
+  {
+   "selector": "section.slide:not(.closing) .main .kick",
+   "role": "kicker",
+   "on": "page",
+   "what": "kicker above a content slide title"
+  },
+  {
+   "selector": ".sttext .kick",
+   "role": "kicker",
+   "on": "page",
+   "what": "kicker on the statement slide"
+  },
+  {
+   "selector": ".cover .kick",
+   "role": "kicker",
+   "on": "strong",
+   "what": "deck kicker on the cover"
+  },
+  {
+   "selector": ".closing .kick",
+   "role": "kicker",
+   "on": "strong",
+   "what": "kicker on the closing slide"
+  },
+  {
+   "selector": "section.slide:not(.cover):not(.closing) h2",
+   "role": "title",
+   "on": "page",
+   "what": "slide title (action title)"
+  },
+  {
+   "selector": ".cover h2",
+   "role": "title",
+   "on": "strong",
+   "what": "deck title on the cover"
+  },
+  {
+   "selector": ".closing h2",
+   "role": "title",
+   "on": "strong",
+   "what": "closing slide title"
+  },
+  {
+   "selector": "i.rule",
+   "role": "rule",
+   "on": "page",
+   "what": "short accent bar under the kicker or title"
+  },
+  {
+   "selector": ".cover .sub",
+   "role": "lead",
+   "on": "strong",
+   "what": "cover standfirst"
+  },
+  {
+   "selector": "p.subt",
+   "role": "lead",
+   "on": "page",
+   "what": "slide subtitle line"
+  },
+  {
+   "selector": ".ph",
+   "role": "pic",
+   "on": "page",
+   "what": "picture panel (cover right half, statement left column)"
+  },
+  {
+   "selector": ".side",
+   "role": "pic",
+   "on": "page",
+   "what": "picture panel beside a content slide body"
+  },
+  {
+   "selector": "p.stmt",
+   "role": "lead",
+   "on": "page",
+   "what": "the statement slide's big line"
+  },
+  {
+   "selector": ".sttext > p:not(.stmt)",
+   "role": "body",
+   "on": "page",
+   "what": "statement support paragraph"
+  },
+  {
+   "selector": ".take",
+   "role": "strong",
+   "on": "page",
+   "what": "SO WHAT band at the foot of a slide"
+  },
+  {
+   "selector": ".take b",
+   "role": "label",
+   "on": "strong",
+   "what": "'SO WHAT' label in the band"
+  },
+  {
+   "selector": ".cards .card",
+   "role": "panel",
+   "on": "page",
+   "what": "card"
+  },
+  {
+   "selector": ".card > b",
+   "role": "num",
+   "on": "panel",
+   "what": "card number 01, 02"
+  },
+  {
+   "selector": ".card h3",
+   "role": "subhead",
+   "on": "panel",
+   "what": "card heading"
+  },
+  {
+   "selector": ".card p",
+   "role": "body",
+   "on": "panel",
+   "what": "card text"
+  },
+  {
+   "selector": ".step .chev",
+   "role": "strong",
+   "on": "page",
+   "what": "chevron step header"
+  },
+  {
+   "selector": ".step .sp",
+   "role": "panel",
+   "on": "page",
+   "what": "step detail panel"
+  },
+  {
+   "selector": ".sp > b",
+   "role": "num",
+   "on": "panel",
+   "what": "step number"
+  },
+  {
+   "selector": ".sp p",
+   "role": "body",
+   "on": "panel",
+   "what": "step text"
+  },
+  {
+   "selector": ".body table",
+   "role": "table",
+   "on": "page",
+   "what": "slide table"
+  },
+  {
+   "selector": ".qs blockquote",
+   "role": "quote",
+   "on": "page",
+   "what": "quote panel"
+  },
+  {
+   "selector": ".qs cite",
+   "role": "cite",
+   "on": "quote",
+   "what": "attribution under the quote"
+  },
+  {
+   "selector": ".qs > div > p",
+   "role": "body",
+   "on": "page",
+   "what": "point beside the quote"
+  },
+  {
+   "selector": ".main ul li",
+   "role": "body",
+   "on": "page",
+   "what": "bullet point (bullets layout)"
+  },
+  {
+   "selector": ".closing ol li",
+   "role": "body",
+   "on": "strong",
+   "what": "closing decision"
+  },
+  {
+   "selector": ".layers .ly",
+   "role": "strong",
+   "on": "page",
+   "what": "layer band (layers layout)"
+  },
+  {
+   "selector": ".ly b",
+   "role": "subhead",
+   "on": "strong",
+   "what": "layer name"
+  },
+  {
+   "selector": ".ly span",
+   "role": "label",
+   "on": "strong",
+   "what": "layer detail"
+  },
+  {
+   "selector": ".arch .lab",
+   "role": "label",
+   "on": "page",
+   "what": "column label (SOURCE SYSTEMS ...)"
+  },
+  {
+   "selector": ".arch .node",
+   "role": "panel",
+   "on": "page",
+   "what": "source system box"
+  },
+  {
+   "selector": ".views .node",
+   "role": "strong",
+   "on": "page",
+   "what": "product view box"
+  },
+  {
+   "selector": ".node b",
+   "role": "subhead",
+   "on": "panel",
+   "what": "system or view name"
+  },
+  {
+   "selector": ".node span",
+   "role": "label",
+   "on": "panel",
+   "what": "system detail"
+  },
+  {
+   "selector": ".arch .arr",
+   "role": "marker",
+   "on": "page",
+   "what": "arrow glyph between columns"
+  },
+  {
+   "selector": ".arch .core",
+   "role": "strong",
+   "on": "page",
+   "what": "governed layer block"
+  },
+  {
+   "selector": "section.slide > footer",
+   "role": "foot",
+   "on": "page",
+   "what": "sources line and slide number"
+  },
+  {
+   "selector": "footer > span:last-child",
+   "role": "num",
+   "on": "page",
+   "what": "slide number"
+  },
+  {
+   "selector": "article > details",
+   "role": "rule",
+   "on": "page",
+   "what": "speaker notes and sources (under each slide, on the viewer ground)"
+  },
+  {
+   "selector": "article > details > summary",
+   "role": "control",
+   "on": "control",
+   "what": "'Speaker notes and sources'"
+  },
+  {
+   "selector": "article > details > p",
+   "role": "body",
+   "on": "page",
+   "what": "speaker notes text"
+  },
+  {
+   "selector": "article > details li",
+   "role": "foot",
+   "on": "page",
+   "what": "one cited source [S1] Title"
+  },
+  {
+   "selector": ".shot .pill",
+   "role": "chip",
+   "on": "page",
+   "what": "product-page kicker pill"
+  },
+  {
+   "selector": ".shot h2",
+   "role": "title",
+   "on": "page",
+   "what": "product-page title"
+  },
+  {
+   "selector": ".shot .lead",
+   "role": "lead",
+   "on": "page",
+   "what": "product-page lead"
+  },
+  {
+   "selector": ".feat b",
+   "role": "subhead",
+   "on": "page",
+   "what": "feature name"
+  },
+  {
+   "selector": ".feat span",
+   "role": "body",
+   "on": "page",
+   "what": "feature line"
+  },
+  {
+   "selector": ".pv",
+   "role": "pic",
+   "on": "page",
+   "what": "tinted grid backdrop behind the product window (::before)"
+  },
+  {
+   "selector": ".win",
+   "role": "pic",
+   "on": "page",
+   "what": "product window frame"
+  },
+  {
+   "selector": ".winbar",
+   "role": "strong",
+   "on": "pic",
+   "what": "window title bar"
+  },
+  {
+   "selector": ".winbar i",
+   "role": "marker",
+   "on": "strong",
+   "what": "window dots"
+  },
+  {
+   "selector": ".shotimg",
+   "role": "pic",
+   "on": "pic",
+   "what": "screenshot ground"
+  },
+  {
+   "selector": ".shot .cap",
+   "role": "label",
+   "on": "page",
+   "what": "screenshot caption"
+  },
+  {
+   "selector": "[class^=sc-]",
+   "role": "panel",
+   "on": "page",
+   "what": "product walkthrough (showcase) slide parts: sc-win, sc-bar, sc-chip, sc-pill, sc-card, sc-hero, sc-man, sc-steps ..."
+  },
+  {
+   "selector": "section.slide.cover > footer, section.slide.closing > footer",
+   "role": "foot",
+   "on": "strong",
+   "what": "sources line on the cover and the closing"
+  },
+  {
+   "selector": "section.slide.cover > footer > span:last-child, section.slide.closing > footer > span:last-child",
+   "role": "num",
+   "on": "strong",
+   "what": "slide number on the cover and the closing"
+  }
+ ],
+ "journey": [
+  {
+   "selector": "body",
+   "role": "page",
+   "on": "page",
+   "what": "page ground behind everything"
+  },
+  {
+   "selector": ".masthead",
+   "role": "rule",
+   "on": "page",
+   "what": "masthead strip with a hairline under it"
+  },
+  {
+   "selector": ".masthead .k",
+   "role": "label",
+   "on": "page",
+   "what": "deliverable label in the masthead ('Journey map')"
+  },
+  {
+   "selector": ".hero .kicker",
+   "role": "kicker",
+   "on": "page",
+   "what": "kicker above the title"
+  },
+  {
+   "selector": ".hero h1",
+   "role": "title",
+   "on": "page",
+   "what": "deliverable title"
+  },
+  {
+   "selector": ".hero .standfirst",
+   "role": "lead",
+   "on": "page",
+   "what": "standfirst under the title"
+  },
+  {
+   "selector": "sup.fn a",
+   "role": "num",
+   "on": "inherit",
+   "what": "footnote number linking a claim to its source"
+  },
+  {
+   "selector": "section.who.life",
+   "role": "panel",
+   "on": "page",
+   "what": "persona panel (photo, who, quote, goals)"
+  },
+  {
+   "selector": "section.who figure",
+   "role": "pic",
+   "on": "panel",
+   "what": "persona lifestyle picture frame"
+  },
+  {
+   "selector": "section.who div:not(.goals) > p.k",
+   "role": "kicker",
+   "on": "panel",
+   "what": "'The persona' kicker above the persona name"
+  },
+  {
+   "selector": "section.who h2",
+   "role": "subhead",
+   "on": "panel",
+   "what": "persona name"
+  },
+  {
+   "selector": "section.who p.lede",
+   "role": "lead",
+   "on": "panel",
+   "what": "who the persona is"
+  },
+  {
+   "selector": "blockquote.q.big",
+   "role": "quote",
+   "on": "panel",
+   "what": "the persona's verbatim quote, in a tinted well"
+  },
+  {
+   "selector": "blockquote.q q",
+   "role": "quote",
+   "on": "panel",
+   "what": "quotation text (persona, pain and 'In their words' quotes)"
+  },
+  {
+   "selector": "blockquote.q cite",
+   "role": "cite",
+   "on": "panel",
+   "what": "source name under each quote"
+  },
+  {
+   "selector": ".goals p.k",
+   "role": "label",
+   "on": "panel",
+   "what": "'What they are trying to do' label"
+  },
+  {
+   "selector": ".goals ul li",
+   "role": "body",
+   "on": "panel",
+   "what": "persona goal"
+  },
+  {
+   "selector": ".toolrow span.k",
+   "role": "label",
+   "on": "page",
+   "what": "'Show' label before the lane toggles"
+  },
+  {
+   "selector": "button.tool",
+   "role": "control",
+   "on": "page",
+   "what": "lane toggle pill (Mindset, Actions, Touchpoints ...)"
+  },
+  {
+   "selector": "span.legend",
+   "role": "label",
+   "on": "page",
+   "what": "legend text for the curve markers"
+  },
+  {
+   "selector": "span.legend i.dot",
+   "role": "marker",
+   "on": "page",
+   "what": "legend swatch (moment of truth / friction / activity)"
+  },
+  {
+   "selector": "div.scroll",
+   "role": "panel",
+   "on": "page",
+   "what": "frame around the scrolling map grid"
+  },
+  {
+   "selector": "div.lane",
+   "role": "label",
+   "on": "page",
+   "what": "lane label in the first column (Phase, Mindset, What they do, ... Opportunities)"
+  },
+  {
+   "selector": "button.phase",
+   "role": "strong",
+   "on": "page",
+   "what": "phase header block (one per phase, clickable)"
+  },
+  {
+   "selector": "button.phase span.n",
+   "role": "num",
+   "on": "strong",
+   "what": "'Phase 01' number in the phase header"
+  },
+  {
+   "selector": "button.phase span.pn",
+   "role": "subhead",
+   "on": "strong",
+   "what": "phase name"
+  },
+  {
+   "selector": "button.phase span.pw",
+   "role": "label",
+   "on": "strong",
+   "what": "phase time window ('The evening before')"
+  },
+  {
+   "selector": "div.cell",
+   "role": "panel",
+   "on": "page",
+   "what": "map cell (one per phase per lane): mindset, actions, touchpoints, emotional read, quotes"
+  },
+  {
+   "selector": "div.cell.high",
+   "role": "panel",
+   "on": "page",
+   "what": "'What goes well' cell"
+  },
+  {
+   "selector": "div.cell.low",
+   "role": "panel",
+   "on": "page",
+   "what": "'Pain points' cell"
+  },
+  {
+   "selector": "div.cell.opp",
+   "role": "panel",
+   "on": "page",
+   "what": "'Opportunities' cell"
+  },
+  {
+   "selector": "p.mind",
+   "role": "body",
+   "on": "panel",
+   "what": "first-person mindset line"
+  },
+  {
+   "selector": ".cell ul li",
+   "role": "body",
+   "on": "panel",
+   "what": "action, high or opportunity sentence"
+  },
+  {
+   "selector": "div.cell li::marker",
+   "role": "marker",
+   "on": "panel",
+   "what": "list bullet in a cell"
+  },
+  {
+   "selector": "span.chip",
+   "role": "chip",
+   "on": "panel",
+   "what": "touchpoint chip"
+  },
+  {
+   "selector": "p.none",
+   "role": "label",
+   "on": "panel",
+   "what": "'Nothing recorded' / 'No further quote' placeholder"
+  },
+  {
+   "selector": "div.lane.curve .axis i",
+   "role": "label",
+   "on": "page",
+   "what": "curve axis words (High, Neutral, Low)"
+  },
+  {
+   "selector": "div.curvewrap",
+   "role": "chart",
+   "on": "page",
+   "what": "experience-curve band behind the line"
+  },
+  {
+   "selector": "svg line.mid",
+   "role": "chart",
+   "on": "chart",
+   "what": "dashed neutral line"
+  },
+  {
+   "selector": "svg polygon.area",
+   "role": "chart",
+   "on": "chart",
+   "what": "filled area between neutral and the curve"
+  },
+  {
+   "selector": "svg polyline.path",
+   "role": "chart",
+   "on": "chart",
+   "what": "the experience curve"
+  },
+  {
+   "selector": "span.dot.k-plain",
+   "role": "marker",
+   "on": "chart",
+   "what": "activity marker on the curve"
+  },
+  {
+   "selector": "span.dot.k-truth",
+   "role": "marker",
+   "on": "chart",
+   "what": "moment-of-truth marker"
+  },
+  {
+   "selector": "span.dot.k-friction",
+   "role": "marker",
+   "on": "chart",
+   "what": "friction-point marker"
+  },
+  {
+   "selector": "p.emo b",
+   "role": "subhead",
+   "on": "panel",
+   "what": "one-word emotion of the phase"
+  },
+  {
+   "selector": "p.emo",
+   "role": "body",
+   "on": "panel",
+   "what": "why the phase feels that way"
+  },
+  {
+   "selector": "p.truth",
+   "role": "body",
+   "on": "panel",
+   "what": "moment of truth sentence (dashed rule above)"
+  },
+  {
+   "selector": "p.truth span",
+   "role": "label",
+   "on": "panel",
+   "what": "'Moment of truth' label"
+  },
+  {
+   "selector": "div.pain + div.pain",
+   "role": "rule",
+   "on": "panel",
+   "what": "rule between two pains in one cell"
+  },
+  {
+   "selector": "div.pain p b",
+   "role": "subhead",
+   "on": "panel",
+   "what": "named pain"
+  },
+  {
+   "selector": "p.sev",
+   "role": "label",
+   "on": "panel",
+   "what": "frequency text after the severity pill"
+  },
+  {
+   "selector": "p.sev span",
+   "role": "chip",
+   "on": "panel",
+   "what": "severity pill (High / Medium / Low severity)"
+  },
+  {
+   "selector": "section.block:not(.srcs) > p.k",
+   "role": "kicker",
+   "on": "page",
+   "what": "kicker above a section heading ('Across the whole journey', 'Where to act')"
+  },
+  {
+   "selector": "section.block h2",
+   "role": "head",
+   "on": "page",
+   "what": "section heading"
+  },
+  {
+   "selector": ".cards .card",
+   "role": "panel",
+   "on": "page",
+   "what": "journey-level pain card"
+  },
+  {
+   "selector": ".cards .card.opp",
+   "role": "panel",
+   "on": "page",
+   "what": "journey-level opportunity card"
+  },
+  {
+   "selector": ".card h3",
+   "role": "subhead",
+   "on": "panel",
+   "what": "card title"
+  },
+  {
+   "selector": ".card p",
+   "role": "body",
+   "on": "panel",
+   "what": "card text"
+  },
+  {
+   "selector": ".cards span.k",
+   "role": "label",
+   "on": "panel",
+   "what": "'Addresses' / 'Owner' field label"
+  },
+  {
+   "selector": "section.block.take",
+   "role": "strong",
+   "on": "page",
+   "what": "takeaway band"
+  },
+  {
+   "selector": "section.block.take p",
+   "role": "body",
+   "on": "strong",
+   "what": "takeaway sentence"
+  },
+  {
+   "selector": "section.block.take .fn a",
+   "role": "num",
+   "on": "inherit",
+   "what": "footnote number on the takeaway band"
+  },
+  {
+   "selector": ".srcs p.k",
+   "role": "label",
+   "on": "page",
+   "what": "'Sources' label"
+  },
+  {
+   "selector": ".srcs ol li",
+   "role": "foot",
+   "on": "page",
+   "what": "one numbered source title"
+  },
+  {
+   "selector": ".srcs ol li b",
+   "role": "num",
+   "on": "page",
+   "what": "the source's footnote number"
+  },
+  {
+   "selector": "figure.scene",
+   "role": "pic",
+   "on": "page",
+   "what": "phase illustration row (only after a run draws scenes)"
+  },
+  {
+   "selector": "blockquote.q.big cite",
+   "role": "cite",
+   "on": "quote",
+   "what": "source under the persona's quote card"
+  }
+ ],
+ "infographic": [
+  {
+   "selector": "html, body",
+   "role": "page",
+   "on": "page",
+   "what": "document ground outside the poster canvas"
+  },
+  {
+   "selector": "#stage",
+   "role": "page",
+   "on": "page",
+   "what": "the poster canvas"
+  },
+  {
+   "selector": ".lead",
+   "role": "strong",
+   "on": "page",
+   "what": "headline block (title, standfirst, sources, mark)"
+  },
+  {
+   "selector": ".lead .kicker",
+   "role": "kicker",
+   "on": "strong",
+   "what": "kicker above the headline (group name)"
+  },
+  {
+   "selector": ".lead h1",
+   "role": "title",
+   "on": "strong",
+   "what": "poster headline"
+  },
+  {
+   "selector": ".lead .sub",
+   "role": "lead",
+   "on": "strong",
+   "what": "standfirst"
+  },
+  {
+   "selector": ".leadpic",
+   "role": "pic",
+   "on": "strong",
+   "what": "cover picture in the headline block (landscape, when a cover is drawn)"
+  },
+  {
+   "selector": ".foot li",
+   "role": "foot",
+   "on": "strong",
+   "what": "publication name"
+  },
+  {
+   "selector": ".point",
+   "role": "strong",
+   "on": "page",
+   "what": "'The point' band"
+  },
+  {
+   "selector": ".point .k",
+   "role": "label",
+   "on": "strong",
+   "what": "'The point' label"
+  },
+  {
+   "selector": ".point p.say",
+   "role": "head",
+   "on": "strong",
+   "what": "the poster's takeaway sentence"
+  },
+  {
+   "selector": ".card.f-accent",
+   "role": "accent_field",
+   "on": "page",
+   "what": "lead idea card across the full width"
+  },
+  {
+   "selector": ".card.f-panel",
+   "role": "panel",
+   "on": "page",
+   "what": "idea card on the panel tint"
+  },
+  {
+   "selector": ".card.f-tint",
+   "role": "panel",
+   "on": "page",
+   "what": "idea card on a cool tint"
+  },
+  {
+   "selector": ".card.f-deep",
+   "role": "strong",
+   "on": "page",
+   "what": "idea card on the deep colour"
+  },
+  {
+   "selector": ".card.f-rail",
+   "role": "strong",
+   "on": "page",
+   "what": "idea card on the rail colour"
+  },
+  {
+   "selector": ".f-accent .num",
+   "role": "num",
+   "on": "accent_field",
+   "what": "idea numeral on the accent card"
+  },
+  {
+   "selector": ".f-panel .num, .f-tint .num",
+   "role": "num",
+   "on": "panel",
+   "what": "idea numeral on a light card"
+  },
+  {
+   "selector": ".f-deep .num, .f-rail .num",
+   "role": "num",
+   "on": "strong",
+   "what": "idea numeral on a dark card"
+  },
+  {
+   "selector": ".f-accent h2",
+   "role": "subhead",
+   "on": "accent_field",
+   "what": "lead idea heading"
+  },
+  {
+   "selector": ".f-panel h2, .f-tint h2",
+   "role": "subhead",
+   "on": "panel",
+   "what": "idea heading on a light card"
+  },
+  {
+   "selector": ".f-deep h2, .f-rail h2",
+   "role": "subhead",
+   "on": "strong",
+   "what": "idea heading on a dark card"
+  },
+  {
+   "selector": ".f-accent .tag",
+   "role": "label",
+   "on": "accent_field",
+   "what": "group tag on the accent card"
+  },
+  {
+   "selector": ".f-panel .tag, .f-tint .tag",
+   "role": "label",
+   "on": "panel",
+   "what": "group tag on a light card"
+  },
+  {
+   "selector": ".f-deep .tag, .f-rail .tag",
+   "role": "label",
+   "on": "strong",
+   "what": "group tag on a dark card"
+  },
+  {
+   "selector": ".f-accent .cap",
+   "role": "body",
+   "on": "accent_field",
+   "what": "lead idea caption"
+  },
+  {
+   "selector": ".f-panel .cap, .f-tint .cap",
+   "role": "body",
+   "on": "panel",
+   "what": "idea caption on a light card"
+  },
+  {
+   "selector": ".f-deep .cap, .f-rail .cap",
+   "role": "body",
+   "on": "strong",
+   "what": "idea caption on a dark card"
+  },
+  {
+   "selector": ".pic",
+   "role": "pic",
+   "on": "panel",
+   "what": "round picture or the picture panel at a card's edge"
+  },
+  {
+   "selector": "blockquote.proof",
+   "role": "quote",
+   "on": "panel",
+   "what": "verbatim quote well on a card"
+  },
+  {
+   "selector": ".proof q",
+   "role": "quote",
+   "on": "quote",
+   "what": "quotation text in the well"
+  },
+  {
+   "selector": ".proof cite",
+   "role": "cite",
+   "on": "quote",
+   "what": "source under the quote"
+  },
+  {
+   "selector": "blockquote.big",
+   "role": "quote",
+   "on": "panel",
+   "what": "quotation that leads its card (largest text on the card)"
+  },
+  {
+   "selector": ".big cite",
+   "role": "cite",
+   "on": "quote",
+   "what": "source under the leading quotation"
+  }
+ ],
+ "report": [
+  {
+   "selector": "body",
+   "role": "page",
+   "on": "page",
+   "what": "page ground behind everything"
+  },
+  {
+   "selector": ".masthead",
+   "role": "rule",
+   "on": "page",
+   "what": "masthead strip with a hairline under it"
+  },
+  {
+   "selector": ".masthead .k",
+   "role": "label",
+   "on": "page",
+   "what": "deliverable label in the masthead (reads 'IA Next', not the deliverable)"
+  },
+  {
+   "selector": ".hero .kicker",
+   "role": "kicker",
+   "on": "page",
+   "what": "kicker above the title"
+  },
+  {
+   "selector": ".hero h1",
+   "role": "title",
+   "on": "page",
+   "what": "deliverable title"
+  },
+  {
+   "selector": ".doc h2",
+   "role": "head",
+   "on": "page",
+   "what": "report section heading (##)"
+  },
+  {
+   "selector": ".doc h3",
+   "role": "head",
+   "on": "page",
+   "what": "report sub-heading (###)"
+  },
+  {
+   "selector": ".doc h4, .doc h5, .doc h6",
+   "role": "subhead",
+   "on": "page",
+   "what": "minor heading"
+  },
+  {
+   "selector": ".doc p",
+   "role": "body",
+   "on": "page",
+   "what": "paragraph"
+  },
+  {
+   "selector": ".doc li",
+   "role": "body",
+   "on": "page",
+   "what": "list item"
+  },
+  {
+   "selector": ".doc li::marker",
+   "role": "marker",
+   "on": "page",
+   "what": "list bullet or number"
+  },
+  {
+   "selector": ".doc blockquote",
+   "role": "quote",
+   "on": "page",
+   "what": "quoted passage (> in the markdown); no separate attribution element"
+  },
+  {
+   "selector": ".doc table",
+   "role": "table",
+   "on": "page",
+   "what": "markdown table (header row is th in a plain tr, no thead)"
+  },
+  {
+   "selector": ".doc sup.cite",
+   "role": "num",
+   "on": "inherit",
+   "what": "raw source id [S1] turned into a superscript"
+  },
+  {
+   "selector": ".doc pre",
+   "role": "panel",
+   "on": "page",
+   "what": "code block"
+  },
+  {
+   "selector": ".doc hr",
+   "role": "rule",
+   "on": "page",
+   "what": "horizontal rule (--- in the markdown)"
+  },
+  {
+   "selector": ".doc a",
+   "role": "body",
+   "on": "page",
+   "what": "link"
+  },
+  {
+   "selector": ".srcs p.k",
+   "role": "label",
+   "on": "page",
+   "what": "'Sources' label"
+  },
+  {
+   "selector": ".srcs ol li",
+   "role": "foot",
+   "on": "page",
+   "what": "source title"
+  },
+  {
+   "selector": ".srcs ol li b",
+   "role": "num",
+   "on": "page",
+   "what": "source id"
+  }
+ ],
+ "datatable": [
+  {
+   "selector": "body",
+   "role": "page",
+   "on": "page",
+   "what": "page ground behind everything"
+  },
+  {
+   "selector": ".masthead",
+   "role": "rule",
+   "on": "page",
+   "what": "masthead strip with a hairline under it"
+  },
+  {
+   "selector": ".masthead .k",
+   "role": "label",
+   "on": "page",
+   "what": "deliverable label in the masthead (reads 'IA Next', not the deliverable)"
+  },
+  {
+   "selector": ".hero .kicker",
+   "role": "kicker",
+   "on": "page",
+   "what": "kicker above the title"
+  },
+  {
+   "selector": ".hero h1",
+   "role": "title",
+   "on": "page",
+   "what": "deliverable title"
+  },
+  {
+   "selector": ".hero .standfirst",
+   "role": "lead",
+   "on": "page",
+   "what": "standfirst under the title"
+  },
+  {
+   "selector": ".tablewrap",
+   "role": "rule",
+   "on": "page",
+   "what": "frame around the table"
+  },
+  {
+   "selector": "table",
+   "role": "table",
+   "on": "page",
+   "what": "the data table"
+  },
+  {
+   "selector": "td.src",
+   "role": "label",
+   "on": "page",
+   "what": "the sources cell at the end of each row"
+  },
+  {
+   "selector": "td.empty",
+   "role": "panel",
+   "on": "page",
+   "what": "a cell with no supporting passage"
+  },
+  {
+   "selector": "p.caption",
+   "role": "label",
+   "on": "page",
+   "what": "how to read the table"
+  },
+  {
+   "selector": "a.dl",
+   "role": "control",
+   "on": "page",
+   "what": "'Download the table (CSV)' link"
+  },
+  {
+   "selector": ".sources p.k",
+   "role": "label",
+   "on": "page",
+   "what": "'Sources' label"
+  },
+  {
+   "selector": ".sources li .srcname",
+   "role": "foot",
+   "on": "page",
+   "what": "source title"
+  },
+  {
+   "selector": ".sources .ptrs",
+   "role": "label",
+   "on": "page",
+   "what": "'N passages used'"
+  }
+ ],
+ "document": [
+  {
+   "selector": "body",
+   "role": "page",
+   "on": "page",
+   "what": "page ground behind everything"
+  },
+  {
+   "selector": ".masthead",
+   "role": "rule",
+   "on": "page",
+   "what": "masthead strip with a hairline under it"
+  },
+  {
+   "selector": ".masthead .k",
+   "role": "label",
+   "on": "page",
+   "what": "deliverable label in the masthead (the document kind, e.g. 'Product requirements document')"
+  },
+  {
+   "selector": ".hero .kicker",
+   "role": "kicker",
+   "on": "page",
+   "what": "kicker above the title"
+  },
+  {
+   "selector": ".hero h1",
+   "role": "title",
+   "on": "page",
+   "what": "deliverable title"
+  },
+  {
+   "selector": ".hero .standfirst",
+   "role": "lead",
+   "on": "page",
+   "what": "standfirst under the title"
+  },
+  {
+   "selector": "nav.bar",
+   "role": "page",
+   "on": "page",
+   "what": "sticky section menu strip under the hero"
+  },
+  {
+   "selector": "nav.bar a",
+   "role": "chip",
+   "on": "page",
+   "what": "section link pill (01, 02 ... or section names)"
+  },
+  {
+   "selector": "nav.bar button.tool",
+   "role": "control",
+   "on": "page",
+   "what": "'Open all sections' / 'Fold all sections' toggle"
+  },
+  {
+   "selector": "sup.fn a",
+   "role": "num",
+   "on": "inherit",
+   "what": "footnote number linking a claim to its source"
+  },
+  {
+   "selector": ":focus-visible",
+   "role": "control",
+   "on": "page",
+   "what": "keyboard focus ring"
+  },
+  {
+   "selector": "section.glance p.k",
+   "role": "label",
+   "on": "page",
+   "what": "'The points to take away' label"
+  },
+  {
+   "selector": "ol.points li",
+   "role": "panel",
+   "on": "page",
+   "what": "takeaway card"
+  },
+  {
+   "selector": "ol.points .n",
+   "role": "num",
+   "on": "panel",
+   "what": "takeaway number 01, 02"
+  },
+  {
+   "selector": "ol.points p",
+   "role": "body",
+   "on": "panel",
+   "what": "takeaway sentence"
+  },
+  {
+   "selector": "details.sec",
+   "role": "rule",
+   "on": "page",
+   "what": "folding section (accordion), open in exports"
+  },
+  {
+   "selector": "details.sec > summary",
+   "role": "control",
+   "on": "control",
+   "what": "section header row (number, heading, key point, +/- glyph)"
+  },
+  {
+   "selector": "summary .n",
+   "role": "num",
+   "on": "control",
+   "what": "section number 01, 02"
+  },
+  {
+   "selector": "summary span.h2",
+   "role": "head",
+   "on": "control",
+   "what": "section heading"
+  },
+  {
+   "selector": "summary span.point",
+   "role": "lead",
+   "on": "control",
+   "what": "section key point under the heading"
+  },
+  {
+   "selector": "summary::after",
+   "role": "marker",
+   "on": "control",
+   "what": "'+' / minus fold glyph"
+  },
+  {
+   "selector": ".sec .prose p",
+   "role": "body",
+   "on": "page",
+   "what": "running paragraph"
+  },
+  {
+   "selector": "blockquote.pull",
+   "role": "quote",
+   "on": "page",
+   "what": "verbatim quote well"
+  },
+  {
+   "selector": "blockquote.pull q",
+   "role": "quote",
+   "on": "quote",
+   "what": "quotation text"
+  },
+  {
+   "selector": "blockquote.pull cite",
+   "role": "cite",
+   "on": "quote",
+   "what": "source name under the quote"
+  },
+  {
+   "selector": ".tablewrap",
+   "role": "rule",
+   "on": "page",
+   "what": "frame around the data table inside a section"
+  },
+  {
+   "selector": ".sec table",
+   "role": "table",
+   "on": "page",
+   "what": "data table inside a section"
+  },
+  {
+   "selector": ".find input",
+   "role": "control",
+   "on": "page",
+   "what": "row filter for tables over four rows"
+  },
+  {
+   "selector": ".srcs p.k",
+   "role": "label",
+   "on": "page",
+   "what": "'Sources' label"
+  },
+  {
+   "selector": ".srcs ol li",
+   "role": "foot",
+   "on": "page",
+   "what": "one numbered source title"
+  },
+  {
+   "selector": ".srcs ol li b",
+   "role": "num",
+   "on": "page",
+   "what": "the source's footnote number"
+  }
+ ],
+ "personas": [
+  {
+   "selector": "body",
+   "role": "page",
+   "on": "page",
+   "what": "page ground behind everything"
+  },
+  {
+   "selector": ".masthead",
+   "role": "rule",
+   "on": "page",
+   "what": "masthead strip with a hairline under it"
+  },
+  {
+   "selector": ".masthead .k",
+   "role": "label",
+   "on": "page",
+   "what": "deliverable label in the masthead ('Personas')"
+  },
+  {
+   "selector": ".hero .kicker",
+   "role": "kicker",
+   "on": "page",
+   "what": "kicker above the title"
+  },
+  {
+   "selector": ".hero h1",
+   "role": "title",
+   "on": "page",
+   "what": "deliverable title"
+  },
+  {
+   "selector": ".hero .standfirst",
+   "role": "lead",
+   "on": "page",
+   "what": "standfirst under the title"
+  },
+  {
+   "selector": "nav.bar",
+   "role": "page",
+   "on": "page",
+   "what": "sticky section menu strip under the hero"
+  },
+  {
+   "selector": "nav.bar a",
+   "role": "chip",
+   "on": "page",
+   "what": "section link pill (01, 02 ... or section names)"
+  },
+  {
+   "selector": "nav.bar button.tool",
+   "role": "control",
+   "on": "page",
+   "what": "'Open all sections' / 'Fold all sections' toggle"
+  },
+  {
+   "selector": "sup.fn a",
+   "role": "num",
+   "on": "inherit",
+   "what": "footnote number linking a claim to its source"
+  },
+  {
+   "selector": ":focus-visible",
+   "role": "control",
+   "on": "page",
+   "what": "keyboard focus ring"
+  },
+  {
+   "selector": "section.dims p.k",
+   "role": "label",
+   "on": "page",
+   "what": "'What separates one persona from the next' label"
+  },
+  {
+   "selector": "ul.dimlist li",
+   "role": "rule",
+   "on": "page",
+   "what": "behavioural dimension, hairline above"
+  },
+  {
+   "selector": "ul.dimlist li b",
+   "role": "subhead",
+   "on": "page",
+   "what": "dimension name"
+  },
+  {
+   "selector": "ul.dimlist li span",
+   "role": "label",
+   "on": "page",
+   "what": "'None to Fluent' range"
+  },
+  {
+   "selector": "div.tabs",
+   "role": "page",
+   "on": "page",
+   "what": "sticky persona tab strip"
+  },
+  {
+   "selector": "div.tabs button",
+   "role": "control",
+   "on": "page",
+   "what": "persona tab (and 'Compare them')"
+  },
+  {
+   "selector": "div.tabs button .n",
+   "role": "num",
+   "on": "control",
+   "what": "tab number 01, 02"
+  },
+  {
+   "selector": "section.persona",
+   "role": "panel",
+   "on": "page",
+   "what": "persona card (one tab panel each, plus the comparison panel)"
+  },
+  {
+   "selector": "header.who.life figure",
+   "role": "pic",
+   "on": "panel",
+   "what": "persona lifestyle picture frame"
+  },
+  {
+   "selector": "header.who p.k",
+   "role": "kicker",
+   "on": "panel",
+   "what": "'Persona 01' kicker above the name"
+  },
+  {
+   "selector": "header.who h2",
+   "role": "subhead",
+   "on": "panel",
+   "what": "persona name"
+  },
+  {
+   "selector": "header.who p.lede",
+   "role": "lead",
+   "on": "panel",
+   "what": "who the persona is"
+  },
+  {
+   "selector": "span.avatar",
+   "role": "num",
+   "on": "strong",
+   "what": "numbered disc in place of a picture (persona without one)"
+  },
+  {
+   "selector": "blockquote.pull",
+   "role": "quote",
+   "on": "panel",
+   "what": "verbatim quote well"
+  },
+  {
+   "selector": "blockquote.pull q",
+   "role": "quote",
+   "on": "quote",
+   "what": "quotation text"
+  },
+  {
+   "selector": "blockquote.pull cite",
+   "role": "cite",
+   "on": "quote",
+   "what": "source name under the quote"
+  },
+  {
+   "selector": ".traits .trait",
+   "role": "chip",
+   "on": "panel",
+   "what": "trait pill"
+  },
+  {
+   "selector": ".spectrum",
+   "role": "panel",
+   "on": "panel",
+   "what": "panel holding the behavioural sliders"
+  },
+  {
+   "selector": ".dim .dn",
+   "role": "label",
+   "on": "panel",
+   "what": "dimension name beside its slider"
+  },
+  {
+   "selector": ".dim .lo, .dim .hi",
+   "role": "label",
+   "on": "panel",
+   "what": "the two ends of a dimension"
+  },
+  {
+   "selector": ".track",
+   "role": "chart",
+   "on": "panel",
+   "what": "slider track line"
+  },
+  {
+   "selector": ".track i",
+   "role": "marker",
+   "on": "panel",
+   "what": "slider stop dot"
+  },
+  {
+   "selector": ".track i.on",
+   "role": "marker",
+   "on": "panel",
+   "what": "the persona's position on the slider"
+  },
+  {
+   "selector": ".barset p.k, .mbar span",
+   "role": "label",
+   "on": "panel",
+   "what": "'What drives them' / 'Where they turn' label and bar label"
+  },
+  {
+   "selector": ".meter, .meter i",
+   "role": "chart",
+   "on": "panel",
+   "what": "strength bar and its fill"
+  },
+  {
+   "selector": ".facet",
+   "role": "panel",
+   "on": "panel",
+   "what": "goals / behaviours / frustrations / needs card"
+  },
+  {
+   "selector": ".facet p.k",
+   "role": "label",
+   "on": "panel",
+   "what": "facet label (Goals, What they do ...)"
+  },
+  {
+   "selector": ".facet ul li",
+   "role": "body",
+   "on": "panel",
+   "what": "facet item"
+  },
+  {
+   "selector": ".episode",
+   "role": "panel",
+   "on": "panel",
+   "what": "'A typical episode' well"
+  },
+  {
+   "selector": ".episode p.k",
+   "role": "label",
+   "on": "panel",
+   "what": "'A typical episode' label"
+  },
+  {
+   "selector": ".episode p",
+   "role": "body",
+   "on": "panel",
+   "what": "episode text"
+  },
+  {
+   "selector": ".tools p.k",
+   "role": "label",
+   "on": "panel",
+   "what": "'Tools and channels' label"
+  },
+  {
+   "selector": ".chips .chip",
+   "role": "chip",
+   "on": "panel",
+   "what": "tool / channel chip"
+  },
+  {
+   "selector": ".design",
+   "role": "panel",
+   "on": "panel",
+   "what": "'Design for this persona' callout"
+  },
+  {
+   "selector": ".design p.k",
+   "role": "label",
+   "on": "panel",
+   "what": "'Design for this persona' label"
+  },
+  {
+   "selector": ".design ul li",
+   "role": "body",
+   "on": "panel",
+   "what": "design implication"
+  },
+  {
+   "selector": "#compare h2",
+   "role": "head",
+   "on": "panel",
+   "what": "'The personas side by side' heading"
+  },
+  {
+   "selector": ".tablewrap",
+   "role": "rule",
+   "on": "panel",
+   "what": "frame around the persona comparison table"
+  },
+  {
+   "selector": "table.cmp",
+   "role": "table",
+   "on": "panel",
+   "what": "persona comparison table"
+  },
+  {
+   "selector": "table.cmp .track.small",
+   "role": "chart",
+   "on": "panel",
+   "what": "mini slider in a comparison cell"
+  },
+  {
+   "selector": "section.closing",
+   "role": "rule",
+   "on": "page",
+   "what": "closing section, hairline above"
+  },
+  {
+   "selector": "section.closing h2",
+   "role": "head",
+   "on": "page",
+   "what": "closing heading"
+  },
+  {
+   "selector": "section.closing p",
+   "role": "body",
+   "on": "page",
+   "what": "closing paragraph"
+  },
+  {
+   "selector": ".srcs p.k",
+   "role": "label",
+   "on": "page",
+   "what": "'Sources' label"
+  },
+  {
+   "selector": ".srcs ol li",
+   "role": "foot",
+   "on": "page",
+   "what": "one numbered source title"
+  },
+  {
+   "selector": ".srcs ol li b",
+   "role": "num",
+   "on": "page",
+   "what": "the source's footnote number"
+  }
+ ],
+ "competitive": [
+  {
+   "selector": "body",
+   "role": "page",
+   "on": "page",
+   "what": "page ground behind everything"
+  },
+  {
+   "selector": ".masthead",
+   "role": "rule",
+   "on": "page",
+   "what": "masthead strip with a hairline under it"
+  },
+  {
+   "selector": ".masthead .k",
+   "role": "label",
+   "on": "page",
+   "what": "deliverable label in the masthead ('Competitive analysis')"
+  },
+  {
+   "selector": ".hero .kicker",
+   "role": "kicker",
+   "on": "page",
+   "what": "kicker above the title"
+  },
+  {
+   "selector": ".hero h1",
+   "role": "title",
+   "on": "page",
+   "what": "deliverable title"
+  },
+  {
+   "selector": ".hero .standfirst",
+   "role": "lead",
+   "on": "page",
+   "what": "standfirst under the title"
+  },
+  {
+   "selector": "nav.bar",
+   "role": "page",
+   "on": "page",
+   "what": "sticky section menu strip under the hero"
+  },
+  {
+   "selector": "nav.bar a",
+   "role": "chip",
+   "on": "page",
+   "what": "section link pill (01, 02 ... or section names)"
+  },
+  {
+   "selector": "nav.bar button.tool",
+   "role": "control",
+   "on": "page",
+   "what": "'Open all sections' / 'Fold all sections' toggle"
+  },
+  {
+   "selector": "sup.fn a",
+   "role": "num",
+   "on": "inherit",
+   "what": "footnote number linking a claim to its source"
+  },
+  {
+   "selector": ":focus-visible",
+   "role": "control",
+   "on": "page",
+   "what": "keyboard focus ring"
+  },
+  {
+   "selector": "section.glance p.k",
+   "role": "label",
+   "on": "page",
+   "what": "'The points to take away' label"
+  },
+  {
+   "selector": "ol.points li",
+   "role": "panel",
+   "on": "page",
+   "what": "takeaway card"
+  },
+  {
+   "selector": "ol.points .n",
+   "role": "num",
+   "on": "panel",
+   "what": "takeaway number 01, 02"
+  },
+  {
+   "selector": "ol.points p",
+   "role": "body",
+   "on": "panel",
+   "what": "takeaway sentence"
+  },
+  {
+   "selector": "section.block:not(.srcs):not(.glance) > p.k",
+   "role": "kicker",
+   "on": "page",
+   "what": "kicker above a section heading (Who is compared, Capability by capability ...)"
+  },
+  {
+   "selector": "section.block h2",
+   "role": "head",
+   "on": "page",
+   "what": "section heading"
+  },
+  {
+   "selector": ".org",
+   "role": "panel",
+   "on": "page",
+   "what": "compared organisation card"
+  },
+  {
+   "selector": ".org.me",
+   "role": "panel",
+   "on": "page",
+   "what": "the subject's own card"
+  },
+  {
+   "selector": ".org p.k",
+   "role": "label",
+   "on": "panel",
+   "what": "organisation kind label"
+  },
+  {
+   "selector": ".org h3",
+   "role": "subhead",
+   "on": "panel",
+   "what": "organisation name"
+  },
+  {
+   "selector": ".org p",
+   "role": "body",
+   "on": "panel",
+   "what": "organisation summary"
+  },
+  {
+   "selector": ".toolrow .legend .rate",
+   "role": "chip",
+   "on": "page",
+   "what": "rating legend chip (Leads, On par, Behind, Not shown)"
+  },
+  {
+   "selector": ".toolrow button.tool",
+   "role": "control",
+   "on": "page",
+   "what": "matrix filters and gap priority filters"
+  },
+  {
+   "selector": "p.hint",
+   "role": "label",
+   "on": "page",
+   "what": "'Choose a rating to read the reason behind it.'"
+  },
+  {
+   "selector": ".tablewrap",
+   "role": "rule",
+   "on": "page",
+   "what": "frame around the capability matrix"
+  },
+  {
+   "selector": "table.matrix",
+   "role": "table",
+   "on": "page",
+   "what": "capability matrix"
+  },
+  {
+   "selector": "table.matrix .me",
+   "role": "panel",
+   "on": "page",
+   "what": "the subject's own column (header and cells), tinted"
+  },
+  {
+   "selector": "table.matrix .why",
+   "role": "label",
+   "on": "page",
+   "what": "why the capability matters"
+  },
+  {
+   "selector": "table.matrix details > summary",
+   "role": "control",
+   "on": "page",
+   "what": "rating that opens its reason"
+  },
+  {
+   "selector": "table.matrix .rate",
+   "role": "chip",
+   "on": "page",
+   "what": "rating chip in a cell"
+  },
+  {
+   "selector": "table.matrix details p",
+   "role": "body",
+   "on": "page",
+   "what": "the reason behind a rating"
+  },
+  {
+   "selector": ".case",
+   "role": "panel",
+   "on": "page",
+   "what": "case study card"
+  },
+  {
+   "selector": ".case p.k",
+   "role": "label",
+   "on": "panel",
+   "what": "'Case study' label"
+  },
+  {
+   "selector": ".case h3",
+   "role": "subhead",
+   "on": "panel",
+   "what": "organisation name"
+  },
+  {
+   "selector": ".case dl dt",
+   "role": "label",
+   "on": "panel",
+   "what": "field label (What they did, What changed, What transfers)"
+  },
+  {
+   "selector": ".case dl dd",
+   "role": "body",
+   "on": "panel",
+   "what": "field text"
+  },
+  {
+   "selector": "blockquote.pull",
+   "role": "quote",
+   "on": "panel",
+   "what": "verbatim quote well"
+  },
+  {
+   "selector": "blockquote.pull q",
+   "role": "quote",
+   "on": "quote",
+   "what": "quotation text"
+  },
+  {
+   "selector": "blockquote.pull cite",
+   "role": "cite",
+   "on": "quote",
+   "what": "source name under the quote"
+  },
+  {
+   "selector": "table.gaps",
+   "role": "table",
+   "on": "page",
+   "what": "gap table"
+  },
+  {
+   "selector": "span.prio",
+   "role": "chip",
+   "on": "page",
+   "what": "priority chip (First / Next / Later)"
+  },
+  {
+   "selector": "section.closing",
+   "role": "rule",
+   "on": "page",
+   "what": "closing section, hairline above"
+  },
+  {
+   "selector": "section.closing h2",
+   "role": "head",
+   "on": "page",
+   "what": "closing heading"
+  },
+  {
+   "selector": "section.closing p",
+   "role": "body",
+   "on": "page",
+   "what": "closing paragraph"
+  },
+  {
+   "selector": ".srcs p.k",
+   "role": "label",
+   "on": "page",
+   "what": "'Sources' label"
+  },
+  {
+   "selector": ".srcs ol li",
+   "role": "foot",
+   "on": "page",
+   "what": "one numbered source title"
+  },
+  {
+   "selector": ".srcs ol li b",
+   "role": "num",
+   "on": "page",
+   "what": "the source's footnote number"
+  }
+ ],
+ "architecture": [
+  {
+   "selector": "body",
+   "role": "page",
+   "on": "page",
+   "what": "page ground behind everything"
+  },
+  {
+   "selector": ".masthead",
+   "role": "rule",
+   "on": "page",
+   "what": "masthead strip with a hairline under it"
+  },
+  {
+   "selector": ".masthead .k",
+   "role": "label",
+   "on": "page",
+   "what": "deliverable label in the masthead ('Architecture map')"
+  },
+  {
+   "selector": ".hero .kicker",
+   "role": "kicker",
+   "on": "page",
+   "what": "kicker above the title"
+  },
+  {
+   "selector": ".hero h1",
+   "role": "title",
+   "on": "page",
+   "what": "deliverable title"
+  },
+  {
+   "selector": ".hero .standfirst",
+   "role": "lead",
+   "on": "page",
+   "what": "standfirst under the title"
+  },
+  {
+   "selector": "nav.bar",
+   "role": "page",
+   "on": "page",
+   "what": "sticky section menu strip under the hero"
+  },
+  {
+   "selector": "nav.bar a",
+   "role": "chip",
+   "on": "page",
+   "what": "section link pill (01, 02 ... or section names)"
+  },
+  {
+   "selector": "nav.bar button.tool",
+   "role": "control",
+   "on": "page",
+   "what": "'Open all sections' / 'Fold all sections' toggle"
+  },
+  {
+   "selector": "sup.fn a",
+   "role": "num",
+   "on": "inherit",
+   "what": "footnote number linking a claim to its source"
+  },
+  {
+   "selector": ":focus-visible",
+   "role": "control",
+   "on": "page",
+   "what": "keyboard focus ring"
+  },
+  {
+   "selector": "section.glance p.k",
+   "role": "label",
+   "on": "page",
+   "what": "'The points to take away' label"
+  },
+  {
+   "selector": "ol.points li",
+   "role": "panel",
+   "on": "page",
+   "what": "takeaway card"
+  },
+  {
+   "selector": "ol.points .n",
+   "role": "num",
+   "on": "panel",
+   "what": "takeaway number 01, 02"
+  },
+  {
+   "selector": "ol.points p",
+   "role": "body",
+   "on": "panel",
+   "what": "takeaway sentence"
+  },
+  {
+   "selector": "section.block:not(.srcs):not(.glance) > p.k",
+   "role": "kicker",
+   "on": "page",
+   "what": "kicker above each section"
+  },
+  {
+   "selector": "section.block h2",
+   "role": "head",
+   "on": "page",
+   "what": "section heading"
+  },
+  {
+   "selector": ".toolrow .hint",
+   "role": "label",
+   "on": "page",
+   "what": "'Choose a component to see what it connects to.'"
+  },
+  {
+   "selector": ".toolrow button.tool",
+   "role": "control",
+   "on": "page",
+   "what": "'All connections' toggle"
+  },
+  {
+   "selector": ".zone",
+   "role": "panel",
+   "on": "page",
+   "what": "zone boundary (dashed) holding its components"
+  },
+  {
+   "selector": ".zone p.zk",
+   "role": "subhead",
+   "on": "panel",
+   "what": "zone name"
+  },
+  {
+   "selector": ".zone p.zr",
+   "role": "label",
+   "on": "panel",
+   "what": "zone role"
+  },
+  {
+   "selector": "button.comp",
+   "role": "chart",
+   "on": "panel",
+   "what": "component node (clickable)"
+  },
+  {
+   "selector": ".comp .cn",
+   "role": "subhead",
+   "on": "chart",
+   "what": "component name"
+  },
+  {
+   "selector": ".comp .cd",
+   "role": "body",
+   "on": "chart",
+   "what": "what the component does"
+  },
+  {
+   "selector": ".comp .ch",
+   "role": "label",
+   "on": "chart",
+   "what": "'Holds: ...' line"
+  },
+  {
+   "selector": "svg.wires path.w",
+   "role": "chart",
+   "on": "page",
+   "what": "connector between neighbouring zones (drawn by script in the gutters)"
+  },
+  {
+   "selector": "svg.wires marker path",
+   "role": "chart",
+   "on": "page",
+   "what": "arrowhead"
+  },
+  {
+   "selector": "svg.wires text.lab",
+   "role": "label",
+   "on": "page",
+   "what": "connector label shown when a component is picked"
+  },
+  {
+   "selector": ".tablewrap",
+   "role": "rule",
+   "on": "page",
+   "what": "frame around the data-flow table"
+  },
+  {
+   "selector": "table.flows",
+   "role": "table",
+   "on": "page",
+   "what": "data-flow table"
+  },
+  {
+   "selector": "table.flows td.arrow",
+   "role": "marker",
+   "on": "page",
+   "what": "arrow glyph between From and To"
+  },
+  {
+   "selector": ".case",
+   "role": "panel",
+   "on": "page",
+   "what": "weak point card"
+  },
+  {
+   "selector": ".case p.k",
+   "role": "label",
+   "on": "panel",
+   "what": "where it fails (system name) label"
+  },
+  {
+   "selector": ".case h3",
+   "role": "subhead",
+   "on": "panel",
+   "what": "what fails"
+  },
+  {
+   "selector": ".case p",
+   "role": "body",
+   "on": "panel",
+   "what": "who it hurts"
+  },
+  {
+   "selector": "blockquote.pull",
+   "role": "quote",
+   "on": "panel",
+   "what": "verbatim quote well"
+  },
+  {
+   "selector": "blockquote.pull q",
+   "role": "quote",
+   "on": "quote",
+   "what": "quotation text"
+  },
+  {
+   "selector": "blockquote.pull cite",
+   "role": "cite",
+   "on": "quote",
+   "what": "source name under the quote"
+  },
+  {
+   "selector": "#target table",
+   "role": "table",
+   "on": "page",
+   "what": "target-state change table"
+  },
+  {
+   "selector": ".srcs p.k",
+   "role": "label",
+   "on": "page",
+   "what": "'Sources' label"
+  },
+  {
+   "selector": ".srcs ol li",
+   "role": "foot",
+   "on": "page",
+   "what": "one numbered source title"
+  },
+  {
+   "selector": ".srcs ol li b",
+   "role": "num",
+   "on": "page",
+   "what": "the source's footnote number"
+  }
+ ],
+ "study:studyguide": [
+  {
+   "selector": "body",
+   "role": "page",
+   "on": "page",
+   "what": "page ground behind everything"
+  },
+  {
+   "selector": ".masthead",
+   "role": "rule",
+   "on": "page",
+   "what": "masthead strip with a hairline under it"
+  },
+  {
+   "selector": ".masthead .k",
+   "role": "label",
+   "on": "page",
+   "what": "deliverable label in the masthead ('Study guide')"
+  },
+  {
+   "selector": ".hero .kicker",
+   "role": "kicker",
+   "on": "page",
+   "what": "kicker above the title"
+  },
+  {
+   "selector": ".hero h1",
+   "role": "title",
+   "on": "page",
+   "what": "deliverable title"
+  },
+  {
+   "selector": ".hero .standfirst",
+   "role": "lead",
+   "on": "page",
+   "what": "standfirst under the title"
+  },
+  {
+   "selector": ".section:not(.srcs) > p.k",
+   "role": "label",
+   "on": "page",
+   "what": "section label (Short-answer questions, Glossary, Timeline ...)"
+  },
+  {
+   "selector": "details.item",
+   "role": "panel",
+   "on": "page",
+   "what": "question card that opens to its answer"
+  },
+  {
+   "selector": "details.item > summary",
+   "role": "control",
+   "on": "panel",
+   "what": "question row"
+  },
+  {
+   "selector": "details.item summary .n",
+   "role": "num",
+   "on": "control",
+   "what": "question number 01, 02"
+  },
+  {
+   "selector": "details.item summary > span:last-child",
+   "role": "subhead",
+   "on": "control",
+   "what": "question text"
+  },
+  {
+   "selector": ".ans p",
+   "role": "body",
+   "on": "panel",
+   "what": "answer text"
+  },
+  {
+   "selector": ".study blockquote",
+   "role": "quote",
+   "on": "panel",
+   "what": "verbatim quote under an answer (accent rule, no fill)"
+  },
+  {
+   "selector": ".study blockquote q",
+   "role": "quote",
+   "on": "quote",
+   "what": "quotation text"
+  },
+  {
+   "selector": ".study blockquote cite",
+   "role": "cite",
+   "on": "quote",
+   "what": "source title under the quote"
+  },
+  {
+   "selector": ".study .ask",
+   "role": "control",
+   "on": "panel",
+   "what": "'Ask about this' text button (posts to the chat)"
+  },
+  {
+   "selector": "ol.essays li",
+   "role": "body",
+   "on": "page",
+   "what": "essay question"
+  },
+  {
+   "selector": ".study dl dt",
+   "role": "subhead",
+   "on": "page",
+   "what": "glossary term"
+  },
+  {
+   "selector": ".study dl dd",
+   "role": "body",
+   "on": "page",
+   "what": "glossary definition"
+  },
+  {
+   "selector": "sup.cite",
+   "role": "num",
+   "on": "inherit",
+   "what": "raw source id after a definition (S1)"
+  },
+  {
+   "selector": ".srcs p.k",
+   "role": "label",
+   "on": "page",
+   "what": "'Sources' label"
+  },
+  {
+   "selector": ".srcs ol li",
+   "role": "foot",
+   "on": "page",
+   "what": "one source title"
+  },
+  {
+   "selector": ".srcs ol li b",
+   "role": "num",
+   "on": "page",
+   "what": "the raw source id (S1, S3) before the title"
+  }
+ ],
+ "study:faq": [
+  {
+   "selector": "body",
+   "role": "page",
+   "on": "page",
+   "what": "page ground behind everything"
+  },
+  {
+   "selector": ".masthead",
+   "role": "rule",
+   "on": "page",
+   "what": "masthead strip with a hairline under it"
+  },
+  {
+   "selector": ".masthead .k",
+   "role": "label",
+   "on": "page",
+   "what": "deliverable label in the masthead ('Faq' (label.capitalize() of 'FAQ'))"
+  },
+  {
+   "selector": ".hero .kicker",
+   "role": "kicker",
+   "on": "page",
+   "what": "kicker above the title"
+  },
+  {
+   "selector": ".hero h1",
+   "role": "title",
+   "on": "page",
+   "what": "deliverable title"
+  },
+  {
+   "selector": ".hero .standfirst",
+   "role": "lead",
+   "on": "page",
+   "what": "standfirst under the title"
+  },
+  {
+   "selector": ".section:not(.srcs) > p.k",
+   "role": "label",
+   "on": "page",
+   "what": "section label (Short-answer questions, Glossary, Timeline ...)"
+  },
+  {
+   "selector": "details.item",
+   "role": "panel",
+   "on": "page",
+   "what": "question card that opens to its answer"
+  },
+  {
+   "selector": "details.item > summary",
+   "role": "control",
+   "on": "panel",
+   "what": "question row"
+  },
+  {
+   "selector": "details.item summary .n",
+   "role": "num",
+   "on": "control",
+   "what": "question number 01, 02"
+  },
+  {
+   "selector": "details.item summary > span:last-child",
+   "role": "subhead",
+   "on": "control",
+   "what": "question text"
+  },
+  {
+   "selector": ".ans p",
+   "role": "body",
+   "on": "panel",
+   "what": "answer text"
+  },
+  {
+   "selector": ".study blockquote",
+   "role": "quote",
+   "on": "panel",
+   "what": "verbatim quote under an answer (accent rule, no fill)"
+  },
+  {
+   "selector": ".study blockquote q",
+   "role": "quote",
+   "on": "quote",
+   "what": "quotation text"
+  },
+  {
+   "selector": ".study blockquote cite",
+   "role": "cite",
+   "on": "quote",
+   "what": "source title under the quote"
+  },
+  {
+   "selector": ".study .ask",
+   "role": "control",
+   "on": "panel",
+   "what": "'Ask about this' text button (posts to the chat)"
+  },
+  {
+   "selector": ".srcs p.k",
+   "role": "label",
+   "on": "page",
+   "what": "'Sources' label"
+  },
+  {
+   "selector": ".srcs ol li",
+   "role": "foot",
+   "on": "page",
+   "what": "one source title"
+  },
+  {
+   "selector": ".srcs ol li b",
+   "role": "num",
+   "on": "page",
+   "what": "the raw source id (S1, S3) before the title"
+  }
+ ],
+ "study:chronology": [
+  {
+   "selector": "body",
+   "role": "page",
+   "on": "page",
+   "what": "page ground behind everything"
+  },
+  {
+   "selector": ".masthead",
+   "role": "rule",
+   "on": "page",
+   "what": "masthead strip with a hairline under it"
+  },
+  {
+   "selector": ".masthead .k",
+   "role": "label",
+   "on": "page",
+   "what": "deliverable label in the masthead ('Chronology')"
+  },
+  {
+   "selector": ".hero .kicker",
+   "role": "kicker",
+   "on": "page",
+   "what": "kicker above the title"
+  },
+  {
+   "selector": ".hero h1",
+   "role": "title",
+   "on": "page",
+   "what": "deliverable title"
+  },
+  {
+   "selector": ".hero .standfirst",
+   "role": "lead",
+   "on": "page",
+   "what": "standfirst under the title"
+  },
+  {
+   "selector": ".section:not(.srcs) > p.k",
+   "role": "label",
+   "on": "page",
+   "what": "section label (Short-answer questions, Glossary, Timeline ...)"
+  },
+  {
+   "selector": "ol.tl",
+   "role": "rule",
+   "on": "page",
+   "what": "timeline spine (left rule)"
+  },
+  {
+   "selector": "ol.tl li::before",
+   "role": "marker",
+   "on": "page",
+   "what": "timeline dot"
+  },
+  {
+   "selector": ".tl .d",
+   "role": "label",
+   "on": "page",
+   "what": "date of the event"
+  },
+  {
+   "selector": ".tl li > p",
+   "role": "body",
+   "on": "page",
+   "what": "what happened"
+  },
+  {
+   "selector": ".study blockquote",
+   "role": "quote",
+   "on": "page",
+   "what": "verbatim quote under an answer (accent rule, no fill)"
+  },
+  {
+   "selector": ".study blockquote q",
+   "role": "quote",
+   "on": "quote",
+   "what": "quotation text"
+  },
+  {
+   "selector": ".study blockquote cite",
+   "role": "cite",
+   "on": "quote",
+   "what": "source title under the quote"
+  },
+  {
+   "selector": ".srcs p.k",
+   "role": "label",
+   "on": "page",
+   "what": "'Sources' label"
+  },
+  {
+   "selector": ".srcs ol li",
+   "role": "foot",
+   "on": "page",
+   "what": "one source title"
+  },
+  {
+   "selector": ".srcs ol li b",
+   "role": "num",
+   "on": "page",
+   "what": "the raw source id (S1, S3) before the title"
+  }
+ ],
+ "study:flashcards": [
+  {
+   "selector": "body",
+   "role": "page",
+   "on": "page",
+   "what": "page ground behind everything"
+  },
+  {
+   "selector": ".masthead",
+   "role": "rule",
+   "on": "page",
+   "what": "masthead strip with a hairline under it"
+  },
+  {
+   "selector": ".masthead .k",
+   "role": "label",
+   "on": "page",
+   "what": "deliverable label in the masthead ('Flashcards')"
+  },
+  {
+   "selector": ".hero .kicker",
+   "role": "kicker",
+   "on": "page",
+   "what": "kicker above the title"
+  },
+  {
+   "selector": ".hero h1",
+   "role": "title",
+   "on": "page",
+   "what": "deliverable title"
+  },
+  {
+   "selector": ".hero .standfirst",
+   "role": "lead",
+   "on": "page",
+   "what": "standfirst under the title"
+  },
+  {
+   "selector": ".section:not(.srcs) > p.k",
+   "role": "label",
+   "on": "page",
+   "what": "section label (Short-answer questions, Glossary, Timeline ...)"
+  },
+  {
+   "selector": ".study .bar",
+   "role": "panel",
+   "on": "page",
+   "what": "sticky score bar (got / missed / to go, or right / answered)"
+  },
+  {
+   "selector": ".study .bar b",
+   "role": "num",
+   "on": "panel",
+   "what": "running count"
+  },
+  {
+   "selector": ".study .bar > span",
+   "role": "label",
+   "on": "panel",
+   "what": "count label"
+  },
+  {
+   "selector": ".study .btn",
+   "role": "control",
+   "on": "panel",
+   "what": "'Start again' / 'Got it' / 'Missed it' button"
+  },
+  {
+   "selector": "details.item.card",
+   "role": "panel",
+   "on": "page",
+   "what": "flash card (front opens to back)"
+  },
+  {
+   "selector": "details.item.card > summary",
+   "role": "control",
+   "on": "panel",
+   "what": "card front row"
+  },
+  {
+   "selector": "details.item.card summary .n",
+   "role": "num",
+   "on": "control",
+   "what": "card number"
+  },
+  {
+   "selector": "details.item.card summary > span:last-child",
+   "role": "subhead",
+   "on": "control",
+   "what": "card front text"
+  },
+  {
+   "selector": ".ans p",
+   "role": "body",
+   "on": "panel",
+   "what": "card back text"
+  },
+  {
+   "selector": ".item[data-mark=got], .item[data-mark=missed]",
+   "role": "marker",
+   "on": "page",
+   "what": "card marked got (accent edge) or missed (rust edge)"
+  },
+  {
+   "selector": ".study blockquote",
+   "role": "quote",
+   "on": "panel",
+   "what": "verbatim quote under an answer (accent rule, no fill)"
+  },
+  {
+   "selector": ".study blockquote q",
+   "role": "quote",
+   "on": "quote",
+   "what": "quotation text"
+  },
+  {
+   "selector": ".study blockquote cite",
+   "role": "cite",
+   "on": "quote",
+   "what": "source title under the quote"
+  },
+  {
+   "selector": ".study .ask",
+   "role": "control",
+   "on": "panel",
+   "what": "'Ask about this' text button (posts to the chat)"
+  },
+  {
+   "selector": ".srcs p.k",
+   "role": "label",
+   "on": "page",
+   "what": "'Sources' label"
+  },
+  {
+   "selector": ".srcs ol li",
+   "role": "foot",
+   "on": "page",
+   "what": "one source title"
+  },
+  {
+   "selector": ".srcs ol li b",
+   "role": "num",
+   "on": "page",
+   "what": "the raw source id (S1, S3) before the title"
+  }
+ ],
+ "study:quiz": [
+  {
+   "selector": "body",
+   "role": "page",
+   "on": "page",
+   "what": "page ground behind everything"
+  },
+  {
+   "selector": ".masthead",
+   "role": "rule",
+   "on": "page",
+   "what": "masthead strip with a hairline under it"
+  },
+  {
+   "selector": ".masthead .k",
+   "role": "label",
+   "on": "page",
+   "what": "deliverable label in the masthead ('Quiz')"
+  },
+  {
+   "selector": ".hero .kicker",
+   "role": "kicker",
+   "on": "page",
+   "what": "kicker above the title"
+  },
+  {
+   "selector": ".hero h1",
+   "role": "title",
+   "on": "page",
+   "what": "deliverable title"
+  },
+  {
+   "selector": ".hero .standfirst",
+   "role": "lead",
+   "on": "page",
+   "what": "standfirst under the title"
+  },
+  {
+   "selector": ".section:not(.srcs) > p.k",
+   "role": "label",
+   "on": "page",
+   "what": "section label (Short-answer questions, Glossary, Timeline ...)"
+  },
+  {
+   "selector": ".study .bar",
+   "role": "panel",
+   "on": "page",
+   "what": "sticky score bar (got / missed / to go, or right / answered)"
+  },
+  {
+   "selector": ".study .bar b",
+   "role": "num",
+   "on": "panel",
+   "what": "running count"
+  },
+  {
+   "selector": ".study .bar > span",
+   "role": "label",
+   "on": "panel",
+   "what": "count label"
+  },
+  {
+   "selector": ".study .btn",
+   "role": "control",
+   "on": "panel",
+   "what": "'Start again' / 'Got it' / 'Missed it' button"
+  },
+  {
+   "selector": ".item.q",
+   "role": "panel",
+   "on": "page",
+   "what": "question card"
+  },
+  {
+   "selector": ".stem",
+   "role": "subhead",
+   "on": "panel",
+   "what": "question stem"
+  },
+  {
+   "selector": ".stem .n",
+   "role": "num",
+   "on": "panel",
+   "what": "question number"
+  },
+  {
+   "selector": ".opt",
+   "role": "control",
+   "on": "panel",
+   "what": "answer option button"
+  },
+  {
+   "selector": ".opt .l",
+   "role": "num",
+   "on": "control",
+   "what": "option letter A-D"
+  },
+  {
+   "selector": ".opt[data-state=right]",
+   "role": "control",
+   "on": "panel",
+   "what": "the right option after answering"
+  },
+  {
+   "selector": ".opt[data-state=wrong]",
+   "role": "control",
+   "on": "panel",
+   "what": "the chosen wrong option"
+  },
+  {
+   "selector": ".why li",
+   "role": "body",
+   "on": "panel",
+   "what": "why each option is right or wrong (shown after answering)"
+  },
+  {
+   "selector": ".why li b",
+   "role": "num",
+   "on": "panel",
+   "what": "option letter in the explanation"
+  },
+  {
+   "selector": ".study blockquote",
+   "role": "quote",
+   "on": "panel",
+   "what": "verbatim quote under an answer (accent rule, no fill)"
+  },
+  {
+   "selector": ".study blockquote q",
+   "role": "quote",
+   "on": "quote",
+   "what": "quotation text"
+  },
+  {
+   "selector": ".study blockquote cite",
+   "role": "cite",
+   "on": "quote",
+   "what": "source title under the quote"
+  },
+  {
+   "selector": ".study .ask",
+   "role": "control",
+   "on": "panel",
+   "what": "'Ask about this' text button (posts to the chat)"
+  },
+  {
+   "selector": ".srcs p.k",
+   "role": "label",
+   "on": "page",
+   "what": "'Sources' label"
+  },
+  {
+   "selector": ".srcs ol li",
+   "role": "foot",
+   "on": "page",
+   "what": "one source title"
+  },
+  {
+   "selector": ".srcs ol li b",
+   "role": "num",
+   "on": "page",
+   "what": "the raw source id (S1, S3) before the title"
+  }
+ ],
+ "diagram": [
+  {
+   "selector": "body",
+   "role": "page",
+   "on": "page",
+   "what": "page ground behind everything"
+  },
+  {
+   "selector": ".masthead",
+   "role": "rule",
+   "on": "page",
+   "what": "masthead strip with a hairline under it"
+  },
+  {
+   "selector": ".masthead .k",
+   "role": "label",
+   "on": "page",
+   "what": "IA Next label in the masthead"
+  },
+  {
+   "selector": ".hero .kicker",
+   "role": "kicker",
+   "on": "page",
+   "what": "the diagram kind above the title"
+  },
+  {
+   "selector": ".hero h1",
+   "role": "title",
+   "on": "page",
+   "what": "the diagram's conclusion"
+  },
+  {
+   "selector": ".hero .standfirst",
+   "role": "lead",
+   "on": "page",
+   "what": "one sentence on the situation"
+  },
+  {
+   "selector": "figure img",
+   "role": "pic",
+   "on": "page",
+   "what": "the drawn diagram (its colours come from the theme through the renderer's palette)"
+  },
+  {
+   "selector": "figcaption",
+   "role": "foot",
+   "on": "page",
+   "what": "who drew it and from how many sources"
+  },
+  {
+   "selector": ".section > .k",
+   "role": "label",
+   "on": "page",
+   "what": "section label"
+  },
+  {
+   "selector": ".sec",
+   "role": "panel",
+   "on": "page",
+   "what": "one part of the diagram with the passages it rests on"
+  },
+  {
+   "selector": ".sec .k",
+   "role": "label",
+   "on": "panel",
+   "what": "the part's label"
+  },
+  {
+   "selector": ".sec h2",
+   "role": "subhead",
+   "on": "panel",
+   "what": "the part's heading"
+  },
+  {
+   "selector": ".sec p",
+   "role": "body",
+   "on": "panel",
+   "what": "the part's takeaway"
+  },
+  {
+   "selector": ".sec li",
+   "role": "body",
+   "on": "panel",
+   "what": "a box and what it does"
+  },
+  {
+   "selector": ".sec li::marker",
+   "role": "marker",
+   "on": "panel",
+   "what": "list bullet"
+  },
+  {
+   "selector": ".sec q",
+   "role": "quote",
+   "on": "panel",
+   "what": "the passage's words, quoted"
+  },
+  {
+   "selector": ".sec cite",
+   "role": "cite",
+   "on": "panel",
+   "what": "the source of the quoted words"
+  },
+  {
+   "selector": ".sources .k",
+   "role": "label",
+   "on": "page",
+   "what": "Sources label"
+  },
+  {
+   "selector": ".sources li",
+   "role": "body",
+   "on": "page",
+   "what": "a named source"
+  },
+  {
+   "selector": ".sources .ptrs",
+   "role": "foot",
+   "on": "page",
+   "what": "how many passages a source supplied"
+  }
+ ]
+}

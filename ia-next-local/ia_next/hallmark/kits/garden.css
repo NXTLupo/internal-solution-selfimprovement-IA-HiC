@@ -1,0 +1,161 @@
+/* Garden: a grower's field guide on warm oat paper. Nothing is boxed: rows are parted by 1px hairlines, a table is topped
+   by the darker rule, a well is paper-2 or a soft moss tint at a 4px corner, the clay tint lives only in a full-bleed
+   band. Statements and price lists sit on the deep green ink in oat, the action in pale leaf. Figures are Vollkorn
+   old-style numerals, large, three across on hairlines; the season is one ruled strip with the open months on moss.
+   Captions are Newsreader like a nursery label. Photographs keep true colour at a 4px corner and a hairline, never a
+   shadow. One leaf-green pill; the green never fills a field. */
+.stage[data-theme="garden"]{
+  --hair:1px solid var(--color-rule);
+  --top:1px solid var(--color-rule-2);
+  --moss:var(--tint-moss);
+  --clay:var(--tint-clay);
+  --oat:var(--color-paper);
+  --leaf:var(--color-accent-2);
+  font-variant-numeric:oldstyle-nums;
+  color:var(--color-ink-2);
+  & h2.d,& .d{color:var(--color-ink);font-style:normal;line-height:1.04}
+  & .lab{font-family:var(--font-body);font-weight:500;font-size:14px;letter-spacing:0;text-transform:none;color:var(--color-muted)}
+  /* the caption outlier: a nursery's label */
+  & .src{font-family:var(--font-outlier);font-weight:400;font-size:14.5px;color:var(--color-muted)}
+  & .q{color:var(--color-ink);font-style:normal}
+  /* a well: paper-2 at a 4px corner, never a bordered card, never a shadow */
+  & .card{background:var(--color-paper-2);border:0;border-radius:4px;box-shadow:none}
+  /* a photograph in daylight: true colour, 4px corner, one hairline, the white ground taken up by the oat */
+  & .pic{background:var(--color-paper-2);border-radius:4px;outline:var(--hair);outline-offset:-1px;box-shadow:none}
+  & .pic img{filter:contrast(1.06) saturate(.94);mix-blend-mode:multiply}
+  /* the one flat leaf-green pill */
+  & .pill{border-radius:999px;padding:11px 24px;font-family:var(--font-body);font-weight:500;font-size:15px;box-shadow:none}
+  & .dot{width:9px;height:9px;margin:0 9px 1px 0}
+  & .at{color:var(--color-ink)}
+  & .foot{border-top:var(--hair);padding-top:14px;font-family:var(--font-body);font-weight:500;font-size:14px;color:var(--color-muted)}
+  /* tables: lining figures, a darker rule on top, hairlines between rows, the name in Vollkorn at item size */
+  & table{font-variant-numeric:lining-nums tabular-nums}
+  & .rep th,& .gap th{font-family:var(--font-body);font-weight:500;font-size:13.5px;color:var(--color-muted);text-transform:none;letter-spacing:0}
+
+  /* the photograph runs off the right edge; the foot rests on a full-bleed moss wash */
+  &[data-s="cover"]{
+    & .cover{padding-bottom:42px}
+    & .cover .band{left:0;right:0;top:auto;bottom:0;width:auto;height:112px;background:var(--moss)}
+    & .cover .pic{right:0;top:56px;width:560px;height:auto;bottom:146px;border-radius:4px 0 0 4px}
+    & .cover h2{font-size:62px;max-width:600px;margin-top:104px !important}
+    & .cover p.sub{font-size:20px;max-width:520px;color:var(--color-ink-2)}
+    & .cover .foot{border-top:0;color:var(--color-ink-2)}
+  }
+  /* findings as hairline rows numbered in old-style Vollkorn; the quote in a well; the action on green ink */
+  &[data-s="ins"]{
+    & .ins .cols{gap:48px;margin-top:30px}
+    & .ins ul{padding:0;counter-reset:n;border-top:var(--top);align-self:start}
+    & .ins li{counter-increment:n;display:grid;grid-template-columns:52px 1fr;align-items:baseline;padding:16px 0 17px;border-top:0;border-bottom:var(--hair);font-size:19px;color:var(--color-ink-2)}
+    & .ins li::before{content:counter(n);font:600 38px/1 var(--font-display);font-variant-numeric:oldstyle-nums;color:var(--color-ink)}
+    & .ins .card{padding:26px 28px}
+    & .ins .card .q{font-size:26px;line-height:1.22}
+    & .ins .take{margin-top:16px;padding:18px 24px;background:var(--color-ink);color:var(--oat);border-radius:4px;font:600 20px/1.3 var(--font-display)}
+  }
+  /* the phases as one ruled strip, the hard one on moss; the pains on a full-bleed clay band */
+  &[data-s="jm"]{
+    & .jm .phases{gap:0;margin-top:22px;border-top:var(--top);border-bottom:var(--hair)}
+    & .jm .ph{background:transparent;color:var(--color-ink);border-radius:0;padding:12px 16px;font:600 17px/1.2 var(--font-display);border-left:var(--hair)}
+    & .jm .ph:first-child{border-left:0}
+    & .jm .ph:nth-child(3){background:var(--moss)}
+    & .jm .row{gap:0;margin-top:0}
+    & .jm .c{background:transparent;border:0;border-left:var(--hair);border-radius:0;padding:14px 16px;min-height:118px;color:var(--color-ink-2)}
+    & .jm .c:first-child{border-left:0}
+    & .jm .c b{font-family:var(--font-body);font-weight:500;font-size:13px;color:var(--color-muted)}
+    & .jm > svg{margin-top:6px;height:136px}
+    & .jm > svg path{stroke:var(--color-ink);stroke-width:2}
+    & .jm > svg circle{fill:var(--color-accent);stroke:var(--color-ink);stroke-width:1.5}
+    & .jm > svg ~ .row{margin-top:4px;background:var(--clay);box-shadow:0 0 0 100vmax var(--clay);clip-path:inset(0 -100vmax)}
+    & .jm > svg ~ .row .c{border-left-color:color-mix(in srgb,var(--color-rule-2) 50%,transparent)}
+    & .jm > svg ~ .row .c:first-child{border-left:0}
+  }
+  /* the statement on green ink at the left; the fixes as old-style figures three across on hairlines */
+  &[data-s="info"]{
+    & .info .left{background:var(--color-ink);color:var(--oat);padding:52px 40px 44px}
+    & .info .left h2{color:var(--oat);font-size:42px}
+    & .info .left .pic{background:var(--color-paper-2);outline:1px solid color-mix(in srgb,var(--oat) 30%,transparent)}
+    & .info .tiles{gap:22px 30px;padding:40px 48px 40px 44px;counter-reset:t}
+    & .info .tile{counter-increment:t;border-top:var(--hair);padding:16px 0 10px;gap:8px;font-size:15.5px;color:var(--color-ink-2)}
+    & .info .tile:nth-child(-n+3){border-top:var(--top)}
+    & .info .tile::before{content:counter(t);font:600 96px/.86 var(--font-display);font-variant-numeric:oldstyle-nums proportional-nums;color:var(--color-ink);letter-spacing:-.01em}
+    & .info .tile:first-child::before{color:var(--color-accent-text)}
+    & .info .tile strong{font-size:21px;color:var(--color-ink);line-height:1.12}
+  }
+  /* the report: a quote set under the darker rule; the table as a produce list in a paper-2 well */
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:var(--hair);font-weight:500;color:var(--color-muted)}
+    & .rep .stand{color:var(--color-ink-2)}
+    & .rep .body p{color:var(--color-ink-2)}
+    & .rep .body p.q{border-top:var(--top);padding-top:14px;font-size:25px;color:var(--color-ink)}
+    & .rep table{border-collapse:separate;border-spacing:0;background:var(--color-paper-2);border-radius:4px;padding:6px 18px 8px}
+    & .rep th,& .rep td{border-bottom:var(--hair);padding:13px 6px}
+    & .rep th{border-bottom:var(--top)}
+    & .rep tr:last-child td{border-bottom:0}
+    & .rep td:first-child{font:600 18px/1.25 var(--font-display);color:var(--color-ink)}
+    & .rep td:nth-child(2){font-family:var(--font-outlier);font-size:16.5px;color:var(--color-muted)}
+    & .rep th:last-child,& .rep td:last-child{text-align:right}
+  }
+  /* the persona's facts as hairline rows: the label small at the left, the answer in Vollkorn */
+  &[data-s="per"]{
+    & .per .pic{outline:var(--hair)}
+    & .per .q{font-size:24px !important}
+    & .per .two{grid-template-columns:1fr;gap:0;margin-top:24px;border-top:var(--top)}
+    & .per .card{display:grid;grid-template-columns:150px 1fr;align-items:baseline;background:transparent;border-radius:0;border-bottom:var(--hair);padding:14px 0;font:600 18px/1.3 var(--font-display);color:var(--color-ink)}
+    & .per .card h4{margin:0;font:500 14px/1.3 var(--font-body);color:var(--color-muted)}
+  }
+  /* the gaps as a price list on a full-bleed band of green ink: the moment in Vollkorn, the need in pale leaf */
+  &[data-s="gap"]{
+    & .gap table{margin-top:44px;border-collapse:collapse;border-spacing:0;background:var(--color-ink);color:var(--oat);box-shadow:0 0 0 100vmax var(--color-ink);clip-path:inset(-18px -100vmax -10px)}
+    & .gap th{color:color-mix(in srgb,var(--oat) 68%,var(--color-ink));padding:6px 14px 12px;border-bottom:1px solid color-mix(in srgb,var(--oat) 34%,var(--color-ink))}
+    & .gap td{background:transparent;border:0;border-bottom:1px solid color-mix(in srgb,var(--oat) 16%,var(--color-ink));border-radius:0 !important;padding:17px 14px;color:color-mix(in srgb,var(--oat) 86%,var(--color-ink))}
+    & .gap tr:last-child td{border-bottom:0}
+    & .gap td:first-child{font:600 20px/1.2 var(--font-display);color:var(--oat);border-left:0}
+    & .gap td:nth-child(3){font-family:var(--font-outlier);font-size:17px;color:var(--leaf)}
+    & .gap td:last-child{border-right:0;text-align:right}
+    & .gap th:last-child{text-align:right}
+    & .gap .lvl{border:1px solid color-mix(in srgb,var(--oat) 45%,var(--color-ink));color:var(--oat);font-family:var(--font-body);font-weight:500;padding:4px 14px}
+    & .gap .lvl.hi{background:var(--color-accent);color:var(--color-on-accent);border-color:var(--color-accent)}
+  }
+  /* the flashcard is a statement on green ink, the answer in pale leaf; answers are outlined pills */
+  &[data-s="sg"]{
+    & .sg .fc{background:var(--color-ink);color:var(--oat);padding:36px 38px}
+    & .sg .fc .lab{color:color-mix(in srgb,var(--oat) 68%,var(--color-ink))}
+    & .sg .fc .d{color:var(--oat);font-size:30px}
+    & .sg .fc p:last-child{color:var(--leaf);font-size:19px}
+    & .sg .opt{border:var(--top);border-radius:999px;padding:14px 22px;margin-top:12px;color:var(--color-ink);font-size:16.5px}
+    & .sg .opt i{border:1px solid var(--color-muted);width:17px;height:17px}
+    & .sg .opt.on{background:var(--moss);border-color:var(--color-ink);box-shadow:none}
+    & .sg .opt.on i{border-color:var(--color-ink);background:radial-gradient(var(--color-ink) 0 42%,transparent 47%)}
+  }
+  /* topics as paper-2 wells on hairline threads; the hub is the statement on green ink */
+  &[data-s="mm"]{
+    & .mm > svg > g:first-child{stroke:var(--color-rule-2);stroke-width:1.4}
+    & .mm > svg rect{fill:var(--color-paper-2);stroke:none;rx:4px}
+    & .mm > svg text{font-family:var(--font-display);font-weight:600;font-size:17px;fill:var(--color-ink)}
+    & .mm > svg > g:nth-child(-n+4) rect{fill:var(--moss)}
+    & .mm .hub rect{fill:var(--color-ink);rx:4px}
+    & .mm .hub text{fill:var(--oat);font-size:22px}
+    & .mmfoot .foot{border-top:var(--hair)}
+  }
+  /* the screen: plain nav with the current page as the outlined pill, rows as a ruled list, the draft in a moss well */
+  &[data-s="proto"]{
+    & .proto nav{background:var(--color-paper);border-right:var(--hair);gap:8px}
+    & .proto nav a{border-radius:999px;padding:9px 16px;font-weight:500;color:var(--color-ink-2)}
+    & .proto nav a.on{background:transparent;color:var(--color-ink);box-shadow:inset 0 0 0 1px var(--color-rule-2)}
+    & .proto .list{border:0;border-radius:0;border-top:var(--top);overflow:visible}
+    & .proto .li{background:transparent;border-bottom:var(--hair);padding:15px 4px}
+    & .proto .li strong{font:600 19px/1.2 var(--font-display);color:var(--color-ink)}
+    & .proto .li span{font-family:var(--font-outlier);font-size:16.5px;color:var(--color-muted)}
+    & .proto .li .at{font-family:var(--font-body);font-weight:500 !important;font-size:15px;color:var(--color-ink);text-align:right}
+    & .proto .draft{margin-top:24px;background:var(--moss);border-radius:4px;padding:20px 24px 22px;color:var(--color-ink)}
+    & .proto .draft p:has(> .pill){margin-top:16px !important}
+  }
+  /* the chronology is the season as a ruled strip: the decisive months on moss, the rest left as paper */
+  &[data-s="chr"]{
+    & .chr .line{margin-top:96px;gap:0;border-top:var(--top);border-bottom:var(--hair);padding-top:0}
+    & .chr .ev{padding:20px 18px 30px;border-left:var(--hair);color:var(--color-ink-2);min-height:210px}
+    & .chr .ev:first-child{border-left:0}
+    & .chr .ev::before{display:none}
+    & .chr .ev.key{background:var(--moss)}
+    & .chr .ev strong{font-size:26px;color:var(--color-ink);margin-bottom:10px}
+  }
+}

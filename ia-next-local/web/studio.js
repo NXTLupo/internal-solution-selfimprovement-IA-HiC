@@ -30,6 +30,26 @@ export function selection() {
   return { engagement_id: cur.eid, source_ids: on };
 }
 
+// (30 Nov) The system guide is a default source of every engagement and every session: questions about how IA Next
+// Local works are answered from it wherever they are asked. Its row sits in each engagement's Files tab with the same
+// switch the Library has (one setting, kept on the server); Open goes to the guide's own engagement and its chapters.
+function guideRow() {
+  const row = D.h('div', { class: 'src__guide', hidden: true });
+  D.api('/api/system-guide').then((g) => {
+    if (!g || !(g.chapters || []).length) return;
+    const sw = D.h('input', { type: 'checkbox', class: 'src__check', id: 'srcGuideOn', 'aria-label': 'Use the system guide' });
+    sw.checked = !!g.on;
+    sw.addEventListener('change', async () => {
+      try { await D.api('/api/system-guide', { method: 'POST', json: { on: sw.checked } }); D.toast(sw.checked ? 'The system guide is on for every engagement.' : 'The system guide is off: it is not used in answers.'); }
+      catch { sw.checked = !sw.checked; D.toast('That could not be changed.'); }
+    });
+    row.replaceChildren(sw, D.h('label', { class: 'src__guideword', for: 'srcGuideOn', text: `System guide: how IA Next Local works (${g.chapters.length} chapters, in every engagement)` }),
+      D.h('a', { class: 'linkbtn', href: '/api/system-guide/download', text: 'Download' }));
+    row.hidden = false;
+  }).catch(() => {});
+  return row;
+}
+
 export function initStudio(deps) {
   D = deps;
   document.addEventListener('click', onCiteClick);
@@ -101,7 +121,7 @@ function draw(eid, rows, note = '') {
     single.length ? h('div', { class: 'studio__bulk' },
       h('button', { class: 'linkbtn', type: 'button', onclick: () => setAll(true) }, 'All on'),
       h('button', { class: 'linkbtn', type: 'button', onclick: () => setAll(false) }, 'All off')) : null,
-    list, coverageLine(cur.coverage));
+    list, guideRow(), coverageLine(cur.coverage));
   panel.replaceChildren(sources);
 }
 

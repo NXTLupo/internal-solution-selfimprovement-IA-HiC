@@ -1,6 +1,6 @@
 """Owner 2026-11-19: (1) a mind map states each theme in full, never as clipped bullets; (2) every artifact downloads as
 pictures, a PDF and 16:9 PowerPoint slides, and a mind map or simple diagram is EDITABLE in PowerPoint, never a picture
-on a slide. No network: the renderer and HiC are replaced (conftest points both at a closed port)."""
+on a slide. No network: the renderer is replaced (conftest points it at a closed port; HiC is never called)."""
 import io
 import json
 import os

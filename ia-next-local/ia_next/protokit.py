@@ -238,7 +238,8 @@ def compose(brief, direction, findings_block, ledger, model):
            + "\nCreative direction (follow it):\n" + json.dumps(direction or {}, ensure_ascii=False, indent=1)
            + ("\n\n" + findings_block if findings_block else ""))
     try:
-        text, _, _ = providers.chat(model, SPEC_SYSTEM, [{"role": "user", "content": msg}], ledger, max_tokens=9000,
+        from . import materials                # (3 Dec) the page theme in force beside the craft floor; "" without one
+        text, _, _ = providers.chat(model, SPEC_SYSTEM + materials.reference(), [{"role": "user", "content": msg}], ledger, max_tokens=9000,
                                     json_schema=SPEC_SCHEMA, effort="medium")
         spec = providers.parse_json(text)
         return spec if isinstance(spec, dict) else {}

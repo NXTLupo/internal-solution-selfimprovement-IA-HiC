@@ -1,6 +1,6 @@
-"""Offline tests for IA Next's link to HiC (enhancement plan Part 2; owner decision 17 Nov: call HiC's proxy through
-the host with the token HiC publishes). No network: httpx is replaced."""
-import json
+"""Offline tests for what was IA Next's link to HiC. Since 3 Dec 2026 (owner: "Why do we have to be coupled to HiC's
+containers?") every route is answered on this machine and nothing is ever sent to HiC. No network: httpx is replaced."""
+import io
 import os
 import sys
 
@@ -16,67 +16,77 @@ from ia_next import app as app_module, config, hic, store, transcripts  # noqa: 
 def fresh(tmp_path, monkeypatch):
     store.reset_for_tests(str(tmp_path / "t.sqlite3"))
     config.ensure_dirs()
-    cfg = tmp_path / "config.json"
-    cfg.write_text(json.dumps({"proxyBase": "http://127.0.0.1:5012", "proxyToken": "tok-from-runtime"}), encoding="utf-8")
-    monkeypatch.setattr(hic, "RUNTIME_CONFIG", str(cfg))
-    monkeypatch.delenv("IA_NEXT_HIC_TOKEN", raising=False)
     yield
 
 
-class FakeResponse:
-    def __init__(self, status, body):
-        self.status_code, self._body = status, body
-
-    def json(self):
-        return self._body
-
-
-def test_the_token_comes_from_hics_runtime_config_on_each_call(monkeypatch):
-    seen = []
-    monkeypatch.setattr(httpx, "request", lambda method, url, headers=None, timeout=None, **kw:
-                        (seen.append((method, url, headers, kw)) or FakeResponse(200, {"text": "Quarterly giving fell.", "method": "pdf"})))
-    out = hic.parse_upload("report.pdf", b"%PDF-1.4 data", "application/pdf")
-    assert out == {"text": "Quarterly giving fell.", "method": "pdf"}
-    method, url, headers, kw = seen[0]
-    assert method == "POST" and url == hic.HIC_URL + "/api/parse-upload"
-    assert headers["x-proxy-token"] == "tok-from-runtime" and headers["x-hic-session"] == "ia-next"
-    assert kw["json"]["filename"] == "report.pdf" and kw["json"]["mimeType"] == "application/pdf"
+def test_no_route_is_ever_sent_to_hic(monkeypatch):
+    sent = []
+    monkeypatch.setattr(httpx, "request", lambda *a, **k: sent.append(a) or (_ for _ in ()).throw(AssertionError("network")))
+    for method, path in (("GET", "/api/wiki/read-article/articles/x.md"), ("POST", "/api/wiki/write-article"),
+                         ("GET", "/api/manifest/chunks-by-goal"), ("POST", "/api/sources/named"), ("GET", "/health")):
+        with pytest.raises(hic.HicUnavailable, match="does not call HiC"):
+            hic._call(method, path, 5)
+    with pytest.raises(hic.HicUnavailable, match="does not call HiC"):
+        hic.call_bytes("POST", "/api/some/file", 5)
+    assert sent == []
+    # the packs, the paid routes and the renderer are answered here, never forwarded
+    assert hic._call("GET", "/api/source-packs", 5)["packs"]
+    assert not hasattr(hic, "HIC_URL") and not hasattr(hic, "available")
 
 
-def test_hic_down_or_refusing_raises_a_readable_reason(monkeypatch):
-    def down(*a, **k):
-        raise httpx.ConnectError("refused")
-    monkeypatch.setattr(httpx, "request", down)
-    with pytest.raises(hic.HicUnavailable, match="HiC is not running"):
-        hic.parse_upload("a.pdf", b"x")
-    assert hic.available() is False
-    monkeypatch.setattr(httpx, "request", lambda *a, **k: FakeResponse(401, {}))
-    with pytest.raises(hic.HicUnavailable, match="token was not accepted"):
-        hic.parse_upload("a.pdf", b"x")
-    monkeypatch.setattr(httpx, "request", lambda *a, **k: FakeResponse(200, {"text": "", "error": "unsupported"}))
-    with pytest.raises(ValueError, match="unsupported"):
-        hic.parse_upload("a.pdf", b"x")
+def test_office_files_are_read_on_this_machine():
+    import docx
+    from pptx import Presentation
+    from pptx.util import Inches
+    d = docx.Document()
+    d.add_paragraph("Quarterly giving fell among recent graduates.")
+    t = d.add_table(rows=1, cols=2)
+    t.rows[0].cells[0].text, t.rows[0].cells[1].text = "Segment", "Recent graduates"
+    buf = io.BytesIO()
+    d.save(buf)
+    out = hic.parse_upload("brief.docx", buf.getvalue())
+    assert "Quarterly giving fell" in out["text"] and "Segment | Recent graduates" in out["text"] and "local" in out["method"]
+    deck = Presentation()
+    slide = deck.slides.add_slide(deck.slide_layouts[5])
+    slide.shapes.title.text = "Donor retention dropped"
+    slide.notes_slide.notes_text_frame.text = "Say the cohort name."
+    slide.shapes.add_textbox(Inches(1), Inches(2), Inches(4), Inches(1)).text_frame.text = "Second-year giving"
+    buf = io.BytesIO()
+    deck.save(buf)
+    out = hic.parse_upload("deck.pptx", buf.getvalue())
+    assert "Slide 1" in out["text"] and "Donor retention dropped" in out["text"] and "Notes: Say the cohort name." in out["text"]
+    with pytest.raises(ValueError, match="older Office format"):
+        hic.parse_upload("old.doc", b"DOCFILE")
+    openpyxl = pytest.importorskip("openpyxl")
+    wb = openpyxl.Workbook()
+    wb.active.title = "Gifts"
+    wb.active.append(["Year", "Donors"])
+    wb.active.append([2026, 412])
+    buf = io.BytesIO()
+    wb.save(buf)
+    out = hic.parse_upload("gifts.xlsx", buf.getvalue())
+    assert "Sheet Gifts" in out["text"] and "2026 | 412" in out["text"]
 
 
-def test_documents_and_images_upload_through_hic_and_become_sources(monkeypatch):
+def test_documents_and_images_upload_and_become_sources(monkeypatch):
     client = TestClient(app_module.app)
     eid = store.create_engagement("Advancement", "o")
     monkeypatch.setattr(hic, "parse_upload", lambda name, data, mime="": {"text": f"Text read from {name}.", "method": "docx"})
     r = client.post(f"/api/engagements/{eid}/uploads", files={"file": ("brief.docx", b"PK..", "application/octet-stream")})
-    assert r.status_code == 200 and r.json()["read_by"] == "HiC"
+    assert r.status_code == 200 and r.json()["read_by"] == "this machine"
     src = transcripts.uploaded_sources(eid)
     assert src[-1]["text"] == "Text read from brief.docx." and src[-1]["kind"] == "document"
 
 
-def test_without_hic_a_document_upload_says_why_and_text_still_works(monkeypatch):
+def test_a_document_that_cannot_be_read_says_why_and_text_still_works(monkeypatch):
     client = TestClient(app_module.app)
     eid = store.create_engagement("Advancement", "o")
 
     def down(*a, **k):
-        raise hic.HicUnavailable("HiC is not running, so this needs the suite")
+        raise hic.HicUnavailable("the local vision model is not answering")
     monkeypatch.setattr(hic, "parse_upload", down)
     r = client.post(f"/api/engagements/{eid}/uploads", files={"file": ("scan.pdf", b"%PDF-", "application/pdf")})
-    assert r.status_code == 503 and "HiC is not running" in r.json()["detail"] and "still work" in r.json()["detail"]
+    assert r.status_code == 503 and "vision model" in r.json()["detail"] and "still work" in r.json()["detail"]
     r = client.post(f"/api/engagements/{eid}/uploads", files={"file": ("notes.txt", b"Donors want fewer asks.", "text/plain")})
     assert r.status_code == 200
     monkeypatch.setattr(hic, "parse_upload", lambda *a, **k: (_ for _ in ()).throw(ValueError("no readable text")))
@@ -126,7 +136,7 @@ def test_research_collects_from_the_chosen_packs_before_the_web(monkeypatch):
     brief = {"goal": "nurse staffing retention", "scope": "US hospitals 2026", "audience": "CNO", "packs": ["healthcare"]}
     _, summary, sources = studio.research_lead(eid, brief, providers.Ledger(limit_usd=1))
     assert sources[0]["title"] == "AHA News: Hospitals expand nurse retention programs" and sources[0]["pack"] == "healthcare"
-    assert sources[1]["url"] == "https://news.example/a" and "1 kept from HiC data packs (Healthcare & Life Sciences 1; chosen by the agent; 3 of 3 sources searched" in summary
+    assert sources[1]["url"] == "https://news.example/a" and "1 kept from data packs (Healthcare & Life Sciences 1; chosen by the agent; 3 of 3 sources searched" in summary
 
 
 def test_research_without_hic_skips_the_packs_and_still_searches_the_web(monkeypatch):

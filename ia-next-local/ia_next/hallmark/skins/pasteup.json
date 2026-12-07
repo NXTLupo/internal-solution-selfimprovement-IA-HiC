@@ -1,0 +1,290 @@
+{
+ "slug": "pasteup",
+ "posture": "light",
+ "material": "Kraft board with a fibre wash, near-black toner, white copy-paper sheets lifted on real paper shadows and pasted up to 2 degrees off square, League Gothic poster capitals over a Newsreader galley, one sheet of fluorescent yellow, photographs off the copier in crushed black and white.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "radial-gradient(ellipse 60% 40% at 28% 22%, color-mix(in srgb, var(--color-paper-2) 45%, transparent), transparent 70%), radial-gradient(ellipse 50% 65% at 76% 68%, color-mix(in srgb, var(--color-paper-2) 38%, transparent), transparent 72%), radial-gradient(ellipse 35% 30% at 52% 90%, color-mix(in srgb, var(--color-paper-2) 30%, transparent), transparent 70%)",
+   "texture_size": "auto",
+   "texture_where": "bands"
+  },
+  "panel": {
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "0 14px 30px color-mix(in srgb, var(--color-ink) 26%, transparent), 0 2px 4px color-mix(in srgb, var(--color-ink) 14%, transparent)"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-accent-ink)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "0 14px 30px color-mix(in srgb, var(--color-ink) 26%, transparent), 0 2px 4px color-mix(in srgb, var(--color-ink) 14%, transparent)"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "3px solid var(--color-ink)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "style": "normal",
+   "transform": "uppercase",
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-ink-2)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-ink-2)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule-2)"
+  },
+  "chip": {
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "0",
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "4px 4px 0 var(--color-ink)"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "0",
+   "shadow": "0 14px 30px color-mix(in srgb, var(--color-ink) 26%, transparent), 0 2px 4px color-mix(in srgb, var(--color-ink) 14%, transparent)",
+   "filter": "grayscale(1) contrast(1.45)",
+   "rotate": "1.4deg",
+   "blend": "multiply",
+   "bg": "var(--color-paper-3)",
+   "padding": "16px 16px 40px"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "var(--color-ink)",
+   "stroke_width": "2px",
+   "node_bg": "var(--color-paper-3)",
+   "node_border": "0",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "0",
+   "shadow": "4px 4px 0 var(--color-ink)",
+   "active_bg": "var(--color-accent)",
+   "active_fg": "var(--color-accent-ink)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "uppercase",
+   "tracking": "0.01em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "0.9"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "uppercase",
+   "tracking": "0.01em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.0"
+  },
+  "subhead": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-ink)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-ink)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink)"
+  }
+ },
+ "extra": {
+  "table": {
+   "border-top": "3px solid var(--color-ink)",
+   "border-radius": "0"
+  },
+  "panel": {
+   "border-radius": "0"
+  },
+  "pic": {
+   "border-radius": "0"
+  },
+  "chart": {
+   "border-radius": "0"
+  },
+  "title": {
+   "text-transform": "uppercase",
+   "letter-spacing": "0.01em"
+  },
+  "head": {
+   "text-transform": "uppercase",
+   "letter-spacing": "0.01em"
+  },
+  "num": {
+   "text-transform": "uppercase",
+   "letter-spacing": "0.01em"
+  },
+  "chip": {
+   "border-radius": "0"
+  },
+  "control": {
+   "border-radius": "0"
+  }
+ },
+ "deck": {
+  "title_caps": true,
+  "quote_caps": true,
+  "strong_inverted": true,
+  "title_scale": 1.6,
+  "panel_edge_pt": 0.0,
+  "shadow_offset_pt": 5.0,
+  "radius_pt": 0.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 6.0,
+  "pic_tilt_deg": 1.4,
+  "panel_shadow": "soft"
+ },
+ "devices": [
+  {
+   "device": "copy-paper sheets lifted on real paper shadows over the kraft board",
+   "hosts": [
+    "panel",
+    "quote",
+    "table",
+    "pic",
+    "chart"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "pasted off square: a few sheets tilted, overlapping by a few pixels",
+   "hosts": [
+    "panel",
+    "pic",
+    "accent_field",
+    "quote"
+   ],
+   "applied": []
+  },
+  {
+   "device": "League Gothic poster capitals at flyer size, tight leading",
+   "hosts": [
+    "title",
+    "head",
+    "num",
+    "table"
+   ],
+   "applied": [
+    "letter-spacing",
+    "text-transform"
+   ]
+  },
+  {
+   "device": "controls on a hard ink offset that press into it",
+   "hosts": [
+    "chip",
+    "control"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "one fluorescent sheet a screen carrying toner type",
+   "hosts": [
+    "accent_field",
+    "num",
+    "chip"
+   ],
+   "applied": []
+  },
+  {
+   "device": "photographs off the copier, printed multiply onto paper",
+   "hosts": [
+    "pic"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never paste-up props: no tape, stickers, stamps or scrawled notes.",
+  "Never a word set apart in a head: no cut-out word, no yellow word, no italic word.",
+  "Never a soft shadow on a control; controls sit on a hard ink offset.",
+  "Never a grunge overlay, a torn edge or a photograph in colour.",
+  "The fluorescent is a paper, never type itself, never a band or a head; one sheet a screen.",
+  "League Gothic never under 28px; no mono, no tracked labels.",
+  "More than three tilted surfaces a screen; tilted tables, inputs or long reading.",
+  "Photographs full-bleed; the fibre wash on a copy sheet or under running text."
+ ],
+ "sources": [
+  "site/themes/pasteup/style.css",
+  "site/themes/pasteup/index.html",
+  "site/themes/pasteup/tokens.css",
+  "site/themes/pasteup/base.css",
+  "skills/hallmark/references/themes/pasteup.md",
+  "skills/hallmark/references/themes/pasteup.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

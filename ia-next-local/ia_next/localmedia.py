@@ -22,16 +22,78 @@ CHECKPOINT = "sd3.5_large_fp8_scaled.safetensors"       # one file with its text
 NEGATIVE = "text, watermark, logo, caption, deformed hands, extra fingers, cgi, 3d render, illustration, futuristic"
 
 
+# (2 Dec, owner: "make sure this always runs, if not running, when a user requests a deliverable that requires images.
+# This should be automated --> scripts/start_image_engine.ps1") The engine is a program on the host, which this
+# container cannot start. So the app says when pictures are wanted (a plan card for a deliverable with pictures, or a
+# picture about to be drawn) at GET /api/pictures/wanted, and the host helper scripts/picture_engine_on_demand.ps1,
+# started at logon by scripts/register_schedule_helpers.ps1, asks every few seconds and starts the engine when it is
+# wanted and not answering. The helper writes what it is doing to /host-probe/picture_engine.json.
+WANT_SECONDS = 1800                  # a request for pictures keeps the engine wanted this long
+COLD_START_WAIT = 180                # seconds allowed when the helper is starting the engine from cold
+HELPER_FILE = os.path.join(os.environ.get("IA_NEXT_HOST_PROBE", "/host-probe"), "picture_engine.json")   # native: D:\ia-next-local-models\host-probe
+HELPER_FRESH = 30                    # the helper's status file is newer than this when the helper is running
+_WANT = {"until": 0.0, "why": "", "at": 0.0}
+
+
+def _want_file():
+    return os.path.join(config.DATA_DIR, "pictures_wanted.json")
+
+
+def want(why=""):
+    """Mark pictures as wanted for the next WANT_SECONDS, so the host helper starts the engine if it is down. (3 Dec)
+    The mark is also written to the data volume, so a script in its own process (a picture proof run) wakes the engine
+    too; before, its mark stayed in its own memory and the helper, which asks the app, never saw it."""
+    now = time.time()
+    _WANT.update(until=now + WANT_SECONDS, why=str(why or "")[:120], at=now)
+    try:
+        with open(_want_file(), "w", encoding="utf-8") as fh:
+            json.dump(_WANT, fh)
+    except OSError:
+        pass
+
+
+def wanted():
+    """What GET /api/pictures/wanted answers: whether pictures are wanted now, why, and since when (the later of this
+    process's mark and the one on the data volume)."""
+    now, w = time.time(), dict(_WANT)
+    try:
+        with open(_want_file(), encoding="utf-8") as fh:
+            f = json.load(fh)
+        if float(f.get("until") or 0) > w["until"]:
+            w = {"until": float(f["until"]), "why": str(f.get("why") or "")[:120], "at": float(f.get("at") or 0)}
+    except (OSError, ValueError, TypeError):
+        pass
+    return {"wanted": now < w["until"], "why": w["why"], "since": w["at"], "until": w["until"]}
+
+
+def helper():
+    """The host helper's last report ({"ts", "state", "engine_up"}) and whether it is running, or {} when it is not."""
+    try:
+        with open(HELPER_FILE, encoding="utf-8-sig") as fh:
+            d = json.load(fh)
+        d["running"] = time.time() - float(d.get("ts") or 0) < HELPER_FRESH
+        return d
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
 def available(wait=0):
     """True when the engine answers. `wait` seconds are allowed for an engine that is restarting (its start script
-    restarts it when it sits idle holding graphics memory)."""
+    restarts it when it sits idle holding graphics memory). When it does not answer, pictures are marked wanted so
+    the host helper starts it, and a cold start through the helper is given COLD_START_WAIT."""
     deadline = time.time() + wait
+    asked = False
     while True:
         try:
             if httpx.get(config.COMFY_URL + "/system_stats", timeout=4).status_code == 200:
                 return True
         except httpx.HTTPError:
             pass
+        if not asked:
+            asked = True
+            want("a picture is about to be drawn")
+            if wait and helper().get("running"):
+                deadline = max(deadline, time.time() + COLD_START_WAIT)
         if time.time() >= deadline:
             return False
         time.sleep(3)
@@ -97,13 +159,13 @@ MOSS_STEPS = int(os.environ.get("IA_NEXT_MOSS_STEPS", "14"))
 _MOSS = {"at": 0.0, "ok": False}
 
 
-def _moss_graph(prompt, width, height, seed):
+def _moss_graph(prompt, width, height, seed, negative=""):
     return {
         "1": {"class_type": "UNETLoader", "inputs": {"unet_name": MOSS_UNET, "weight_dtype": "default"}},
         "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": MOSS_CLIP, "type": "moss_image", "device": "default"}},
         "3": {"class_type": "VAELoader", "inputs": {"vae_name": MOSS_VAE}},
         "4": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 0], "text": prompt}},
-        "5": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 0], "text": ""}},
+        "5": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 0], "text": str(negative or "")}},
         "6": {"class_type": "EmptyFlux2LatentImage", "inputs": {"width": width, "height": height, "batch_size": 1}},
         "15": {"class_type": "SkipLayerGuidanceDiTSimple", "inputs": {"model": ["1", 0], "double_layers": "", "single_layers": "22",
                                                                         "start_percent": 0.0, "end_percent": 0.5}},
@@ -184,7 +246,7 @@ def _run(graph, kinds, minutes, what):
     raise providers.ProviderError(f"the {what} engine did not finish within {minutes} minutes")
 
 
-def image(prompt, size="1536x1024", negative=None):
+def image(prompt, size="1536x1024", negative=None, seed=None):
     """(PNG bytes, engine name). Raises ProviderError when no local image engine is running. `negative` replaces the
     photograph's own list of things to avoid (that list refuses "illustration", which a drawn picture asks for)."""
     from . import providers
@@ -200,13 +262,15 @@ def image(prompt, size="1536x1024", negative=None):
     w, h = int(w * k) // 16 * 16, int(h * k) // 16 * 16
     if moss_ready():
         try:
-            return _run(_moss_graph(prompt, w, h, 7), ("images",), 15, "image"), "comfyui:moss-image-sft"
+            # (1 Dec) the seed was always 7, so asking for the same picture again returned the same picture; a
+            # caller that wants another try passes its own seed. What to avoid reaches this model too (guidance 2.5).
+            return _run(_moss_graph(prompt, w, h, 7 if seed is None else int(seed), negative), ("images",), 15, "image"), "comfyui:moss-image-sft"
         except Exception as e:                           # the picture is still made: the earlier model takes over, and says so
             from . import store
             store.event("local_model_substituted", {"seat": "image", "wanted": "comfyui:moss-image-sft", "used": "comfyui:sd3.5-large",
                                                     "why": f"{type(e).__name__}: {str(e)[:200]}"})
             _MOSS.update(at=time.time(), ok=False)
-    return _run(_graph(prompt, w, h, 7, negative), ("images",), 15, "image"), "comfyui:sd3.5-large"
+    return _run(_graph(prompt, w, h, 7 if seed is None else int(seed), negative), ("images",), 15, "image"), "comfyui:sd3.5-large"
 
 
 # ---- video: Kandinsky 6.0 Lite Distill, five seconds with sound ----------------------------------------------------

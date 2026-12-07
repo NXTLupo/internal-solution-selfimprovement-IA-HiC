@@ -1,0 +1,299 @@
+{
+ "slug": "refract",
+ "posture": "light",
+ "material": "Sunlit white plaster with the light doing the decorating: a pool floor of aqua shade and fine grout tiles under moving water caustics, clear white surfaces with a bright top edge whose shadows fall down and right from one sun tinted by the water, deep pool-blue ink, Funnel Display at a light weight, one water-blue signal on pills.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture_size": "auto",
+   "texture_where": "corner"
+  },
+  "panel": {
+   "bg": "color-mix(in srgb, var(--color-light, var(--color-paper)) 82%, transparent)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "22px",
+   "shadow": "inset 0 1px 0 color-mix(in srgb, var(--color-light, var(--color-paper)) 90%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-light, var(--color-paper)) 55%, transparent), 18px 28px 48px -26px color-mix(in srgb, var(--color-sun-shadow, var(--color-accent)) 38%, transparent), 2px 3px 6px -2px color-mix(in srgb, var(--color-wall, var(--color-ink)) 12%, transparent)"
+  },
+  "strong": {
+   "bg": "color-mix(in srgb, var(--color-accent) 10%, var(--color-paper))",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "12px",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-accent-ink)",
+   "border": "none",
+   "radius": "999px",
+   "shadow": "inset 0 1px 0 color-mix(in srgb, var(--color-light, var(--color-paper)) 30%, transparent), 10px 16px 28px -16px color-mix(in srgb, var(--color-sun-deep, var(--color-ink)) 60%, transparent)"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "1px solid var(--color-rule)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "300",
+   "style": "normal",
+   "transform": "none",
+   "bg": "color-mix(in srgb, var(--color-light, var(--color-paper)) 82%, transparent)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "22px"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "border": "none",
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "400",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "var(--color-light, var(--color-paper))",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "999px",
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "inset 0 1px 0 color-mix(in srgb, var(--color-light, var(--color-paper)) 90%, transparent), inset 0 0 0 1px var(--color-rule)"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "300",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "22px",
+   "shadow": "none",
+   "filter": "contrast(1.03) brightness(1.04)",
+   "rotate": "0",
+   "blend": "normal",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "disc"
+  },
+  "chart": {
+   "stroke_width": "1.5px",
+   "node_bg": "color-mix(in srgb, var(--color-light, var(--color-paper)) 82%, transparent)",
+   "node_border": "1px solid var(--color-rule)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "color-mix(in srgb, var(--color-light, var(--color-paper)) 82%, transparent)",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "999px",
+   "shadow": "inset 0 1px 0 color-mix(in srgb, var(--color-light, var(--color-paper)) 90%, transparent), inset 0 0 0 1px var(--color-rule), 18px 28px 48px -26px color-mix(in srgb, var(--color-sun-shadow, var(--color-accent)) 38%, transparent)",
+   "active_bg": "var(--color-light, var(--color-paper))",
+   "active_fg": "var(--color-ink)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.032em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.0"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.032em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.02"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.015em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-muted)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "panel": {
+   "border-radius": "22px"
+  },
+  "table": {
+   "border-radius": "22px"
+  },
+  "chip": {
+   "border-radius": "22px"
+  },
+  "control": {
+   "border-radius": "22px"
+  },
+  "chart": {
+   "border-radius": "22px"
+  },
+  "title": {
+   "letter-spacing": "-0.032em",
+   "text-transform": "none"
+  },
+  "head": {
+   "letter-spacing": "-0.032em",
+   "text-transform": "none"
+  },
+  "subhead": {
+   "letter-spacing": "-0.032em",
+   "text-transform": "none"
+  },
+  "quote": {
+   "letter-spacing": "-0.032em",
+   "text-transform": "none"
+  },
+  "num": {
+   "letter-spacing": "-0.07em",
+   "font-variant-numeric": "tabular-nums"
+  },
+  "accent_field": {
+   "border-radius": "999px"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": false,
+  "title_scale": 1.25,
+  "panel_edge_pt": 0.5,
+  "shadow_offset_pt": 6.0,
+  "radius_pt": 6.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.5,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "soft"
+ },
+ "devices": [
+  {
+   "device": "clear white surfaces with a bright top edge, their shadow falling down and right from one sun, tinted by the water",
+   "hosts": [
+    "panel",
+    "quote",
+    "table",
+    "chip",
+    "control",
+    "chart"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "the pool floor: aqua shade under a fine grout grid, the light falling on it, fading to paper before the text",
+   "hosts": [
+    "strong",
+    "chart"
+   ],
+   "applied": []
+  },
+  {
+   "device": "Funnel Display at a light weight, tight negative tracking, sentence case, one colour",
+   "hosts": [
+    "title",
+    "head",
+    "subhead",
+    "quote",
+    "table"
+   ],
+   "applied": [
+    "letter-spacing",
+    "text-transform"
+   ]
+  },
+  {
+   "device": "a figure in sun: one number at statement size in weight 300 with its unit raised small in the water blue",
+   "hosts": [
+    "num"
+   ],
+   "applied": [
+    "font-variant-numeric",
+    "letter-spacing"
+   ]
+  },
+  {
+   "device": "the water-blue pill with a white inset top edge and a tinted cast",
+   "hosts": [
+    "accent_field",
+    "chip",
+    "control"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "selection as a 1.5px water-blue ring on clear white, never a fill",
+   "hosts": [
+    "control",
+    "chip",
+    "panel"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never a rainbow on type, a gradient button or a spectral border on more than one object.",
+  "Never frosted glass or a backdrop blur; clear surfaces stay clear.",
+  "Never the light under running text, and never two lit grounds in a row.",
+  "Never a grey drop shadow; every shadow carries the light's tint and falls from one sun.",
+  "Never mono, never tracked capitals, never a heavy display weight.",
+  "The light is one generated canvas or shader, never a photograph of a texture and never a gradient blob.",
+  "The accent sits on the primary, focus, the present marker and links on hover; the spectrum lives only in the light."
+ ],
+ "sources": [
+  "site/themes/refract/style.css",
+  "site/themes/refract/index.html",
+  "site/themes/refract/tokens.css",
+  "site/themes/refract/base.css",
+  "site/themes/refract/scene.js",
+  "skills/hallmark/references/themes/refract.md",
+  "skills/hallmark/references/themes/refract.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

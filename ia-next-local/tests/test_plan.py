@@ -454,9 +454,10 @@ def test_a_page_is_read_as_its_words_never_its_picture_data(tmp_path, monkeypatc
 def test_a_document_hashtag_fixes_the_kind_not_only_the_tool():
     from ia_next import agent
     said = "Draw the technical architecture of how students, AI tools and policies connect #architecture"
-    assert agent.hashtag_tool(said)[1] == "start_artifact"
-    assert agent.hashtag_kind(said) == ("#architecture", "arch")
+    assert agent.hashtag_tool(said)[1] == "start_diagram"          # (3 Dec) an architecture map is a diagram
+    assert agent.hashtag_kind(said) is None
     assert agent.hashtag_kind("Build the persona set #personas") == ("#personas", "personas")
-    assert agent.hashtag_kind("a tech audit #audit") == ("#audit", "tech-audit")
+    assert agent.hashtag_tool("a tech audit #audit")[1] == "start_diagram"
+    assert agent.hashtag_kind("Write a roadmap #roadmap") == ("#roadmap", "roadmap")
     assert agent.hashtag_kind("no tags here") is None
 

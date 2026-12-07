@@ -1,0 +1,192 @@
+/* Cobalt: an exact technical register. Cool near-white paper ruled with 1px hairlines that edge every surface and split
+   every row; Familjen Grotesk heads over IBM Plex Sans; a ground made of characters, an ASCII field snapped to the 8 by
+   16 cell in glyph tints, densest in the accent's deep tone; panels and chips cut on two opposite corners; buttons are
+   keycaps with a real bottom edge, the one primary a solid accent key; options are keys on a sunken tray, the chosen
+   one pressed; code and machine values on graphite in JetBrains Mono; status is text with one small mark, never a
+   filled chip. No pill, no gradient button, no warm accent, cobalt under five percent of a screen outside the field. */
+.stage[data-theme="cobalt"]{
+  --mono:var(--font-outlier,"JetBrains Mono",monospace);
+  --hair:1px solid var(--color-rule);
+  --hair-2:1px solid var(--color-rule-2,var(--color-rule));
+  --cells:radial-gradient(var(--color-glyph-2) 1px,transparent 1.6px) 0 0/var(--cell-w,8px) var(--cell-h,16px);
+  --cells-g:radial-gradient(var(--color-graphite-glyph-2) 1px,transparent 1.6px) 0 0/var(--cell-w,8px) var(--cell-h,16px);
+  & h2.d{font-weight:600;letter-spacing:var(--tracking-display,-.028em);line-height:1.02;text-transform:none}
+  & .lab,& .src,& th{font-family:var(--font-display);font-weight:500;font-size:14px;letter-spacing:0;text-transform:none;color:var(--color-muted)}
+  & .src{font-size:13px}
+  & .at{color:var(--color-ink)}
+  /* the bullet is one 8 by 16 cell of the field, lit */
+  & .dot{width:var(--cell-w,8px);height:var(--cell-h,16px);border-radius:1px;background:var(--color-accent);vertical-align:-3px;margin-right:10px}
+  /* panels: a hairline edge, cut on two opposite corners, a paper step and the faint card shadow */
+  & .card,& .pic,& .take,& .draft,& .fc{border-radius:var(--radius-card,8px)}
+  @supports (corner-shape:bevel){
+    & .card,& .pic,& .take,& .draft,& .fc,& .tile{border-radius:var(--cut-l,16px) 4px;corner-shape:bevel round bevel round}
+  }
+  & .card{background:var(--color-paper);border:var(--hair);box-shadow:var(--shadow-card,none)}
+  /* the one photograph: a real system at a distance, in the duotone, no type on it */
+  & .pic{border:var(--hair);background:var(--color-accent-wash,var(--color-paper-2));isolation:isolate;overflow:hidden}
+  & .pic img{filter:grayscale(1) contrast(1.15);mix-blend-mode:multiply}
+  & .pic::after{content:"";position:absolute;inset:0;background:var(--color-accent-deep,var(--color-accent));mix-blend-mode:lighten;pointer-events:none}
+  /* the primary control: a solid accent keycap on its bottom edge */
+  & .pill{border-radius:var(--radius-input,6px);background:var(--color-accent);color:var(--color-on-accent);border:1px solid var(--color-accent-edge,var(--color-accent));
+    box-shadow:var(--shadow-key-accent,none);padding:11px 18px;font:500 15px/1.2 var(--font-body);letter-spacing:0}
+  & .q{font-family:var(--font-display);font-weight:500;letter-spacing:-.015em;line-height:1.2}
+  & .foot{border-top:var(--hair);padding-top:12px;font:500 13px/1.2 var(--font-display);color:var(--color-muted)}
+
+  /* tables that are the API: ruled full width with hairlines, one row on the accent wash */
+  & .rep table,& .gap table{border-collapse:collapse;border-spacing:0;border-top:var(--hair-2)}
+  & .rep th,& .gap th{border-bottom:var(--hair-2);padding:9px 12px;background:transparent}
+  & .rep td,& .gap td{background:transparent;border:0;border-bottom:var(--hair);border-radius:0 !important;padding:14px 12px}
+  & .rep td:first-child,& .gap td:first-child{font-family:var(--font-display);font-weight:500;letter-spacing:-.01em}
+  & .rep tr:nth-child(2) td,& .gap tr:nth-child(2) td{background:var(--color-accent-wash,var(--color-paper-2))}
+
+  /* the hero over its ASCII field: sparse on the left, densest beside the photograph, resolved into ruled columns */
+  &[data-s="cover"]{
+    & .cover .band{display:none}
+    & .cover > .lab,& .cover h2,& .cover p.sub,& .cover .foot{position:relative;z-index:1}
+    & .cover h2{font-size:64px;max-width:660px;margin-top:104px !important}
+    & .cover p.sub{max-width:560px;font-size:20px}
+    & .cover .pic{right:64px;top:84px;width:400px;height:500px}
+    & .orn.a{display:block;left:0;top:488px;z-index:0;width:780px;height:96px;overflow:hidden}
+    & .orn.a::before{display:block;white-space:pre;font:400 13.33px/16px var(--mono);letter-spacing:0;color:transparent;
+      background:linear-gradient(90deg,var(--color-glyph-1) 0 22%,var(--color-glyph-3) 45%,var(--color-accent-deep) 60%,var(--color-glyph-4) 72%,var(--color-glyph-2) 86%);-webkit-background-clip:text;background-clip:text;
+      content:"                                          ..   .. : .. . .:.: .....: . ....       : : : : : : :\A                             .     ....   .  ..:..::::=-:---:==--::::-..-:.. .:..  : : : : : : :\A                                .. .: :---::=-=+==**+++##+###**++#*+*=++---:-::.:..: : : : : : :\A                             .   ....:---=-=++==++**#%%#%%#@@#@##%%***+==+-=-::-:.-: : : : : : :\A                            .   .  .  ..:::=-====+=***#%*%##%###%*#**++=--=-::--:. : : : : : : :\A                                .  . .. ::::-.--====+=+=-===+++++=-==---:-...: ::. : : : : : : :"}
+  }
+  /* findings split by hairlines with a small index; the quote on graphite under a glyph strip; the action a cut panel
+     on the wash */
+  &[data-s="ins"]{
+    & .ins h2{font-size:42px}
+    & .ins .cols{gap:44px;margin-top:30px}
+    & .ins ul{padding:0;counter-reset:n;border-bottom:var(--hair);align-self:start}
+    & .ins li{position:relative;counter-increment:n;padding:16px 0 16px 40px;border-top:var(--hair);font-size:18px;line-height:1.45}
+    & .ins li::before{content:counter(n);position:absolute;left:2px;top:17px;font:500 13px/1.6 var(--font-display);color:var(--color-accent-text)}
+    & .ins .card{background:var(--color-graphite);color:var(--color-graphite-ink);border-color:var(--color-graphite);overflow:hidden;padding:0 24px 22px}
+    & .ins .card::before{content:"";display:block;height:32px;margin:0 -24px 18px;background:var(--cells-g),var(--color-graphite-2)}
+    & .ins .card .q{font-size:26px}
+    & .ins .card .src{color:var(--color-graphite-muted)}
+    & .ins .take{margin-top:16px;background:var(--color-accent-wash,var(--color-paper-2));color:var(--color-ink);border:var(--hair-2);padding:16px 20px;font:500 17px/1.4 var(--font-display)}
+  }
+  /* phases as keys on a sunken tray, the low point pressed; cells as hairline-ruled columns; the curve over a field row */
+  &[data-s="jm"]{
+    & .jm h2{font-size:34px}
+    & .jm .phases{gap:8px;margin-top:20px;padding:8px;background:var(--color-paper-3);border-radius:var(--radius-card,8px);box-shadow:var(--shadow-key-press,none);counter-reset:p}
+    & .jm .ph{counter-increment:p;background:var(--color-key-face,var(--color-paper));color:var(--color-ink);border:1px solid var(--color-key-edge,var(--color-rule-2));border-radius:var(--radius-input,6px);box-shadow:var(--shadow-key,none);
+      font:500 16px/1.2 var(--font-display);padding:8px 12px 9px}
+    & .jm .ph::before{content:counter(p);display:block;font:500 12.5px/1.2 var(--font-display);color:var(--color-accent-text);margin-bottom:2px}
+    & .jm .ph:nth-child(3){background:var(--color-paper-2);box-shadow:var(--shadow-key-press,none);translate:0 2px}
+    & .jm .row{gap:0;margin-top:12px;border-top:var(--hair-2);border-bottom:var(--hair)}
+    & .jm .c{background:transparent;border:0;border-radius:0;min-height:88px;padding:10px 14px}
+    & .jm .c + .c{border-left:var(--hair)}
+    & .jm .c b{font:500 13px/1.2 var(--font-display);color:var(--color-muted)}
+    & .jm > svg{height:110px;margin-top:0;background:var(--cells)}
+    & .jm > svg path{stroke:var(--color-ink-2);stroke-width:2}
+    & .jm > svg + .row{margin-top:0}
+  }
+  /* the graphite panel holds the head, the photograph and a field of graphite glyphs; facts in cut hairline panels,
+     each index a figure */
+  &[data-s="info"]{
+    & .info .left{background:var(--color-graphite);color:var(--color-graphite-ink);padding:48px 40px 40px;position:relative}
+    & .info .left h2{font-size:42px}
+    & .info .left .pic{flex:1;border-color:var(--color-graphite-2)}
+    & .info .left::after{content:"            .    ..        .   .\A           : ..:...::---..::..  ....\A        :.-:::-=+-=+++=+-==+==:..:.\A  .   .:.----*+***%#@%#####++=+::..::..\A  .  . ....--*=#+*%%#*##%**#==+=:..: ..\A        .::-.:-++==++*=*+++=-::-. .";
+      white-space:pre;font:400 13.33px/16px var(--mono);color:var(--color-graphite-glyph-3);opacity:.9}
+    & .info .tiles{gap:16px;padding:44px 44px;counter-reset:t;align-content:center}
+    & .info .tile{counter-increment:t;background:var(--color-paper);border:var(--hair);border-radius:var(--radius-card,8px);box-shadow:var(--shadow-card,none);padding:16px 18px 20px;gap:6px;min-height:236px;align-content:start}
+    & .info .tile:nth-child(3n+2){border-top-color:var(--color-rule)}
+    & .info .tile::before{content:counter(t);font:600 60px/1 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-bottom:auto}
+    & .info .tile strong{font:500 19px/1.15 var(--font-display);letter-spacing:-.01em;padding-top:12px;border-top:var(--hair)}
+    & .info .tile:nth-child(1)::before{color:var(--color-accent-text)}
+  }
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:var(--hair);font:500 13.5px/1.2 var(--font-display)}
+    & .rep h2{font-size:46px}
+    & .rep .body p{font-size:17px}
+    & .rep .body p.q{margin:16px 0 6px !important;padding-left:16px;border-left:2px solid var(--color-accent);font-size:23px}
+  }
+  &[data-s="per"]{
+    & .per h2{font-size:44px}
+    & .per .q{font-size:24px !important}
+    & .per .two{gap:14px;margin-top:22px}
+    & .per .card{padding:14px 18px 16px}
+    & .per .card h4{font:500 13.5px/1.2 var(--font-display);color:var(--color-muted)}
+    & .per .card:nth-child(4){background:var(--color-accent-wash,var(--color-paper-2));border-color:var(--color-rule-2,var(--color-rule))}
+  }
+  /* the level is status text with one mark: a lit cell for a wide gap, an empty cell otherwise */
+  &[data-s="gap"]{
+    & .gap h2{font-size:40px}
+    & .gap table{margin-top:26px}
+    & .gap td{padding:20px 12px}
+    & .gap .lvl{border:0;border-radius:0;padding:0;background:transparent;color:var(--color-ink);font:500 15px/1.2 var(--font-display)}
+    & .gap .lvl::before{content:"";display:inline-block;width:var(--cell-w,8px);height:var(--cell-h,16px);margin-right:9px;vertical-align:-3px;border:1px solid var(--color-ink-2);border-radius:1px}
+    & .gap .lvl.hi{background:transparent;color:var(--color-accent-text)}
+    & .gap .lvl.hi::before{background:var(--color-accent);border-color:var(--color-accent)}
+  }
+  /* the flashcard on graphite under a glyph strip; answers as keys on a sunken tray, the chosen key pressed */
+  &[data-s="sg"]{
+    & .sg h2{font-size:40px;margin-bottom:16px}
+    & .sg .fc{position:relative;background:var(--color-graphite);color:var(--color-graphite-ink);border:1px solid var(--color-graphite);overflow:hidden;padding-top:58px}
+    & .sg .fc::before{content:"";position:absolute;left:0;right:0;top:0;height:30px;background:var(--cells-g),var(--color-graphite-2)}
+    & .sg .fc .lab{color:var(--color-graphite-muted)}
+    & .sg .fc .d{font-weight:600;font-size:28px;line-height:1.1}
+    & .sg > div:nth-child(2){display:grid;align-content:start}
+    & .sg > div:nth-child(2)::before{content:"";grid-area:3/1/6/2;margin:2px -10px -10px;background:var(--color-paper-3);border-radius:var(--radius-card,8px);box-shadow:var(--shadow-key-press,none)}
+    & .sg > div:nth-child(2) > p.lab{grid-area:1/1}
+    & .sg > div:nth-child(2) > p.d{grid-area:2/1;font-weight:600 !important;font-size:26px !important;margin-bottom:8px}
+    & .sg .opt:nth-of-type(1){grid-area:3/1}
+    & .sg .opt:nth-of-type(2){grid-area:4/1}
+    & .sg .opt:nth-of-type(3){grid-area:5/1}
+    & .sg > div:nth-child(2) > p:last-child{grid-area:6/1;margin-top:30px !important}
+    & .sg .opt{position:relative;z-index:1;margin-top:10px;background:var(--color-key-face,var(--color-paper));border:1px solid var(--color-key-edge,var(--color-rule-2));border-radius:var(--radius-input,6px);box-shadow:var(--shadow-key,none);padding:14px 16px;font-weight:500}
+    & .sg .opt i{border-radius:2px;border:1px solid var(--color-muted);width:var(--cell-w,8px);height:var(--cell-h,16px)}
+    & .sg .opt.on{background:var(--color-paper-2);box-shadow:var(--shadow-key-press,none);translate:0 2px;border-color:var(--color-rule-2,var(--color-rule))}
+    & .sg .opt.on i{background:var(--color-accent);border-color:var(--color-accent)}
+  }
+  /* topics as keycaps joined by hairline elbows over a faint cell field; the hub is the accent key */
+  &[data-s="mm"]{
+    & .mm{background:linear-gradient(transparent 78%,var(--color-paper) 86%),radial-gradient(var(--color-glyph-1) 1px,transparent 1.6px) 0 0/var(--cell-w,8px) var(--cell-h,16px)}
+    & .mm svg > g:first-child path{stroke:var(--color-rule-2,var(--color-rule));stroke-width:1.25}
+    & .mm svg > g:first-child path:nth-child(1){d:path("M470 330 H410 V150 H350")}
+    & .mm svg > g:first-child path:nth-child(2){d:path("M470 330 H350")}
+    & .mm svg > g:first-child path:nth-child(3){d:path("M470 330 H410 V510 H350")}
+    & .mm svg > g:first-child path:nth-child(4){d:path("M750 330 H810 V150 H870")}
+    & .mm svg > g:first-child path:nth-child(5){d:path("M750 330 H870")}
+    & .mm svg > g:first-child path:nth-child(6){d:path("M750 330 H810 V510 H870")}
+    & .mm svg > g:not(:first-child):not(.hub){filter:drop-shadow(0 3px 0 var(--color-key-edge,var(--color-rule-2)))}
+    & .mm rect{fill:var(--color-key-face,var(--color-paper));stroke:var(--color-key-edge,var(--color-rule-2));stroke-width:1;rx:6px}
+    & .mm text{font-family:var(--font-display);font-weight:500;font-size:16.5px;fill:var(--color-ink)}
+    & .mm .hub{filter:drop-shadow(0 3px 0 var(--color-accent-edge,var(--color-ink)))}
+    & .mm .hub rect{fill:var(--color-accent);stroke:var(--color-accent-edge,var(--color-accent));rx:6px}
+    & .mm .hub text{font-family:var(--font-display);font-weight:600;font-size:21px;fill:var(--color-on-accent)}
+  }
+  /* the nav a sunken tray of keys, the current one pressed; the list an API table; the draft a graphite panel with a
+     header strip and the accent key */
+  &[data-s="proto"]{
+    & .proto{grid-template-columns:258px 1fr}
+    & .proto nav{background:var(--color-paper-3);border-right:var(--hair-2);box-shadow:var(--shadow-key-press,none);gap:10px;padding:28px 18px}
+    & .proto nav .mark{margin-bottom:12px !important}
+    & .proto nav a{background:var(--color-key-face,var(--color-paper));border:1px solid var(--color-key-edge,var(--color-rule-2));border-radius:var(--radius-input,6px);box-shadow:var(--shadow-key,none);padding:9px 12px;font:500 15px/1.2 var(--font-display)}
+    & .proto nav a.on{background:var(--color-paper-2);color:var(--color-ink);box-shadow:var(--shadow-key-press,none);translate:0 2px;border-color:var(--color-rule-2,var(--color-rule))}
+    & .proto nav a.on::before{content:"";display:inline-block;width:var(--cell-w,8px);height:var(--cell-h,16px);background:var(--color-accent);border-radius:1px;margin-right:9px;vertical-align:-3px}
+    & .proto main{padding:40px 44px}
+    & .proto h2{font-size:42px}
+    & .proto .list{border:0;border-radius:0;border-top:var(--hair-2);overflow:visible}
+    & .proto .li{background:transparent;border-bottom:var(--hair);padding:19px 8px;font-size:16.5px}
+    & .proto .li:first-child{background:var(--color-accent-wash,var(--color-paper-2))}
+    & .proto .li strong{font:500 16px/1.2 var(--font-display)}
+    & .proto .li .at{font:500 14.5px/1.2 var(--font-display) !important;color:var(--color-ink)}
+    & .proto .li .at::before{content:"";display:inline-block;width:7px;height:7px;border:1.5px solid var(--color-muted);border-radius:50%;margin-right:8px;vertical-align:1px}
+    & .proto .draft{margin-top:34px;font-size:17px;background:var(--color-graphite);color:var(--color-graphite-ink);border:1px solid var(--color-graphite);overflow:hidden;padding:0 22px 22px}
+    & .proto .draft .lab{margin:0 -22px 14px !important;padding:10px 22px;background:var(--color-graphite-2);color:var(--color-graphite-muted)}
+  }
+  /* a timeline as a ruler: minor ticks on one hairline, each event a notched tick, its name at display size; the key
+     events take the accent tick */
+  &[data-s="chr"]{
+    & .chr h2{font-size:46px}
+    & .chr .line{margin-top:170px;border-top:var(--hair-2);padding-top:28px;gap:18px}
+    & .chr .line::before{content:"";position:absolute;left:0;right:0;top:-9px;height:8px;background:repeating-linear-gradient(90deg,var(--color-rule-2,var(--color-rule)) 0 1px,transparent 1px var(--cell-h,16px))}
+    & .chr .ev{padding-left:14px;font-size:17.5px}
+    & .chr .ev::before{top:-58px;left:0;width:1px;height:50px;border:0;border-radius:0;background:var(--color-ink-2)}
+    & .chr .ev.key::before{width:3px;left:-1px;background:var(--color-accent)}
+    & .chr .ev strong{font-weight:600;font-size:32px;letter-spacing:-.03em;margin-bottom:8px}
+    & .chr .ev.key strong{color:var(--color-accent-text)}
+  }
+}

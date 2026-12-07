@@ -1,0 +1,252 @@
+{
+ "slug": "loom",
+ "posture": "light",
+ "material": "A weaving studio's pattern book: ecru paper with sand paper-steps, warm near-black ink, Libre Caslon Display for heads and prices over a plain Hanken Grotesk, everything square and flat, ruled in 1px hairlines with one 2px ink rule opening each list, cloth photographed close in window light, and one deep indigo that arrives only as a band, a square button or a line.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-accent-ink)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-accent-ink)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "2px solid var(--color-rule-ink)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink-2)",
+   "border": "none",
+   "radius": "0",
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "0",
+   "shadow": "none",
+   "filter": "saturate(0.88) contrast(0.96)",
+   "rotate": "0deg",
+   "blend": "normal",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "var(--color-rule-ink)",
+   "stroke_width": "2px",
+   "node_bg": "var(--color-paper-3)",
+   "node_border": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "0",
+   "shadow": "none",
+   "active_bg": "var(--color-accent)",
+   "active_fg": "var(--color-accent-ink)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.01em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.0"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.01em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.04"
+  },
+  "subhead": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-muted)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink)"
+  }
+ },
+ "extra": {
+  "quote": {
+   "border-top": "2px solid var(--color-rule-ink)"
+  },
+  "num": {
+   "letter-spacing": "-0.02em"
+  },
+  "head": {
+   "font-synthesis": "none"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.4,
+  "panel_edge_pt": 0.0,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 0.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.75,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "the specification as a pattern-book sheet: a 2px ink rule over the first row, hairline rows, the label left in muted Hanken, the value in Caslon at title size and up, the price row largest",
+   "hosts": [
+    "table",
+    "rule",
+    "label"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the price as a figure: Caslon Display at poster size with its unit in Hanken beside it",
+   "hosts": [
+    "num"
+   ],
+   "applied": []
+  },
+  {
+   "device": "time as a ruled scale on sand: hairline week columns, a 2px ink axis, a sand bar for the span, a 6px indigo line for the window, an ink square for the point, ticks in mono",
+   "hosts": [
+    "chart",
+    "marker",
+    "rule"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the one indigo band: indigo ground, ecru type, the sum worked in rows on an ecru rule, the button turned ecru",
+   "hosts": [
+    "strong",
+    "accent_field"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the pair: an indigo-filled square button beside a link underlined 2px in the text colour that lifts to indigo",
+   "hosts": [
+    "control",
+    "body"
+   ],
+   "applied": []
+  },
+  {
+   "device": "square photographs of the cloth with an ink hairline at 8% inside, a fact as the caption",
+   "hosts": [
+    "pic",
+    "cite"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never indigo as a page wash or a tint; it is a band, a line or a fill.",
+  "Never a mono label voice; widths and weights earn the mono, the captions do not.",
+  "Never a ruler, a warp or a thread pattern drawn on the page; the cloth is photographed and the metre priced in type.",
+  "Never a warm accent (rust, clay, terracotta) next to the ecru; sand is a paper, not an accent.",
+  "Never a radius, a shadow or a soft card; Loom is rules, squares and paper steps.",
+  "Never synthesise Caslon bold or italic, and never set it under 32px.",
+  "No texture; two bands a page at most (a paper-2 band or the one indigo band)."
+ ],
+ "sources": [
+  "site/themes/loom/style.css",
+  "site/themes/loom/index.html",
+  "site/themes/loom/tokens.css",
+  "site/themes/loom/base.css",
+  "skills/hallmark/references/themes/loom.md",
+  "skills/hallmark/references/themes/loom.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

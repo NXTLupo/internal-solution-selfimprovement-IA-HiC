@@ -474,12 +474,138 @@ def _merge_analyst_files(eid, uploads, kept, dropped):
     return path, len(keep_find)
 
 
+# (30 Nov) The local model reads about 65,000 tokens at once; the one analysis prompt was sized for a cloud model
+# (600,000 characters), so 18 long files failed with "needs about 157,354 tokens of context". Files larger than one
+# window are read in several windows, and when even those cannot hold everything, the parts that bear on the request
+# are read first (objective before volume), in their original order.
+WINDOW_CHARS = 80_000                # one analysis prompt on the local model
+MAX_WINDOWS = 4                      # windows read for one analysis
+PART_CHARS = 14_000                  # a long file is cut at paragraph ends into parts of this size
+
+
+def _parts(upload):
+    text = upload.get("text") or ""
+    if len(text) <= PART_CHARS:
+        return [upload]
+    out, buf, size = [], [], 0
+    for para in re.split(r"(?<=\n)\n+", text):
+        if size + len(para) > PART_CHARS and buf:
+            out.append(dict(upload, text="".join(buf)))
+            buf, size = [], 0
+        while len(para) > PART_CHARS:                 # one very long paragraph
+            out.append(dict(upload, text=para[:PART_CHARS]))
+            para = para[PART_CHARS:]
+        buf.append(para + "\n\n")
+        size += len(para) + 2
+    if buf:
+        out.append(dict(upload, text="".join(buf)))
+    return out
+
+
+def analysis_windows(uploads, objective):
+    """([[part, ...], ...], selected): the uploads as windows the local model can read. `selected` is (read, of) when
+    only the parts that bear on the objective fit, else None."""
+    total = sum(len(u.get("text") or "") for u in uploads)
+    if total <= WINDOW_CHARS:
+        return [list(uploads)], None
+    parts = [p for u in uploads for p in _parts(u)]
+    selected = None
+    if total > WINDOW_CHARS * MAX_WINDOWS:
+        words = {w for w in re.findall(r"[a-z][a-z'-]{3,}", str(objective or "").lower())
+                 if w not in {"from", "with", "about", "this", "that", "these", "those", "uploaded", "files", "only", "make",
+                              "create", "what", "which", "their", "have", "does", "your", "using", "flashcards", "quiz",
+                              "deck", "report", "study", "guide", "slides", "summary"}}
+        scored = []
+        for i, part in enumerate(parts):
+            low = part["text"].lower()
+            hits = sum(low.count(w) for w in words)
+            scored.append((hits / max(1, len(low)) * 1000 + (0.5 if i == 0 else 0), i))
+        keep, used = set(), 0
+        # (30 Nov, owner: "generalize the solution") breadth before depth, for any set of files: the opening of every
+        # file is read first (a file's opening says what it is about), so a broad request covers all of them and no
+        # file is skipped because the request shares none of its words; the rest of the room goes to the best matches
+        room = int(WINDOW_CHARS * MAX_WINDOWS * 0.8)
+        firsts = [i for i, part in enumerate(parts) if i == 0 or parts[i - 1]["id"] != part["id"]]
+        share = max(1500, (room // 2) // max(1, len(firsts)))
+        for i in firsts:
+            if len(parts[i]["text"]) > share:
+                parts[i] = dict(parts[i], text=parts[i]["text"][:share])
+            keep.add(i)
+            used += len(parts[i]["text"])
+        for _, i in sorted(scored, key=lambda x: -x[0]):
+            if i in keep:
+                continue
+            if used + len(parts[i]["text"]) > int(WINDOW_CHARS * MAX_WINDOWS * 0.8):     # room for uneven packing
+                continue
+            keep.add(i)
+            used += len(parts[i]["text"])
+        selected = (len(keep), len(parts))
+        parts = [part for i, part in enumerate(parts) if i in keep]
+    windows, cur, size = [], [], 0
+    for part in parts:
+        if cur and size + len(part["text"]) > WINDOW_CHARS:
+            windows.append(cur)
+            cur, size = [], 0
+        cur.append(part)
+        size += len(part["text"])
+    if cur:
+        windows.append(cur)
+    return windows[:MAX_WINDOWS], selected
+
+
+def _analyze_in_windows(eid, objective, uploads, ledger):
+    """Several windows, one call each; findings are checked against the whole files. Returns (kept, dropped, cleared, note)."""
+    from . import skills
+    windows, selected = analysis_windows(uploads, objective)
+    model = config.SEATS["analysis"]["primary"]
+    system = skills.active_text("transcript_analyst", ANALYST_SYSTEM)
+    kept, dropped, cleared = [], [], 0
+    for n, win in enumerate(windows, 1):
+        try:
+            store.say(f"reading the files, part {n} of {len(windows)}")
+        except Exception:
+            pass
+        body, _ = wrap_sources(win)
+        msg = (f"Objective: {objective}\n\n{body}\n\nReturn 4 to 10 findings that answer the objective, drawn from every "
+               "source here that carries relevant evidence.")
+        try:
+            text, _, _ = providers.claude(model, system, [{"role": "user", "content": msg}], ledger, max_tokens=8000,
+                                          effort="medium", json_schema=TRANSCRIPT_FINDINGS_SCHEMA)
+            k, d, c = check_findings(providers.parse_json(text).get("findings"), uploads)
+        except (ValueError, providers.ProviderError):
+            if n == len(windows) and not kept:
+                raise
+            continue
+        seen = {(f["source_id"], f["quote"]) for f in kept}
+        kept += [f for f in k if (f["source_id"], f["quote"]) not in seen]
+        dropped += d
+        cleared += c
+    note = f"read in {len(windows)} parts"
+    if selected:
+        note += f"; the {selected[0]} passages of the files that bear on the request were read, of {selected[1]}"
+    return kept, dropped, cleared, note
+
+
 def analyze_transcripts(eid, objective, ledger):
     """Returns (findings_path, summary, kept findings). Needs at least one uploaded source."""
     uploads = uploaded_sources(eid)
     if not uploads:
         raise NoUploads("no uploaded sources")
     total = sum(len(s.get("text") or "") for s in uploads)
+    if getattr(config, "LOCAL", False) and total > WINDOW_CHARS:
+        kept, dropped, cleared, note = _analyze_in_windows(eid, objective, uploads, ledger)
+        if not kept:
+            _write(eid, "results/transcript_findings.rejected.json", {"findings": [], "dropped_quote_not_in_source": dropped})
+            raise providers.ProviderError("no finding survived the verbatim-quote check")
+        with store._LOCK:
+            path, web_kept = _merge_analyst_files(eid, uploads, kept, dropped)
+        summary = (f"{len(kept)} findings with verbatim quotes from {len(uploads)} uploaded sources "
+                   f"({len(dropped)} dropped: quote not in its source); {note}")
+        if cleared:
+            summary += f"; {cleared} speaker labels cleared because the source does not name them"
+        if web_kept:
+            summary += f"; {web_kept} findings from earlier web research kept"
+        return path, summary, kept
     per = None if total <= MAX_PROMPT_CHARS else max(MIN_PROMPT_SHARE, MAX_PROMPT_CHARS // len(uploads))
     body, shortened = wrap_sources(uploads, per_source=per, total=MAX_PROMPT_CHARS)
     model = config.SEATS["analysis"]["primary"]

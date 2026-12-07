@@ -1,0 +1,276 @@
+{
+ "slug": "blueprint",
+ "posture": "dark",
+ "material": "A drafting sheet as a material: Prussian-blue paper with a white line for ink, Chakra Petch drafted capitals over IBM Plex Sans with mono measurements, square keylines (a second keyline 5px inside on figures) instead of cards, dimension strings with 45-degree ticks, a faint drafting grid only under drawings and schedules, and photographs printed as cyanotypes; the white line is the only signal.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "linear-gradient(to right, var(--color-grid-2) 1px, transparent 1px), linear-gradient(to bottom, var(--color-grid-2) 1px, transparent 1px), linear-gradient(to right, var(--color-grid) 1px, transparent 1px), linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px)",
+   "texture_size": "120px 120px, 120px 120px, 24px 24px, 24px 24px",
+   "texture_where": "bands"
+  },
+  "panel": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "1px solid var(--color-accent)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "2px solid var(--color-rule)"
+  },
+  "quote": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "border": "1px solid var(--color-rule)",
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "0",
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-outlier)",
+   "weight": "500",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "1px solid var(--color-rule)",
+   "radius": "0",
+   "shadow": "none",
+   "filter": "grayscale(1) contrast(1.3) brightness(0.9)",
+   "rotate": "0",
+   "blend": "multiply",
+   "bg": "var(--color-ink)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "bar"
+  },
+  "chart": {
+   "stroke": "var(--color-ink)",
+   "stroke_width": "1px",
+   "node_bg": "transparent",
+   "node_border": "1px solid var(--color-rule)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "0",
+   "shadow": "none",
+   "active_bg": "var(--color-ink)",
+   "active_fg": "var(--color-paper)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "uppercase",
+   "tracking": "-0.012em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.02"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "uppercase",
+   "tracking": "-0.012em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.02"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "-0.012em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink)"
+  }
+ },
+ "extra": {
+  "chip": {
+   "border-left": "0"
+  },
+  "panel": {
+   "border-radius": "0",
+   "outline-offset": "-6px"
+  },
+  "pic": {
+   "border-radius": "0",
+   "outline-offset": "-6px"
+  },
+  "chart": {
+   "border-radius": "0",
+   "outline-offset": "-6px"
+  },
+  "title": {
+   "text-transform": "uppercase",
+   "letter-spacing": "-0.012em"
+  },
+  "head": {
+   "text-transform": "uppercase",
+   "letter-spacing": "-0.012em"
+  }
+ },
+ "deck": {
+  "title_caps": true,
+  "quote_caps": false,
+  "strong_inverted": false,
+  "title_scale": 1.05,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 0.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.75,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "keylines instead of cards, with a second keyline 5px inside every figure",
+   "hosts": [
+    "panel",
+    "pic",
+    "quote",
+    "chart"
+   ],
+   "applied": [
+    "border-radius",
+    "outline-offset"
+   ]
+  },
+  {
+   "device": "the dimension string: a hairline between extension lines with a 45-degree tick at each end, its value above",
+   "hosts": [
+    "chart",
+    "rule",
+    "num"
+   ],
+   "applied": []
+  },
+  {
+   "device": "drafted capitals: Chakra Petch 600 uppercase heads opening under a 2px line",
+   "hosts": [
+    "title",
+    "head"
+   ],
+   "applied": [
+    "letter-spacing",
+    "text-transform"
+   ]
+  },
+  {
+   "device": "the drafting grid, only under a drawing, schedule or chart",
+   "hosts": [
+    "chart",
+    "table"
+   ],
+   "applied": []
+  },
+  {
+   "device": "photographs printed as cyanotypes: the sheet's blue in the shadows, its white in the light",
+   "hosts": [
+    "pic"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the drawing register: every cell keylined, a 2px ink line under the head row, mono stage numbers in their own column",
+   "hosts": [
+    "table",
+    "strong"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never a filled card, a blur or a lifted panel; the sheet has lines, not layers.",
+  "Never a second colour on the cyanotype, in type or in a photograph.",
+  "Never a building, frame or section drawn to stand in for a project, and never a dimension string with an invented value; a drawing is real project data or it is absent.",
+  "Never the grid as wallpaper behind prose, and never a lowercase h1 or h2.",
+  "Never a rounded corner, anywhere.",
+  "No shadows and no glow; depth is a second line, a 2px line or a one-step darker ground.",
+  "Mono sets a measurement with its unit, a stage or drawing number, a year, and nothing else.",
+  "Bands two a page at most."
+ ],
+ "sources": [
+  "site/themes/blueprint/style.css",
+  "site/themes/blueprint/index.html",
+  "site/themes/blueprint/tokens.css",
+  "site/themes/blueprint/base.css",
+  "skills/hallmark/references/themes/blueprint.md",
+  "skills/hallmark/references/themes/blueprint.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md (section 5, treatments)"
+ ]
+}

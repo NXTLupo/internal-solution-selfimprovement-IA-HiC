@@ -19,7 +19,7 @@ from . import config, store
 
 # Raised whenever a check changes, so finished work is scored again by the idle pass (rescore_stale): on 26 Nov six
 # cards still said "Needs review" for defects the code had stopped making, because nothing scored them again.
-VERSION = 3                  # 29 Nov: figures_in_quotes
+VERSION = 4                  # 29 Nov: figures_in_quotes
 RESCORE_PER_PASS = 6
 
 SLIDE_MIN_PX = 20            # 10 pt in PowerPoint (1 px on the 1920 stage is half a point)
@@ -164,7 +164,9 @@ def _collection_checks(folder, eid):
             continue
         if d.get("sources"):
             from . import evidencequality
-            q = evidencequality.mix(d["sources"])
+            # (1 Dec) only published sources are graded: work made from the person's own files (no address) was
+            # marked down as "1 of 28 sources are primary", which says nothing about files they uploaded
+            q = evidencequality.mix([x for x in d["sources"] if str(x.get("url") or "").startswith("http")])
             if q["graded"] >= 4:
                 out.append(_check("source_quality", q["share"] >= 0.6 and q["weak"] <= 2, q["text"]))
         packs = d.get("data_packs") or {}

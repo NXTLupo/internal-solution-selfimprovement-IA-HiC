@@ -1,0 +1,272 @@
+{
+ "slug": "studio",
+ "posture": "light",
+ "material": "A design studio's proof sheet caught mid-build: cool studio-white paper with an ink dot grid on its title and footer bands, blue-black ink, Hedvig Letters Serif heads over a clean Geist body, 1px crop marks at the corners of every printed piece, and one cadmium orange that fills the single action and draws thin construction guides and redlines.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--color-ink) 20%, transparent) 1px, transparent 1.4px)",
+   "texture_size": "24px 24px",
+   "texture_where": "bands"
+  },
+  "panel": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "3px",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "radius": "3px",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "1px solid var(--color-ink)",
+   "radius": "2px",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "1px solid var(--color-ink)"
+  },
+  "quote": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "transform": "none",
+   "bg": "var(--color-paper-hi)",
+   "fg": "var(--color-ink-2)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "3px"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-ink)",
+   "radius": "2px",
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "0",
+   "radius": "3px",
+   "shadow": "none",
+   "filter": "none",
+   "rotate": "0",
+   "blend": "normal",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "var(--color-ink)",
+   "stroke_width": "1px",
+   "node_bg": "var(--color-paper-hi)",
+   "node_border": "1px solid var(--color-rule)"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-ink)",
+   "radius": "2px",
+   "shadow": "none",
+   "active_bg": "var(--color-paper-hi)",
+   "active_fg": "var(--color-ink)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.022em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.0"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.022em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.0"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "strong": {
+   "border-top": "1px solid var(--color-ink)"
+  },
+  "table": {
+   "border-top": "1px solid var(--color-ink)"
+  },
+  "num": {
+   "font-variant-numeric": "tabular-nums"
+  },
+  "title": {
+   "font-variant-numeric": "tabular-nums"
+  },
+  "control": {
+   "border-radius": "2px"
+  },
+  "chip": {
+   "border-radius": "2px"
+  },
+  "accent_field": {
+   "border-radius": "2px"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": false,
+  "title_scale": 1.2,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 2.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.75,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "crop marks at the corners of every printed piece",
+   "hosts": [
+    "panel",
+    "pic",
+    "control",
+    "chip",
+    "quote",
+    "title"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the dot-grid proof under the title band, nav and footer, fading out",
+   "hosts": [],
+   "applied": []
+  },
+  {
+   "device": "orange construction drawn in 1px lines: metric guides, dimension lines with end ticks, measured boxes, never orange type",
+   "hosts": [
+    "chart",
+    "pic",
+    "title"
+   ],
+   "applied": [
+    "font-variant-numeric"
+   ]
+  },
+  {
+   "device": "the printed control: 1px ink border, a second rule inset 2px, 2px radius",
+   "hosts": [
+    "control",
+    "chip",
+    "accent_field"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "the set: an ink rule opens it, hairlines part its rows",
+   "hosts": [
+    "rule",
+    "table",
+    "strong",
+    "foot"
+   ],
+   "applied": []
+  },
+  {
+   "device": "a paper object lit from the top left, its corner folded",
+   "hosts": [
+    "panel"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never Hedvig in running text, never the specimen face outside a specimen.",
+  "Never an orange flood, orange type or a second warm colour; orange fill stays on the one action, orange lines are construction.",
+  "Never warm paper; the ground is cool, hue 215.",
+  "Never a guide that is not true to the font's metrics or a dimension that is not the real one.",
+  "Never the dot grid behind a whole page or running text.",
+  "One shadow, for paper objects only (a card, a sheet); everything else lies flat.",
+  "Labels, captions and readouts: no mono; photographs never a mockup."
+ ],
+ "sources": [
+  "site/themes/studio/style.css",
+  "site/themes/studio/index.html",
+  "site/themes/studio/tokens.css",
+  "site/themes/studio/base.css",
+  "site/themes/studio/spec.js",
+  "skills/hallmark/references/themes/studio.md",
+  "skills/hallmark/references/themes/studio.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

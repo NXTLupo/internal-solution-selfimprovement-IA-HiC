@@ -1,0 +1,296 @@
+{
+ "slug": "specimen",
+ "posture": "light",
+ "material": "A type foundry's specimen book: warm oat paper, warm near-black ink, Bodoni Moda 400 pinned at optical size 96 so its hairlines thin to a razor against the stems, a plain Geist body beneath, square 1px hairline rules and cells, a 3px double rule over the one table that matters, and one ink-blue signal that also draws translucent metric guides under a word.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-accent-ink)",
+   "border": "1px solid var(--color-accent)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "3px double var(--color-rule-2)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "style": "italic",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-ink)",
+   "radius": "0",
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "0",
+   "shadow": "none",
+   "filter": "grayscale(1) contrast(1.08)",
+   "rotate": "0",
+   "blend": "multiply",
+   "bg": "var(--color-paper)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "var(--color-rule-2)",
+   "stroke_width": "1px",
+   "node_bg": "var(--color-paper-2)",
+   "node_border": "1px solid var(--color-rule)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-ink)",
+   "radius": "0",
+   "shadow": "none",
+   "active_bg": "var(--color-paper)",
+   "active_fg": "var(--color-ink)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.02em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.02"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.02em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.02"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.02em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink)"
+  }
+ },
+ "extra": {
+  "title": {
+   "letter-spacing": "-0.02em"
+  },
+  "head": {
+   "letter-spacing": "-0.02em"
+  },
+  "num": {
+   "letter-spacing": "-0.02em",
+   "font-variant-numeric": "tabular-nums"
+  },
+  "quote": {
+   "letter-spacing": "-0.02em"
+  },
+  "body": {
+   "font-variant-numeric": "tabular-nums"
+  },
+  "label": {
+   "font-variant-numeric": "tabular-nums"
+  },
+  "kicker": {
+   "font-variant-numeric": "tabular-nums"
+  },
+  "cite": {
+   "font-variant-numeric": "tabular-nums"
+  },
+  "chip": {
+   "border-radius": "0"
+  },
+  "control": {
+   "border-radius": "0"
+  },
+  "strong": {
+   "border-radius": "0"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.3,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 0.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.75,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "Bodoni Moda 400 pinned at optical size 96: the hairlines thin to a razor against the stems",
+   "hosts": [
+    "title",
+    "head",
+    "num",
+    "quote",
+    "table"
+   ],
+   "applied": [
+    "letter-spacing"
+   ]
+  },
+  {
+   "device": "metric guides: translucent ink-blue hairlines at a word's cap height, x-height and baseline, each named in small Geist",
+   "hosts": [
+    "title",
+    "num",
+    "chart",
+    "panel"
+   ],
+   "applied": []
+  },
+  {
+   "device": "a 3px double rule heads the one table that matters, once a page; 1px hairlines everywhere else",
+   "hosts": [
+    "table",
+    "rule"
+   ],
+   "applied": []
+  },
+  {
+   "device": "a character-set grid of hairline cells, the current cell filled ink",
+   "hosts": [
+    "table",
+    "panel",
+    "chart",
+    "control"
+   ],
+   "applied": []
+  },
+  {
+   "device": "a plain Geist body and sentence-case muted labels under the Didone; Geist Mono only for figures that compare",
+   "hosts": [
+    "body",
+    "label",
+    "kicker",
+    "num",
+    "cite"
+   ],
+   "applied": [
+    "font-variant-numeric"
+   ]
+  },
+  {
+   "device": "the square ink pair and the one ink band with oat type",
+   "hosts": [
+    "chip",
+    "control",
+    "strong"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  }
+ ],
+ "never": [
+  "Never a heavy display head; bold turns the Didone into a fashion masthead. Heavier weights appear only as samples of a family.",
+  "Never an optical size under 72 on an h1 or h2; fat hairlines are this theme's most common failure.",
+  "Never a warm accent, never cool paper: the signal is ink blue, the warmth comes from the oat.",
+  "Never a drawn book, page or device to show text; set the text itself at its size.",
+  "No depth: nothing lifts, casts a shadow or is rounded; no texture or gradient behind type.",
+  "Never italic in a head; never a blue band; the blue under 5% of a screen.",
+  "More than one photograph, or type over a photograph."
+ ],
+ "sources": [
+  "site/themes/specimen/style.css",
+  "site/themes/specimen/index.html",
+  "site/themes/specimen/tokens.css",
+  "site/themes/specimen/base.css",
+  "site/themes/specimen/page.js",
+  "skills/hallmark/references/themes/specimen.md",
+  "skills/hallmark/references/themes/specimen.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

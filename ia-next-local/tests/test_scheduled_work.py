@@ -322,3 +322,16 @@ def test_theme_titles_treat_names_as_names_and_never_end_mid_phrase():
     assert studio._head_before_figure("In 31% of men") == ""
     assert studio.theme_name("Pelage Pharmaceuticals began dosing participants in the Phase 2/3 AWAKEN trial for PP405 in men in October 2026 across sites") \
         .endswith("for PP405 in men")
+
+
+def test_a_scheduled_runs_verdict_names_the_checks_that_failed():
+    """30 Nov: the verdict read keys the scorecard event never wrote, so it never named a failing check."""
+    from ia_next import schedule, store
+    eid = store.create_engagement("Verdict check", "o")
+    tid = store.create_task(eid, "deck", {"request": "t"}, 0)
+    tid = tid[0] if isinstance(tid, tuple) else tid["id"] if isinstance(tid, dict) else tid
+    store.event("scorecard", {"hard_failed": ["no_internal_text"], "soft_failed": ["reads_well"], "passed": 4, "checks": 6, "judge": None}, eid, tid)
+    assert schedule._verdict(tid) == {"passed": False, "failing": ["no_internal_text", "reads_well"]}
+    store.event("scorecard", {"hard_failed": [], "soft_failed": [], "passed": 6, "checks": 6, "judge": None}, eid, tid)
+    assert schedule._verdict(tid) == {"passed": True, "failing": []}
+

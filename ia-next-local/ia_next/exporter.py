@@ -29,7 +29,7 @@ import httpx
 
 from . import config, deck, hic, store
 
-VERSION = "9"                # bump when the export layout changes, so kept exports are made again (9: no blank first PDF page, 27 Nov)
+VERSION = "13"               # (13: a diagram of a system, team or service downloads as a report deck, 3 Dec) bump when the export layout changes, so kept exports are made again (9: no blank first PDF page, 27 Nov)
 LAYOUT_W, OUT_W = 1280, 1920
 FORMATS = ("png", "pdf", "pptx")
 MEDIA = {"png": "image/png", "zip": "application/zip", "pdf": "application/pdf",
@@ -203,7 +203,7 @@ _PAGE_CSS = """
 
 def _doc_page(title, kicker, body, brand, sources=None):
     from . import pagestyle
-    kit = deck.brand_kit(brand)
+    kit = deck.brand_kit(brand, "report")
     src = ""
     if sources:
         src = ('<section class="section srcs"><p class="k">Sources</p><ol>'
@@ -248,6 +248,19 @@ def findings_page(t):
     return title, _doc_page(title, "Transcript findings", "".join(rows) or "<p>No findings.</p>", "nxt")
 
 
+# (2 Dec, owner: "I do NOT understand why the full journey cannot be completely represented, intact, in the image
+# download. It would just be a very large .png") A journey map's picture is the whole page in one piece, at a width that
+# shows every phase side by side with nothing scrolled away. Its PDF and its PowerPoint are the slide deck.
+WHOLE_CSS = (".jm{max-width:none!important}.toolrow .tool,.toolrow>.k{display:none!important}.legend{margin-left:0!important}"
+             ".scroll{overflow:visible!important}.lane{position:static!important}[data-off]{display:revert!important}.dim{opacity:1!important}")
+
+
+def whole_width(page_html):
+    """The layout width that shows a journey map whole: its lane labels and a comfortable column for each phase."""
+    n = len(re.findall(r'<button type="button" class="phase"', page_html or "")) or 5
+    return max(1600, min(4000, 132 + 348 * n + 88))
+
+
 def source(t):
     """What an export is made from: {"kind": page|deck|diagram, "title", "brand", "sig", ...}. A task that saved its
     page laid out again as slides (slides.html: a journey map, a persona set, an architecture, a document) also
@@ -261,6 +274,8 @@ def source(t):
             if again:                             # laid out again from the saved data, so a fix to the slide template
                 slides = again                    # reaches work that is already finished
             src = dict(src, slides_html=slides, sig=hashlib.sha256((src["sig"] + slides).encode()).hexdigest())
+        if src.get("kind") == "page" and t["kind"] == "journey_map":
+            src["whole"] = {"width": whole_width(src.get("html"))}
     except (OSError, KeyError, ValueError, TypeError):
         pass
     return src
@@ -270,6 +285,40 @@ def _photos(page_html):
     """The photographs a page carries, in order (data URIs); a persona set's and a journey's saved data name the
     picture's brief but keep no bytes, so the slides take each picture from the page it was drawn on."""
     return re.findall(r'<img[^>]+src="(data:image/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+)"', page_html or "")
+
+
+def journey_context(eid):
+    """What the engagement already holds that a journey's slides can rest on (2 Dec, owner: "you have all the research,
+    themes, and persona materials"): the research goal, the checked findings, the latest themes and the latest persona
+    set. Read from files the engagement's own tasks wrote; {} parts when a kind of work was never made."""
+    out = {"goal": "", "findings": [], "themes": [], "personas": []}
+    base = store.safe_path(eid, "results")
+    try:
+        goal = str(json.loads(_read(os.path.join(base, "brief.json"))).get("goal") or "")
+        out["goal"] = re.sub(r"\s*\(scope:.*$", "", goal).strip()
+    except (OSError, ValueError):
+        pass
+    try:
+        out["findings"] = [f for f in json.loads(_read(os.path.join(base, "findings.json"))).get("findings") or [] if isinstance(f, dict)]
+    except (OSError, ValueError):
+        pass
+
+    def latest(name, key):
+        tasks = os.path.join(base, "tasks")
+        best = (0.0, [])
+        for tid in (os.listdir(tasks) if os.path.isdir(tasks) else []):
+            p = os.path.join(tasks, tid, name)
+            try:
+                if os.path.isfile(p) and os.path.getmtime(p) > best[0]:
+                    got = json.loads(_read(p)).get(key) or []
+                    if got:
+                        best = (os.path.getmtime(p), got)
+            except (OSError, ValueError):
+                continue
+        return best[1]
+    out["themes"] = latest("themes.json", "themes")
+    out["personas"] = latest("data.json", "personas")
+    return out
 
 
 def relayout(t, folder, brand):
@@ -284,7 +333,13 @@ def relayout(t, folder, brand):
         if pics and isinstance(j.get("persona"), dict):
             j["persona"]["image"] = pics[0]
         sources = [{"id": k, "title": v} for k, v in titles.items()]
-        return slidepage.journey(j, sources, brand)
+        from . import journeyart                  # (2 Dec) the deck's illustrations and the whole map's picture, drawn once
+        try:
+            journeyart.ensure(t)
+            art = journeyart.data(t)
+        except Exception:
+            art = {}
+        return slidepage.journey(j, sources, brand, context=journey_context(t["engagement_id"]), art=art)
     dp = os.path.join(folder, "data.json")
     if not os.path.isfile(dp):
         return ""
@@ -423,6 +478,24 @@ def _pdf_from_pictures(pngs):
     return buf.getvalue()
 
 
+def slidepage_report(src, picture_uri=""):
+    from . import slidepage
+    return slidepage.diagram_report({"title": src["title"], "sections": src["sections"]}, src["brand"], picture_uri)
+
+
+def _report_deck(src):
+    """(3 Dec, owner: "Report deck") An architecture map, org chart, service blueprint or systems map downloads as the
+    diagram followed by one slide for each of its parts; the slides' HTML, or "" for any other diagram."""
+    from . import slidepage
+    s = (src.get("sections") or [{}])[0]
+    if len(src.get("sections") or []) != 1 or s.get("family") not in slidepage.REPORT_FAMILIES:
+        return ""
+    spec = s.get("spec") or {}
+    if not (spec.get("layers") or spec.get("lanes")):     # a data architecture's tier view stays one slide
+        return ""
+    return slidepage_report(src)
+
+
 def _diagram_slides(src):
     """The editable slides of a diagram, in order: a mind map is its drawn page (drawn again from the saved spec, with
     no model call, when it was made before mind maps had one); every other section is its spec, which HiC draws in its
@@ -534,7 +607,14 @@ def make(t, fmt):
             ext = name.rsplit(".", 1)[1]
             with open(os.path.join(cache, name), "rb") as fh:
                 return fh.read(), f"{stem}.{ext}", MEDIA[ext]
-    data, ext = _build(t, src, fmt, stem)
+    # (3 Dec) the export resolves the task's theme and look as its run did (its brief, else the saved default for its
+    # kind), so a themed diagram's PowerPoint and PDF come out in the colours its picture was drawn in
+    was = getattr(store._WORK, "task", (None, None))
+    store._WORK.task = (t["id"], t["engagement_id"])
+    try:
+        data, ext = _build(t, src, fmt, stem)
+    finally:
+        store._WORK.task = was
     os.makedirs(cache, exist_ok=True)
     for name in os.listdir(cache):                       # one kept export per format
         if name.split(".", 1)[0] != key and name.startswith(tuple("0123456789abcdef")) and (
@@ -552,9 +632,22 @@ def _build(t, src, fmt, stem):
     if src["kind"] == "diagram":
         if fmt == "png":
             return src["picture"], "png"
+        report = _report_deck(src)
         if fmt == "pdf":
+            if report:                           # (3 Dec) the diagram, then a page for each part, each a whole slide
+                uri = "data:image/png;base64," + base64.b64encode(src["picture"]).decode()
+                got = _render(dict(src, html=slidepage_report(src, uri), mode="print", selector="section.stage", width=1920,
+                                   out_width=1920, height=1080), ["pdf"])
+                if not got.get("pdf"):
+                    raise ExportError("the renderer returned no PDF")
+                return base64.b64decode(got["pdf"]), "pdf"
             return _pdf_from_pictures([src["picture"]]), "pdf"
-        return _hic_pptx(name=f"{stem}.pptx", items=_diagram_slides(src), brand=src["brand"]), "pptx"
+        items = _diagram_slides(src)
+        if report:                               # the diagram drawn natively, then the report's slides as editable text
+            got = _render(dict(src, html=report, mode="slides", selector="section.stage", width=1920, out_width=1920), ["stages"])
+            items += [{"html": st} for st in got.get("stages") or []]
+            return steady(_hic_pptx(name=f"{stem}.pptx", items=items, brand=src["brand"]))[0], "pptx"
+        return _hic_pptx(name=f"{stem}.pptx", items=items, brand=src["brand"]), "pptx"
     if fmt == "pdf" and src.get("pdf_path"):       # a career document's own PDF: Letter pages, text kept as text
         with open(src["pdf_path"], "rb") as fh:
             return fh.read(), "pdf"
@@ -563,6 +656,14 @@ def _build(t, src, fmt, stem):
             raise ExportError("this deck's PowerPoint file is missing; make the deck again")
         with open(src["pptx_path"], "rb") as fh:
             return fh.read(), "pptx"
+    if src.get("whole") and fmt == "png":
+        # the picture is the deliverable itself, whole; the PDF and the PowerPoint are the slide deck (owner, 2 Dec:
+        # "the pdf would be the pdf of that slide deck and the image would be the large image of the deliverable")
+        w = src["whole"]["width"]
+        whole = _render(dict(src, mode="whole", css=WHOLE_CSS, width=w, out_width=2 * w), ["png"])
+        if not whole.get("pages"):
+            raise ExportError("the renderer returned no picture")
+        return base64.b64decode(whole["pages"][0]), "png"
     if fmt == "png":
         got = _render(src, ["png"])
         pngs = [base64.b64decode(p) for p in got.get("pages") or []]

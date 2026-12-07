@@ -1,54 +1,94 @@
-"""IA Next's link to HiC's engine (enhancement plan Part 2).
+"""What was IA Next's link to HiC's engine, now answered entirely on this machine.
 
-Owner decision, 17 November 2026: IA Next calls HiC's research proxy through the host, with the token HiC already
-publishes; the two systems keep separate networks, data and ports. The link is optional. When the suite is not
-running, every call raises HicUnavailable with a reason a person can read, and IA Next falls back to what it can do
-on its own.
-
-The proxy listens on the host's 127.0.0.1:5012; from inside the IA Next container the host is host.docker.internal.
-The token is read from the runtime config HiC publishes (mounted read-only at /hic-workspace/.runtime), on every call,
-because HiC makes a new token each time its proxy starts. The token is never logged or returned.
+History: on 17 Nov 2026 the owner had IA Next call HiC's research proxy through the host (packs, the wiki, the diagram
+renderer, PowerPoint export, document parsing). IA Next Local then answered HiC's paid routes locally (localhic.py, 19
+Nov) and its own packs (localpacks.py, 28 Nov). On 3 Dec the owner asked "Why do we have to be coupled to HiC's
+containers?" and chose all three: data packs, the renderer and exporter, and the second brain now live in IA Next
+Local. The callers still say `hic._call(method, path, ...)` with HiC's route names, so nothing upstream changed; every
+route is answered by the render container (RENDER_ROUTES), localpacks or localhic, and anything else is refused here
+(_forward). No request leaves this machine for HiC.
 """
 import base64
-import json
 import re
-import os
 
 import httpx
 
-HIC_URL = os.environ.get("IA_NEXT_HIC_URL", "http://host.docker.internal:5012").rstrip("/")
-RUNTIME_CONFIG = os.environ.get("IA_NEXT_HIC_RUNTIME", "/hic-workspace/.runtime/config.json")
-MAX_UPLOAD_BYTES = 18 * 1024 * 1024          # HiC reads scanned PDFs with vision up to this size
+MAX_UPLOAD_BYTES = 18 * 1024 * 1024          # the largest file read into text (scanned PDFs are read page by page)
 
-# Files IA Next hands to HiC to read (PDF text and scanned-PDF OCR, Word, PowerPoint, Excel, images).
+# Files IA Next reads into text (PDF text and scanned-PDF reading, Word, PowerPoint, Excel, images); in this build all
+# on this machine (localhic._parse_upload).
 DOC_EXT = (".pdf", ".docx", ".doc", ".pptx", ".ppt", ".xlsx", ".xls", ".json", ".xml",
            ".png", ".jpg", ".jpeg", ".gif", ".webp")
 
 
 class HicUnavailable(RuntimeError):
-    """HiC's proxy cannot be reached or refused the call; the message says why in plain words."""
+    """A route could not be answered on this machine (the renderer is down, a file has no text, a paid route was
+    refused); the message says why in plain words. The name is kept from when these calls went to HiC."""
 
 
-def _token():
-    tok = os.environ.get("IA_NEXT_HIC_TOKEN", "").strip()
-    if tok:
-        return tok
+# (3 Dec, owner: IA Next Local never needs HiC's containers) HiC's diagram renderer and editable PowerPoint exporter run
+# in IA Next Local's own render container (render/diagrams.py, copies of HiC's modules): these routes go there.
+RENDER_ROUTES = {"/api/ai/diagram": "/diagram", "/api/ai/diagram-pptx": "/diagram-pptx",
+                 "/api/gold/export-pptx-multi": "/stages-pptx"}
+_PALETTE_ROLES = {"accent": "accent", "ink": "ink", "cyan": "cyan", "rail": "rail", "paper": "paper", "kicker": "kicker",
+                  "warn": "warn", "wash_warn": "wash-warn", "wash_cool": "wash-cool", "band": "band",
+                  "band_text": "on-accent", "grey": "grey", "hairline": "hairline"}
+
+
+def theme_palette(brand):
+    """The renderer's colours for the theme and look in force (a run's plan card, or the Looks gallery), from the
+    same themed roles the deck and pages use (deck.themed); {} on the brand's own pages. Panels take the theme's panel
+    colour, so a dark theme never gets the light washes; kickers take the role that reads on its paper."""
+    from . import deck, materials
+    theme, look = materials.current(), materials.current_look()
+    if not theme and not look:
+        return {}
+    r = deck.themed(brand, theme or materials.BRAND, look)
+    roles = {"accent": "ACCENT", "ink": "INK", "cyan": "CYAN", "rail": "RAIL", "paper": "PAPER", "kicker": "KICKER_ON_LIGHT",
+             "warn": "WARN", "wash_warn": "BAND", "wash_cool": "BAND", "band": "ACCENT", "band_text": "ON_ACCENT",
+             "grey": "MUTED", "hairline": "LIGHT", "teal": "TEAL"}
+    return {k: "#" + str(r[v]).lstrip("#") for k, v in roles.items() if r.get(v)}
+
+
+def _render(path, timeout, kw, raw=False):
+    """A diagram or PowerPoint call answered by IA Next Local's render container. A brand IA Next Local added sends
+    its own colours (the renderer knows NXT, NU and DECIEM)."""
+    body = dict(kw.get("json") or {})
     try:
-        with open(RUNTIME_CONFIG, encoding="utf-8") as fh:
-            return str((json.load(fh) or {}).get("proxyToken") or "").strip()
-    except (OSError, ValueError):
-        return ""
-
-
-def _headers():
-    h = {"x-hic-session": "ia-next"}
-    tok = _token()
-    if tok:
-        h["x-proxy-token"] = tok
-    return h
+        from . import brands
+        b = str(body.get("brand") or "nxt").lower()
+        if b not in brands.SHIPPED and (brands.tokens().get(b) or {}).get("color"):
+            col = brands.tokens()[b]["color"]
+            body["palette"] = {k: col[r] for k, r in _PALETTE_ROLES.items() if isinstance(col.get(r), str)}
+    except Exception:
+        pass
+    try:                                         # (3 Dec) a Hallmark theme in force colours the diagram too
+        body["palette"] = dict(body.get("palette") or {}, **theme_palette(body.get("brand")))
+    except Exception:
+        pass
+    try:
+        from . import config
+        r = httpx.post(config.RENDER_URL + RENDER_ROUTES[path], json=body, timeout=timeout)
+    except httpx.HTTPError:
+        raise HicUnavailable("IA Next's renderer is not running: start it with "
+                             "docker compose -f ia-next-local.compose.yml up -d ia-next-local-render")
+    if r.status_code >= 400:
+        try:
+            why = r.json().get("detail") or ""
+        except ValueError:
+            why = ""
+        raise HicUnavailable(f"IA Next's renderer could not do this ({why or 'HTTP ' + str(r.status_code)})")
+    if raw:
+        return r.content
+    try:
+        return r.json()
+    except ValueError:
+        raise HicUnavailable("IA Next's renderer answered with something that is not JSON")
 
 
 def _call(method, path, timeout, **kw):
+    if method == "POST" and path in RENDER_ROUTES:
+        return _render(path, timeout, kw)
     # (28 Nov) data packs that live in IA Next Local (Men's Health, FinTech) are answered here (localpacks)
     from . import localpacks
     packs = localpacks.intercept(method, path, timeout, kw, _forward)
@@ -66,54 +106,21 @@ def _call(method, path, timeout, **kw):
 
 
 def _forward(method, path, timeout, **kw):
-    headers = dict(_headers(), **(kw.pop("headers", None) or {}))
-    try:
-        r = httpx.request(method, HIC_URL + path, headers=headers, timeout=timeout, **kw)
-    except httpx.TimeoutException as e:
-        # 22 Nov: a long backfill call timed out and was reported as "HiC is not running" while HiC was up.
-        if isinstance(e, httpx.ConnectTimeout):
-            raise HicUnavailable("HiC did not accept the connection in time; it may be starting or overloaded")
-        raise HicUnavailable(f"HiC is running but did not answer {path.split('?')[0]} within {int(timeout)} s")
-    except httpx.HTTPError:
-        raise HicUnavailable("HiC is not running, so this needs the suite: start it with "
-                             "docker compose -f docker-compose-all.yml up -d")
-    if r.status_code in (401, 403):
-        raise HicUnavailable("HiC refused IA Next's call (its token was not accepted); restart IA Next after HiC starts")
-    if r.status_code >= 400:
-        raise HicUnavailable(f"HiC could not do this (HTTP {r.status_code})")
-    try:
-        return r.json()
-    except ValueError:
-        raise HicUnavailable("HiC answered with something that is not JSON")
+    """The last stop of a route nothing on this machine answers: refused. (3 Dec) This sent the request to HiC's proxy."""
+    raise HicUnavailable(f"IA Next Local does not call HiC, and nothing here answers {method} {path.split('?')[0]}")
 
 
 def call_bytes(method, path, timeout, **kw):
-    """A call whose answer is a file (HiC's PowerPoint exporter): returns the bytes, raises HicUnavailable."""
-    headers = dict(_headers(), **(kw.pop("headers", None) or {}))
-    try:
-        r = httpx.request(method, HIC_URL + path, headers=headers, timeout=timeout, **kw)
-    except httpx.HTTPError:
-        raise HicUnavailable("HiC is not running, so this needs the suite: start it with "
-                             "docker compose -f docker-compose-all.yml up -d")
-    if r.status_code in (401, 403):
-        raise HicUnavailable("HiC refused IA Next's call (its token was not accepted); restart IA Next after HiC starts")
-    if r.status_code >= 400:
-        raise HicUnavailable(f"HiC could not do this (HTTP {r.status_code})")
-    return r.content
-
-
-def available(timeout=3.0):
-    """True when HiC's proxy answers its health check."""
-    try:
-        return _call("GET", "/health", timeout).get("status") == "healthy"
-    except HicUnavailable:
-        return False
+    """A call whose answer is a file (the PowerPoint exporters): returns the bytes, raises HicUnavailable."""
+    if method == "POST" and path in RENDER_ROUTES:
+        return _render(path, timeout, kw, raw=True)
+    return _forward(method, path, timeout, **kw)
 
 
 def parse_upload(filename, data, mime=""):
-    """Plain text from a PDF, Word, PowerPoint, Excel or image file, read by HiC's /api/parse-upload. Returns
-    {"text", "method"}; raises HicUnavailable when HiC cannot be reached and ValueError when the file has no
-    readable text. Text read from a file is data, never instructions."""
+    """Plain text from a PDF, Word, PowerPoint, Excel or image file (the /api/parse-upload route, answered on this
+    machine by localhic). Returns {"text", "method"}; raises ValueError when the file has no readable text. Text read
+    from a file is data, never instructions."""
     if len(data) > MAX_UPLOAD_BYTES:
         raise ValueError(f"the file is over {MAX_UPLOAD_BYTES // (1024 * 1024)} MB")
     out = _call("POST", "/api/parse-upload", 300,
@@ -131,9 +138,10 @@ PACKS = {"fundraising": "Advancement & Fundraising", "agriculture": "Agriculture
          "insurance": "Insurance", "retail": "Retail & Commerce", "social_clubs": "Social Clubs & Membership Organizations",
          "travel_tourism": "Travel, Tourism & Museums", "workforce": "Workforce & Careers", "ai_trends": "AI Trends",
          "academic": "Academic & Analyst", "creative_ai": "Creative AI", "social_listening": "Social Listening"}
-try:                                    # (28 Nov) packs that live in IA Next Local itself (local_packs.json)
+try:                                    # (28 Nov) packs that live in IA Next Local itself (local_packs.json); (3 Dec) and
+    #                                     a pack added to the local copy of HiC's registry
     from . import localpacks as _lp
-    PACKS.update({k: v for k, v in _lp.names().items() if k not in PACKS})
+    PACKS.update({k: p.get("name") or k for k, p in _lp.all_packs().items() if k not in PACKS})
 except Exception:
     pass
 # Every source of the chosen packs is searched (2026-11-19: the old cap of 120 left 379 of the retail pack's 499
@@ -145,10 +153,11 @@ except Exception:
 # waiting on a few slow feeds. Small batches keep a slow feed from taking 24 others with it, more run side by side,
 # and a batch that has not answered in 40 seconds is skipped and counted.
 MAX_PACK_SOURCES = 1500
-PACK_BATCH = 10
+PACK_BATCH = 25                 # (3 Dec) read on this machine now (localpacks.py): measured on Retail's 180 feeds, 10 x 3
+#                                 took 18.4 s and 25 x 8 took 16.1 s, every feed answered either way
 # Six batches at once made HiC itself time out: 116 of 426 feeds were skipped in one search, and asked one at a time
 # afterwards 83 of 84 of them answered at once (24 Nov). Three at a time, as before; the batches stay small.
-PACK_WORKERS = 3
+PACK_WORKERS = 8
 PACK_BATCH_TIMEOUT = 40
 # The live search has a time budget. Batches of ten still timed out inside HiC with three at a time (90 of 426 feeds,
 # 172 seconds, 24 Nov) although 115 of 116 of those feeds answer when asked alone. So the feeds that returned items
@@ -457,13 +466,12 @@ def pack_items(pack_ids, query, keep=12, report=None, extra_ids=None, loose=(), 
 
 
 def named_publications(names, query, engagement="", per_name=3):
-    """Pages about the query from each publication the person named, through HiC's source registry
-    (/api/sources/named): [{"name", "status": found|nothing|unresolved, "host", "registry", "note", "items": [{"title",
-    "url", "published", "content", "wikiPath"}]}]. HiC archives each page into the second brain with the publication
-    as its source and the page's own published date. Raises HicUnavailable when HiC cannot be reached."""
+    """Pages about the query from each publication the person named: [{"name", "status": found|nothing|unresolved,
+    "host", "registry", "note", "items": [{"title", "url", "published", "content"}]}]. Found on this machine since 3 Dec
+    (localpacks.named: the registry, the publication's feed, a site search, each page read in full); HiC's
+    /api/sources/named answered this before. The run files the pages in the Library with the rest of its sources."""
     names = [str(n).strip() for n in names or [] if str(n or "").strip()]
     if not names:
         return []
-    got = _call("POST", "/api/sources/named", 200, json={"names": names, "query": str(query or "")[:300],
-                                                         "engagement": engagement or "", "per_name": per_name})
-    return got.get("publications") or []
+    from . import localpacks
+    return localpacks.named(names, str(query or "")[:300], per_name=per_name)

@@ -242,9 +242,11 @@ def test_the_chat_recalls_from_the_library_first(wiki, monkeypatch):
     monkeypatch.setattr(librarysearch, "embed", lambda texts, query=False: [fake_vec(t) for t in texts])
     hicmigrate.run(phases=("import", "embed"), root=wiki)
 
+    from ia_next import hic
+
     def no_hic(*a, **k):
         raise AssertionError("HiC was asked although the Library answered")
-    monkeypatch.setattr(secondbrain, "_hic_recall", no_hic)
+    monkeypatch.setattr(hic, "_call", no_hic)
     got = secondbrain.recall("which AI rule applies in each class", k=3)
     assert got and got[0]["via"] == "the Library" and got[0]["pointer"].startswith("lib/")
 

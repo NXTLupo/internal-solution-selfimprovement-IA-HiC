@@ -1,0 +1,255 @@
+{
+ "slug": "newsprint",
+ "posture": "light",
+ "material": "A broadsheet in a browser: pale newsprint stock and warm black ink, a blunt Zilla Slab 700 head over a calm Spectral book serif, hairlines and column rules for ordinary breaks and a double rule for the major ones, justified columns with a drop cap, Libre Franklin agate for listed figures, captioned black-and-white photographs, an ink notice band, and a dried-brick signal that never fills anything.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "3px double var(--color-rule-2)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "radius": "0",
+   "font": "var(--font-display)",
+   "weight": "700",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "1px solid var(--color-rule)",
+   "radius": "0",
+   "shadow": "none",
+   "filter": "grayscale(1) contrast(1.18)",
+   "rotate": "0deg",
+   "blend": "normal",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "bar"
+  },
+  "chart": {
+   "stroke": "var(--color-ink)",
+   "stroke_width": "1px",
+   "node_bg": "var(--color-paper-2)",
+   "node_border": "1px solid var(--color-rule)"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "radius": "0",
+   "shadow": "none",
+   "active_bg": "var(--color-ink)",
+   "active_fg": "var(--color-paper)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "transform": "none",
+   "tracking": "-0.03em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.0"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "transform": "none",
+   "tracking": "-0.02em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.05"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "transform": "none",
+   "tracking": "-0.01em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink)"
+  }
+ },
+ "extra": {
+  "strong": {
+   "border-top": "3px solid var(--color-accent)"
+  },
+  "accent_field": {
+   "border-top": "3px solid var(--color-accent)"
+  },
+  "table": {
+   "border-top": "1px solid var(--color-ink)"
+  },
+  "num": {
+   "letter-spacing": "-0.035em"
+  },
+  "title": {
+   "font-synthesis": "none"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.4,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 0.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.75,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "the double rule: two 1px warm-black lines 2px apart, the heaviest divider, for the major breaks",
+   "hosts": [
+    "rule",
+    "title",
+    "quote",
+    "num"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the front page in justified columns: Spectral set justified and hyphenated in two or three columns parted by hairline column rules, opened by a Zilla Slab drop cap",
+   "hosts": [
+    "body",
+    "rule"
+   ],
+   "applied": []
+  },
+  {
+   "device": "figures as a box score: Zilla Slab numerals at display size between two double rules, parted by column hairlines, each over one Spectral line",
+   "hosts": [
+    "num",
+    "rule",
+    "label"
+   ],
+   "applied": []
+  },
+  {
+   "device": "listings as agate: ruled rows, the item in Zilla Slab, the line in Spectral, the figure in Libre Franklin agate at the right edge",
+   "hosts": [
+    "table",
+    "subhead"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the ink notice: a band reversed in paper on warm black, a 3px brick rule on top, the brick never a fill",
+   "hosts": [
+    "strong",
+    "accent_field"
+   ],
+   "applied": []
+  },
+  {
+   "device": "captioned black-and-white photographs in a hairline border, the caption a fact in the byline voice",
+   "hosts": [
+    "pic",
+    "cite"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never a sans-serif body or a sans label voice; Spectral does all the small work, Libre Franklin only for listed figures.",
+  "Never a cool or bright accent; dried brick is furniture, not a shout, and it never fills anything (links, the focus ring, a short tick on a rule, the ink band's top rule; under 5%).",
+  "Never boxed cards, shadows or rounded corners; rules carry the structure.",
+  "Never Zilla Slab under 700 or in italic; one blunt roman weight.",
+  "Never a colour, toned or tinted photograph, and never one without its caption; type never sits on a photograph.",
+  "Two bands a page at most (a paper-2 band or one ink band), never a brick field; three weights a page (400, 500, 700).",
+  "No texture by default; at most the faintest fibre grain on one band, never under running text."
+ ],
+ "sources": [
+  "site/themes/newsprint/style.css",
+  "site/themes/newsprint/index.html",
+  "site/themes/newsprint/tokens.css",
+  "site/themes/newsprint/base.css",
+  "skills/hallmark/references/themes/newsprint.md",
+  "skills/hallmark/references/themes/newsprint.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

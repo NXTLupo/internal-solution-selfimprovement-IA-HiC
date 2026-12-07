@@ -1,0 +1,297 @@
+{
+ "slug": "rim",
+ "posture": "dark",
+ "material": "An instrument at night: warm black paper and warm off-white ink, Switzer 500 for every head, Geist Mono for every measurement with its unit or zone at half size, square surfaces parted by 1px hairlines with depth by lightness only, corner ticks on frames, the earth photographed straight down, an orange signal for the action and current state and a sky-blue second.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-accent-ink)",
+   "border": "1px solid var(--color-accent)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "1px solid var(--color-rule)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "border": "none",
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule-2)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "0",
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-outlier)",
+   "weight": "400",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "0",
+   "shadow": "none",
+   "filter": "saturate(0.8) contrast(1.1)",
+   "rotate": "0",
+   "blend": "normal",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "var(--color-rule)",
+   "stroke_width": "1px",
+   "node_bg": "var(--color-paper-2)",
+   "node_border": "1px solid var(--color-rule)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "0",
+   "shadow": "none",
+   "active_bg": "var(--color-accent)",
+   "active_fg": "var(--color-accent-ink)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "-0.04em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.02"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "-0.03em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.02"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "-0.02em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "pic": {
+   "outline-offset": "-1px",
+   "border-radius": "0",
+   "box-shadow": "none"
+  },
+  "num": {
+   "font-variant-numeric": "tabular-nums",
+   "letter-spacing": "-0.04em"
+  },
+  "label": {
+   "font-variant-numeric": "tabular-nums",
+   "letter-spacing": "-0.04em"
+  },
+  "cite": {
+   "font-variant-numeric": "tabular-nums",
+   "letter-spacing": "-0.04em"
+  },
+  "panel": {
+   "border-radius": "0",
+   "box-shadow": "none"
+  },
+  "strong": {
+   "border-radius": "0",
+   "box-shadow": "none"
+  },
+  "chip": {
+   "border-radius": "0",
+   "box-shadow": "none"
+  },
+  "control": {
+   "border-radius": "0",
+   "box-shadow": "none"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": false,
+  "title_scale": 1.1,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 0.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.5,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "a 1px hairline across the container above every section head, the head flush beneath it",
+   "hosts": [
+    "head",
+    "rule",
+    "quote",
+    "table",
+    "panel"
+   ],
+   "applied": []
+  },
+  {
+   "device": "Geist Mono for every measurement, its unit or zone at half size in muted; a time always carries its zone",
+   "hosts": [
+    "num",
+    "label",
+    "cite",
+    "table",
+    "chart"
+   ],
+   "applied": [
+    "font-variant-numeric",
+    "letter-spacing"
+   ]
+  },
+  {
+   "device": "corner ticks: two 12px L-shaped hairlines in muted at opposite corners, just outside the frame",
+   "hosts": [
+    "pic",
+    "panel",
+    "table"
+   ],
+   "applied": []
+  },
+  {
+   "device": "square everything, depth by lightness only: paper-2 lifts a well, paper-3 sinks one",
+   "hosts": [
+    "panel",
+    "strong",
+    "chip",
+    "control",
+    "pic"
+   ],
+   "applied": [
+    "border-radius",
+    "box-shadow"
+   ]
+  },
+  {
+   "device": "orange for the action and the current state, sky-blue for the second state or a window; nothing else coloured",
+   "hosts": [
+    "accent_field",
+    "marker",
+    "chart",
+    "num",
+    "control"
+   ],
+   "applied": []
+  },
+  {
+   "device": "a measurement strip riding the photograph's foot",
+   "hosts": [
+    "pic",
+    "foot"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never anything round: no pill, no avatar circle, no rounded button or frame.",
+  "Never a bare time; 09:30 without a zone is the theme lying.",
+  "Never bold display; Switzer 500 is the ceiling and the black does the weight.",
+  "Never the planet from space, a starfield, a glow or an orbit traced round a globe.",
+  "No shadow, glass, blur or halo; never a light band.",
+  "Mono never sets a head, a label or a paragraph.",
+  "Orange and sky-blue only for action, current state, second state and windows; nothing else coloured."
+ ],
+ "sources": [
+  "site/themes/rim/style.css",
+  "site/themes/rim/index.html",
+  "site/themes/rim/tokens.css",
+  "site/themes/rim/base.css",
+  "skills/hallmark/references/themes/rim.md",
+  "skills/hallmark/references/themes/rim.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

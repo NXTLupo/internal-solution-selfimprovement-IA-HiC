@@ -1,0 +1,173 @@
+/* Console: an instrument kept by careful people. A graphite ground in three lightness steps (the ground, a panel one
+   step up, the deepest step for logs, changed rows and photographs); hairline panels cut from one surface, divided by
+   1px seams, radius 10px (6px on controls, 4px on chips); Host Grotesk 500 for what a person reads, Atkinson
+   Hyperlegible Mono for what an instrument or the system wrote (a time, a count, a draft), tabular. Two meanings:
+   the accent is a person, a deviation, the current step and the one primary control; cool is an instrument, a reading,
+   a trace. Chips carry state only. No shadow, glow, gradient or texture; photographs black and white on the deepest
+   step, edged by a hairline. Never an accent field, never mono on a label, head or control. */
+.stage[data-theme="console"]{
+  --mono:var(--font-outlier,"Atkinson Hyperlegible Mono",monospace);
+  --hair:1px solid var(--color-rule);
+  --hair-2:1px solid var(--color-rule-2,var(--color-rule));
+  --cool:var(--color-cool,var(--color-ink-2));
+  --cool-soft:var(--color-cool-soft,var(--color-paper-3));
+  --amber-soft:var(--color-accent-soft,var(--color-paper-3));
+  --amber-text:color-mix(in srgb,var(--color-accent-text) 74%,var(--color-ink));
+  & h2.d{font-weight:500;letter-spacing:var(--tracking-display,-.03em);line-height:1.04;text-transform:none}
+  & .lab,& .src,& th{font-family:var(--font-body);font-weight:500;font-size:13.5px;letter-spacing:0;text-transform:none;color:var(--color-muted)}
+  & .at{color:var(--color-ink)}
+  /* the current step is the accent: a small square, no glow */
+  & .dot{width:8px;height:8px;border-radius:2px;background:var(--color-accent);vertical-align:1px;margin-right:9px}
+  /* a hairline panel: a 1px rule with the panel step inside */
+  & .card{background:var(--color-paper-2);border:var(--hair);border-radius:var(--radius-card,10px);box-shadow:none}
+  /* the photograph: black and white from the deepest step to the ink, a hairline edge */
+  & .pic{background:var(--color-paper-3);border:var(--hair);border-radius:var(--radius-card,10px);isolation:isolate}
+  & .pic img{filter:grayscale(1) invert(1) brightness(.86) contrast(1.08);mix-blend-mode:screen}
+  /* the primary control: an accent fill, 6px, Host Grotesk 500 */
+  & .pill{border-radius:var(--radius-pill,6px);background:var(--color-accent);color:var(--color-on-accent);padding:10px 18px;font:500 15px/1.2 var(--font-body);letter-spacing:0}
+  & .q{font-family:var(--font-body);font-weight:500;letter-spacing:-.015em;line-height:1.28;color:var(--color-ink)}
+  /* who said it is a person: the attribution in the accent's readable tone */
+  & .q + .src{color:var(--amber-text)}
+  & .foot{border-top:var(--hair);padding-top:12px;font:500 13px/1.2 var(--font-body);color:var(--color-muted)}
+
+  /* tables are one panel: a hairline box, seams between rows */
+  & .rep table,& .gap table{border-collapse:separate;border-spacing:0;border:var(--hair);border-radius:var(--radius-card,10px);background:var(--color-paper-2);overflow:hidden}
+  & .rep th,& .gap th{border-bottom:var(--hair);padding:11px 14px;background:transparent}
+  & .rep td,& .gap td{background:transparent;border:0;border-bottom:var(--hair);border-radius:0 !important;padding:14px;color:var(--color-ink-2)}
+  & .rep tr:last-child td,& .gap tr:last-child td{border-bottom:0}
+  & .rep td:first-child,& .gap td:first-child{font-weight:500;color:var(--color-ink)}
+
+  /* a hairline bar across the head, the title calm and large, the photograph on the deepest step */
+  &[data-s="cover"]{
+    & .cover .band{display:none}
+    & .cover > .lab{align-self:stretch;background:var(--color-paper-2);border:var(--hair);border-radius:var(--radius-card,10px);padding:14px 18px;color:var(--color-ink-2)}
+    & .cover h2{font-size:64px;max-width:640px;margin-top:118px !important}
+    & .cover p.sub{color:var(--color-ink-2);font-size:20px;max-width:540px}
+    & .cover .pic{right:64px;top:146px;width:420px;height:440px}
+  }
+  /* findings as rows of one panel with a measured index; the quote and the action one surface split by a seam, the
+     action on the deepest step */
+  &[data-s="ins"]{
+    & .ins h2{font-size:42px}
+    & .ins .cols{gap:28px;margin-top:30px}
+    & .ins ul{padding:0;counter-reset:n;background:var(--color-paper-2);border:var(--hair);border-radius:var(--radius-card,10px);overflow:hidden;align-self:start}
+    & .ins li{display:grid;grid-template-columns:28px 1fr;column-gap:12px;align-items:baseline;counter-increment:n;padding:21px 20px;border-top:var(--hair);font-size:18px;color:var(--color-ink-2)}
+    & .ins li:first-child{border-top:0}
+    & .ins li::before{content:counter(n);font:400 14.5px/1 var(--mono);color:var(--color-muted);font-variant-numeric:tabular-nums}
+    & .ins .card{border-radius:var(--radius-card,10px) var(--radius-card,10px) 0 0;padding:20px 22px}
+    & .ins .card .q{font-size:26px}
+    & .ins .take{margin-top:0;border:var(--hair);border-top:0;border-radius:0 0 var(--radius-card,10px) var(--radius-card,10px);background:var(--color-paper-3);color:var(--color-ink);padding:16px 22px;font-weight:500;box-shadow:inset 3px 0 0 var(--color-accent)}
+  }
+  /* one surface: the phases a header row with a measured index (the current step in the accent), cells parted by
+     seams, the curve an instrument trace in cool on the deepest step */
+  &[data-s="jm"]{
+    & .jm h2{font-size:34px}
+    & .jm .phases{gap:0;margin-top:22px;background:var(--color-paper-2);border:var(--hair);border-radius:var(--radius-card,10px) var(--radius-card,10px) 0 0;counter-reset:p}
+    & .jm .ph{counter-increment:p;background:transparent;color:var(--color-ink);border-radius:0;font-weight:500;font-size:15.5px;padding:12px 14px}
+    & .jm .ph::before{content:counter(p);font:400 14px/1 var(--mono);color:var(--color-muted);margin-right:10px}
+    & .jm .ph:nth-child(3)::before{color:var(--amber-text)}
+    & .jm .ph + .ph,& .jm .c + .c{border-left:var(--hair)}
+    & .jm .row{gap:0;margin-top:0;background:var(--color-paper-2);border:var(--hair);border-top:0}
+    & .jm .c{background:transparent;border:0;border-radius:0;min-height:108px;color:var(--color-ink-2);font-size:15.5px}
+    & .jm .c b{font-weight:500;color:var(--color-muted);font-size:13px}
+    & .jm > svg{height:116px;margin-top:0;background:var(--color-paper-3);border-left:var(--hair);border-right:var(--hair)}
+    & .jm > svg path{stroke:var(--cool);stroke-width:2}
+    & .jm > svg circle{stroke:var(--color-paper-3);stroke-width:3}
+    & .jm > svg + .row{border-radius:0 0 var(--radius-card,10px) var(--radius-card,10px)}
+  }
+  /* the deepest band holds the head and the photograph; the six facts a bento cut from one surface with 1px seams */
+  &[data-s="info"]{
+    & .info .left{background:var(--color-paper-3);color:var(--color-ink);border-right:var(--hair);padding:48px 40px 44px}
+    & .info .left h2{font-size:44px}
+    & .info .left .pic{background:var(--color-paper)}
+    & .info .tiles{align-self:center;margin:0 48px;padding:0;gap:1px;background:var(--color-rule);border:var(--hair);border-radius:var(--radius-card,10px);overflow:hidden;counter-reset:t}
+    & .info .tile{counter-increment:t;background:var(--color-paper-2);border:0;padding:18px 20px 22px;gap:8px;min-height:208px;align-content:start;color:var(--color-muted);font-size:15px}
+    & .info .tile:nth-child(3n+2){border:0}
+    & .info .tile::before{content:counter(t);font:400 14px/1 var(--mono);color:var(--color-muted);font-variant-numeric:tabular-nums}
+    & .info .tile strong{font:500 21px/1.15 var(--font-body);letter-spacing:-.02em;color:var(--color-ink);margin-top:auto}
+    & .info .tile:first-child{background:var(--color-paper-3)}
+    & .info .tile:first-child::before{color:var(--amber-text)}
+  }
+  /* the running head a hairline bar; the counts in the table are measured, so they are mono */
+  &[data-s="rep"]{
+    & .rep .head{background:var(--color-paper-2);border:var(--hair);border-radius:var(--radius-card,10px);padding:12px 18px;align-items:center}
+    & .rep h2{font-size:46px;margin-top:28px}
+    & .rep .stand{color:var(--color-ink-2);font-size:19px}
+    & .rep .body p{font-size:16.5px;color:var(--color-muted)}
+    & .rep .body p.q{color:var(--color-ink);font-size:23px;margin:16px 0 6px !important}
+    & .rep td:nth-child(3){font:400 15px/1.3 var(--mono);color:var(--cool);font-variant-numeric:tabular-nums}
+  }
+  /* the four facts are one surface split by seams */
+  &[data-s="per"]{
+    & .per h2{font-size:44px}
+    & .per .q{font-size:23px !important}
+    & .per .two{gap:1px;margin-top:22px;background:var(--color-rule);border:var(--hair);border-radius:var(--radius-card,10px);overflow:hidden}
+    & .per .card{border:0;border-radius:0;padding:16px 18px 18px;color:var(--color-ink-2)}
+    & .per .card h4{font-weight:500;font-size:13.5px;color:var(--color-muted)}
+  }
+  /* the gap is a state chip: the wide ones a deviation on the accent tint, the rest neutral; the first row is the
+     changed row on the deepest step */
+  &[data-s="gap"]{
+    & .gap h2{font-size:40px}
+    & .gap table{margin-top:26px}
+    & .gap td{padding:19px 14px}
+    & .gap tr:nth-child(2) td{background:var(--color-paper-3)}
+    & .gap tr:nth-child(2) td:first-child{box-shadow:inset 3px 0 0 var(--color-accent)}
+    & .gap .lvl{border:var(--hair-2);border-radius:4px;padding:4px 10px;font:500 13.5px/1.2 var(--font-body);background:var(--color-paper-3);color:var(--color-ink-2)}
+    & .gap .lvl.hi{background:var(--amber-soft);color:var(--amber-text);border-color:color-mix(in srgb,var(--color-accent) 45%,var(--color-rule))}
+  }
+  /* the flashcard a panel; the answers rows of one panel, the chosen row on the accent tint */
+  &[data-s="sg"]{
+    & .sg h2{font-size:40px;margin-bottom:16px}
+    & .sg .fc{min-height:300px}
+    & .sg .fc .d{font-weight:500;font-size:27px}
+    & .sg .fc > p:last-child{color:var(--color-ink-2)}
+    & .sg > div:nth-child(2) > p.d{font-weight:500 !important;margin-bottom:14px}
+    & .sg .opt{margin-top:0;background:var(--color-paper-2);border:var(--hair);border-top:0;border-radius:0;padding:16px 18px;font-weight:500;font-size:16.5px;color:var(--color-ink-2)}
+    & .sg .opt:nth-of-type(1){border-top:var(--hair);border-radius:var(--radius-card,10px) var(--radius-card,10px) 0 0}
+    & .sg .opt:nth-of-type(3){border-radius:0 0 var(--radius-card,10px) var(--radius-card,10px)}
+    & .sg .opt i{border-radius:3px;border:var(--hair-2);width:16px;height:16px}
+    & .sg .opt.on{background:var(--amber-soft);color:var(--color-ink);box-shadow:inset 3px 0 0 var(--color-accent);border-color:var(--color-rule)}
+    & .sg .opt.on i{background:var(--color-accent);border-color:var(--color-accent)}
+    & .sg p:has(> .pill){margin-top:24px !important}
+  }
+  /* topics as hairline panels on hairline threads; the hub the deepest step, edged in the accent */
+  &[data-s="mm"]{
+    & .mm path{stroke:var(--color-rule-2,var(--color-rule));stroke-width:1.25}
+    & .mm rect{fill:var(--color-paper-2);stroke:var(--color-rule);stroke-width:1;rx:10px}
+    & .mm text{font-family:var(--font-body);font-weight:500;font-size:16px;fill:var(--color-ink-2)}
+    & .mm .hub rect{fill:var(--color-paper-3);stroke:var(--color-accent);stroke-width:1.5;rx:10px}
+    & .mm .hub text{font-family:var(--font-body);font-weight:500;font-size:22px;letter-spacing:-.02em;fill:var(--color-ink)}
+  }
+  /* the nav a hairline panel column, the current item marked in the accent; the list one panel with state chips;
+     the draft is what the system wrote, so it reads in mono on the deepest step */
+  &[data-s="proto"]{
+    & .proto{grid-template-columns:258px 1fr}
+    & .proto nav{background:var(--color-paper-2);border-right:var(--hair);padding:28px 18px;gap:4px}
+    & .proto nav .mark{margin-bottom:16px !important}
+    & .proto nav a{border-radius:var(--radius-pill,6px);padding:9px 12px;font-weight:500;color:var(--color-muted)}
+    & .proto nav a.on{background:var(--color-paper-3);color:var(--color-ink);box-shadow:inset 0 0 0 1px var(--color-rule-2,var(--color-rule)),inset 3px 0 0 var(--color-accent)}
+    & .proto h2{font-size:34px}
+    & .proto .list{background:var(--color-paper-2);border:var(--hair);border-radius:var(--radius-card,10px)}
+    & .proto .li{background:transparent;border-bottom:var(--hair);padding:15px 18px;color:var(--color-ink-2)}
+    & .proto .li strong{font-weight:500;color:var(--color-ink)}
+    & .proto .li .at{justify-self:start;border:var(--hair-2);border-radius:4px;padding:3px 10px;font:500 13.5px/1.3 var(--font-body) !important;background:var(--color-paper-3);color:var(--color-ink-2)}
+    & .proto .li:nth-child(1) .at{background:var(--amber-soft);color:var(--amber-text)}
+    & .proto .li:nth-child(2) .at{background:var(--cool-soft);color:var(--cool)}
+    & .proto .draft{margin-top:20px;background:var(--color-paper-3);border:var(--hair);border-radius:var(--radius-card,10px);padding:18px 20px;font:400 15px/1.55 var(--mono);color:var(--color-ink-2)}
+    & .proto .draft .lab{font-family:var(--font-body)}
+    & .proto .draft .pill{font-family:var(--font-body)}
+  }
+  /* a trail: one spine in the second rule, each entry a time in cool mono at display size, the reason in ink; the key
+     entries carry the accent marker on the deepest step */
+  &[data-s="chr"]{
+    & .chr h2{font-size:46px}
+    & .chr .line{margin-top:110px;border-top:var(--hair-2);padding-top:0;gap:0}
+    & .chr .ev{padding:30px 16px 22px;font-size:17px;color:var(--color-ink-2);min-height:250px}
+    & .chr .ev + .ev{border-left:var(--hair)}
+    & .chr .ev::before{top:-6px;left:12px;width:11px;height:11px;border-radius:3px;border:var(--hair-2);background:var(--color-paper)}
+    & .chr .ev.key{background:var(--color-paper-3)}
+    & .chr .ev.key::before{background:var(--color-accent);border-color:var(--color-accent)}
+    & .chr .ev strong{font:400 24px/1.1 var(--mono);color:var(--cool);margin-bottom:10px;letter-spacing:-.01em}
+  }
+}

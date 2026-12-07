@@ -110,13 +110,13 @@ def _list(items, titles, cls=""):
     return f'<ul class="{cls}">' + "".join(f"<li>{cite(i, titles)}</li>" for i in items) + "</ul>" if items else ""
 
 
-def _shell(doc, label, brand, titles, body, nav):
-    kit = deck.brand_kit(brand)
+def _shell(doc, label, brand, titles, body, nav, form="document"):
+    kit = deck.brand_kit(brand, form)
     foot = _sources(doc, titles)                 # numbered from the body's own order, before the standfirst is drawn
     bar = "".join(f'<a href="#{e(i)}">{e(t)}</a>' for i, t in nav)
     return (f'<!doctype html><html lang="en" data-brand="{e(kit["brand"])}"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(doc.get("title"))}</title>'
-            f'<style>{kit["css"]}\n{pagestyle.CSS}\n{CSS}</style></head><body><div class="page doc">'
+            f'<style>{kit["fonts_css"]}\n{kit["css"]}\n{pagestyle.CSS}\n{CSS}</style></head><body><div class="page doc">'
             f'<header class="masthead"><span class="k">{e(label)}</span>{kit["mark"]}</header>'
             f'<section class="hero"><p class="kicker">{e(label)}</p><h1>{e(doc.get("title"))}</h1>'
             + (f'<p class="standfirst">{cite(doc.get("standfirst"), titles)}</p>' if str(doc.get("standfirst") or "").strip() else "")
@@ -236,7 +236,7 @@ def personas(doc, label, brand, titles):
         close = (f'<section class="block closing" id="closing"><h2>{e(c.get("heading"))}</h2>'
                  + "".join(f"<p>{cite(x, titles)}</p>" for x in c.get("paragraphs") or [] if str(x).strip()) + "</section>")
     body = how + f'<div class="tabs" role="tablist" aria-label="Personas">{tabs}</div>' + panels + compare + close
-    return _shell(doc, label, brand, titles, body, [])
+    return _shell(doc, label, brand, titles, body, [], "personas")
 
 
 # ---- a competitive gap analysis -----------------------------------------------------------------------------------
@@ -305,7 +305,7 @@ def competitive(doc, label, brand, titles):
             + matrix + cases + gaps + close)
     nav = [(i, t) for i, t, on in (("who", "Who is compared", True), ("matrix", "Capabilities", bool(matrix)), ("cases", "Case studies", bool(cases)),
                                    ("gaps", "Gaps", bool(gaps)), ("closing", "What follows", bool(close))) if on]
-    return _shell(doc, label, brand, titles, body, nav)
+    return _shell(doc, label, brand, titles, body, nav, "competitive")
 
 
 # ---- an architecture diagram ------------------------------------------------------------------------------------
@@ -361,19 +361,19 @@ def architecture(doc, label, brand, titles):
            f'<div class="tablewrap"><table><thead><tr><th scope="col">Change</th><th scope="col">Why</th><th scope="col">Owner</th></tr></thead><tbody>{tgt}</tbody></table></div></section>') if tgt else ""
     body = _glance(doc.get("takeaways"), titles) + diagram + table + fails + tgt
     nav = [(i, t) for i, t, on in (("diagram", "Diagram", bool(diagram)), ("flowtable", "Connections", bool(table)), ("fails", "Weak points", bool(fails)), ("target", "Target", bool(tgt))) if on]
-    return _shell(doc, label, brand, titles, body, nav).replace("</style>", ARCH_CSS + "</style>", 1).replace("<script data-fold>", "<script data-fold>" + ARCH_JS, 1)
+    return _shell(doc, label, brand, titles, body, nav, "architecture").replace("</style>", ARCH_CSS + "</style>", 1).replace("<script data-fold>", "<script data-fold>" + ARCH_JS, 1)
 
 
 ARCH_CSS = """
 .archwrap{position:relative;margin-top:10px}
 .arch{display:grid;gap:120px;align-items:start}
-.zone{border:1.5px dashed var(--deep);border-radius:6px;padding:14px 12px;min-width:0;background:#FFFFFF}
+.zone{border:1.5px dashed var(--deep);border-radius:6px;padding:14px 12px;min-width:0;background:var(--paper)}
 .zk{font:600 12px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--deep);margin:0!important}
 .zr{font-size:13px!important;color:var(--muted);margin:4px 0 0!important;line-height:1.35!important}
 .comps{display:grid;gap:14px;margin-top:12px}.comp{min-height:78px;align-content:start}
 .comp{display:grid;gap:4px;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;padding:10px 12px;cursor:pointer;min-width:0}
 .comp:hover{border-color:var(--ink)}
-.comp[aria-pressed=true]{background:var(--rail);color:#FFFFFF;border-color:var(--rail);border-left-color:var(--accent)}
+.comp[aria-pressed=true]{background:var(--rail);color:var(--paper);border-color:var(--rail);border-left-color:var(--accent)}
 .comp .cn{font:600 15.5px/1.25 var(--font-display)}.comp .cd{font-size:13px;line-height:1.38}.comp .ch{font-size:12px;opacity:.8}
 .comp .fn{display:none}
 .js .comp.faded{opacity:.3}
@@ -381,7 +381,7 @@ ARCH_CSS = """
 .wires path.w{fill:none;stroke:var(--muted);stroke-width:1.6;marker-end:url(#ah)}
 .wires path.w.on{stroke:var(--rail);stroke-width:2.4}.wires path.w.off{opacity:.12}
 .wires marker path{fill:var(--muted)}
-.wires text{font:600 11px/1 var(--font-body);fill:var(--ink);paint-order:stroke;stroke:#FFFFFF;stroke-width:4px;stroke-linejoin:round}.wires rect{fill:#FFFFFF;stroke:var(--line)}
+.wires text{font:600 11px/1 var(--font-body);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}.wires rect{fill:var(--paper);stroke:var(--line)}
 .flows .arrow{color:var(--deep);font-weight:600;width:24px}.js .flows tr.faded{opacity:.3}
 @media(max-width:820px){.arch{grid-template-columns:1fr!important;gap:18px}.wires{display:none}}
 @media print{.wires path.w.off{opacity:1}}
@@ -450,12 +450,12 @@ CSS = """
 .doc h3{font:600 18px/1.25 var(--font-body);margin:0 0 6px}
 .doc p{font-size:16.5px;line-height:1.6;margin:0 0 12px;max-width:72ch}
 .block{margin-top:28px}
-.bar{position:sticky;top:0;z-index:3;display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:#FFFFFF;border-bottom:1px solid var(--line);padding:10px 0;margin-top:18px}
+.bar{position:sticky;top:0;z-index:3;display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:var(--paper);border-bottom:1px solid var(--line);padding:10px 0;margin-top:18px}
 .bar:empty{display:none}
 .bar a{font:500 13px/1 var(--font-body);color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:7px 12px}
 .bar a:hover,.bar a.on{border-color:var(--ink);background:var(--panel)}
-.tool{font:500 13px/1 var(--font-body);color:var(--ink);background:#FFFFFF;border:1px solid var(--line);border-radius:99px;padding:7px 12px;cursor:pointer}
-.tool:hover{border-color:var(--ink)}.tool[aria-pressed=true]{background:var(--rail);border-color:var(--rail);color:#FFFFFF}
+.tool{font:500 13px/1 var(--font-body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:7px 12px;cursor:pointer}
+.tool:hover{border-color:var(--ink)}.tool[aria-pressed=true]{background:var(--rail);border-color:var(--rail);color:var(--paper)}
 .bar .tool{margin-left:auto}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px;white-space:nowrap}.fn a{color:var(--deep);text-decoration:none;font-weight:600}.fn a:hover{text-decoration:underline}
@@ -487,16 +487,16 @@ CSS = """
 .srcs b{font:500 12px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--deep);margin-right:8px}
 .dimlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px 24px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .dimlist li{border-top:1px solid var(--line);padding-top:8px;display:grid;gap:2px}.dimlist span{color:var(--muted);font-size:14px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px;position:sticky;top:0;background:#FFFFFF;padding:10px 0;z-index:3;border-bottom:1px solid var(--line)}
-.tabs button{display:flex;gap:8px;align-items:baseline;font:600 14px/1.2 var(--font-body);color:var(--ink);background:#FFFFFF;border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;cursor:pointer;text-align:left}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px;position:sticky;top:0;background:var(--paper);padding:10px 0;z-index:3;border-bottom:1px solid var(--line)}
+.tabs button{display:flex;gap:8px;align-items:baseline;font:600 14px/1.2 var(--font-body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;cursor:pointer;text-align:left}
 .tabs button:hover{border-color:var(--ink)}
-.tabs button[aria-selected=true]{background:var(--rail);border-color:var(--rail);color:#FFFFFF}
-.tabs button[aria-selected=true] .n{color:var(--accent)}
+.tabs button[aria-selected=true]{background:var(--rail);border-color:var(--rail);color:var(--paper)}
+.tabs button[aria-selected=true] .n{color:var(--accent-on-dark,var(--accent))}
 .persona{border:1px solid var(--line);border-radius:var(--radius);padding:24px;scroll-margin-top:70px}
 .who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-bottom:16px}
 .avatar{width:64px;height:64px;border-radius:50%;background:var(--rail);color:var(--accent);display:grid;place-items:center;font:600 22px/1 var(--font-display)}
 .lede{color:var(--muted);margin:6px 0 0!important}
-.traits{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px}.trait{background:var(--rail);color:#FFFFFF;border-radius:99px;padding:4px 14px;font:600 13px/1.3 var(--font-body)}
+.traits{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px}.trait{background:var(--rail);color:var(--paper);border-radius:99px;padding:4px 14px;font:600 13px/1.3 var(--font-body)}
 .barsets{display:grid;gap:14px 28px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:4px 0 18px}
 .mbar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:14px;margin-top:8px}  /* never "bar": that is the section menu (22 Nov: the menu was drawn as this two-column grid) */
 .meter{display:block;height:10px;background:var(--panel);border-radius:2px;overflow:hidden}.meter i{display:block;height:100%;background:var(--accent)}
@@ -530,12 +530,12 @@ CSS = """
 .toolrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 8px}.legend{display:flex;gap:6px;flex-wrap:wrap;margin-right:auto}
 .hint{color:var(--muted);font-size:14px!important;margin:0 0 10px!important}
 .rate,.prio{display:inline-block;font:600 12.5px/1 var(--font-body);border-radius:99px;padding:5px 10px;border:1px solid var(--line);white-space:nowrap}
-.r-leads{background:var(--rail);color:#FFFFFF;border-color:var(--rail)}
+.r-leads{background:var(--rail);color:var(--paper);border-color:var(--rail)}
 .r-on-par{background:var(--panel)}
-.r-behind{background:color-mix(in srgb,var(--warn) 16%,#FFFFFF);border-color:var(--warn)}
+.r-behind{background:color-mix(in srgb,var(--warn) 16%,var(--paper));border-color:var(--warn)}
 .r-no-evidence{color:var(--muted);border-style:dashed}
 .matrix th[scope=row]{min-width:200px}.matrix .why{display:block;font-weight:400;color:var(--muted);font-size:13.5px;margin-top:4px}
-.matrix td.me,.matrix th.me{background:color-mix(in srgb,var(--accent) 9%,#FFFFFF)}
+.matrix td.me,.matrix th.me{background:color-mix(in srgb,var(--accent) 9%,var(--paper))}
 .matrix summary{list-style:none;cursor:pointer}.matrix summary::-webkit-details-marker{display:none}
 .matrix summary .rate::after{content:" +";font-weight:400}.matrix details[open] summary .rate::after{content:" \\2212"}
 .matrix details p{font-size:14px;line-height:1.45;margin:8px 0 0;min-width:180px}

@@ -1,0 +1,158 @@
+/* Midnight: a cold, calm night instrument. Midnight blue to every edge, cool white ink, heads in the light expanded cut
+   like titles on a film, the same family at its normal width for reading. Surfaces are cut square in steps of lighter
+   blue (paper, paper-2, paper-3); a lifted surface takes a shadow in the ground's own dark; no surface is outlined and
+   a 1px rule parts only the rows of a list or a table. The meter (a 2px track, an azure fill) is the only line that
+   moves and it marks the current step. Figures that are the point sit large in the light cut. Pictures arrive as
+   moonlight: shadows in the ground's blue, lines in the pale ink, a 1px inset of ink at 8%. One azure rectangle. */
+.stage[data-theme="midnight"]{
+  --hair:1px solid var(--color-rule);
+  --track:2px solid var(--color-rule-2);
+  --az:var(--color-accent);
+  --lift:var(--shadow-card);
+  color:var(--color-ink-2);
+  & h2.d,& .d{font-weight:300;font-stretch:var(--display-stretch,125%);letter-spacing:.012em;line-height:1.04;color:var(--color-ink)}
+  & .lab{font-family:var(--font-body);font-weight:500;font-size:14px;letter-spacing:0;text-transform:none;color:var(--color-muted)}
+  & .src{font-family:var(--font-body);font-weight:500;font-size:13.5px;color:var(--color-muted)}
+  & .q{font-weight:300;font-stretch:var(--display-stretch,125%);line-height:1.18;color:var(--color-ink)}
+  /* a well is a step of lightness, square, unoutlined */
+  & .card{background:var(--color-paper-2);border:0;border-radius:0;box-shadow:none}
+  /* moonlight: the drawing's ground sinks to the blue, its lines lift to the pale ink, a 1px inset of ink at 8% */
+  & .pic{background:var(--color-paper-2);border-radius:0;outline:1px solid color-mix(in srgb,var(--color-ink) 8%,transparent);outline-offset:-1px;box-shadow:none}
+  & .pic img{filter:grayscale(1) invert(1) brightness(.9) contrast(1.12);mix-blend-mode:screen}
+  /* the one azure rectangle */
+  & .pill{border-radius:0;padding:13px 22px;background:var(--az);color:var(--color-on-accent);font-family:var(--font-body);font-weight:500;font-size:15px;box-shadow:none}
+  /* the meter in place of a dot: a short 2px azure bar */
+  & .dot{width:26px;height:2px;border-radius:0;margin:0 10px 4px 0}
+  & .at{color:var(--color-ink)}
+  & .foot{border:0;padding-top:0;font-family:var(--font-body);font-weight:500;font-size:13.5px;color:var(--color-muted)}
+  /* tables: hairline rows only, the title column in the light expanded cut, figures tabular */
+  & table{font-variant-numeric:tabular-nums}
+  & .rep th,& .gap th{font-family:var(--font-body);font-weight:500;font-size:13.5px;color:var(--color-muted);text-transform:none;letter-spacing:0}
+  & .rep td,& .gap td{background:transparent;border:0;border-top:var(--hair);border-radius:0 !important}
+
+  /* the head like a title card; the picture held on a lifted paper-2 panel to the right, never an azure field */
+  &[data-s="cover"]{
+    & .cover .band{left:auto;right:64px;top:72px;bottom:auto;width:500px;height:500px;background:var(--color-paper-2);box-shadow:var(--lift)}
+    & .cover .pic{right:88px;top:96px;width:452px;height:452px}
+    & .cover h2{font-size:62px;max-width:560px;margin-top:92px !important}
+    & .cover p.sub{font-size:19px;max-width:500px;color:var(--color-ink-2)}
+    & .cover .foot{position:relative;z-index:1}
+  }
+  /* findings as a night log: light figures, the current line in ink; the quote lifted; the take on a band under a meter */
+  &[data-s="ins"]{
+    & .ins .cols{gap:44px;margin-top:32px}
+    & .ins ul{padding:0;counter-reset:n;align-self:start}
+    & .ins li{counter-increment:n;display:grid;grid-template-columns:58px 1fr;align-items:baseline;border-top:var(--hair);padding:16px 0;font-size:18px;color:var(--color-muted)}
+    & .ins li:first-child{color:var(--color-ink)}
+    & .ins li:last-child{border-bottom:var(--hair)}
+    & .ins li::before{content:counter(n);font:300 34px/1 var(--font-display);font-stretch:var(--display-stretch,125%);letter-spacing:-.03em;color:var(--color-muted)}
+    & .ins li:first-child::before{color:var(--color-ink)}
+    & .ins .card{background:var(--color-paper-3);box-shadow:var(--lift);padding:28px 30px}
+    & .ins .card .q{font-size:25px}
+    & .ins .take{position:relative;margin-top:18px;padding:20px 22px 18px;background:var(--color-paper-2);color:var(--color-ink);border-radius:0;font-weight:500}
+    & .ins .take::before{content:"";position:absolute;left:0;right:0;top:0;border-top:var(--track)}
+    & .ins .take::after{content:"";position:absolute;left:0;top:0;width:96px;border-top:2px solid var(--az)}
+  }
+  /* the phases as steps over a meter track, the current one filled; cells as squares stepped in lightness */
+  &[data-s="jm"]{
+    & .jm .phases{gap:10px;margin-top:24px}
+    & .jm .ph{background:transparent;color:var(--color-muted);border-radius:0;padding:0 0 10px;border-bottom:var(--track);font:300 20px/1.1 var(--font-display);font-stretch:var(--display-stretch,125%)}
+    & .jm .ph:nth-child(3){color:var(--color-ink);border-bottom-color:var(--az)}
+    & .jm .row{gap:10px;margin-top:12px}
+    & .jm .c{background:var(--color-paper-2);border:0;border-radius:0;padding:14px 16px;min-height:104px;color:var(--color-ink-2)}
+    & .jm .c b{font-family:var(--font-body);font-weight:500;font-size:13px;color:var(--color-muted)}
+    & .jm > svg{height:122px}
+    & .jm > svg path{stroke:var(--color-ink-2);stroke-width:2}
+    & .jm > svg circle{fill:var(--az);stroke:none;r:8px}
+    & .jm > svg ~ .row .c{background:var(--color-paper-3)}
+  }
+  /* the statement on a paper-2 band; the fixes as figures in the light cut, rows parted by hairlines, one in azure */
+  &[data-s="info"]{
+    & .info .left{background:var(--color-paper-2);color:var(--color-ink)}
+    & .info .left h2{font-size:40px;color:var(--color-ink)}
+    & .info .left .pic{background:var(--color-paper-3)}
+    & .info .tiles{gap:20px 30px;padding:44px 48px;counter-reset:t}
+    & .info .tile{counter-increment:t;border-top:var(--hair);padding:14px 0 0;gap:6px;font-size:15px;color:var(--color-ink-2)}
+    & .info .tile:nth-child(3n+2){border-top-color:var(--color-rule)}
+    & .info .tile::before{content:counter(t);font:300 76px/.92 var(--font-display);font-stretch:var(--display-stretch,125%);letter-spacing:-.03em;color:var(--color-ink)}
+    & .info .tile:first-child::before{color:var(--az)}
+    & .info .tile strong{font-family:var(--font-body);font-weight:500;font-size:18px;line-height:1.2;color:var(--color-ink)}
+  }
+  /* the report: spare, parted by space; the register as a job sheet on a lifted paper-2 well */
+  &[data-s="rep"]{
+    & .rep .head{border:0;font-weight:500;color:var(--color-muted)}
+    & .rep h2{font-size:48px}
+    & .rep .stand{color:var(--color-ink-2)}
+    & .rep .body p{font-size:17px;color:var(--color-ink-2)}
+    & .rep .body p.q{font-size:26px}
+    & .rep table{border-collapse:separate;border-spacing:0;background:var(--color-paper-2);box-shadow:var(--lift);padding:10px 22px 14px}
+    & .rep th{padding:8px 8px 10px 0}
+    & .rep td{padding:13px 8px 13px 0}
+    & .rep td:first-child{font:300 19px/1.2 var(--font-display);font-stretch:var(--display-stretch,125%);color:var(--color-ink)}
+  }
+  /* the persona's facts as rows on the ground: the title in the light cut at the left, the normal width at the right */
+  &[data-s="per"]{
+    & .per h2{font-size:46px}
+    & .per .q{font-size:24px !important}
+    & .per .two{grid-template-columns:1fr;gap:0;margin-top:24px}
+    & .per .card{display:grid;grid-template-columns:200px 1fr;align-items:baseline;background:transparent;border-top:var(--hair);padding:14px 0;font-size:16px;color:var(--color-ink-2)}
+    & .per .card:last-child{border-bottom:var(--hair)}
+    & .per .card h4{margin:0;font:300 21px/1.15 var(--font-display);font-stretch:var(--display-stretch,125%);color:var(--color-ink)}
+  }
+  /* the gaps as rows on a paper-2 well; tags as square segments, the wide ones filled ink as a chosen segment */
+  &[data-s="gap"]{
+    & .gap table{margin-top:26px;border-collapse:separate;border-spacing:0;background:var(--color-paper-2);padding:6px 24px 10px}
+    & .gap th{padding:12px 14px 10px 0}
+    & .gap tr:nth-child(2) td{border-top:var(--hair)}
+    & .gap td{padding:17px 14px 17px 0;color:var(--color-ink-2)}
+    & .gap td:first-child{font:300 20px/1.2 var(--font-display);font-stretch:var(--display-stretch,125%);color:var(--color-ink);border-left:0}
+    & .gap td:last-child{border-right:0}
+    & .gap .lvl{border:1px solid var(--color-rule-2);border-radius:0;padding:5px 12px;font-family:var(--font-body);font-weight:500;font-size:13.5px;color:var(--color-ink-2)}
+    & .gap .lvl.hi{background:var(--color-ink);color:var(--color-paper);border-color:var(--color-ink)}
+  }
+  /* the flashcard lifted a step; the answers as a square segmented choice, the chosen one filled ink */
+  &[data-s="sg"]{
+    & .sg .fc{margin-top:14px;background:var(--color-paper-3);box-shadow:var(--lift)}
+    & .sg .fc .d{font-size:28px}
+    & .sg .opt{background:transparent;border:1px solid var(--color-rule-2);border-radius:0;padding:15px 18px;margin-top:8px;color:var(--color-ink-2);font-weight:500}
+    & .sg .opt i{border-radius:0;border:1px solid var(--color-muted);width:14px;height:14px}
+    & .sg .opt.on{background:var(--color-ink);color:var(--color-paper);border-color:var(--color-ink);box-shadow:none}
+    & .sg .opt.on i{border-color:var(--color-paper);background:var(--color-paper)}
+  }
+  /* topics as paper-2 squares on thin rule-2 lines; the hub a lighter step with its title in the light cut */
+  &[data-s="mm"]{
+    & .mm > svg > g:first-child{stroke:var(--color-rule-2);stroke-width:1.5}
+    & .mm > svg rect{fill:var(--color-paper-2);stroke:none;rx:0}
+    & .mm > svg text{font-family:var(--font-body);font-weight:500;font-size:15.5px;fill:var(--color-ink)}
+    & .mm .hub rect{fill:var(--color-paper-3)}
+    & .mm .hub text{font-weight:300;font-stretch:var(--display-stretch,125%);font-size:23px;fill:var(--color-ink)}
+  }
+  /* the product from another angle: tabs as segments, the list on a lifted paper-2 panel, the draft one step lighter */
+  &[data-s="proto"]{
+    & .proto nav{background:var(--color-paper-2);border:0;gap:4px}
+    & .proto nav a{border-radius:0;padding:10px 14px;color:var(--color-ink-2)}
+    & .proto nav a.on{background:var(--color-paper-3);color:var(--color-ink);font-weight:500}
+    & .proto h2{font-size:34px}
+    & .proto .list{border:0;border-radius:0;margin-top:22px;background:var(--color-paper-2);box-shadow:var(--lift)}
+    & .proto .li{background:transparent;border-bottom:var(--hair);padding:15px 20px}
+    & .proto .li strong{font-weight:500;color:var(--color-ink)}
+    & .proto .li span{color:var(--color-ink-2)}
+    & .proto .li .at{font-weight:500 !important;color:var(--color-muted)}
+    & .proto .li:first-child .at{color:var(--color-ink)}
+    & .proto .draft{background:var(--color-paper-3);border-radius:0;margin-top:22px;padding:20px 22px;color:var(--color-ink)}
+    & .proto .draft p:has(> .pill){margin-top:16px !important}
+  }
+  /* the chronology as steps over a meter: each season a segment of the 2px track, the decisive ones filled azure */
+  &[data-s="chr"]{
+    & .chr .line{border-top:0;gap:14px;padding-top:30px;margin-top:64px;counter-reset:e}
+    & .chr .ev{counter-increment:e}
+    & .chr .ev strong::before{content:counter(e,decimal-leading-zero);display:block;margin-bottom:26px;font:300 78px/.9 var(--font-display);font-stretch:var(--display-stretch,125%);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--color-rule-2)}
+    & .chr .ev.key strong::before{color:var(--color-ink-2)}
+    & .chr .ev{color:var(--color-ink-2)}
+    & .chr .ev::before{top:0;left:0;right:0;width:auto;height:0;border:0;border-top:var(--track);border-radius:0;background:none}
+    & .chr .ev.key::before{border-top-color:var(--az)}
+    & .chr .ev{padding-top:22px}
+    & .chr .ev strong{font-weight:300;font-stretch:var(--display-stretch,125%);font-size:27px;color:var(--color-muted);margin-bottom:8px}
+    & .chr .ev.key strong{color:var(--color-ink)}
+  }
+}

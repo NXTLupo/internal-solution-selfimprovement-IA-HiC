@@ -4,6 +4,7 @@ the model exactly what they sent before the move (tests/fixtures/builder_golden_
 with BUILDER_GOLDEN_WRITE=1) and finish the same way."""
 import json
 import os
+import re
 
 import pytest
 
@@ -60,7 +61,8 @@ def scenarios(monkeypatch):
 
 
 def test_the_single_call_builders_send_what_they_sent_before(monkeypatch):
-    now = json.loads(json.dumps(scenarios(monkeypatch), sort_keys=True))
+    # (3 Dec) sources carry their Library passage pointers; the page ids are random, so they are compared by shape
+    now = json.loads(re.sub(r"lib/ev_[0-9a-f]{12}", "lib/<page>", json.dumps(scenarios(monkeypatch), sort_keys=True)))
     if os.environ.get("BUILDER_GOLDEN_WRITE"):
         with open(GOLDEN, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(now, fh, indent=1, ensure_ascii=False, sort_keys=True)

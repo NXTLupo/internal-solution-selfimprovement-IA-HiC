@@ -1,0 +1,917 @@
+{
+ "note": "Latin subsets of the Hallmark themes' faces, from Google Fonts (open licences), made by scripts/make_theme_fonts.py",
+ "faces": [
+  {
+   "family": "Albert Sans",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/AlbertSans-400.woff2"
+  },
+  {
+   "family": "Albert Sans",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/AlbertSans-500.woff2"
+  },
+  {
+   "family": "Anton",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/Anton-400.woff2"
+  },
+  {
+   "family": "Anybody",
+   "weight": 900,
+   "style": "normal",
+   "file": "themes/Anybody-900.woff2"
+  },
+  {
+   "family": "Archivo",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/Archivo-400.woff2"
+  },
+  {
+   "family": "Archivo",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/Archivo-500.woff2"
+  },
+  {
+   "family": "Archivo",
+   "weight": 600,
+   "style": "normal",
+   "file": "themes/Archivo-600.woff2"
+  },
+  {
+   "family": "Archivo Narrow",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/ArchivoNarrow-400.woff2"
+  },
+  {
+   "family": "Archivo Narrow",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/ArchivoNarrow-500.woff2"
+  },
+  {
+   "family": "Archivo Narrow",
+   "weight": 600,
+   "style": "normal",
+   "file": "themes/ArchivoNarrow-600.woff2"
+  },
+  {
+   "family": "Atkinson Hyperlegible Mono",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/AtkinsonHyperlegibleMono-400.woff2"
+  },
+  {
+   "family": "Atkinson Hyperlegible Mono",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/AtkinsonHyperlegibleMono-500.woff2"
+  },
+  {
+   "family": "Barlow",
+   "weight": 300,
+   "style": "normal",
+   "file": "themes/Barlow-300.woff2"
+  },
+  {
+   "family": "Barlow",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/Barlow-400.woff2"
+  },
+  {
+   "family": "Barlow",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/Barlow-500.woff2"
+  },
+  {
+   "family": "Barlow Condensed",
+   "weight": 800,
+   "style": "normal",
+   "file": "themes/BarlowCondensed-800.woff2"
+  },
+  {
+   "family": "Bevan",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/Bevan-400.woff2"
+  },
+  {
+   "family": "Big Shoulders Display",
+   "weight": 800,
+   "style": "normal",
+   "file": "themes/BigShouldersDisplay-800.woff2"
+  },
+  {
+   "family": "Bodoni Moda",
+   "weight": 400,
+   "style": "italic",
+   "file": "themes/BodoniModa-400i.woff2"
+  },
+  {
+   "family": "Bodoni Moda",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/BodoniModa-400.woff2"
+  },
+  {
+   "family": "Bodoni Moda",
+   "weight": 500,
+   "style": "italic",
+   "file": "themes/BodoniModa-500i.woff2"
+  },
+  {
+   "family": "Bodoni Moda",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/BodoniModa-500.woff2"
+  },
+  {
+   "family": "Bodoni Moda",
+   "weight": 600,
+   "style": "italic",
+   "file": "themes/BodoniModa-600i.woff2"
+  },
+  {
+   "family": "Bodoni Moda",
+   "weight": 600,
+   "style": "normal",
+   "file": "themes/BodoniModa-600.woff2"
+  },
+  {
+   "family": "Bodoni Moda",
+   "weight": 700,
+   "style": "italic",
+   "file": "themes/BodoniModa-700i.woff2"
+  },
+  {
+   "family": "Bodoni Moda",
+   "weight": 700,
+   "style": "normal",
+   "file": "themes/BodoniModa-700.woff2"
+  },
+  {
+   "family": "Bodoni Moda",
+   "weight": 800,
+   "style": "italic",
+   "file": "themes/BodoniModa-800i.woff2"
+  },
+  {
+   "family": "Bodoni Moda",
+   "weight": 800,
+   "style": "normal",
+   "file": "themes/BodoniModa-800.woff2"
+  },
+  {
+   "family": "Bowlby One SC",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/BowlbyOneSC-400.woff2"
+  },
+  {
+   "family": "Bricolage Grotesque",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/BricolageGrotesque-500.woff2"
+  },
+  {
+   "family": "Bricolage Grotesque",
+   "weight": 600,
+   "style": "normal",
+   "file": "themes/BricolageGrotesque-600.woff2"
+  },
+  {
+   "family": "Bricolage Grotesque",
+   "weight": 700,
+   "style": "normal",
+   "file": "themes/BricolageGrotesque-700.woff2"
+  },
+  {
+   "family": "Bricolage Grotesque",
+   "weight": 800,
+   "style": "normal",
+   "file": "themes/BricolageGrotesque-800.woff2"
+  },
+  {
+   "family": "Bungee",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/Bungee-400.woff2"
+  },
+  {
+   "family": "Chakra Petch",
+   "weight": 600,
+   "style": "normal",
+   "file": "themes/ChakraPetch-600.woff2"
+  },
+  {
+   "family": "Chivo",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/Chivo-400.woff2"
+  },
+  {
+   "family": "Chivo",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/Chivo-500.woff2"
+  },
+  {
+   "family": "Chivo",
+   "weight": 700,
+   "style": "normal",
+   "file": "themes/Chivo-700.woff2"
+  },
+  {
+   "family": "Chivo",
+   "weight": 900,
+   "style": "normal",
+   "file": "themes/Chivo-900.woff2"
+  },
+  {
+   "family": "Chivo Mono",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/ChivoMono-400.woff2"
+  },
+  {
+   "family": "Chivo Mono",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/ChivoMono-500.woff2"
+  },
+  {
+   "family": "Chivo Mono",
+   "weight": 800,
+   "style": "normal",
+   "file": "themes/ChivoMono-800.woff2"
+  },
+  {
+   "family": "DM Mono",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/DMMono-400.woff2"
+  },
+  {
+   "family": "DM Mono",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/DMMono-500.woff2"
+  },
+  {
+   "family": "Epilogue",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/Epilogue-400.woff2"
+  },
+  {
+   "family": "Epilogue",
+   "weight": 600,
+   "style": "normal",
+   "file": "themes/Epilogue-600.woff2"
+  },
+  {
+   "family": "Epilogue",
+   "weight": 700,
+   "style": "normal",
+   "file": "themes/Epilogue-700.woff2"
+  },
+  {
+   "family": "Familjen Grotesk",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/FamiljenGrotesk-500.woff2"
+  },
+  {
+   "family": "Familjen Grotesk",
+   "weight": 600,
+   "style": "normal",
+   "file": "themes/FamiljenGrotesk-600.woff2"
+  },
+  {
+   "family": "Figtree",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/Figtree-400.woff2"
+  },
+  {
+   "family": "Figtree",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/Figtree-500.woff2"
+  },
+  {
+   "family": "Fraunces",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/Fraunces-400.woff2"
+  },
+  {
+   "family": "Fraunces",
+   "weight": 700,
+   "style": "normal",
+   "file": "themes/Fraunces-700.woff2"
+  },
+  {
+   "family": "Funnel Display",
+   "weight": 300,
+   "style": "normal",
+   "file": "themes/FunnelDisplay-300.woff2"
+  },
+  {
+   "family": "Funnel Display",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/FunnelDisplay-400.woff2"
+  },
+  {
+   "family": "Funnel Display",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/FunnelDisplay-500.woff2"
+  },
+  {
+   "family": "Funnel Sans",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/FunnelSans-400.woff2"
+  },
+  {
+   "family": "Funnel Sans",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/FunnelSans-500.woff2"
+  },
+  {
+   "family": "Gabarito",
+   "weight": 800,
+   "style": "normal",
+   "file": "themes/Gabarito-800.woff2"
+  },
+  {
+   "family": "Geist",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/Geist-400.woff2"
+  },
+  {
+   "family": "Geist",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/Geist-500.woff2"
+  },
+  {
+   "family": "Geist Mono",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/GeistMono-400.woff2"
+  },
+  {
+   "family": "Geologica",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/Geologica-400.woff2"
+  },
+  {
+   "family": "Geologica",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/Geologica-500.woff2"
+  },
+  {
+   "family": "Golos Text",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/GolosText-400.woff2"
+  },
+  {
+   "family": "Golos Text",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/GolosText-500.woff2"
+  },
+  {
+   "family": "Grenze",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/Grenze-400.woff2"
+  },
+  {
+   "family": "Grenze Gotisch",
+   "weight": 600,
+   "style": "normal",
+   "file": "themes/GrenzeGotisch-600.woff2"
+  },
+  {
+   "family": "Hanken Grotesk",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/HankenGrotesk-400.woff2"
+  },
+  {
+   "family": "Hanken Grotesk",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/HankenGrotesk-500.woff2"
+  },
+  {
+   "family": "Hanken Grotesk",
+   "weight": 600,
+   "style": "normal",
+   "file": "themes/HankenGrotesk-600.woff2"
+  },
+  {
+   "family": "Hedvig Letters Serif",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/HedvigLettersSerif-400.woff2"
+  },
+  {
+   "family": "Host Grotesk",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/HostGrotesk-400.woff2"
+  },
+  {
+   "family": "Host Grotesk",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/HostGrotesk-500.woff2"
+  },
+  {
+   "family": "IBM Plex Mono",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/IBMPlexMono-400.woff2"
+  },
+  {
+   "family": "IBM Plex Mono",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/IBMPlexMono-500.woff2"
+  },
+  {
+   "family": "IBM Plex Sans",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/IBMPlexSans-400.woff2"
+  },
+  {
+   "family": "IBM Plex Sans",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/IBMPlexSans-500.woff2"
+  },
+  {
+   "family": "Instrument Sans",
+   "weight": 400,
+   "style": "italic",
+   "file": "themes/InstrumentSans-400i.woff2"
+  },
+  {
+   "family": "Instrument Sans",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/InstrumentSans-400.woff2"
+  },
+  {
+   "family": "Instrument Sans",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/InstrumentSans-500.woff2"
+  },
+  {
+   "family": "Instrument Sans",
+   "weight": 600,
+   "style": "normal",
+   "file": "themes/InstrumentSans-600.woff2"
+  },
+  {
+   "family": "Instrument Serif",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/InstrumentSerif-400.woff2"
+  },
+  {
+   "family": "Inter Tight",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/InterTight-400.woff2"
+  },
+  {
+   "family": "Inter Tight",
+   "weight": 700,
+   "style": "normal",
+   "file": "themes/InterTight-700.woff2"
+  },
+  {
+   "family": "JetBrains Mono",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/JetBrainsMono-400.woff2"
+  },
+  {
+   "family": "JetBrains Mono",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/JetBrainsMono-500.woff2"
+  },
+  {
+   "family": "Jost",
+   "weight": 700,
+   "style": "normal",
+   "file": "themes/Jost-700.woff2"
+  },
+  {
+   "family": "Karla",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/Karla-400.woff2"
+  },
+  {
+   "family": "Karla",
+   "weight": 600,
+   "style": "normal",
+   "file": "themes/Karla-600.woff2"
+  },
+  {
+   "family": "League Gothic",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/LeagueGothic-400.woff2"
+  },
+  {
+   "family": "Libre Caslon Display",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/LibreCaslonDisplay-400.woff2"
+  },
+  {
+   "family": "Libre Franklin",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/LibreFranklin-400.woff2"
+  },
+  {
+   "family": "Libre Franklin",
+   "weight": 700,
+   "style": "normal",
+   "file": "themes/LibreFranklin-700.woff2"
+  },
+  {
+   "family": "Libre Franklin",
+   "weight": 900,
+   "style": "normal",
+   "file": "themes/LibreFranklin-900.woff2"
+  },
+  {
+   "family": "Literata",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/Literata-400.woff2"
+  },
+  {
+   "family": "Literata",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/Literata-500.woff2"
+  },
+  {
+   "family": "Manrope",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/Manrope-400.woff2"
+  },
+  {
+   "family": "Manrope",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/Manrope-500.woff2"
+  },
+  {
+   "family": "Manrope",
+   "weight": 700,
+   "style": "normal",
+   "file": "themes/Manrope-700.woff2"
+  },
+  {
+   "family": "Martian Mono",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/MartianMono-400.woff2"
+  },
+  {
+   "family": "Martian Mono",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/MartianMono-500.woff2"
+  },
+  {
+   "family": "Martian Mono",
+   "weight": 600,
+   "style": "normal",
+   "file": "themes/MartianMono-600.woff2"
+  },
+  {
+   "family": "Martian Mono",
+   "weight": 700,
+   "style": "normal",
+   "file": "themes/MartianMono-700.woff2"
+  },
+  {
+   "family": "Newsreader",
+   "weight": 400,
+   "style": "italic",
+   "file": "themes/Newsreader-400i.woff2"
+  },
+  {
+   "family": "Newsreader",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/Newsreader-400.woff2"
+  },
+  {
+   "family": "Newsreader",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/Newsreader-500.woff2"
+  },
+  {
+   "family": "Onest",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/Onest-400.woff2"
+  },
+  {
+   "family": "Onest",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/Onest-500.woff2"
+  },
+  {
+   "family": "Oswald",
+   "weight": 700,
+   "style": "normal",
+   "file": "themes/Oswald-700.woff2"
+  },
+  {
+   "family": "Outfit",
+   "weight": 300,
+   "style": "normal",
+   "file": "themes/Outfit-300.woff2"
+  },
+  {
+   "family": "Outfit",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/Outfit-500.woff2"
+  },
+  {
+   "family": "Prata",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/Prata-400.woff2"
+  },
+  {
+   "family": "Public Sans",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/PublicSans-400.woff2"
+  },
+  {
+   "family": "Public Sans",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/PublicSans-500.woff2"
+  },
+  {
+   "family": "Public Sans",
+   "weight": 600,
+   "style": "normal",
+   "file": "themes/PublicSans-600.woff2"
+  },
+  {
+   "family": "Radio Canada",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/RadioCanada-400.woff2"
+  },
+  {
+   "family": "Radio Canada",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/RadioCanada-500.woff2"
+  },
+  {
+   "family": "Radio Canada Big",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/RadioCanadaBig-400.woff2"
+  },
+  {
+   "family": "Radio Canada Big",
+   "weight": 700,
+   "style": "normal",
+   "file": "themes/RadioCanadaBig-700.woff2"
+  },
+  {
+   "family": "Red Hat Display",
+   "weight": 600,
+   "style": "normal",
+   "file": "themes/RedHatDisplay-600.woff2"
+  },
+  {
+   "family": "Red Hat Mono",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/RedHatMono-400.woff2"
+  },
+  {
+   "family": "Red Hat Mono",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/RedHatMono-500.woff2"
+  },
+  {
+   "family": "Red Hat Text",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/RedHatText-400.woff2"
+  },
+  {
+   "family": "Red Hat Text",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/RedHatText-500.woff2"
+  },
+  {
+   "family": "Saira Condensed",
+   "weight": 800,
+   "style": "normal",
+   "file": "themes/SairaCondensed-800.woff2"
+  },
+  {
+   "family": "Schibsted Grotesk",
+   "weight": 700,
+   "style": "normal",
+   "file": "themes/SchibstedGrotesk-700.woff2"
+  },
+  {
+   "family": "Silkscreen",
+   "weight": 700,
+   "style": "normal",
+   "file": "themes/Silkscreen-700.woff2"
+  },
+  {
+   "family": "Six Caps",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/SixCaps-400.woff2"
+  },
+  {
+   "family": "Sofia Sans",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/SofiaSans-400.woff2"
+  },
+  {
+   "family": "Sofia Sans",
+   "weight": 600,
+   "style": "normal",
+   "file": "themes/SofiaSans-600.woff2"
+  },
+  {
+   "family": "Sofia Sans",
+   "weight": 700,
+   "style": "normal",
+   "file": "themes/SofiaSans-700.woff2"
+  },
+  {
+   "family": "Sofia Sans Extra Condensed",
+   "weight": 200,
+   "style": "normal",
+   "file": "themes/SofiaSansExtraCondensed-200.woff2"
+  },
+  {
+   "family": "Sofia Sans Extra Condensed",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/SofiaSansExtraCondensed-400.woff2"
+  },
+  {
+   "family": "Sofia Sans Extra Condensed",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/SofiaSansExtraCondensed-500.woff2"
+  },
+  {
+   "family": "Source Serif 4",
+   "weight": 400,
+   "style": "italic",
+   "file": "themes/SourceSerif4-400i.woff2"
+  },
+  {
+   "family": "Source Serif 4",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/SourceSerif4-400.woff2"
+  },
+  {
+   "family": "Spectral",
+   "weight": 400,
+   "style": "italic",
+   "file": "themes/Spectral-400i.woff2"
+  },
+  {
+   "family": "Spectral",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/Spectral-400.woff2"
+  },
+  {
+   "family": "Spectral",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/Spectral-500.woff2"
+  },
+  {
+   "family": "Syne",
+   "weight": 700,
+   "style": "normal",
+   "file": "themes/Syne-700.woff2"
+  },
+  {
+   "family": "Ultra",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/Ultra-400.woff2"
+  },
+  {
+   "family": "Vollkorn",
+   "weight": 600,
+   "style": "normal",
+   "file": "themes/Vollkorn-600.woff2"
+  },
+  {
+   "family": "Wix Madefor Display",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/WixMadeforDisplay-400.woff2"
+  },
+  {
+   "family": "Wix Madefor Display",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/WixMadeforDisplay-500.woff2"
+  },
+  {
+   "family": "Wix Madefor Display",
+   "weight": 600,
+   "style": "normal",
+   "file": "themes/WixMadeforDisplay-600.woff2"
+  },
+  {
+   "family": "Wix Madefor Text",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/WixMadeforText-400.woff2"
+  },
+  {
+   "family": "Wix Madefor Text",
+   "weight": 500,
+   "style": "normal",
+   "file": "themes/WixMadeforText-500.woff2"
+  },
+  {
+   "family": "Wix Madefor Text",
+   "weight": 600,
+   "style": "normal",
+   "file": "themes/WixMadeforText-600.woff2"
+  },
+  {
+   "family": "Yeseva One",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/YesevaOne-400.woff2"
+  },
+  {
+   "family": "Young Serif",
+   "weight": 400,
+   "style": "normal",
+   "file": "themes/YoungSerif-400.woff2"
+  },
+  {
+   "family": "Zilla Slab",
+   "weight": 700,
+   "style": "normal",
+   "file": "themes/ZillaSlab-700.woff2"
+  }
+ ]
+}

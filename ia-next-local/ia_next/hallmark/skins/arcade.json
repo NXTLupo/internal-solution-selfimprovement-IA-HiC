@@ -1,0 +1,276 @@
+{
+ "slug": "arcade",
+ "posture": "dark",
+ "material": "A late-night cabinet: aubergine CRT ground with lilac-white ink, Bungee capitals split in red and cyan over Chivo 900 heads, Silkscreen score-line figures, hard zero-blur acid offsets under everything pressable, and two loud inks (ember leads, acid answers) that take turns like two players, with photographs tinted ember under a static RGB grille.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "repeating-linear-gradient(to right, color-mix(in srgb, var(--color-crt-r) 5%, transparent) 0 1px, color-mix(in srgb, var(--color-crt-g) 5%, transparent) 1px 2px, color-mix(in srgb, var(--color-crt-b) 5%, transparent) 2px 3px), repeating-linear-gradient(to bottom, transparent 0 2px, color-mix(in srgb, var(--color-shade) 16%, transparent) 2px 3px)",
+   "texture_size": "auto",
+   "texture_where": "bands"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "2px solid var(--color-rule)",
+   "radius": "4px",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-accent-text)",
+   "border": "0",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "0",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "2px solid var(--color-rule)"
+  },
+  "quote": {
+   "font": "var(--font-body)",
+   "weight": "700",
+   "style": "normal",
+   "transform": "none",
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "700",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "var(--color-paper-2)",
+   "th_fg": "var(--color-accent-text)",
+   "th_font": "var(--font-body)",
+   "th_weight": "900",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "2px solid var(--color-ink)",
+   "radius": "0",
+   "font": "var(--font-body)",
+   "weight": "700",
+   "transform": "none",
+   "shadow": "4px 4px 0 var(--color-accent-2)"
+  },
+  "num": {
+   "font": "var(--font-outlier)",
+   "weight": "700",
+   "color": "var(--color-accent-text)"
+  },
+  "pic": {
+   "border": "2px solid var(--color-rule)",
+   "radius": "4px",
+   "shadow": "none",
+   "filter": "grayscale(1)",
+   "rotate": "0",
+   "blend": "multiply",
+   "bg": "var(--color-accent)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "var(--color-accent)",
+   "stroke_width": "2px",
+   "node_bg": "var(--color-paper-2)",
+   "node_border": "2px solid var(--color-accent)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "2px solid var(--color-ink)",
+   "radius": "4px",
+   "shadow": "6px 6px 0 var(--color-accent-2)",
+   "active_bg": "var(--color-accent)",
+   "active_fg": "var(--color-on-accent)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "uppercase",
+   "tracking": "0",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "0.96"
+  },
+  "head": {
+   "font": "var(--font-body)",
+   "weight": "900",
+   "transform": "none",
+   "tracking": "-0.02em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1"
+  },
+  "subhead": {
+   "font": "var(--font-body)",
+   "weight": "900",
+   "transform": "none",
+   "tracking": "-0.02em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "700",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "700",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-ink-2)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink)"
+  }
+ },
+ "extra": {
+  "title": {
+   "text-transform": "uppercase"
+  },
+  "chip": {
+   "border-radius": "4px"
+  },
+  "control": {
+   "border-radius": "4px",
+   "box-shadow": "none"
+  },
+  "table": {
+   "box-shadow": "none"
+  },
+  "accent_field": {
+   "box-shadow": "none"
+  },
+  "strong": {
+   "box-shadow": "none"
+  },
+  "num": {
+   "font-variant-numeric": "tabular-nums"
+  }
+ },
+ "deck": {
+  "title_caps": true,
+  "quote_caps": false,
+  "strong_inverted": false,
+  "title_scale": 1.6,
+  "panel_edge_pt": 1.5,
+  "shadow_offset_pt": 4.5,
+  "radius_pt": 3.0,
+  "rule_pt": 1.5,
+  "pic_frame_pt": 1.5,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "hard"
+ },
+ "devices": [
+  {
+   "device": "the RGB split on the one Bungee display line",
+   "hosts": [
+    "title"
+   ],
+   "applied": [
+    "text-transform"
+   ]
+  },
+  {
+   "device": "the hard zero-blur acid offset under anything pressable, with a 2px ink edge",
+   "hosts": [
+    "chip",
+    "control"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "the cursor row: one row lit ember like a selected menu line",
+   "hosts": [
+    "table",
+    "accent_field",
+    "control",
+    "strong"
+   ],
+   "applied": [
+    "box-shadow"
+   ]
+  },
+  {
+   "device": "two players: wells keyed ember and acid by an 8px top bar and an inset 2px side bar",
+   "hosts": [
+    "strong",
+    "panel",
+    "table"
+   ],
+   "applied": []
+  },
+  {
+   "device": "pictures come through the screen: ember tint with a static RGB grille and scanline",
+   "hosts": [
+    "pic"
+   ],
+   "applied": []
+  },
+  {
+   "device": "figures as a score line: Silkscreen numerals in the two inks, parted by 2px verticals",
+   "hosts": [
+    "num",
+    "rule"
+   ],
+   "applied": [
+    "font-variant-numeric"
+   ]
+  }
+ ],
+ "never": [
+  "Never magenta and cyan as the pair, never a starfield; the screen is the texture.",
+  "Never a soft shadow, a phosphor glow or a gradient on a button; never blur.",
+  "Never a drawn sprite, joystick, controller or pixel character; the night is photographed.",
+  "Never a page of tinted photographs back to back: an ember picture beside an ember picture is one orange wall.",
+  "Never a word in Silkscreen but a unit like PM; Silkscreen only at 40px and up.",
+  "Bungee only for lines under 28 characters, and one RGB-split line per screen.",
+  "Ember leads and acid answers; never a third ink.",
+  "The screen texture never sits under running text and is never a drawn monitor bezel."
+ ],
+ "sources": [
+  "site/themes/arcade/style.css",
+  "site/themes/arcade/index.html",
+  "site/themes/arcade/tokens.css",
+  "site/themes/arcade/base.css",
+  "skills/hallmark/references/themes/arcade.md",
+  "skills/hallmark/references/themes/arcade.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md (section 5, treatments)"
+ ]
+}

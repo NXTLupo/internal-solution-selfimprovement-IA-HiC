@@ -1,0 +1,261 @@
+{
+ "slug": "hum",
+ "posture": "light",
+ "material": "Cut paper made by hand: grained cream paper with a visible fibre, sheets torn along one edge so a pale core shows, card-stock tiles and buttons with a solid edge that press down, every sheet lit from the top left, Chillax from head to label in blue-black ink, and three accents that never blend (pear action, blue link, coral one loud moment) plus mint for growth.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "radial-gradient(color-mix(in srgb, var(--color-ink) 9%, transparent) 0.55px, transparent 0.8px), radial-gradient(color-mix(in srgb, var(--color-muted) 7%, transparent) 0.5px, transparent 0.75px)",
+   "texture_size": "5px 5px, 7px 7px",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-paper)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "24px",
+   "shadow": "0 0 0.6px color-mix(in srgb, var(--color-ink) 32%, transparent), 1.5px 2.5px 1.5px color-mix(in srgb, var(--color-ink) 10%, transparent), 6px 14px 16px color-mix(in srgb, var(--color-ink) 13%, transparent)"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "border": "none",
+   "radius": "16px",
+   "shadow": "0 -2px 3px color-mix(in srgb, var(--color-ink) 12%, transparent)"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-accent-ink)",
+   "border": "none",
+   "radius": "24px",
+   "shadow": "inset 0 1px 0 color-mix(in srgb, var(--color-paper) 55%, transparent), 0 5px 0 0 var(--color-accent-deep)"
+  },
+  "rule": {
+   "line": "2px solid var(--color-rule)",
+   "heavy": "2px solid var(--color-ink)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "24px"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-ink)",
+   "th_font": "var(--font-display)",
+   "th_weight": "600",
+   "th_transform": "none",
+   "td_rule": "2px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "999px",
+   "font": "var(--font-body)",
+   "weight": "600",
+   "transform": "none",
+   "shadow": "inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent)"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "22px 0 0 22px",
+   "shadow": "0 0 0.6px color-mix(in srgb, var(--color-ink) 32%, transparent), 1.5px 2.5px 1.5px color-mix(in srgb, var(--color-ink) 10%, transparent), 6px 14px 16px color-mix(in srgb, var(--color-ink) 13%, transparent)",
+   "filter": "saturate(1.06) brightness(1.04)",
+   "rotate": "0deg",
+   "blend": "normal",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "disc"
+  },
+  "chart": {
+   "stroke": "var(--color-mint-deep)",
+   "stroke_width": "3px",
+   "node_bg": "var(--color-paper)",
+   "node_border": "1px solid color-mix(in srgb, var(--color-ink) 12%, transparent)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "var(--color-paper)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "16px",
+   "shadow": "inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 13%, transparent), 0 5px 0 0 color-mix(in srgb, var(--color-paper-3) 70%, var(--color-accent-deep)), 2px 8px 8px -3px color-mix(in srgb, var(--color-ink) 22%, transparent)",
+   "active_bg": "var(--color-ink)",
+   "active_fg": "var(--color-paper)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "-0.03em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.05"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "-0.03em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.05"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "-0.02em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-ink)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "num": {
+   "letter-spacing": "-0.04em"
+  },
+  "title": {
+   "font-synthesis": "none"
+  },
+  "head": {
+   "font-synthesis": "none"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.4,
+  "panel_edge_pt": 0.0,
+  "shadow_offset_pt": 4.5,
+  "radius_pt": 6.0,
+  "rule_pt": 1.5,
+  "pic_frame_pt": 0.0,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "soft"
+ },
+ "devices": [
+  {
+   "device": "generated paper: a fine fractal grain and a long turbulence fibre under every paper, card and accent fill (the page texture above is the gradient stand-in where an SVG filter cannot run)",
+   "hosts": [
+    "panel",
+    "accent_field",
+    "control"
+   ],
+   "applied": []
+  },
+  {
+   "device": "torn edges: a band, bar, photograph or sheet ends in a clip-path polygon from seeded value noise, its pale fibre twin standing a pixel or three proud beneath",
+   "hosts": [
+    "strong",
+    "pic"
+   ],
+   "applied": []
+  },
+  {
+   "device": "card stock that presses: a solid 5px edge under every control and tile, raised to 7px on hover, pressed to 1px on click; pear primary on a mustard edge",
+   "hosts": [
+    "control",
+    "chip",
+    "accent_field"
+   ],
+   "applied": []
+  },
+  {
+   "device": "one light from the top left: stacked paper drop shadows falling down and right on every cut sheet, a page curl on one corner",
+   "hosts": [
+    "panel",
+    "pic",
+    "accent_field"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the pear highlighter: key words in a sentence sit in a pear band behind the type, never inside a head",
+   "hosts": [
+    "body",
+    "quote",
+    "num"
+   ],
+   "applied": []
+  },
+  {
+   "device": "three accents that never blend, each with one job, and mint for growth: categorical tiles pop into pear, coral, mint or blue on their own deep edge; progress is a 10px mint pill",
+   "hosts": [
+    "chip",
+    "chart",
+    "marker"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never a serif, never pure white paper, never a square corner.",
+  "Never a clean vector edge on a cut sheet or a shadow that falls up or left.",
+  "Never a gradient between two accents and never a rainbow ground.",
+  "Never emoji, stock icons or a drawn character; type, paper and the product carry it.",
+  "Emphasis is a pear highlighter band behind the words, never inside a head.",
+  "Each accent owns a job: pear the primary and the one pear field; blue links and the focus ring; coral one loud fill; mint growth.",
+  "Bands: paper-2, a torn ink sheet with paper text, or one pear field; two a page at most.",
+  "Chillax only, two weights (500 and 600); never scale() in motion, the spring on the primary control only."
+ ],
+ "sources": [
+  "site/themes/hum/style.css",
+  "site/themes/hum/index.html",
+  "site/themes/hum/tokens.css",
+  "site/themes/hum/base.css",
+  "site/themes/hum/paper.css",
+  "site/themes/hum/round.js",
+  "skills/hallmark/references/themes/hum.md",
+  "skills/hallmark/references/themes/hum.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

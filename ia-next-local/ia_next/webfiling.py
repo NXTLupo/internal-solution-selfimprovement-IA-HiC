@@ -5,7 +5,7 @@ about related info").
 After a web answer is sent, a background thread files the pages it rests on the way a research run files its sources:
 - each page is read in full where it can be (pagetext.read, the deep reader; a page that cannot be read keeps its
   headline and summary), stored as evidence, cut into passages with "lib/" pointers and embedded on the Library's pass
-  (secondbrain.file_locally), then sent to HiC's wiki after the fact (secondbrain.archive_hic_later);
+  (secondbrain.file_locally);
 - the engagement in focus holds them, or, with none in focus, the hidden "Web answers" engagement, so they are in the
   Library either way and the person can use them in any engagement (owner, 25 Nov: material is the person's);
 - the engagement's source list gains them (results/sources.json, marked web_answer), and its memory gains one note:
@@ -14,7 +14,6 @@ Nothing here calls a model.
 """
 import contextvars
 import hashlib
-import os
 import threading
 
 from . import store
@@ -52,7 +51,7 @@ def _text(item, read):
     return fallback, False
 
 
-def keep(said, got, focus="", conversation="", read=None, archive=True):
+def keep(said, got, focus="", conversation="", read=None):
     """File one web answer's sources. Returns {"engagement", "filed", "read_in_full", "already"}."""
     from concurrent.futures import ThreadPoolExecutor
 
@@ -86,8 +85,6 @@ def keep(said, got, focus="", conversation="", read=None, archive=True):
         known = {s.get("id") for s in rec.get("sources") or []}
         rec["sources"] = (rec.get("sources") or []) + [dict(s) for s in sources if s["id"] not in known]
         secondbrain._write_json(eid, "results/sources.json", rec)
-        if archive:
-            secondbrain.archive_hic_later(eid, sources)
     cap = min(NOTE_CHARS, int(getattr(memory, "TIER_NOTE_CAP", NOTE_CHARS + 220)) - 220)    # memory caps a note too
     first = " ".join(str((got or {}).get("reply") or "").split())[:max(120, cap)]
     memory.remember_scoped("engagement", eid, f"Web answer to \"{' '.join(str(said or '').split())[:200]}\": {first}", "web answer")
@@ -126,8 +123,7 @@ def keep_later(said, got):
 
     def run():
         try:
-            keep(said, got, focus=turn.get("focus") or "", conversation=turn.get("conversation") or "",
-                 archive=os.environ.get("IA_NEXT_KEEP_READY", "1") != "0")          # under test: nothing sent to HiC
+            keep(said, got, focus=turn.get("focus") or "", conversation=turn.get("conversation") or "")
         except Exception as e:
             store.event("web_answer_filing_failed", {"error": str(e)[:300]})
     t = threading.Thread(target=lambda: ctx.run(run), daemon=True, name="web-answer-filing")

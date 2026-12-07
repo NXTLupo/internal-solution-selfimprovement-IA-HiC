@@ -3,7 +3,9 @@
 IA Next asks HiC's proxy for several things. An audit of the proxy (2026-11-19) sorted them:
 - free in HiC (plain HTTP collectors, files, local embeddings, the native renderer, python-pptx): sources and packs,
   multi-search, named sources, the wiki, chunks-by-goal, the diagram renderer and both PowerPoint exporters, job and
-  telemetry reads. IA Next Local keeps calling HiC for these.
+  telemetry reads. Since 3 Dec 2026 (owner: "Why do we have to be coupled to HiC's containers?") these are answered on
+  this machine too: packs and searches by localpacks.py, the renderer and exporters by the render container
+  (hic.RENDER_ROUTES), the wiki by the Library (secondbrain.py), Office files by read_office below.
 - paid in HiC, with no local switch: the artifact engine (Claude, Gemini), topic-model labels (Claude, Gemini), source
   guides (Gemini), image and scanned-PDF reading (Gemini vision) and speech (ElevenLabs, OpenAI).
 
@@ -111,9 +113,11 @@ GUIDE_SYSTEM = ("You write a short guide to one source for a consultant deciding
 def _guide(body, forward):
     from . import providers
     path = str(body.get("wikiPath") or "")
-    import urllib.parse
-    got = forward("GET", "/api/wiki/read-article/" + urllib.parse.quote(path, safe="/."), 30)
-    text = str(got.get("content") or got.get("body") or got.get("text") or "")
+    # the guide is written from the source's own text, sent with the request; without it, from the Library's copy of
+    # the page (3 Dec: HiC's wiki is never asked; its pages were copied into the Library on 26 Nov)
+    text = str(body.get("text") or "")
+    if len(text) < 200 and path:
+        text = _library_text(path)
     if len(text) < 200:
         return {"ok": False, "error": "this source is too short to guide"}
     raw, _, _ = providers.chat(config.SEATS["fast"]["primary"], GUIDE_SYSTEM,
@@ -122,6 +126,17 @@ def _guide(body, forward):
     d = providers.parse_json(raw)
     return {"ok": True, "summary": str(d.get("summary") or ""), "keyTopics": list(d.get("keyTopics") or [])[:6],
             "suggestedQuestions": list(d.get("suggestedQuestions") or [])[:3], "model": "local"}
+
+
+def _library_text(path):
+    """A page's text from the Library, for a "lib/..." pointer or an old HiC wiki path; "" when it holds none."""
+    from . import librarysearch, store
+    page = path[4:] if path.startswith("lib/") else path
+    page = page.split("#")[0]
+    c = librarysearch.ensure_schema()
+    meta = c.execute("SELECT evidence_id FROM library_meta WHERE wiki_path = ?", (page,)).fetchone()
+    row = store.conn().execute("SELECT text FROM evidence WHERE id = ?", (meta["evidence_id"] if meta else page,)).fetchone()
+    return str(row["text"] or "") if row else ""
 
 
 # ---- uploads (HiC: Gemini vision for pictures and scanned PDFs) -----------------------------------------------------
@@ -160,8 +175,53 @@ def _parse_upload(body, forward):
                 break
             pages.append(_read_image(page.get_pixmap(dpi=130).tobytes("png")))
         return {"text": "\n\n".join(pages).strip(), "method": "scanned pdf read by the local vision model"}
-    # Word, PowerPoint, Excel and text files: HiC parses these with local libraries and never calls a model for them.
-    return forward("POST", "/api/parse-upload", 300, json=body)
+    # (3 Dec, owner: self-contained) Word, PowerPoint, Excel and text files are read here; until then HiC read them
+    return read_office(name, data)
+
+
+def read_office(name, data):
+    """Plain text from a Word, PowerPoint, Excel, JSON or XML file, read on this machine: {"text", "method"} or
+    {"text": "", "error"}. Tables keep their rows (cells joined by " | "); slides keep their speaker notes."""
+    name = name.lower()
+    try:
+        if name.endswith(".docx"):
+            import docx                                  # python-docx
+            d = docx.Document(io.BytesIO(data))
+            parts = [p.text for p in d.paragraphs if p.text.strip()]
+            for t in d.tables:
+                parts += [" | ".join(c.text.strip() for c in row.cells) for row in t.rows]
+            return {"text": "\n\n".join(parts).strip(), "method": "Word file (local)"}
+        if name.endswith(".pptx"):
+            from pptx import Presentation
+            deck, parts = Presentation(io.BytesIO(data)), []
+            for i, slide in enumerate(deck.slides, 1):
+                lines = []
+                for sh in slide.shapes:
+                    if getattr(sh, "has_text_frame", False) and sh.text_frame.text.strip():
+                        lines.append(sh.text_frame.text.strip())
+                    if getattr(sh, "has_table", False):
+                        lines += [" | ".join(c.text.strip() for c in row.cells) for row in sh.table.rows]
+                if slide.has_notes_slide and slide.notes_slide.notes_text_frame.text.strip():
+                    lines.append("Notes: " + slide.notes_slide.notes_text_frame.text.strip())
+                if lines:
+                    parts.append(f"Slide {i}\n" + "\n".join(lines))
+            return {"text": "\n\n".join(parts).strip(), "method": "PowerPoint file (local)"}
+        if name.endswith(".xlsx"):
+            import openpyxl
+            wb, parts = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True), []
+            for ws in wb.worksheets:
+                rows = [" | ".join("" if v is None else str(v) for v in row) for row in ws.iter_rows(values_only=True)]
+                rows = [r for r in rows if r.strip(" |")]
+                if rows:
+                    parts.append(f"Sheet {ws.title}\n" + "\n".join(rows[:5000]))
+            return {"text": "\n\n".join(parts).strip(), "method": "Excel file (local)"}
+        if name.endswith((".json", ".xml")):
+            return {"text": data.decode("utf-8", errors="replace").strip(), "method": "text file (local)"}
+    except Exception as e:
+        return {"text": "", "error": f"the file could not be read: {type(e).__name__}"}
+    if name.endswith((".doc", ".ppt", ".xls")):
+        return {"text": "", "error": "this older Office format is not read here; save it as .docx, .pptx or .xlsx and add it again"}
+    return {"text": "", "error": "this file type is not read here"}
 
 
 # ---- themes (HiC: local clustering, but Claude and Gemini for labels and the domain gate) -------------------------

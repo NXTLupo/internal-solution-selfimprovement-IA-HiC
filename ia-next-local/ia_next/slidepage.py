@@ -170,51 +170,336 @@ def _w(s, n):
     return _whole(s, n) or _clip(s, n)
 
 
-def journey(j, sources, brand="nxt"):
-    """An overview, then two slides per phase (what happens and how it feels; what hurts and where to act), then the
-    pains that persist and where to act across the journey. 22 Nov: one slide per phase either overflowed or cut the
-    sentences, because a phase carries long, quoted sentences; two slides keep every sentence whole."""
+def _t(s):
+    """A sentence whole, without its source markers: the slides of a journey show everything the map shows."""
+    return e(" ".join(str(s or "").split()))
+
+
+def _rows(s, per_line):
+    return max(1, -(-len(" ".join(str(s or "").split())) // max(1, per_line)))
+
+
+def _groups(items, cost, budget):
+    """The items in order, in groups whose summed cost fits the budget; a group always holds at least one."""
+    out, cur, used = [], [], 0
+    for it in items:
+        c = cost(it)
+        if cur and used + c > budget:
+            out.append(cur)
+            cur, used = [], 0
+        cur.append(it)
+        used += c
+    if cur:
+        out.append(cur)
+    return out
+
+
+_Y = {"very high": 12, "high": 30, "neutral": 50, "low": 70, "very low": 88}
+BODY = 640                           # the height a slide's body can hold under a one-line title, in stage pixels
+
+
+def _kind(p):
+    hard = any(str(x.get("severity")).lower() == "high" for x in p.get("pains") or [] if isinstance(x, dict))
+    return "truth" if str(p.get("moment_of_truth") or "").strip() else "friction" if hard else "plain"
+
+
+def _curve(ph, at=None, tall=False):
+    """The experience curve the map draws, for a slide: one line through a point per phase, the point of the phase in
+    hand enlarged, and under each point the feeling in a word. Drawn by code from the same levels as the map."""
+    n = len(ph) or 1
+    pts = [_Y.get(str(p.get("level") or "neutral").lower(), 50) for p in ph]
+    line = " ".join(f"{(i + 0.5) * 100 / n:.2f},{v}" for i, v in enumerate(pts))
+    cols = f"grid-template-columns:repeat({n},minmax(0,1fr))"
+    dots = "".join(f'<div class="cd"><span class="cdot k-{_kind(p)}{" on" if i == at else ""}" style="top:{pts[i]}%"></span></div>' for i, p in enumerate(ph))
+    words = "".join(f'<p class="{"on" if i == at else ""}">{e(p.get("emotion"))}</p>' for i, p in enumerate(ph))
+    return (f'<div class="curve{" tall" if tall else ""}"><div class="cw"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
+            f'<line x1="0" y1="50" x2="100" y2="50" class="mid"/><polygon points="0,50 {line} 100,50" class="area"/><polyline points="{line}" class="path"/></svg>'
+            f'<div class="cds" style="{cols}">{dots}</div></div><div class="cls" style="{cols}">{words}</div></div>')
+
+
+def _chapter(kicker, title, sub, body, kit, big="", picture=""):
+    """A chapter slide on the dark ground: where a business presentation pauses to say what comes next. With a
+    picture (an illustration from the deck's pipeline, or the persona's photograph) it fills a panel on the right."""
+    mark = f'<span class="mark">{kit["mark"]}</span>' if kit.get("mark") else f'<span>{html.escape(kit["name"])}</span>'
+    pic = str(picture or "")
+    art = f'<figure class="art"><img src="{html.escape(pic)}" alt=""></figure>' if pic.startswith("data:image/") else ""
+    return (f'<section class="stage chapter{" pic" if art else ""}">{art}<div class="rail"><i></i></div><div class="main"><p class="kicker">{html.escape(kicker)}{PAD}</p>'
+            + (f'<p class="big">{html.escape(big)}</p>' if big else "") + f'<h1>{e(_clip(title, 96) or title)}</h1>'
+            + (f'<p class="sub">{sub}</p>' if sub else "") + f'<div class="body">{body}</div><div class="foot"><span></span>{mark}</div></div></section>')
+
+
+def _cell(label, inner):
+    return f'<div class="cell">{_label(label)}{inner}</div>' if inner else ""
+
+
+def _jq(q, titles, cls=""):
+    """A quote whole with its publication; a long one is set a little smaller, never left out."""
+    if not isinstance(q, dict) or not str(q.get("text") or "").strip():
+        return ""
+    return _q(q, titles, 10 ** 6, (cls + (" long" if len(str(q["text"])) > 300 else "")).strip())
+
+
+def _items(items, cls=""):
+    got = [_t(x) for x in items or [] if str(x or "").strip()]
+    return (f'<ul class="{cls}">' + "".join(f"<li>{x}</li>" for x in got) + "</ul>") if got else ""
+
+
+def _evidence_cards(rows, titles, room):
+    """Cards two to a row, in groups that fit a slide: a heading, a sentence, and the quote behind it when it is short
+    enough to sit on a card (a longer quote is never trimmed; the card names its publication instead)."""
+    cards = []
+    for r in rows:
+        q = r.get("quote")
+        short = isinstance(q, dict) and 0 < len(str(q.get("text") or "")) <= 190
+        src = _name((titles or {}).get((q or {}).get("source_id") if isinstance(q, dict) else "", "") or r.get("source_title") or "")
+        body = (f'<h3>{_t(r.get("head"))}</h3>' if r.get("head") else "") + (f'<p>{_t(r.get("text"))}</p>' if r.get("text") else "")
+        body += _jq(q, titles) if short else (f'<p class="from">{html.escape(src)}</p>' if src else "")
+        cost = ((_rows(r.get("head"), 54) * 36 if r.get("head") else 0) + (_rows(r.get("text"), 74) * 34 if r.get("text") else 0)
+                + (_rows(q.get("text"), 76) * 31 + 70 if short else 34) + 46)
+        cards.append((f'<div class="card ev"><p class="num">{len(cards) + 1:02d}</p>{body}</div>', cost + 46, r))
+    pairs = [cards[k:k + 2] for k in range(0, len(cards), 2)]
+    return [["".join(c[0] for pr in g for c in pr), g[0][0][2]] for g in _groups(pairs, lambda pr: max(c[1] for c in pr) + 22, room)]
+
+
+def _slice_note(key, ph):
+    """One line under a slice of the map saying what stands out in it, read from the journey's own data."""
+    names = lambda ps: ", ".join(_t(p.get("name")) for p in ps)
+    if key == "slice0" and len(ph) >= 2 and str(ph[0].get("mindset") or "").strip() and str(ph[-1].get("mindset") or "").strip():
+        return f"The mindset moves from {chr(0x201c)}{_t(ph[0].get('mindset'))}{chr(0x201d)} to {chr(0x201c)}{_t(ph[-1].get('mindset'))}{chr(0x201d)}"
+    if key == "slice2":
+        seen = {}
+        for p in ph:
+            for t in {str(x).strip().lower(): str(x).strip() for x in p.get("touchpoints") or [] if str(x).strip()}.values():
+                seen.setdefault(t.lower(), [t, 0])[1] += 1
+        again = [v[0] for v in seen.values() if v[1] >= 2][:3]
+        return ("Touchpoints that return in more than one phase: " + ", ".join(e(x) for x in again)) if again else ""
+    if key == "slice3":
+        lv = [_Y.get(str(p.get("level") or "neutral").lower(), 50) for p in ph]
+        if lv and min(lv) != max(lv):
+            return (f"Highest in {names([p for p, v in zip(ph, lv) if v == min(lv)])}; lowest in {names([p for p, v in zip(ph, lv) if v == max(lv)])}")
+        return ""
+    if key == "slice4":
+        high = [_t(x.get("pain")) for p in ph for x in p.get("pains") or [] if isinstance(x, dict) and str(x.get("severity") or "").lower() == "high"][:2]
+        return ("High severity: " + "; ".join(high)) if high else ""
+    return ""
+
+
+def journey(j, sources, brand="nxt", context=None, art=None):
+    """Every lane of the map, whole (2 Dec, owner: the slides kept a summary of the pain points and lost the mindset,
+    what they do, the touchpoints, what goes well, the highs and lows and the quotes, and with them the map's visual
+    aids). An overview with the persona's goals; the journey at a glance, with the experience curve; then for each
+    phase what happens (mindset, touchpoints, every action), how it feels (the curve with this phase marked, the
+    emotional read, the moment of truth, what goes well), the pain points (two to a slide, each with its severity,
+    how often and its quote), and in their words beside where to act; then the pains that persist, the opportunities
+    with what each addresses and its owner, and the sources. Nothing is trimmed: a lane too long for one slide
+    continues on the next."""
     kit = deck.brand_kit(brand)
     titles = {s["id"]: " ".join(str(s.get("title") or "").split()) for s in sources}
     per = j.get("persona") if isinstance(j.get("persona"), dict) else {}
-    ph = [p for p in j.get("phases") or [] if isinstance(p, dict)][:6]
+    # (2 Dec, owner: "get rid of the photorealism and stick to the illustrative line art style for all graphics") the
+    # persona is shown as a line illustration from the deck's pipeline, never as a photograph
+    per = dict(per, image=str((art or {}).get("persona") or "") if isinstance(art, dict) else "")
+    ph = [p for p in j.get("phases") or [] if isinstance(p, dict)]
+    n = len(ph) or 1
+    cols = f"grid-template-columns:repeat({n},minmax(0,1fr))"
     photo = _photo(per)
-    strip = "".join(
-        f'<div class="ph"><p class="n">Phase {i:02d}</p><h3>{e(_w(p.get("name"), 60))}</h3><p class="w">{e(_whole(p.get("window"), 50))}</p>'
-        f'<p class="feel">{e(p.get("emotion"))}</p></div>' for i, p in enumerate(ph, 1))
-    first = (f'<div class="who {"life" if photo else ""}">{photo}<div>{_label("Who this journey follows")}<h3>{e(per.get("name"))}</h3>'
-             f'<p>{e(_w(per.get("who"), 240))}</p>{_q(per.get("quote"), titles, 160)}</div></div>'
-             f'<div class="strip" style="grid-template-columns:repeat({len(ph) or 1},minmax(0,1fr))">{strip}</div>')
-    out = [_stage("Journey map", j.get("title"), first, kit, e(_whole(j.get("standfirst"), 170)))]
+    goals = _items(per.get("goals"))
+    first = (f'<div class="who {"life" if photo else ""}">{photo}<div>{_label("The persona")}<h3>{e(per.get("name"))}</h3>'
+             f'<p>{_t(per.get("who"))}</p>{_jq(per.get("quote"), titles)}</div></div>'
+             + (f'<div class="col">{_label("What they are trying to do")}{goals}</div>' if goals else ""))
+    who = str(per.get("name") or "").strip()
+    # (2 Dec, owner: "more structure and narrative ... chapter slides/title slides for each phase, a summary of the phase
+    # objectives, an intro to the personas, and more overall cohesion ... in the context of a business presentation")
+    # A cover, what the journey shows and how the deck runs, the persona, the journey at a glance, a chapter slide before
+    # each phase with its objective, mood, hardest pain and first action, and a chapter before the synthesis.
+    art = art if isinstance(art, dict) else {}
+    out = [_chapter("Journey map", j.get("title"), _t(j.get("standfirst")),
+                    f'<p class="by">Following {e(who)} through {len(ph)} phases</p>' if who and ph else "", kit,
+                    picture=str(per.get("image") or ""))]
+    ctx = context if isinstance(context, dict) else {}
+    cited_ids = {q.get("source_id") for q in [per.get("quote")] + [x.get("quote") for p in ph for x in (p.get("pains") or []) if isinstance(x, dict)]
+                 + [q for p in ph for q in (p.get("quotes") or [])] if isinstance(q, dict)}
+    found = [f for f in ctx.get("findings") or [] if isinstance(f, dict) and str(f.get("claim") or "").strip()]
+    found.sort(key=lambda f: (f.get("source_id") not in cited_ids, str(f.get("claim_type") or "") != "SUPPORTED_FACT"))
+    seen_src, top = set(), []
+    for f in found:                              # the strongest findings, one a publication first
+        if f.get("source_id") not in seen_src and len(top) < 6:
+            seen_src.add(f.get("source_id"))
+            top.append({"text": f.get("claim"), "quote": {"text": f.get("quote"), "source_id": f.get("source_id")}})
+    from . import journeyart
+    themes = journeyart.top_themes(ctx)              # the same themes, in the same order, as their illustrations
+    themed = [{"head": t.get("name"), "text": t.get("insight"), "source_title": t.get("source_title"),
+               "quote": {"text": t.get("quote"), "source_id": t.get("source_id")}} for t in themes]
+    others = [x for x in ctx.get("personas") or [] if isinstance(x, dict) and str(x.get("name") or "").strip()][:6]
+    agenda = ((["The evidence: what the research found" + (" and the themes the sources share" if themed else "")] if top or themed else [])
+              + [f"Meet {who}" if who else "The persona", "The journey at a glance"]
+              + [f"Phase {i:02d}: {' '.join(str(p.get('name') or '').split())}" for i, p in enumerate(ph, 1)]
+              + ["Across the whole journey: the pains that persist", "Where to act, and who owns it"])
+    finding = _t(j.get("takeaway")) or _t(j.get("standfirst"))
+    out.append(_stage("The finding", j.get("title"),
+                      '<div class="dense"><div class="cols c2">'
+                      + _col("The finding", f'<p class="find">{finding}</p>' if finding else "")
+                      + _col("Contents", '<ol class="agenda">' + "".join(f"<li>{e(x)}</li>" for x in agenda) + "</ol>") + "</div></div>", kit))
+    # (2 Dec, owner: "you have all the research, themes, and persona materials to inform a more report like format")
+    # The evidence chapter: what the engagement's research found and the themes its sources share, from the checked
+    # findings and the themes already made in this engagement. No model is called; nothing is written here.
+    if top or themed:
+        out.append(_chapter("The evidence", (themed[0].get("head") if themed else "") or top[0].get("text"), _t(ctx.get("goal")),
+                            '<p class="by">' + " and ".join(x for x in ("findings" if top else "", "the themes the sources share" if themed else "") if x).capitalize()
+                            + ", each with its publication</p>", kit, picture=art.get("evidence", "")))
+        for k, part in enumerate(_evidence_cards(top, titles, BODY + 70)):
+            out.append(_stage("The evidence: findings" + (", continued" if k else ""), part[1].get("text"),
+                              f'<div class="dense"><div class="grid2">{part[0]}</div></div>', kit))
+        # (2 Dec, owner: "elegantly visualizing each theme") a slide a theme: its illustration, its name, what it
+        # says and the quote that carries it. Without illustrations yet, the themes share card slides.
+        if any(art.get(f"theme{n}") for n in range(1, len(themed) + 1)):
+            for n, th in enumerate(themed, 1):
+                pic = str(art.get(f"theme{n}") or "")
+                fig = f'<figure><img src="{html.escape(pic)}" alt=""></figure>' if pic.startswith("data:image/") else ""
+                out.append(_stage(f"The evidence: theme {n:02d} of {len(themed):02d}", th.get("head"),
+                                  f'<div class="theme{"" if fig else " nofig"}">{fig}<div class="dense"><p class="num">{n:02d}</p><p class="find">{_t(th.get("text"))}</p>'
+                                  f'<div class="col words">{_jq(th.get("quote"), titles)}</div></div></div>', kit))
+        else:
+            for k, part in enumerate(_evidence_cards(themed, titles, BODY + 70)):
+                out.append(_stage("The evidence: themes" + (", continued" if k else ""), part[1].get("head") or part[1].get("text"),
+                                  f'<div class="dense"><div class="grid2">{part[0]}</div></div>', kit))
+        out.append(_chapter("The journey", _whole(j.get("standfirst"), 96) or j.get("title"), "",
+                            '<p class="by">' + " · ".join(_t(p.get("name")) for p in ph) + "</p>", kit,
+                            picture=str(per.get("image") or "")))
+    out.append(_stage("The persona", _whole(per.get("who"), 110) or (f"Meet {who}" if who else "The persona"), f'<div class="dense">{first}</div>', kit))
+    if others:
+        cards = "".join(f'<div class="card deep"><h3>{_t(x.get("name"))}</h3><p>{_t(x.get("who"))}</p></div>' for x in others)
+        out.append(_stage("The persona", "The wider set of personas in this engagement",
+                          f'<div class="dense"><div class="grid{3 if len(others) > 4 else 2}">{cards}</div></div>', kit))
+    strip = "".join(f'<div class="ph"><p class="n">Phase {i:02d}</p><h3>{_t(p.get("name"))}</h3><p class="w">{_t(p.get("window"))}</p></div>'
+                    for i, p in enumerate(ph, 1))
+    legend = ('<p class="legend"><span class="cdot k-truth"></span>Moment of truth' + PAD + '<span class="cdot k-friction"></span>Friction point' + PAD
+              + '<span class="cdot k-plain"></span>Activity</p>')
+    moods = [str(p.get("emotion") or "").strip().lower() for p in ph if str(p.get("emotion") or "").strip()]
+    out.append(_stage("The journey at a glance", ("From " + " to ".join(moods)) if len(moods) > 1 else "How each phase feels",
+                      f'<div class="glance"><div class="strip" style="{cols}">{strip}</div>{_curve(ph, tall=True)}{legend}</div>', kit,
+                      e(_whole(j.get("standfirst"), 170))))
+    from . import journeyart as _ja
+    for key, title in _ja.SLICE_TITLES:          # the map itself, a lane group to a slide; the title says what the slice shows
+        pic = str(art.get(key) or "")
+        if pic.startswith("data:image/"):
+            note = _slice_note(key, ph)
+            out.append(_stage("The map", title.format(who=who or "the persona"),
+                              f'<div class="mapfig"><div class="mapwin"><figure><img src="{html.escape(pic)}" alt=""></figure></div>'
+                              + (f'<p class="mapnote">{note}</p>' if note else "") + "</div>", kit))
     for i, p in enumerate(ph, 1):
-        n = f"Phase {i:02d} of {len(ph):02d}"
-        touch = ", ".join(_fit(p.get("touchpoints"), 120, 6))
-        lead = (f'<p class="lead">{e(_w(p.get("mindset"), 170))}</p>' if str(p.get("mindset") or "").strip() else "")             + (f'<p class="small">Touchpoints: {html.escape(touch)}</p>' if touch else "")
-        feels = (f'<p class="feel">{e(p.get("emotion"))}</p><p>{e(_w(p.get("reason"), 260))}</p>'
-                 + (f'{_label("Moment of truth")}<p>{e(_w(p.get("moment_of_truth"), 260))}</p>' if str(p.get("moment_of_truth") or "").strip() else ""))
-        out.append(_stage(f"{n}: {_whole(p.get('window'), 60) or 'what happens'}", p.get("name"),
-                          f'{lead}<div class="cols c2">{_col("What they do", _ul(p.get("actions"), 460, 4))}{_col("How it feels", feels)}</div>', kit))
-        pains, quoted = "", False
-        for k, x in enumerate([x for x in (p.get("pains") or []) if isinstance(x, dict) and str(x.get("pain") or "").strip()][:2]):
-            freq = _whole(x.get("frequency"), 110) if k == 0 else ""       # the second pain carries its severity only
-            sev = " ".join(s for s in (f'{e(str(x.get("severity") or "").capitalize())} severity.' if x.get("severity") else "", e(freq)) if s)
-            pains += (f'<div class="pn"><p class="pt">{e(_w(x.get("pain"), 150))}</p>' + (f'<p class="sev">{sev}</p>' if sev else "")
-                      + (qh := _q(x.get("quote"), titles, 140 if quoted else 190)) + "</div>")   # a second quote only when short
-            quoted = quoted or bool(qh)
-        acts = _ul(p.get("opportunities"), 420, 3)
-        if pains or acts:
-            out.append(_stage(f"{n}: pain points and where to act", p.get("name"),
-                              f'<div class="cols c2w">{_col("Pain points", pains, "warn")}{_col("Where to act", acts)}</div>', kit))
-    cut = "".join(f'<div class="card"><h3>{e(_w(x.get("pain"), 140))}</h3><p>{e(_w(x.get("why"), 220))}</p></div>'
-                  for x in (j.get("overall_pains") or [])[:3] if isinstance(x, dict))
-    if cut:
-        out.append(_stage("Across the whole journey", "The pains that persist from phase to phase", f'<div class="stack">{cut}</div>', kit))
-    opp = "".join(f'<div class="card deep"><h3>{e(_w(x.get("opportunity"), 200))}</h3><p>Owner: {e(x.get("owner"))}</p></div>'
-                  for x in (j.get("opportunities") or [])[:3] if isinstance(x, dict))
-    if opp:
-        out.append(_stage("Across the whole journey", "Where to act, and who owns it", f'<div class="stack">{opp}</div>', kit,
-                          e(_whole(j.get("takeaway"), 170))))
-    return _doc(j.get("title") or "Journey map", out, kit)
+        name = p.get("name")
+        tag = f"Phase {i:02d} of {len(ph):02d}"
+        room = BODY - 70                             # an insight headline may run to two lines
+        # the chapter slide: what the person is trying to do here, how the mood moves, the hardest part, the first move
+        goal = str(p.get("goal") or "").strip()
+        before = str(ph[i - 2].get("emotion") or "").strip() if i > 1 else ""
+        now = str(p.get("emotion") or "").strip()
+        mood = (f"From {before.lower()} to {now.lower()}" if before and now and before.lower() != now.lower() else now)
+        hard = sorted([x for x in (p.get("pains") or []) if isinstance(x, dict) and str(x.get("pain") or "").strip()],
+                      key=lambda x: {"high": 0, "medium": 1, "low": 2}.get(str(x.get("severity") or "").lower(), 3))
+        firstact = next((x for x in p.get("opportunities") or [] if str(x or "").strip()), "")
+        cells = (_cell("What they are trying to do", f"<p>{_t(goal)}</p>") if goal else
+                 _cell("What they are thinking", f'<p>{chr(0x201c)}{_t(p.get("mindset"))}{chr(0x201d)}</p>' if str(p.get("mindset") or "").strip() else ""))
+        cells += _cell("How it feels", (f'<p class="feel">{e(mood)}</p>' if mood else "") + (f'<p>{_t(p.get("reason"))}</p>' if str(p.get("reason") or "").strip() else ""))
+        cells += _cell("The hardest part", f'<p>{_t(hard[0].get("pain"))}</p>' if hard else "")
+        long = len(str(p.get("mindset") or goal)) + len(str(p.get("reason") or "")) + len(str(hard[0].get("pain")) if hard else "") + len(str(firstact))
+        if not (art.get(f"phase{i}") and long > 470):     # beside a picture the column is narrow; the first move is on the phase's own "where to act" slide
+            cells += _cell("Where to act first", f"<p>{_t(firstact)}</p>" if firstact else "")
+        out.append(_chapter(f"Phase {i:02d} of {len(ph):02d}", name, _t(p.get("window")), f'<div class="cells">{cells}</div>', kit, big=f"{i:02d}",
+                            picture=art.get(f"phase{i}", "")))
+        # what happens: the mindset, the touchpoints and every action
+        chips = "".join(f'<span class="chip">{_t(t)}</span>' for t in p.get("touchpoints") or [] if str(t or "").strip())
+        top = ((f'<p class="mind">{chr(0x201c)}{_t(p.get("mindset"))}{chr(0x201d)}</p>' if str(p.get("mindset") or "").strip() else "")
+               + (f'<div>{_label("Touchpoints")}<div class="chips">{chips}</div></div>' if chips else ""))
+        used = (_rows(p.get("mindset"), 92) * 42 + 30 if str(p.get("mindset") or "").strip() else 0) + (130 if chips else 0)
+        acts = [a for a in p.get("actions") or [] if str(a or "").strip()]
+        pairs = [acts[k:k + 2] for k in range(0, len(acts), 2)]
+        parts = _groups(pairs, lambda pr: max(_rows(x, 72) for x in pr) * 38 + 16, max(200, room - used - 60)) or [[]]
+        for k, part in enumerate(parts):
+            grid = "".join(f"<li>{_t(x)}</li>" for pr in part for x in pr)
+            body = (top if k == 0 else "") + (f'<div class="col">{_label("What they do")}<ul class="two">{grid}</ul></div>' if grid else "")
+            out.append(_stage(f"{tag} · {_t(name)}: what happens" + (", continued" if k else ""),
+                              str(p.get("goal") or "").strip() or (acts[0] if acts else name), f'<div class="dense">{body}</div>', kit))
+        # how it feels: the curve with this phase marked, the emotional read, the moment of truth, what goes well
+        truth = (f'{_label("Moment of truth")}<p>{_t(p.get("moment_of_truth"))}</p>' if str(p.get("moment_of_truth") or "").strip() else "")
+        feels = f'<p class="feel">{e(p.get("emotion"))}</p><p>{_t(p.get("reason"))}</p>'
+        well = _items(p.get("highs"))
+        left = 70 + _rows(p.get("reason"), 72) * 38 + 22 + (62 + _rows(p.get("moment_of_truth"), 72) * 38 if truth else 0)
+        if truth and left > room - 250:          # a long read: the moment of truth moves under what goes well
+            well = (well or "") + f'<div class="under">{truth}</div>'
+        else:
+            feels += truth
+        out.append(_stage(f"{tag} · {_t(name)}: how it feels", ": ".join(x for x in (str(p.get("emotion") or "").strip(), str(p.get("reason") or "").strip()) if x) or name,
+                          f'<div class="dense">{_curve(ph, at=i - 1)}<div class="cols c2">{_col("Emotional read", feels)}{_col("What goes well", well, "good")}</div></div>', kit))
+        # the pain points, two to a slide, each whole
+        pains = [x for x in (p.get("pains") or []) if isinstance(x, dict) and str(x.get("pain") or "").strip()]
+
+        def pain(x):
+            sev = str(x.get("severity") or "").strip().lower()
+            return (f'<div class="col warn"><p class="pt">{_t(x.get("pain"))}</p>'
+                    + (f'<p class="sev"><span class="pill s-{e(sev)}">{e(sev.capitalize())} severity{chr(0xa0) * 4}</span></p>' if sev else "")
+                    + (f'<p class="freq">{_t(x.get("frequency"))}</p>' if str(x.get("frequency") or "").strip() else "")
+                    + _jq(x.get("quote"), titles) + "</div>")
+
+        def tall(x, w):                           # the height of one pain in a column w pixels wide
+            q = x.get("quote") if isinstance(x.get("quote"), dict) else {}
+            return (_rows(x.get("pain"), w / 10.8) * 40 + 58 + (_rows(x.get("frequency"), w / 8.4) * 31 + 8 if x.get("frequency") else 0)
+                    + (_rows(q.get("text"), (w - 60) / (8.6 if len(str(q.get("text") or "")) > 300 else 9.7)) * 36 + 90 if q.get("text") else 0))
+        if len(pains) == 3 and max(tall(x, 545) for x in pains) <= room - 20:
+            sets = [pains]
+        else:
+            sets = []
+            for k in range(0, len(pains), 2):
+                pair = pains[k:k + 2]
+                sets += [pair] if max(tall(x, 838) for x in pair) <= room - 20 else [[x] for x in pair]
+        for k, group in enumerate(sets):
+            cls = {1: "c1n", 2: "c2", 3: "c3"}[len(group)]
+            out.append(_stage(f"{tag} · {_t(name)}: pain points" + (", continued" if k else ""), group[0].get("pain") or name,
+                              f'<div class="dense"><div class="cols {cls}">{"".join(pain(x) for x in group)}</div></div>', kit))
+        # in their words, beside where to act
+        quotes = [q for q in p.get("quotes") or [] if isinstance(q, dict) and str(q.get("text") or "").strip()]
+        opps = _items(p.get("opportunities"))
+        qparts = _groups(quotes, lambda q: _rows(q.get("text"), 78) * 37 + 96, room - 60) or [[]]
+        for k, part in enumerate(qparts):
+            said = "".join(_jq(q, titles) for q in part)
+            body = "".join(x for x in (_col("In their words", said, "words"), _col("Where to act", opps, "act") if k == 0 else "") if x)
+            if body:
+                both = bool(said) and bool(opps) and k == 0
+                out.append(_stage(f"{tag} · {_t(name)}: in their words and where to act" + (", continued" if k else ""), firstact or name,
+                                  f'<div class="dense"><div class="cols {"c2" if both else "c1"}">{body}</div></div>', kit))
+    cross = [x for x in (j.get("overall_pains") or []) if isinstance(x, dict) and str(x.get("pain") or "").strip()]
+    if cross or j.get("opportunities"):
+        out.append(_chapter("Across the whole journey", _whole(j.get("takeaway"), 96) or j.get("title"), "",
+                            '<p class="by">The pains that persist from phase to phase, then where to act and who owns it</p>', kit,
+                            picture=art.get("close", "")))
+    for k in range(0, len(cross), 4):
+        cut = "".join(f'<div class="card warn"><h3>{_t(x.get("pain"))}</h3><p>{_t(x.get("why"))}</p></div>' for x in cross[k:k + 4])
+        out.append(_stage("Across the whole journey: the pains that persist" + (", continued" if k else ""), cross[k].get("pain"),
+                          f'<div class="dense"><div class="grid2">{cut}</div></div>', kit))
+    acts = [x for x in (j.get("opportunities") or []) if isinstance(x, dict) and str(x.get("opportunity") or "").strip()]
+    for k in range(0, len(acts), 4):
+        opp = "".join(f'<div class="card deep"><h3>{_t(x.get("opportunity"))}</h3>'
+                      + (f'<p><b>Addresses:</b> {_t(x.get("addresses"))}</p>' if str(x.get("addresses") or "").strip() else "")
+                      + (f'<p><b>Owner:</b> {e(x.get("owner"))}</p>' if str(x.get("owner") or "").strip() else "") + "</div>" for x in acts[k:k + 4])
+        last = k + 4 >= len(acts)
+        out.append(_stage("Where to act" + (", continued" if k else ""), "Each persistent pain has an owner and a first move",
+                          f'<div class="dense"><div class="grid2">{opp}</div></div>', kit,
+                          band=("The takeaway|" + _t(j.get("takeaway"))) if last and str(j.get("takeaway") or "").strip() else ""))
+    if acts:
+        moves = "".join(_cell(e(x.get("owner")) or "Next step", f'<p>{_t(x.get("opportunity"))}</p>') for x in acts[:4])
+        out.append(_chapter("Next steps", acts[0].get("opportunity"), "", f'<div class="cells">{moves}</div>', kit))
+    cited = []
+    for q in [per.get("quote")] + [x.get("quote") for p in ph for x in (p.get("pains") or []) if isinstance(x, dict)] + [q for p in ph for q in (p.get("quotes") or [])]:
+        sid = q.get("source_id") if isinstance(q, dict) else None
+        if sid in titles and titles[sid] and sid not in cited:
+            cited.append(sid)
+    for k in range(0, len(cited), 12):
+        rows = "".join(f"<li>{e(titles[c])}</li>" for c in cited[k:k + 12])
+        out.append(_stage("Sources", "The publications quoted" + (", continued" if k else ""),
+                          f'<div class="dense"><ol class="srcs" start="{k + 1}">{rows}</ol></div>', kit))
+    # the journey's slides carry their own class, so their heavier headlines do not change the other slide pages
+    return _doc(j.get("title") or "Journey map", [s.replace('<section class="stage', '<section class="stage jd', 1) for s in out], kit)
 
 
 # ---- persona set -----------------------------------------------------------------------------------------------------
@@ -390,8 +675,8 @@ def document(doc, label, titles, brand="nxt"):
 
 
 CSS = """
-*{box-sizing:border-box}html,body{margin:0;padding:0;background:#FFFFFF}
-.stage{width:1920px;height:1080px;overflow:hidden;display:grid;grid-template-columns:46px 1fr;font-family:var(--font-body);color:var(--ink);background:#FFFFFF;page-break-after:always;break-after:page}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:var(--paper,#FFFFFF)}
+.stage{width:1920px;height:1080px;overflow:hidden;display:grid;grid-template-columns:46px 1fr;font-family:var(--font-body);color:var(--ink);background:var(--paper,#FFFFFF);page-break-after:always;break-after:page}
 .rail{background:var(--rail);position:relative}.rail i{position:absolute;left:14px;top:62px;width:18px;height:18px;background:var(--accent)}
 .main{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;padding:52px 84px 34px 74px;min-height:0;min-width:0}
 /* 1 px here is half a point in PowerPoint. Labels are one short line; every block keeps room beneath it, so a line that
@@ -433,3 +718,134 @@ td.r-lead{color:var(--deep);font-weight:600}td.r-behind{color:var(--warn);font-w
 .foot{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-top:16px;font:400 20px/1.3 var(--font-body);color:var(--muted)}
 .foot .mark{height:26px;display:inline-flex;color:var(--ink);flex:none}.foot .mark svg{height:26px;width:auto}
 """
+
+# the journey map's slides (2 Dec): denser text, the experience curve, chips and severity pills
+JOURNEY_CSS = """
+.stage.chapter{background:var(--rail);color:#FFFFFF}.chapter .rail{background:var(--accent)}.chapter .rail i{background:var(--rail)}
+.chapter .main{display:flex;flex-direction:column}.chapter .body{flex:1 1 auto}
+.chapter .kicker{color:var(--accent)}.chapter h1{color:#FFFFFF;font-size:76px;max-width:1500px}
+.chapter .big{font:600 150px/1 var(--font-display);color:var(--accent);margin:0 0 6px;padding:0}
+.chapter .sub{font:400 32px/1.36 var(--font-body);color:#FFFFFF;opacity:.86;margin:22px 0 0;max-width:1400px}
+.chapter .by{font:400 26px/1.36 var(--font-body);color:var(--accent);margin:0}
+.chapter .foot .mark{color:#FFFFFF}
+.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 44px;align-content:start}
+.cell{border-top:4px solid var(--accent);padding-top:14px;min-width:0}.cell .k{color:var(--accent);margin-bottom:8px}
+.cell p{font:400 25px/1.36 var(--font-body);color:#FFFFFF;margin:0 0 6px}.cell .feel{font:600 30px/1.2 var(--font-body);color:#FFFFFF;margin:0 0 6px}
+.find{font:400 34px/1.36 var(--font-body)!important;margin:0}
+.jd h1{font-weight:800;font-size:58px;line-height:1.1;letter-spacing:-.01em}
+.jd.chapter h1{font-weight:800;font-size:92px;line-height:1.03;letter-spacing:-.015em;max-width:1560px}
+.jd.chapter.pic h1{font-size:72px}
+/* a brand whose kit carries one weight (Northeastern's Lato) still gets a heavy headline: the stroke thickens the
+   letters on the page and in the PDF; PowerPoint sets the same words bold */
+.jd h1{-webkit-text-stroke:1px currentColor}.jd.chapter h1{-webkit-text-stroke:2.4px currentColor}.jd.chapter .big{-webkit-text-stroke:3px currentColor}
+/* (2 Dec, owner: "there should be no red text on black. Make that text white!") every word on a dark ground is white;
+   the accent stays in rules and bars only */
+.jd.chapter .kicker,.jd.chapter .by,.jd.chapter .big,.jd .cell .k,.jd .ph .n,.jd .ph .feel{color:#FFFFFF!important}
+.jd.chapter .kicker,.jd .cell .k{opacity:.86}.jd.chapter .by{font-size:28px;opacity:.9}
+.stage{position:relative}
+.chapter .art{position:absolute;right:0;top:0;width:700px;height:1080px;margin:0;border:0;border-radius:0;overflow:hidden;background:#FFFFFF}
+.chapter .art img{display:block;width:100%;height:100%;object-fit:cover}
+.chapter.pic .main{padding-right:760px}.chapter.pic h1{font-size:62px}.chapter.pic .cells{grid-template-columns:minmax(0,1fr);gap:16px}
+.chapter.pic .big{font-size:96px}.chapter.pic .cell p{font-size:22px}.chapter.pic .cell .feel{font-size:26px}.chapter.pic .sub{margin-top:12px;font-size:28px}.chapter.pic .body{padding-top:22px}.chapter.pic .foot .mark{visibility:hidden}
+.glance .strip{gap:0}.glance .ph{clip-path:polygon(0 0,calc(100% - 30px) 0,100% 50%,calc(100% - 30px) 100%,0 100%,30px 50%);padding:18px 44px 18px 52px;border-top:0;border-radius:0}
+.glance .ph:first-child{clip-path:polygon(0 0,calc(100% - 30px) 0,100% 50%,calc(100% - 30px) 100%,0 100%);padding-left:26px}
+.mapfig{display:grid;gap:18px}.mapwin{background:var(--panel);border-radius:10px;padding:26px 34px;display:flex;justify-content:center}
+.mapwin figure{margin:0;border:0;border-radius:8px;overflow:hidden;background:#FFFFFF;box-shadow:0 10px 28px rgba(13,13,13,.13);max-height:520px;display:flex}
+.mapwin img{display:block;max-width:100%;max-height:520px;width:auto;height:auto;object-fit:contain}
+.mapnote{font:400 26px/1.36 var(--font-body)!important;margin:0!important;padding:2px 0 2px 18px;border-left:6px solid var(--accent);color:var(--ink);max-width:1560px}
+.card.ev{background:var(--panel);border:0;border-top:6px solid var(--accent);border-radius:0}.card .num{font:600 40px/1 var(--font-display)!important;color:var(--deep);margin:0 0 10px!important}
+.card.ev .quote{background:#FFFFFF}
+.col.words .quote{background:var(--rail);border-left:8px solid var(--accent);padding:20px 24px}.col.words .quote .qt{color:#FFFFFF}.col.words .quote .qc{color:#FFFFFF;opacity:.8}
+.col.words .quote+.quote{margin-top:14px}
+.theme{display:grid;grid-template-columns:520px minmax(0,1fr);gap:56px;align-items:start}.theme.nofig{grid-template-columns:minmax(0,1100px)}
+.theme figure{margin:0;height:610px;border:0;border-bottom:8px solid var(--accent);border-radius:4px;overflow:hidden}.theme figure img{width:100%;height:100%;object-fit:cover}
+.theme .num{font:600 64px/1 var(--font-display)!important;color:var(--accent);margin:0!important}.theme .col.words{border-top:0;padding-top:0}
+.card.ev{border-left-color:var(--cool)}.dense .card.ev p{font-size:25px}.dense .card .from{font-size:21px;color:var(--muted);margin:6px 0 0}
+.dense .card .quote{margin-top:10px;padding:12px 16px}.dense .card .quote .qt{font-size:23px;margin-bottom:8px}
+ol.agenda{margin:0;padding-left:44px;display:grid;gap:10px}ol.agenda li{font:400 26px/1.32 var(--font-body)}
+.dense{display:grid;gap:24px;align-content:start;min-height:0}
+.dense p,.dense li{font-size:28px;line-height:1.36}.dense ul{gap:14px;margin:0}
+.dense h3{font-size:28px}
+.dense .quote .qt{font-size:26px;margin-bottom:12px}.dense .quote.long .qt{font-size:23px;line-height:1.36}.dense .quote .qc{white-space:normal;font-size:20px}
+ul.two{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px}
+.mind{font:italic 400 30px/1.36 var(--font-body)!important;color:var(--deep);margin:0;max-width:1640px}
+.chips{display:flex;gap:10px;flex-wrap:wrap}.chip{border:2px solid var(--line);border-radius:99px;padding:6px 18px;font:400 22px/1.3 var(--font-body);background:var(--panel);white-space:nowrap}
+.col.good{border-top-color:var(--success)}.col.act{border-top-color:var(--deep)}
+.cols.c1n{grid-template-columns:minmax(0,1100px)}
+.pill{display:inline-block;border-radius:99px;padding:5px 26px 5px 20px;border:2px solid var(--line);font:600 20px/1.5 var(--font-body);color:var(--ink);background:var(--panel)}
+.pill.s-high{background:color-mix(in srgb,var(--warn) 22%,#FFFFFF);border-color:var(--warn)}
+.dense .sev{margin:0 0 8px}.dense .freq{font-size:23px;color:var(--muted);margin:0 0 6px}.dense .pt{font-size:29px;margin:0 0 10px}.under{margin-top:8px}.cols.c3{gap:34px}
+.card.warn{border-left-color:var(--warn)}.dense .card p{font-size:25px;line-height:1.36;margin:0 0 6px}.dense .card h3{font-size:28px}
+.glance{display:grid;gap:22px;align-content:start}.glance .ph h3{font-size:26px;margin:0 0 8px}.glance .ph .w{margin:0}
+.curve .cw{position:relative;height:130px;border-radius:4px;background:linear-gradient(to bottom,color-mix(in srgb,var(--success) 14%,#FFFFFF),#FFFFFF 50%,color-mix(in srgb,var(--warn) 15%,#FFFFFF))}
+.curve.tall .cw{height:330px}
+.cw svg{position:absolute;inset:0;width:100%;height:100%}
+.cw .mid{stroke:var(--line);stroke-width:2;stroke-dasharray:8 8;vector-effect:non-scaling-stroke}
+.cw .path{fill:none;stroke:var(--rail);stroke-width:5;vector-effect:non-scaling-stroke}
+.cw .area{fill:color-mix(in srgb,var(--accent) 22%,transparent)}
+.cds{position:absolute;inset:0;display:grid}.cd{position:relative}
+.cdot{position:absolute;left:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:24px;height:24px;border-radius:50%;background:#FFFFFF;border:4px solid var(--rail)}
+.cdot.k-truth{background:var(--rail);border-color:var(--accent)}.cdot.k-friction{background:var(--warn);border-color:var(--warn)}
+.cdot.on{width:40px;height:40px;box-shadow:0 0 0 9px color-mix(in srgb,var(--accent) 38%,transparent)}
+.cls{display:grid;margin-top:10px}.cls p{font:600 23px/1.25 var(--font-body)!important;text-align:center;margin:0;padding:0 8px;color:var(--muted)}.cls p.on{color:var(--deep)}
+.curve.tall .cls p{font-size:28px!important;color:var(--deep)}
+.legend{display:flex;align-items:center;gap:12px;font:400 22px/1.3 var(--font-body)!important;color:var(--muted);margin:0}
+.legend .cdot{position:static;transform:none;flex:none;display:inline-block}
+ol.srcs{margin:0;padding-left:44px;display:grid;gap:10px}ol.srcs li{font:400 23px/1.34 var(--font-body)}
+figure.whole{margin:0;height:100%;display:flex;align-items:center;justify-content:center;min-height:0}figure.whole img{max-width:100%;max-height:800px;object-fit:contain}
+"""
+CSS = CSS + JOURNEY_CSS
+
+
+# ---- a diagram's report deck (3 Dec 2026, owner: an architecture map, org chart, service blueprint or technology audit
+# is a diagram, and it downloads as a report deck) ----------------------------------------------------------------------
+REPORT_FAMILIES = ("architecture", "org-chart", "blueprint", "systems-map")
+_PART = {"org-chart": "Level", "systems-map": "Tier", "architecture": "Layer"}
+
+
+def _norm(s):
+    return re.sub(r"[^a-z0-9]+", " ", str(s or "").lower()).strip()
+
+
+def _said(it):
+    ev = (it.get("evidence") or [{}])[0]
+    return {"text": ev.get("quote"), "source_id": "s"}, {"s": ev.get("title", "")}
+
+
+def diagram_report(out, brand="nxt", picture_uri=""):
+    """The slides that follow a diagram: one for each layer, level or tier (one for each step of a service blueprint),
+    every box with what the material says about it and a sentence quoted from its passage. The title of each slide is
+    a checked sentence from that part (a detail with no figure in it), else the diagram's heading. With picture_uri the
+    diagram itself comes first, as the PDF's first page; the PowerPoint draws that slide natively from the spec."""
+    kit = deck.brand_kit(brand)
+    s = (out.get("sections") or [{}])[0]
+    fam, items = s.get("family"), s.get("items") or []
+    stages = []
+    if picture_uri:
+        stages.append(_stage(s.get("spec", {}).get("kicker") or "Diagram", s.get("heading") or out.get("title"),
+                             f'<figure class="whole"><img src="{html.escape(picture_uri)}" alt=""></figure>', kit))
+    if fam == "blueprint":
+        steps = [it for it in items if str(it.get("group")).lower() == "step"]
+        for n, st in enumerate(steps, 1):
+            def lane(name):
+                return [it["label"] for it in items if str(it.get("group")).lower() == name and _norm(it.get("value")) == _norm(st["label"])]
+            cols = "".join(_col(title, _ul(lane(name), 240, 3)) for name, title in (
+                ("frontstage", "What the customer sees"), ("backstage", "What staff do out of sight"),
+                ("support", "Systems and processes behind it"), ("pain", "Where it breaks")))
+            q, titles = _said(st)
+            stages.append(_stage(f"Step {n} of {len(steps)}", st["label"],
+                                 f'<div class="cols c2w"><div class="grid2">{cols}</div><div class="col plain">{_q(q, titles, 230, "big")}</div></div>', kit))
+    else:
+        groups = list(dict.fromkeys(it.get("group") for it in items if it.get("group")))
+        for g in groups[:5]:
+            mine = [it for it in items if it.get("group") == g][:5]
+            pick = sorted(mine, key=lambda it: -len({e.get("pointer") for e in it.get("evidence") or []}))
+            title = next((it["detail"] for it in pick if it.get("detail") and not re.search(r"\d", it["detail"])), "") or s.get("heading") or out.get("title")
+            rows = []
+            for it in mine:
+                q = ((it.get("evidence") or [{}])[0].get("quote") or "").strip()
+                src = _name((it.get("evidence") or [{}])[0].get("title", ""))
+                rows.append([(it["label"], "strong"), it.get("detail") or "", f"{chr(0x201c)}{q}{chr(0x201d)} ({src})" if q else ""])
+            stages.append(_stage(f"{_PART.get(fam, 'Part')}: {g}", title,
+                                 _table(["Name", "What it does", "In the source's words"], rows, 5, 170, "grid", [22, 36, 42]), kit))
+    return _doc(out.get("title") or "Diagram", stages, kit)

@@ -1,0 +1,166 @@
+/* Grid: Swiss poster stock. A white sheet, a blue-black ink, one grotesque in two cuts, and two flat colours with separate
+   jobs: the field floods a sheet from a column line to the bleed, the mark (the Swiss red) names the one chosen thing.
+   No strokes part anything and nothing is boxed: sections part by space or a change of paper; the only lines are 1px
+   hairlines between table rows and under an input. A head that runs onto a field turns field-ink at its edge, as an
+   overprint. Figures and index numerals are set in the display cut, larger than the heads beside them. Square corners,
+   no shadow, photographs as a blue-black duotone on paper-2, never under type, never framed. */
+.stage[data-theme="grid"]{
+  --field:var(--color-field);
+  --fink:var(--color-field-ink);
+  --mark:var(--color-mark);
+  --mink:var(--color-mark-ink);
+  --hair:1px solid var(--color-rule);
+  & h2.d,& .d{font-weight:700;letter-spacing:-.035em;line-height:1;text-transform:none;text-align:left}
+  & .lab{font-family:var(--font-body);font-weight:500;font-size:14px;letter-spacing:0;text-transform:none;color:var(--color-muted)}
+  & .src{font-family:var(--font-body);font-weight:500;font-size:13.5px;color:var(--color-muted)}
+  /* a statement takes the display at 400 */
+  & .q{font-family:var(--font-display);font-weight:400;letter-spacing:-.02em;line-height:1.12}
+  & .card{background:var(--color-paper-2);border:0;border-radius:0;box-shadow:none}
+  /* the photograph: a blue-black duotone printed on paper-2, the frame a step of tone, never a line */
+  & .pic{background:var(--color-paper-2);border-radius:0;box-shadow:none;outline:0}
+  & .pic img{filter:grayscale(1) contrast(1.12) brightness(1.02);mix-blend-mode:multiply}
+  /* the primary: a square block of ink, 52px tall */
+  & .pill{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:0;background:var(--color-ink);color:var(--color-paper);font-family:var(--font-body);font-weight:500;font-size:15.5px;box-shadow:none}
+  /* the mark: a square of the Swiss red */
+  & .dot{width:12px;height:12px;border-radius:0;background:var(--mark);margin:0 10px 0 0;vertical-align:-1px}
+  & .at{color:var(--color-ink)}
+  & .foot{border:0;padding-top:0;font-family:var(--font-body);font-weight:500;font-size:14px;color:var(--color-muted)}
+  /* tables: hairlines between rows, nothing else */
+  & .rep table,& .gap table{border-collapse:collapse;border-spacing:0}
+  & .rep th,& .gap th{font-family:var(--font-body);font-weight:500;font-size:13.5px;color:var(--color-muted);text-transform:none;letter-spacing:0}
+  & .rep td,& .gap td{background:transparent;border:0;border-top:var(--hair);border-radius:0 !important}
+
+  /* the overprint sheet: the field from a column line to the bleed, the poster head turning field-ink where it crosses */
+  &[data-s="cover"]{
+    & .cover .band{left:704px;right:0;width:auto;background:var(--field)}
+    & .cover h2{position:relative;z-index:2;font-size:78px;line-height:.92;letter-spacing:-.045em;max-width:1000px;margin-top:64px !important;
+      background:linear-gradient(90deg,var(--color-ink) 0 640px,var(--fink) 640px);-webkit-background-clip:text;background-clip:text;color:transparent}
+    & .cover p.sub{max-width:560px;font-size:20px;margin-top:30px;color:var(--color-ink-2)}
+    & .cover .pic{left:768px;right:64px;top:auto;bottom:112px;width:auto;height:232px}
+    & .cover .foot{position:relative;z-index:2}
+    & .cover .foot > span:last-child{color:var(--fink)}
+  }
+  /* findings hung from a column line with index numerals; the quote on a field to the right bleed; the take marked red */
+  &[data-s="ins"]{
+    & .ins .cols{gap:56px;margin-top:36px}
+    & .ins ul{padding:0;counter-reset:n;display:grid;gap:22px;align-content:start}
+    & .ins li{counter-increment:n;display:grid;grid-template-columns:62px 1fr;align-items:start;border:0;padding:0;font-size:19px;line-height:1.4}
+    & .ins li::before{content:counter(n);font:700 44px/.9 var(--font-display);letter-spacing:-.04em;color:var(--color-ink)}
+    & .ins .card{background:var(--field);color:var(--fink);margin-right:-64px;padding:30px 64px 32px 32px}
+    & .ins .card .q{font-size:28px;color:var(--fink)}
+    & .ins .card .src{color:color-mix(in srgb,var(--fink) 78%,var(--field))}
+    & .ins .take{margin-top:28px;padding:0 0 0 30px;background:transparent;color:var(--color-ink);border-radius:0;position:relative;font:700 22px/1.12 var(--font-display);letter-spacing:-.02em}
+    & .ins .take::before{content:"";position:absolute;left:0;top:4px;width:16px;height:16px;background:var(--mark)}
+  }
+  /* phases as type hung from column lines, the chosen one in red; the pains printed on a full-bleed field */
+  &[data-s="jm"]{
+    & .jm .phases{gap:16px;margin-top:26px}
+    & .jm .ph{background:transparent;color:var(--color-ink);border-radius:0;padding:0;font:700 22px/1 var(--font-display);letter-spacing:-.03em}
+    & .jm .ph:nth-child(3){color:var(--mark)}
+    & .jm .row{gap:16px;margin-top:14px}
+    & .jm .c{background:var(--color-paper-2);border:0;border-radius:0;padding:14px 16px;min-height:104px}
+    & .jm .c b{font-family:var(--font-body);font-weight:500;font-size:13px;color:var(--color-muted)}
+    & .jm svg{height:118px;margin-top:8px}
+    & .jm svg path{stroke:var(--color-ink);stroke-width:3}
+    & .jm svg circle{fill:var(--mark);stroke:none;r:11px}
+    & .jm svg ~ .row{margin-top:8px;background:var(--field);box-shadow:0 0 0 100vmax var(--field);clip-path:inset(0 -100vmax -18px)}
+    & .jm svg ~ .row .c{background:transparent;color:var(--fink);padding:16px 16px 18px 0}
+    & .jm svg ~ .row .c b{color:color-mix(in srgb,var(--fink) 72%,var(--field))}
+    & .jm .foot{margin-top:auto;padding-top:0}
+  }
+  /* the left column is a field; the six fixes are an index in the display cut, the chosen one a red sheet */
+  &[data-s="info"]{
+    & .info .left{background:var(--field);color:var(--fink)}
+    & .info .left h2{color:var(--fink);font-size:46px}
+    & .info .left .pic{background:var(--color-paper-2)}
+    & .info .tiles{gap:34px 30px;padding:48px 44px 48px 48px;counter-reset:t}
+    & .info .tile{counter-increment:t;border:0;padding:18px 0 0;gap:8px;font-size:15.5px;color:var(--color-ink-2)}
+    & .info .tile::before{content:counter(t);font:700 88px/.82 var(--font-display);letter-spacing:-.05em;color:var(--color-ink);margin-bottom:8px}
+    & .info .tile strong{font-size:22px;letter-spacing:-.03em;line-height:1.02}
+    & .info .tile:first-child{background:var(--mark);color:var(--mink);padding:18px 18px 20px}
+    & .info .tile:first-child::before,& .info .tile:first-child strong{color:var(--mink)}
+  }
+  /* the report: parted by space; the register on a paper-2 sheet that runs off the right edge */
+  &[data-s="rep"]{
+    & .rep .head{border:0;padding-bottom:0;font-weight:500}
+    & .rep h2{font-size:50px;margin-top:40px;letter-spacing:-.04em}
+    & .rep .stand{color:var(--color-ink-2);max-width:820px}
+    & .rep .body{gap:56px}
+    & .rep .body p.q{font-size:28px;margin-top:22px !important}
+    & .rep table{border-collapse:separate;background:var(--color-paper-2);margin-right:-64px;padding:14px 64px 18px 24px;width:calc(100% + 64px)}
+    & .rep th{padding:6px 10px 10px 0}
+    & .rep td{padding:13px 10px 13px 0}
+    & .rep td:first-child{font:700 18px/1.2 var(--font-display);letter-spacing:-.02em}
+    & .rep .foot{margin-top:auto}
+  }
+  /* the persona: the duotone square, the facts as type hung from columns, the one change asked for on the red */
+  &[data-s="per"]{
+    & .per{gap:48px}
+    & .per h2{letter-spacing:-.04em}
+    & .per .q{font-size:25px !important}
+    & .per .two{gap:22px 26px;margin-top:26px}
+    & .per .card{background:transparent;padding:0;font:700 20px/1.12 var(--font-display);letter-spacing:-.025em;color:var(--color-ink)}
+    & .per .card h4{font:500 14px/1.3 var(--font-body);letter-spacing:0;color:var(--color-muted);margin-bottom:6px}
+    & .per .card:nth-child(4){background:var(--mark);color:var(--mink);padding:14px 16px 16px}
+    & .per .card:nth-child(4) h4{color:color-mix(in srgb,var(--mink) 80%,var(--mark))}
+  }
+  /* the head printed on a field sheet edge to edge; the table below on white, the wide gaps marked red */
+  &[data-s="gap"]{
+    & .gap .lab{position:relative;z-index:2;color:color-mix(in srgb,var(--fink) 78%,var(--field))}
+    & .gap h2{color:var(--fink);font-size:44px;letter-spacing:-.04em;background:var(--field);box-shadow:0 0 0 100vmax var(--field);clip-path:inset(-200px -100vmax -40px)}
+    & .gap table{margin-top:72px;font-size:16px}
+    & .gap th{padding:0 14px 10px 0}
+    & .gap tr:nth-child(2) td{border-top:var(--hair)}
+    & .gap td{padding:19px 14px 19px 0}
+    & .gap td:first-child{font:700 19px/1.15 var(--font-display);letter-spacing:-.025em;border-left:0}
+    & .gap td:last-child{border-right:0}
+    & .gap .lvl{border:0;border-radius:0;padding:0;font-family:var(--font-body);font-weight:500;font-size:15px;color:var(--color-muted)}
+    & .gap .lvl.hi{background:var(--mark);color:var(--mink);padding:7px 14px}
+  }
+  /* the flashcard is a field from the left bleed; answers are type over a hairline, the chosen one marked red */
+  &[data-s="sg"]{
+    & .sg .fc{background:var(--field);color:var(--fink);margin:18px 0 0 -64px;padding:36px 36px 38px 64px}
+    & .sg .fc .lab{color:color-mix(in srgb,var(--fink) 75%,var(--field))}
+    & .sg .fc .d{color:var(--fink);font-size:34px;letter-spacing:-.035em}
+    & .sg .opt{border:0;border-bottom:1px solid var(--color-muted);border-radius:0;padding:16px 0 12px;margin-top:6px;font-size:17px;font-weight:500}
+    & .sg .opt i{border-radius:0;border:1.5px solid var(--color-ink);width:16px;height:16px}
+    & .sg .opt.on{box-shadow:none;border-color:var(--color-ink)}
+    & .sg .opt.on i{border-color:var(--mark);background:var(--mark)}
+  }
+  /* topics as paper-2 sheets on thin ink lines; the hub printed on the field */
+  &[data-s="mm"]{
+    & .mm > svg > g:first-child{stroke:var(--color-ink);stroke-width:1.5}
+    & .mm > svg rect{fill:var(--color-paper-2);stroke:none;rx:0}
+    & .mm > svg text{font-family:var(--font-display);font-weight:700;font-size:17px;letter-spacing:-.02em;fill:var(--color-ink)}
+    & .mm .hub rect{fill:var(--field)}
+    & .mm .hub text{fill:var(--fink);font-size:23px}
+  }
+  /* the nav is a field to the column line; the current page a white tab; rows on hairlines; the open item red */
+  &[data-s="proto"]{
+    & .proto nav{background:var(--field);color:var(--fink);border:0;--color-logo:var(--fink);gap:4px;padding:28px 0 26px 20px}
+    & .proto nav .logo .nm{color:var(--fink)}
+    & .proto nav a{border-radius:0;padding:10px 14px;font-weight:500;color:var(--fink)}
+    & .proto nav a.on{background:var(--color-paper);color:var(--color-ink)}
+    & .proto main{padding:36px 44px}
+    & .proto h2{font-size:36px;letter-spacing:-.04em}
+    & .proto .list{border:0;border-radius:0;margin-top:24px;overflow:visible}
+    & .proto .li{background:transparent;border:0;border-top:var(--hair);padding:16px 0}
+    & .proto .li:last-child{border-bottom:var(--hair)}
+    & .proto .li strong{font:700 18px/1.2 var(--font-display);letter-spacing:-.02em}
+    & .proto .li span{font-weight:500}
+    & .proto .li .at{color:var(--color-ink-2)}
+    & .proto .li:first-child .at{color:var(--mark)}
+    & .proto .draft{background:var(--color-paper-2);border-radius:0;margin-top:26px;padding:22px 24px}
+    & .proto .draft p:has(> .pill){margin-top:16px !important}
+  }
+  /* the chronology as an index of seasons on a paper-2 sheet edge to edge, the decisive ones marked red */
+  &[data-s="chr"]{
+    & .chr h2{font-size:50px;letter-spacing:-.04em}
+    & .chr .line{margin-top:112px;border-top:0;gap:22px;padding:56px 0 40px;background:var(--color-paper-2);box-shadow:0 0 0 100vmax var(--color-paper-2);clip-path:inset(0 -100vmax)}
+    & .chr .ev{color:var(--color-ink-2)}
+    & .chr .ev::before{top:-30px;left:0;width:14px;height:14px;border:0;border-radius:0;background:var(--color-ink)}
+    & .chr .ev.key::before{background:var(--mark)}
+    & .chr .ev strong{font-size:30px;letter-spacing:-.04em;line-height:1;margin-bottom:10px;color:var(--color-ink)}
+    & .chr .ev.key strong{color:var(--mark)}
+  }
+}

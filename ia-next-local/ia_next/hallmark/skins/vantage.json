@@ -1,0 +1,291 @@
+{
+ "slug": "vantage",
+ "posture": "dark",
+ "material": "Reality capture at night: a blue-black ground lit by a field of measured points beside the head, pale steel ink, Geologica at a light weight with its corners sharpened, hairline frames that mark only their corners, figures with their units hung on callout leaders, and one lime signal reserved for what was found, live or primary.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "radial-gradient(circle, color-mix(in srgb, var(--color-muted) 90%, transparent) 0.8px, transparent 1.2px), radial-gradient(circle, color-mix(in srgb, var(--color-muted) 55%, var(--color-paper)) 0.8px, transparent 1.2px), radial-gradient(circle, var(--color-ink) 0.6px, transparent 1px)",
+   "texture_size": "7px 9px, 11px 13px, 17px 23px",
+   "texture_where": "corner"
+  },
+  "panel": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "radius": "4px",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "radius": "4px",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "0",
+   "radius": "999px",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "1px solid var(--color-rule-2)"
+  },
+  "quote": {
+   "font": "var(--font-body)",
+   "weight": "300",
+   "style": "normal",
+   "transform": "none",
+   "bg": "color-mix(in srgb, var(--color-paper) 82%, transparent)",
+   "fg": "var(--color-ink)",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "400",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "999px",
+   "font": "var(--font-body)",
+   "weight": "400",
+   "transform": "none",
+   "shadow": "inset 0 0 0 1px var(--color-rule-2)"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "200",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "0",
+   "radius": "4px",
+   "shadow": "none",
+   "filter": "saturate(0.8) contrast(1.06)",
+   "rotate": "0",
+   "blend": "normal",
+   "bg": "var(--color-paper-3)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "bar"
+  },
+  "chart": {
+   "stroke": "color-mix(in srgb, var(--color-ink) 55%, transparent)",
+   "stroke_width": "1px",
+   "node_bg": "transparent",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "999px",
+   "shadow": "inset 0 0 0 1px var(--color-rule-2)",
+   "active_bg": "var(--color-ink)",
+   "active_fg": "var(--color-paper)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "300",
+   "transform": "none",
+   "tracking": "-0.035em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.0"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "300",
+   "transform": "none",
+   "tracking": "-0.035em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.0"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.015em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "300",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "quote": {
+   "border-left": "1px solid color-mix(in srgb, var(--color-ink) 55%, transparent)"
+  },
+  "pic": {
+   "outline-offset": "-1px"
+  },
+  "chart": {
+   "border-radius": "50%"
+  },
+  "title": {
+   "letter-spacing": "-0.035em"
+  },
+  "head": {
+   "letter-spacing": "-0.035em"
+  },
+  "num": {
+   "letter-spacing": "-0.035em",
+   "font-variant-numeric": "tabular-nums"
+  },
+  "label": {
+   "font-variant-numeric": "tabular-nums"
+  },
+  "marker": {
+   "border-radius": "50%"
+  },
+  "accent_field": {
+   "border-radius": "50%"
+  },
+  "control": {
+   "border-radius": "50%"
+  },
+  "table": {
+   "border-radius": "50%"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": false,
+  "title_scale": 1.25,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 3.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.0,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "hairline frames drawn only at their corners",
+   "hosts": [
+    "panel",
+    "strong",
+    "pic",
+    "num",
+    "chart"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the point cloud as the page's light: a dot field beside the head, steel to white by height, fading to paper",
+   "hosts": [
+    "pic",
+    "chart"
+   ],
+   "applied": []
+  },
+  {
+   "device": "callouts: a dot at the point, a hairline leader, a figure and unit on a translucent note with a 1px inset edge; lime when found",
+   "hosts": [
+    "chart",
+    "quote",
+    "label"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "Geologica light with sharpened corners; statement figures at 200",
+   "hosts": [
+    "title",
+    "head",
+    "num"
+   ],
+   "applied": [
+    "letter-spacing"
+   ]
+  },
+  {
+   "device": "every measurement with its unit, tabular, the unit a step smaller in muted after a thin space",
+   "hosts": [
+    "num",
+    "table",
+    "label"
+   ],
+   "applied": [
+    "font-variant-numeric"
+   ]
+  },
+  {
+   "device": "lime only for what is found, live or primary: a 7px dot, a pill, a found switch",
+   "hosts": [
+    "marker",
+    "accent_field",
+    "control",
+    "table"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  }
+ ],
+ "never": [
+  "Never lines joining points, never a glow or bloom, never a grid floor receding to a horizon.",
+  "Never more than one hue on the points besides lime for found.",
+  "Never the cloud under running text or behind a form.",
+  "Never a monospace label; figures are tabular Geologica; never tracked capitals.",
+  "Lime marks only what is found, live or primary; never a heading, never a fill larger than a pill.",
+  "No lit or tinted bands; flat depth, no shadows; full hairline boxes only for inputs.",
+  "Photographs never a sci-fi render."
+ ],
+ "sources": [
+  "site/themes/vantage/style.css",
+  "site/themes/vantage/index.html",
+  "site/themes/vantage/tokens.css",
+  "site/themes/vantage/base.css",
+  "site/themes/vantage/scene.js",
+  "skills/hallmark/references/themes/vantage.md",
+  "skills/hallmark/references/themes/vantage.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

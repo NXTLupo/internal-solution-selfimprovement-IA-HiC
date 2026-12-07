@@ -290,6 +290,57 @@ def reddit(q, w=None, token_fn=None, get=None):
     return _cached(("reddit", q, t), run)
 
 
+_THREAD = re.compile(r"(?i)reddit\.com/r/[^/]+/comments/([a-z0-9]{1,12})\b")
+
+
+def reddit_thread(url, chars=2000, get=None, token_fn=None):
+    """(6 Dec, owner: "can you search reddit as part of the standard web search?") A Reddit post's own text and its top
+    comments, read through the app's Reddit API access, since Reddit refuses a plain page read. "" when there is no
+    access, the address is not a thread, or Reddit does not answer."""
+    from . import providers, social
+    m = _THREAD.search(url or "")
+    if not m or (OFFLINE and get is None):
+        return ""
+    try:
+        cid, secret, ua = social.credentials()
+    except providers.ProviderError:
+        return ""
+    if not ready("reddit"):
+        return ""
+
+    def run():
+        try:
+            if time.time() >= _REDDIT_TOKEN["until"]:
+                _REDDIT_TOKEN.update(token=(token_fn or social._token)(cid, secret, ua), until=time.time() + 3000)
+            d = (get or social._get)(_REDDIT_TOKEN["token"], ua, f"/comments/{m.group(1).lower()}",
+                                     {"sort": "top", "limit": social.COMMENTS_PER_POST + 5, "depth": 1})
+        except providers.ProviderError as e:
+            record("reddit", False, "refused" if re.search(r"(?i)rate|401|refused", str(e)) else "error", str(e))
+            return ""
+        except Exception as e:
+            record("reddit", False, "error", str(e))
+            return ""
+        record("reddit", True)
+        if not isinstance(d, list) or len(d) < 2:
+            return ""
+        post = next((c.get("data") or {} for c in ((d[0] or {}).get("data") or {}).get("children") or []), {})
+        parts = [" ".join(str(post.get("selftext") or "").split())[:700]]
+        said = []
+        for ch in ((d[1] or {}).get("data") or {}).get("children") or []:
+            c = ch.get("data") or {}
+            body = " ".join(str(c.get("body") or "").split())
+            if ch.get("kind") != "t1" or not body or body in ("[deleted]", "[removed]") or c.get("author") == "AutoModerator" or c.get("stickied"):
+                continue
+            said.append(f"- {body[:400]}")
+            if len(said) >= social.COMMENTS_PER_POST:
+                break
+        if said:
+            parts += ["Top comments:"] + said
+        text = "\n".join(p for p in parts if p)
+        return text[:chars].rsplit(" ", 1)[0] if len(text) > chars else text
+    return _cached(("reddit_thread", m.group(1).lower()), run)
+
+
 # ---- key slots (off until the person adds a key to .env) ----------------------------------------------------------------
 # (28 Nov) the owner's .env names them BRAVE_API_KEY and MARGINALIA_API_KEY; the first names are read too
 def _key(*names):

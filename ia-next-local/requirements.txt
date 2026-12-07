@@ -6,6 +6,8 @@ pytest>=8.0
 python-pptx==1.0.2
 # career documents (career.py, 28 Nov): the Word download of a resume, cover letter or portfolio
 python-docx==1.1.2
+# Excel uploads read on this machine (localhic.read_office, 3 Dec; HiC read them before)
+openpyxl==3.1.5
 python-multipart>=0.0.9
 PyJWT[crypto]>=2.8
 # IA Next Local: speech and theme clustering on this machine (no paid API anywhere in this build)

@@ -533,13 +533,24 @@ TURN = contextvars.ContextVar("ia_next_turn", default=None)
 IDEM_DONE_SECONDS = 600
 
 
+REQUEST_CHARS = 4000     # a task keeps this much of its request (2,000 until 2 Dec)
+
+
+def kept_request(request):
+    """The request a task keeps. (2 Dec, owner's deck: "from the uploaded files only" stood at the end of a 2,400
+    character request, the first 2,000 were kept, and the deck was built from web pages too.) A longer request keeps
+    its opening and its end, where the guide and the page put what the work rests on."""
+    r = str(request or "")
+    return r if len(r) <= REQUEST_CHARS else r[:REQUEST_CHARS - 520] + " ... " + r[-500:]
+
+
 def create_task(engagement_id, kind, brief, budget_usd, idem_key=None):
     """Idempotent by key: the same key returns the existing task instead of starting a second one."""
     turn = TURN.get()
     if turn and isinstance(brief, dict):
         brief = dict(brief)
         if turn.get("request") and not brief.get("request"):
-            brief["request"] = str(turn["request"])[:2000]
+            brief["request"] = kept_request(turn["request"])
         if turn.get("required_sources") and not brief.get("required_sources"):
             brief["required_sources"] = list(turn["required_sources"])[:12]
         if turn.get("packs") and not brief.get("selected_packs"):
@@ -711,7 +722,23 @@ def usual_seconds(specialist, not_node=None):
     rows = conn().execute("SELECT started, finished FROM nodes WHERE specialist LIKE ? AND state = 'available' AND finished IS NOT NULL "
                           "AND id != ? ORDER BY finished DESC LIMIT 9", (family.replace("%", "") + "%", not_node or "")).fetchall()
     took = [r["finished"] - r["started"] for r in rows if r["finished"] > r["started"]]
+    # (1 Dec) the last three that did the work, as the plan card measures (plan.expected). The median of nine said
+    # "about 6 min" beside a deck with fourteen pictures: most of the nine were older decks made without pictures.
+    took = [x for x in took if x >= 2][:3] or took[:3]
     return int(statistics.median(took)) if took else None
+
+
+def expect_more(seconds):
+    """The step this thread is running says how much longer it needs, once it knows its own size (a deck that has
+    counted its pictures). The page then shows the time so far against time so far plus this. No-op outside a step."""
+    nid = getattr(_WORK, "node", None)
+    if not nid:
+        return
+    try:
+        r = conn().execute("SELECT started FROM nodes WHERE id = ?", (nid,)).fetchone()
+        EXPECTED[nid] = int(time.time() - float(r["started"]) + max(0, seconds))
+    except Exception:
+        pass
 
 
 def get_task(tid):

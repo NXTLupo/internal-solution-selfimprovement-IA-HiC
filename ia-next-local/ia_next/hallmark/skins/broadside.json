@@ -1,0 +1,300 @@
+{
+ "slug": "broadside",
+ "posture": "light",
+ "material": "A printer's sale bill: grained buff stock and near-black ink, Six Caps wood capitals fitted line by line to the full measure over Bevan slab heads and Archivo Narrow small print, ink rules at one point or five and nothing between, square double-rule frames round wells and plates, photographs printed in the ink, and one vermilion display line or band a screen.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "bands"
+  },
+  "panel": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "3px solid var(--color-ink)",
+   "radius": "0",
+   "shadow": "inset 0 0 0 3px var(--color-paper), inset 0 0 0 4px var(--color-ink)"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "border": "0",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "0",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "5px solid var(--color-ink)"
+  },
+  "quote": {
+   "font": "var(--font-body)",
+   "weight": "600",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "3px solid var(--color-ink)",
+   "radius": "0",
+   "font": "var(--font-body)",
+   "weight": "600",
+   "transform": "uppercase",
+   "shadow": "inset 0 0 0 3px var(--color-paper), inset 0 0 0 4px var(--color-ink)"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "3px solid var(--color-ink)",
+   "radius": "0",
+   "shadow": "inset 0 0 0 3px var(--color-paper), inset 0 0 0 4px var(--color-ink)",
+   "filter": "grayscale(1) contrast(1.2)",
+   "rotate": "0",
+   "blend": "multiply",
+   "bg": "var(--color-paper)",
+   "padding": "4px"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "var(--color-ink)",
+   "stroke_width": "3px",
+   "node_bg": "var(--color-paper)",
+   "node_border": "3px solid var(--color-ink)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "border": "3px solid var(--color-ink)",
+   "radius": "0",
+   "shadow": "none",
+   "active_bg": "var(--color-ink-2)",
+   "active_fg": "var(--color-paper)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "uppercase",
+   "tracking": "0.02em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "0.88"
+  },
+  "head": {
+   "font": "var(--font-display-2)",
+   "weight": "400",
+   "transform": "uppercase",
+   "tracking": "0",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1"
+  },
+  "subhead": {
+   "font": "var(--font-display-2)",
+   "weight": "400",
+   "transform": "uppercase",
+   "tracking": "0",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink)"
+  }
+ },
+ "extra": {
+  "quote": {
+   "border-top": "5px solid var(--color-ink)",
+   "text-transform": "uppercase",
+   "letter-spacing": "0.02em"
+  },
+  "table": {
+   "border-top": "5px solid var(--color-ink)"
+  },
+  "title": {
+   "text-transform": "uppercase",
+   "letter-spacing": "0.02em"
+  },
+  "num": {
+   "text-transform": "uppercase",
+   "letter-spacing": "0.02em"
+  },
+  "foot": {
+   "text-transform": "uppercase",
+   "letter-spacing": "0.02em"
+  },
+  "panel": {
+   "border-radius": "0"
+  },
+  "pic": {
+   "border-radius": "0"
+  },
+  "chip": {
+   "border-radius": "0"
+  },
+  "control": {
+   "border-radius": "0"
+  },
+  "head": {
+   "text-transform": "uppercase",
+   "letter-spacing": "0"
+  },
+  "subhead": {
+   "text-transform": "uppercase",
+   "letter-spacing": "0"
+  }
+ },
+ "deck": {
+  "title_caps": true,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.8,
+  "panel_edge_pt": 2.25,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 0.0,
+  "rule_pt": 3.75,
+  "pic_frame_pt": 2.25,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "Six Caps wood capitals fitted line by line to the full measure, each line its own nowrap element",
+   "hosts": [
+    "title",
+    "num",
+    "quote",
+    "foot"
+   ],
+   "applied": [
+    "letter-spacing",
+    "text-transform"
+   ]
+  },
+  {
+   "device": "ink rules at one point or five, nothing between",
+   "hosts": [
+    "rule",
+    "head",
+    "table",
+    "strong",
+    "foot"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the double-rule frame: a 3px ink border with a 1px ink keyline 3px inside",
+   "hosts": [
+    "panel",
+    "pic",
+    "chip",
+    "control"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "Bevan slab capitals for heads, item titles and short lines of fact",
+   "hosts": [
+    "head",
+    "subhead",
+    "table"
+   ],
+   "applied": [
+    "letter-spacing",
+    "text-transform"
+   ]
+  },
+  {
+   "device": "photographs printed plainly in the ink on the buff stock",
+   "hosts": [
+    "pic"
+   ],
+   "applied": []
+  },
+  {
+   "device": "one vermilion a screen: a whole display line or figure, or the one vermilion band with buff type",
+   "hosts": [
+    "accent_field",
+    "title",
+    "num"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never a ragged big line; a Six Caps line that does not fill its measure is fitted or cut.",
+  "Never a fourth face outside code: the case is Six Caps, Bevan and the narrow.",
+  "Never a rounded corner; frames, controls and photographs are square.",
+  "Never a second colour, in type or in a picture; photographs print in the ink.",
+  "Never a drawn gavel, star or ornament; the capitals and the photograph are the loud things.",
+  "Never a photograph on every fold; half the bill is type, and the type is the loud half.",
+  "Rules at one point or five; nothing between one and five.",
+  "Vermilion sets one whole display line (its own element, never part of a head) or one figure a screen; one vermilion band a page, two bands at most."
+ ],
+ "sources": [
+  "site/themes/broadside/style.css",
+  "site/themes/broadside/index.html",
+  "site/themes/broadside/tokens.css",
+  "site/themes/broadside/base.css",
+  "skills/hallmark/references/themes/broadside.md",
+  "skills/hallmark/references/themes/broadside.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md (section 5, treatments)"
+ ]
+}

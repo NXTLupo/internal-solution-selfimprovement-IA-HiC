@@ -1,0 +1,261 @@
+{
+ "slug": "manifesto",
+ "posture": "dark",
+ "material": "A declaration printed on a dark sheet: warm near-black paper, warm off-white ink, Anton capitals as big as the width allows and leaded tight against a small plain Public Sans body, broadsheet hairlines with a heavy 4px ink bar, square edges and no lift anywhere, photographs printed hard in the off-white ink, and one fighting red spent on a single word, the action and one inverted field.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-accent-ink)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "4px solid var(--color-ink)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "style": "normal",
+   "transform": "uppercase",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-ink-2)",
+   "radius": "0",
+   "font": "var(--font-body)",
+   "weight": "600",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "0",
+   "shadow": "none",
+   "filter": "grayscale(1) contrast(1.24)",
+   "rotate": "0deg",
+   "blend": "multiply",
+   "bg": "var(--color-ink)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "var(--color-ink)",
+   "stroke_width": "4px",
+   "node_bg": "var(--color-paper-2)",
+   "node_border": "1px solid var(--color-rule)"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-ink-2)",
+   "radius": "0",
+   "shadow": "none",
+   "active_bg": "var(--color-accent)",
+   "active_fg": "var(--color-accent-ink)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "uppercase",
+   "tracking": "0.004em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "0.9"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "uppercase",
+   "tracking": "0.004em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.02"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "uppercase",
+   "tracking": "0.004em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "panel": {
+   "border-top": "1px solid var(--color-rule)"
+  },
+  "strong": {
+   "border-top": "4px solid var(--color-ink)"
+  },
+  "quote": {
+   "border-top": "4px solid var(--color-ink)"
+  },
+  "table": {
+   "border-top": "4px solid var(--color-ink)"
+  },
+  "pic": {
+   "outline-offset": "-1px"
+  },
+  "title": {
+   "font-synthesis": "none"
+  }
+ },
+ "deck": {
+  "title_caps": true,
+  "quote_caps": true,
+  "strong_inverted": false,
+  "title_scale": 1.8,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 0.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.75,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "Anton capitals at poster size, each line its own nowrap span sized to the column and locked at 0.9",
+   "hosts": [
+    "title",
+    "head",
+    "num",
+    "quote"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the one red word: a single word in the hero head in the red text tone, every other head one colour",
+   "hosts": [
+    "title"
+   ],
+   "applied": []
+  },
+  {
+   "device": "broadsheet hairlines under one heavy 4px ink bar",
+   "hosts": [
+    "rule",
+    "strong",
+    "table",
+    "foot"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the record: numbered clauses as full-width rows, the numeral in muted Anton, the clause in Anton, one plain line beside",
+   "hosts": [
+    "table",
+    "num",
+    "subhead"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the one red-inverted field: red ground, accent-ink Anton, the primary turned to the ground with ink text",
+   "hosts": [
+    "accent_field",
+    "control"
+   ],
+   "applied": []
+  },
+  {
+   "device": "photographs printed hard in the off-white ink: a duotone of paper and ink at contrast +24, square, a hairline ring, full-bleed or not at all",
+   "hosts": [
+    "pic"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never a second accent; red is the only colour.",
+  "Never a red flood beyond the one inverted surface; red is a signal, not a background, and stays under 5% of a screen outside the red field.",
+  "Never a light ground; the sheet stays dark.",
+  "Never ornament: no fleurons, stickers, torn edges, hard-offset shadows, or a photograph in colour or toned red.",
+  "Never a serif, lowercase or title-case display, and never a timid head: if Anton sits under 64px at 1440 it has stopped shouting.",
+  "Radius 0 and no shadow anywhere: no boxed cards, no lift; everything warm-tinted, never neutral grey; no texture.",
+  "No mono anywhere; labels, captions and dates in Public Sans 500, sentence case."
+ ],
+ "sources": [
+  "site/themes/manifesto/style.css",
+  "site/themes/manifesto/index.html",
+  "site/themes/manifesto/tokens.css",
+  "site/themes/manifesto/base.css",
+  "skills/hallmark/references/themes/manifesto.md",
+  "skills/hallmark/references/themes/manifesto.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

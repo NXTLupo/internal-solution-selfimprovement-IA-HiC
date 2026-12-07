@@ -1,0 +1,292 @@
+{
+ "slug": "editorial",
+ "posture": "light",
+ "material": "Warm white uncoated magazine stock printed in a cool black: Bricolage Grotesque 800 squeezed to width 75 for every head (a lone cover word at poster size), Source Serif 4 for reading and the standfirst set large, square corners everywhere, a 4px ink rule that opens each section over 1px hairline rows, and one printer's green used under 5% of a page.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink-2)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "4px solid var(--color-ink)"
+  },
+  "quote": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "italic",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-display)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule-2, var(--color-muted))"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-ink)",
+   "radius": "0",
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "1px solid color-mix(in srgb, var(--color-ink) 8%, transparent)",
+   "radius": "0",
+   "shadow": "none",
+   "filter": "saturate(0.9) contrast(1.04)",
+   "rotate": "0",
+   "blend": "normal",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "var(--color-ink)",
+   "stroke_width": "1px",
+   "node_bg": "var(--color-paper)",
+   "node_border": "1px solid var(--color-ink)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-display)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-ink)",
+   "radius": "0",
+   "shadow": "none",
+   "active_bg": "var(--color-ink)",
+   "active_fg": "var(--color-paper)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "none",
+   "tracking": "-0.012em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "0.92"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "none",
+   "tracking": "-0.012em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.0"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "none",
+   "tracking": "-0.012em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "panel": {
+   "border-top": "1px solid var(--color-rule-2, var(--color-muted))"
+  },
+  "quote": {
+   "border-top": "4px solid var(--color-ink)",
+   "letter-spacing": "-0.01em"
+  },
+  "table": {
+   "border-top": "4px solid var(--color-ink)"
+  },
+  "num": {
+   "font-variant-numeric": "lining-nums tabular-nums",
+   "letter-spacing": "-0.015em"
+  },
+  "title": {
+   "font-variant-numeric": "lining-nums tabular-nums",
+   "letter-spacing": "-0.012em"
+  },
+  "head": {
+   "letter-spacing": "-0.012em",
+   "font-variant-numeric": "lining-nums tabular-nums"
+  },
+  "subhead": {
+   "letter-spacing": "-0.012em",
+   "font-variant-numeric": "lining-nums tabular-nums"
+  },
+  "lead": {
+   "letter-spacing": "-0.01em"
+  },
+  "accent_field": {
+   "border-radius": "0"
+  },
+  "chip": {
+   "border-radius": "0"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.6,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 0.0,
+  "rule_pt": 3.0,
+  "pic_frame_pt": 0.75,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "the condensed head: Bricolage Grotesque 800 squeezed to width 75, tight, sentence case; a lone cover word at poster size",
+   "hosts": [
+    "title",
+    "head",
+    "subhead",
+    "num"
+   ],
+   "applied": [
+    "font-variant-numeric",
+    "letter-spacing"
+   ]
+  },
+  {
+   "device": "the heavy rule over hairlines: a 4px ink rule opens each section, table and spec with the head flush under it; 1px hairlines part the rows",
+   "hosts": [
+    "rule",
+    "head",
+    "table",
+    "quote",
+    "foot"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the standfirst as a statement: Source Serif at display size in ink, roman, balanced, under the heavy rule",
+   "hosts": [
+    "lead",
+    "quote"
+   ],
+   "applied": [
+    "letter-spacing"
+   ]
+  },
+  {
+   "device": "contents as rows: a muted kind in the label face on the left, the condensed title in the middle, its serif standfirst at the right, hairlines between",
+   "hosts": [
+    "table",
+    "panel",
+    "kicker",
+    "subhead"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the spec sheet: muted label-face row heads against values in the condensed head, ruled, the total large in the display face",
+   "hosts": [
+    "table",
+    "num"
+   ],
+   "applied": []
+  },
+  {
+   "device": "one green rectangle: a sharp filled tag in the label face, the only green on the page beside a link underline and the focus ring",
+   "hosts": [
+    "accent_field",
+    "chip"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  }
+ ],
+ "never": [
+  "Never a serif head; Source Serif 4 sets reading text, standfirsts and quotations, never an h1 to h3.",
+  "Never Bricolage at its default width; without 'wdth' 75 the head loses the magazine proportion.",
+  "Never a rounded corner, a pill, a shadow, or a rule in green.",
+  "Never two picture sections in a row; follow each with rows, a standfirst or the figures.",
+  "Never an all-caps shout; sentence case, tight, magazine-modern.",
+  "Green stays under 5% of a screen: a hover, one tag, the focus ring; never a green band.",
+  "Nothing is boxed and nothing casts a shadow; no texture, no grain, no mesh; no mono on the page.",
+  "A quotation takes the italic; italic never enters a head."
+ ],
+ "sources": [
+  "site/themes/editorial/style.css",
+  "site/themes/editorial/index.html",
+  "site/themes/editorial/tokens.css",
+  "site/themes/editorial/base.css",
+  "skills/hallmark/references/themes/editorial.md",
+  "skills/hallmark/references/themes/editorial.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

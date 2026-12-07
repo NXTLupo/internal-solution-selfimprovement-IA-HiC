@@ -1,0 +1,273 @@
+{
+ "slug": "vellum",
+ "posture": "light",
+ "material": "An old printing house: parchment paper in umber ink, Grenze Gotisch blackletter heads over plain Hanken Grotesk, the roman sibling Grenze for one sentence set large, hairlines and 4px double ink rules where a printer would double one, a long tan fibre wash on one paper-2 band, warmed photographs in a 1px rule edge, and ultramarine as the one pigment: the primary, the index numerals, the figures an",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "repeating-linear-gradient(179.4deg, color-mix(in srgb, var(--color-muted) 9%, transparent) 0 1px, transparent 1px 7px), repeating-linear-gradient(180.7deg, color-mix(in srgb, var(--color-rule) 14%, transparent) 0 2px, transparent 2px 19px), repeating-linear-gradient(179.8deg, color-mix(in srgb, var(--color-ink) 4%, transparent) 0 1px, transparent 1px 31px)",
+   "texture_size": "auto",
+   "texture_where": "bands"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "2px",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "0",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "4px double var(--color-ink)"
+  },
+  "quote": {
+   "font": "var(--font-outlier)",
+   "weight": "400",
+   "style": "normal",
+   "transform": "none",
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-ink)",
+   "radius": "2px",
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "color": "var(--color-accent-text)"
+  },
+  "pic": {
+   "border": "0",
+   "radius": "2px",
+   "shadow": "none",
+   "filter": "sepia(0.28) saturate(0.94) contrast(1.06)",
+   "rotate": "0",
+   "blend": "normal",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "var(--color-ink)",
+   "stroke_width": "1px",
+   "node_bg": "var(--color-paper)",
+   "node_border": "1px solid var(--color-ink)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-ink)",
+   "radius": "2px",
+   "shadow": "none",
+   "active_bg": "var(--color-accent)",
+   "active_fg": "var(--color-on-accent)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "-0.01em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "0.92"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "-0.01em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "0.92"
+  },
+  "subhead": {
+   "font": "var(--font-body)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "0",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink)"
+  }
+ },
+ "extra": {
+  "quote": {
+   "letter-spacing": "-0.01em"
+  },
+  "lead": {
+   "letter-spacing": "-0.01em"
+  },
+  "accent_field": {
+   "border-radius": "0"
+  },
+  "chip": {
+   "border-radius": "0"
+  },
+  "control": {
+   "border-radius": "0"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": false,
+  "title_scale": 1.4,
+  "panel_edge_pt": 3.0,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 1.5,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.75,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "the double ink rule where a printer would double one",
+   "hosts": [
+    "rule",
+    "panel",
+    "strong",
+    "table",
+    "quote",
+    "foot"
+   ],
+   "applied": []
+  },
+  {
+   "device": "Grenze Gotisch blackletter heads and figures over plain Hanken Grotesk; the gothic carries the age so nothing else is ornamented",
+   "hosts": [
+    "title",
+    "head",
+    "num",
+    "foot"
+   ],
+   "applied": []
+  },
+  {
+   "device": "one sentence in the roman sibling Grenze set large across ten columns on the fibre band",
+   "hosts": [
+    "quote",
+    "lead"
+   ],
+   "applied": [
+    "letter-spacing"
+   ]
+  },
+  {
+   "device": "the day book: a full-width ruled ledger under a double rule, pigment numerals indexing the rows, names in Hanken 600 at title size, a soft pigment wash on the chosen row",
+   "hosts": [
+    "table",
+    "num",
+    "marker"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the one ultramarine pigment field holding a working choice as square cells joined edge to edge",
+   "hosts": [
+    "accent_field",
+    "chip",
+    "control",
+    "num"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "the long tan fibre wash, on one paper-2 band or a well only",
+   "hosts": [
+    "panel",
+    "quote"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never clay, terracotta or oxblood as the pigment on parchment; oxblood is a ground only.",
+  "Never Grenze Gotisch below 30px, at paragraph length, or opening a head on a capital I, which reads as J.",
+  "Never Grenze roman for running text: one sentence set large, or figures at display size, only.",
+  "Never a deckled edge, a vignette, a coffee ring, a burn or a second texture; the fibre wash lives on a band or a well only.",
+  "Never a shadow or a pill: radius 2px everywhere, the page printed flat.",
+  "Never more than two bands a page (one paper-2 fibre band, one pigment field), and never touching.",
+  "Never a second pigment: ultramarine is the primary, a link's hover, the focus ring, the index numerals, the figures and one field.",
+  "Never a head laid on a photograph without an umber scrim."
+ ],
+ "sources": [
+  "site/themes/vellum/style.css",
+  "site/themes/vellum/index.html",
+  "site/themes/vellum/tokens.css",
+  "site/themes/vellum/base.css",
+  "skills/hallmark/references/themes/vellum.md",
+  "skills/hallmark/references/themes/vellum.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

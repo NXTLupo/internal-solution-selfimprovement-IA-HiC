@@ -25,13 +25,22 @@ import re
 import threading
 import time
 
+from . import brands as _brands
+from . import worlds as _worlds
 from . import config, deck, hic, providers, store, studiokit
 
 BUDGET_USD = 0.80
 SLIDE_PAGE = "slide.html"       # a mind map as drawn, kept for its editable PowerPoint slide
 FAMILIES = ["mindmap", "process-flow", "comparison", "stat-row", "concept-cluster", "funnel", "pyramid", "nested",
-            "flowchart", "architecture", "ranked-bars"]
-POSTER_FAMILIES = [f for f in FAMILIES if f != "mindmap"]     # a mind map needs HiC's full frame; posters use bodies
+            "flowchart", "architecture", "ranked-bars", "org-chart", "blueprint", "systems-map"]
+# (3 Dec, owner: "I thought the architecture map was a diagram NOT A DECK!") an architecture map, org chart, service
+# blueprint and technology audit (as a systems map) are each one whole-page diagram, never a poster cell
+WHOLE_PAGE = ("mindmap", "org-chart", "blueprint", "systems-map")
+POSTER_FAMILIES = [f for f in FAMILIES if f not in WHOLE_PAGE]   # these need the full frame; posters use bodies
+KINDS_NAMED = {"architecture": "architecture map", "org-chart": "org chart", "blueprint": "service blueprint",
+               "systems-map": "systems map"}
+SYSTEM_TYPES = ("application", "data store", "integration", "channel", "infrastructure")
+BLUEPRINT_LANES = ("frontstage", "backstage", "support")
 DENSITY = {"concise": (2, 3), "standard": (4, 4), "detailed": (5, 6)}
 ORIENTATION = {"landscape": (2133, 1200), "portrait": (1080, 1620), "square": (1200, 1200)}
 FLOW_KINDS = ("step", "decision", "system", "actor", "outcome", "input")
@@ -73,10 +82,28 @@ DESIGNER_SYSTEM = (
     "four layers that contain each other, outermost first.\n"
     "- flowchart: hand-offs and decisions between steps, people or systems. group is the node kind (step, decision, "
     "system, actor, outcome or input). edges join item labels exactly as written and say what moves along them.\n"
-    "- architecture: sources that feed one governed layer that feeds views. group is source, layer or view; hub names "
-    "the layer.\n"
+    "- architecture, as a data architecture (inside an infographic): sources that feed one governed layer that feeds "
+    "views. group is source, layer or view; hub names the layer.\n"
     "- ranked-bars: two to eight items ranked by how much of the material supports them. List every passage that "
     "supports each item in its evidence; the bar length is counted from those passages, so never write a score.\n"
+    "- architecture, as an architecture map (a diagram on its own): the systems and the connections between them. group is "
+    "the layer the system sits in (for example Channels, Applications, Data, Platform), two to five layers, spelled "
+    "the same on every item, listed top layer first; value is the system type (application, data store, integration, "
+    "channel or infrastructure); edges join two systems and say what moves between them.\n"
+    "- org-chart: the people, roles or teams the material names and who leads whom. group is the level (for example "
+    "Leadership, Directors, Teams), two to four levels, spelled the same on every item, top level first; detail says "
+    "what that role or team does; edges go from the leader to the role or team that reports to it, labelled with "
+    "what the lead is responsible for.\n"
+    "- systems-map (a technology audit): every system the organization runs and how they connect. group is the tier "
+    "(for example Channels, Applications, Data, Infrastructure), top tier first; value is the system type "
+    "(application, data store, integration, channel or infrastructure); detail is the finding about that system the "
+    "material states (what fails, what is manual, what is duplicated); edges are the integrations, labelled with "
+    "what moves and how (nightly export, manual re-entry, live sync).\n"
+    "- blueprint (a service blueprint): first the customer's steps in order, each an item with group step (two to "
+    "five steps); then what happens for each step, each an item with group frontstage (what staff or screens the "
+    "customer sees), backstage (what staff do out of sight) or support (the systems and processes behind it) and "
+    "value set to the label of the step it belongs to, written exactly as that step's label; a pain point in a step "
+    "is an item with group pain and value set to that step's label.\n"
     "Every item rests on the material: evidence lists the passage pointer and a span copied character for character "
     "from that passage (a short span of six or more words is enough). Leave out any item you cannot support. Outside a "
     "mind map, labels are at most six words and a detail is one plain sentence of at most 120 characters. The title and every heading are "
@@ -229,7 +256,8 @@ def check_section(sec, by_ptr):
                 dropped += 1
                 continue
         items.append({"label": clip_words(label, 96 if fam == "mindmap" else 80), "detail": detail,
-                      "group": clip_words(studiokit.scrub(it.get("group")), 60), "value": value[:24], "evidence": ev})
+                      "group": clip_words(studiokit.scrub(it.get("group")), 60),
+                      "value": value[:96] if fam == "blueprint" else value[:24], "evidence": ev})   # a blueprint value is a step label
     if not fam or not items:
         return None, dropped
     texts = [t for it in items for t in studiokit.passage_texts(it["evidence"], by_ptr)]
@@ -257,6 +285,56 @@ def _groups(items):
 
 def _point(it):
     return it["detail"] or it["label"]
+
+
+def _layered(items, edges, kind):
+    """The connector diagram's spec (layers of typed boxes, arrows between named boxes) from checked items whose group
+    names the layer, level or tier, in the order the items give them; None under two layers or without one connection."""
+    order = _groups(items)[:5]
+    if len(order) < 2:
+        return None
+    def typ(it):
+        v = it["value"].lower().strip()
+        return v if v in SYSTEM_TYPES else ("team" if kind == "role" else "application")
+    layers = [{"name": g, "nodes": [{"name": it["label"], "type": typ(it), "description": it["detail"]}
+                                    for it in items if it["group"] == g][:5]} for g in order]
+    names = {studiokit.norm(n["name"]) for ly in layers for n in ly["nodes"]}
+    conns = [{"from": e["from"], "to": e["to"], "label": e["label"]} for e in edges
+             if studiokit.norm(e["from"]) in names and studiokit.norm(e["to"]) in names
+             and studiokit.norm(e["from"]) != studiokit.norm(e["to"])]
+    if not conns:
+        return None
+    return {"kind": "architecture", "layers": layers, "connections": conns}
+
+
+def _blueprint(items):
+    """The renderer's service blueprint: the customer's steps across the top, then a row each for frontstage,
+    backstage and support, a pain row, and the voice of the customer quoted from each step's own passage. None under
+    two steps or with no lane filled."""
+    steps = [it for it in items if it["group"].lower() == "step"][:5]
+    if len(steps) < 2:
+        return None
+    at = {studiokit.norm(s["label"]): i for i, s in enumerate(steps)}
+    def place(it):
+        return at.get(studiokit.norm(it["value"]))
+    phases = [{"name": s["label"], "pains": [], "quote": {"text": s["evidence"][0]["quote"], "source": s["evidence"][0].get("title", "")}}
+              for s in steps]
+    lanes = []
+    for lane in BLUEPRINT_LANES:
+        cells = [""] * len(steps)
+        for it in items:
+            i = place(it)
+            if it["group"].lower() == lane and i is not None:
+                cells[i] = "; ".join(x for x in (cells[i], it["label"]) if x)
+        if any(cells):
+            lanes.append({"actor": lane.capitalize(), "cells": cells})
+    for it in items:
+        i = place(it)
+        if it["group"].lower() == "pain" and i is not None:
+            phases[i]["pains"].append(it["label"])
+    if not lanes:
+        return None
+    return {"kind": "blueprint", "phases": phases, "lanes": lanes, "kicker": "Service Blueprint"}
 
 
 def family_spec(sec):
@@ -299,6 +377,13 @@ def family_spec(sec):
         return {"kind": "flowchart", "nodes": [{"id": ids[studiokit.norm(it["label"])], "label": it["label"],
                                                 "kind": it["group"].lower() if it["group"].lower() in FLOW_KINDS else "step"}
                                                for it in items[:12]], "edges": edges}
+    if f in ("org-chart", "systems-map") or (f == "architecture" and not any(it["group"].lower() in ("source", "view") for it in items)):
+        # (3 Dec) the renderer's connector diagram: one row per layer, level or tier, an arrow for every named connection
+        kind = {"org-chart": "role", "systems-map": "system"}.get(f, "system")
+        spec = _layered(items, sec["edges"], kind)
+        return dict(spec, kicker={"org-chart": "Organisation", "systems-map": "Systems Map"}.get(f, "System Architecture")) if spec else None
+    if f == "blueprint":
+        return _blueprint(items)
     if f == "architecture":
         by = {k: [it for it in items if it["group"].lower() == k] for k in ("source", "layer", "view")}
         if not by["source"] or not by["view"]:
@@ -560,7 +645,12 @@ def build(eid, brief, ledger, tid=None):
                 "each branch's sentences. Give eight or nine branches. Set every item's group to the area it belongs to: a "
                 "plain name of two to four words, spelled the same way on every branch of that area, with two or three "
                 "branches in each area." if fams == ["mindmap"] else "")
-    ask = (f"Make exactly one section (one diagram).{mind_ask}" if mode == "diagram" else
+    named = ""
+    if mode == "diagram" and fams[0] in KINDS_NAMED and len(fams) == 1:   # (3 Dec) an architecture map, org chart, ...
+        named = (f" The person asked for a {KINDS_NAMED[fams[0]]}" + (", so use the architecture map form: layers and "
+                 "the connections between systems" if fams[0] == "architecture" else "") + ". Give every item its "
+                 "evidence, and leave out what the passages do not name.")
+    ask = (f"Make exactly one section (one diagram).{mind_ask}{named}" if mode == "diagram" else
            f"Make {lo} to {hi} sections for a {orientation} infographic; give each section a different family where the "
            f"content allows, and order them so the poster reads as one argument from top to bottom.")
     illustrate = False
@@ -664,11 +754,17 @@ def build(eid, brief, ledger, tid=None):
             names = list(dict.fromkeys(n for s in sections for n in _source_names(s)))
             spec_i = {"title": title, "subtitle": standfirst or sections[0]["heading"], "groups": groups,
                       "takeaway": next((s["takeaway"] for s in sections if s["takeaway"]), ""), "sources": names}
+            if orientation == "landscape":           # (2 Dec) the title panel's own illustration fills what was empty
+                spec_i["cover"] = illustrated.cover(title, goal, brand, groups)
             try:
                 picture, slide_page = illustrated.draw(spec_i, brand, orientation)
             except RuntimeError as ex:
                 raise ValueError(str(ex))
             illus = illustrated.record(groups)
+            try:                                     # (2 Dec) each picture kept, so it can be made again later
+                illustrated.keep_art(store.safe_path(eid, sub).rstrip("/\\"), spec_i, orientation, brand)
+            except OSError:
+                pass
     if illus:
         pass
     elif mode == "diagram" and orientation == "landscape":
@@ -741,7 +837,8 @@ def build(eid, brief, ledger, tid=None):
                     f"with its own illustration made on this machine in one style, from {len(used)} sources; every idea "
                     f"rests on a checked passage"
                     + (f"; {dropped} labels left out because their words were not in the passage" if dropped else ""))
-    what = "infographic" if mode == "infographic" else f"{sections[0]['family'].replace('-', ' ')} diagram"
+    what = ("infographic" if mode == "infographic" else KINDS_NAMED.get(sections[0]["family"]) if sections[0]["spec"].get("layers")
+            or sections[0]["family"] in ("org-chart", "blueprint", "systems-map") else f"{sections[0]['family'].replace('-', ' ')} diagram")
     # an infographic is meant to carry illustrations: when it could not, the person is told why (owner, 25 Nov)
     bare = ""
     if mode == "infographic" and getattr(config, "LOCAL", False):
@@ -773,6 +870,9 @@ def render_html(out, picture, eng_title, eid="", tid=""):
     uri = "data:image/png;base64," + base64.b64encode(picture).decode("ascii")
     href = f"/api/engagements/{e(eid)}/files/results/tasks/{e(tid)}/{e(out['picture'])}" if eid and tid else ""
     kicker = "Infographic" if out["mode"] == "infographic" else ("Mind map" if out.get("drawn_by") == "mindmap" else "Diagram")
+    named = {s.get("family") for s in out.get("sections") or []} & set(KINDS_NAMED)
+    if kicker == "Diagram" and len(out.get("sections") or []) == 1 and named:      # (3 Dec) name the kind asked for
+        kicker = KINDS_NAMED[named.pop()].capitalize()
     drawn = "IA Next's mind map frame" if out.get("drawn_by") == "mindmap" else "HiC's native renderer"
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{kicker}: {e(out['title'] or eng_title)}</title><style>
@@ -846,9 +946,13 @@ TOOLS = [
      "description": ("Draw a picture from an engagement's material with HiC's native renderer: a diagram (#diagram, #mindmap, "
                      "a mind map, a flowchart, \"draw\", \"make it an image\") or an infographic (#infographic, a poster of two "
                      "to six exhibits). Never write Mermaid, SVG or HTML into the reply; this tool draws it and the picture "
-                     "appears in the conversation. mode: diagram or infographic. family (optional, diagram mode): mindmap, "
-                     "process-flow, comparison, stat-row, concept-cluster, funnel, pyramid, nested, flowchart, architecture "
-                     "or ranked-bars; leave empty to let the designer choose from the content. orientation (infographic): "
+                     "appears in the conversation. An architecture map (#arch, #architecture), an org chart (#org), a "
+                     "service blueprint (#blueprint) and a technology audit (#audit, drawn as a systems map) are diagrams "
+                     "made here, with family architecture, org-chart, blueprint or systems-map. mode: diagram or "
+                     "infographic. family (optional, diagram mode): mindmap, "
+                     "process-flow, comparison, stat-row, concept-cluster, funnel, pyramid, nested, flowchart, architecture, "
+                     "ranked-bars, org-chart, blueprint or systems-map; leave empty to let the designer choose from the "
+                     "content. orientation (infographic): "
                      "landscape, portrait or square (default portrait). density (infographic): concise, standard or detailed. "
                      "goal: what the picture must show, in the person's words. brand, source_ids and whole_engagement as in "
                      "start_deck. Every label rests on a passage checked word for word. About 0.30 USD."),
@@ -858,7 +962,12 @@ TOOLS = [
                                      "family": {"type": "string", "enum": [""] + FAMILIES},
                                      "orientation": {"type": "string", "enum": sorted(ORIENTATION)},
                                      "density": {"type": "string", "enum": sorted(DENSITY)},
-                                     "brand": {"type": "string", "enum": ["deciem", "nu", "nxt"]},
+                                     "brand": {"type": "string", "enum": _brands.ENUM},
+                                     "pictures": {"type": "string", "enum": [v for v in _worlds.choices() if v != _worlds.NONE], "description": (
+                                         "the picture style, only when the person names one; leave it out otherwise")},
+                                     "theme": {"type": "string", "enum": __import__("ia_next.materials", fromlist=["x"]).choices(), "description": (
+                                         "the page theme, only when the person names one; leave it out otherwise")},
+                                     "look": __import__("ia_next.materials", fromlist=["x"]).LOOK_SCHEMA,
                                      "source_ids": {"type": "array", "items": STR}, "whole_engagement": {"type": "boolean"}}}},
 ]
 
@@ -888,6 +997,14 @@ def execute(name, args):
         brief = {"goal": goal, "request": goal, "mode": mode, "brand": deck.brand_id(args.get("brand")),
                  "family": args.get("family") or "", "orientation": args.get("orientation") or ("landscape" if mode == "diagram" else "portrait"),
                  "density": args.get("density") or "standard"}
+        if _worlds.clean(args.get("pictures")) and _worlds.clean(args.get("pictures")) != _worlds.NONE:
+            brief["pictures"] = _worlds.clean(args.get("pictures"))
+            _worlds.remember(eid, brief["pictures"])
+        from . import materials as _materials
+        if _materials.chosen(args.get("theme")):         # (2 Dec) the page theme picked on the plan card
+            brief["theme"] = _materials.chosen(args.get("theme"))
+        if isinstance(args.get("look"), dict):          # (2 Dec) the person's own backgrounds and type
+            brief["look"] = _materials.clean_look(args.get("look"))
         if ids:
             brief["source_ids"] = list(ids)
         idem = hashlib.sha256(json.dumps(args, sort_keys=True).encode()).hexdigest()

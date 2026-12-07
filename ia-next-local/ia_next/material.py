@@ -52,7 +52,11 @@ def requested(*texts, declared=None):
     person's own words (texts) and from the agent's declared required_sources ("reddit:r/NEU", "r/NEU", "reddit")."""
     want = {}
     for t in texts:
-        t = str(t or "")
+        # (30 Nov) a list of what to cover, or an outline item, describes the subject; it does not ask for a kind of
+        # source ("Cover each of these parts: ... Reddit listening ..." made a files-only deck demand Reddit posts)
+        t = re.split(r"\.\s+Cover (?:these|each of these parts)\b", str(t or ""))[0]
+        if re.match(r"\s*[A-Z][A-Z ,'&-]{3,60}:\s", t):
+            continue
         subs = {m.group(1).lower() for m in _SUBREDDIT.finditer(t)}
         if subs or _REDDIT_WORD.search(t):
             want.setdefault("reddit", set()).update(subs)
@@ -203,6 +207,13 @@ def load(eid, want=None):
         f = dict(f, source_id=remap.get(f["source_id"], f["source_id"]))
         if f["source_id"] + "|" + f["quote"] not in known:
             findings.append(f)
+    if want.get("files"):
+        # (2 Dec, owner's deck "from the uploaded files only" cited web pages and Reddit posts an earlier research run
+        # had left in the engagement) Files only means the person's uploaded files and the findings drawn from them.
+        ups = {u["id"] for u in transcripts.uploaded_sources(eid) if not u.get("removed")}
+        if ups:
+            sources = [s for s in sources if s.get("id") in ups]
+            findings = [f for f in findings if f.get("source_id") in ups]
     if not findings and not sources:
         raise FileNotFoundError("no evidence")
     reddit_ids = {s["id"] for s in sources if is_reddit(s)}
@@ -280,5 +291,9 @@ def request_text(brief):
 
 
 def wanted(brief):
-    """requested() for a task brief."""
-    return requested(request_text(brief), declared=brief.get("required_sources"))
+    """requested() for a task brief, plus "files" when the person asked for work from their uploaded files only."""
+    w = requested(request_text(brief), declared=brief.get("required_sources"))
+    from . import router
+    if router.files_only(str(brief.get("request") or "")):
+        w["files"] = True
+    return w

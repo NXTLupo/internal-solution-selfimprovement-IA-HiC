@@ -204,14 +204,14 @@ _CSS = """
 .study .tl p{margin:4px 0 6px;font-size:16.5px;line-height:1.55;max-width:70ch}
 .study .bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 14px;margin:0 0 16px;font-size:14px}
 .study .bar b{font-weight:600} .study .bar button{margin-left:auto}
-.study .btn{border:1px solid var(--line);background:var(--paper);border-radius:4px;padding:7px 12px;font-size:14px;cursor:pointer}
+.study .btn{border:1px solid var(--line);background:var(--paper);border-radius:4px;padding:7px 12px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
 .study .marks{display:flex;gap:8px;margin-top:10px}
-.study .item[data-mark="got"]{border-left:4px solid var(--accent)} .study .item[data-mark="missed"]{border-left:4px solid #CC6644}
+.study .item[data-mark="got"]{border-left:4px solid var(--accent)} .study .item[data-mark="missed"]{border-left:4px solid var(--warn,#CC6644)}
 .study .opts{display:grid;gap:8px;margin:0 16px 14px}
-.study .opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid var(--line);border-radius:4px;background:var(--paper);padding:10px 12px;font-size:16px;line-height:1.45;cursor:pointer}
+.study .opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid var(--line);border-radius:4px;background:var(--paper);padding:10px 12px;font:inherit;font-size:16px;line-height:1.45;color:var(--ink);cursor:pointer}
 .study .opt .l{font:500 12px/1.7 ui-monospace,Menlo,Consolas,monospace;color:var(--deep);flex:none}
-.study .q[data-done] .opt{cursor:default} .study .opt[data-state="right"]{border-color:var(--accent);background:#F5F5D6}
-.study .opt[data-state="wrong"]{border-color:#CC6644;background:#F9EAE3}
+.study .q[data-done] .opt{cursor:default} .study .opt[data-state="right"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--paper))}
+.study .opt[data-state="wrong"]{border-color:var(--warn,#CC6644);background:color-mix(in srgb,var(--warn,#CC6644) 14%,var(--paper))}
 .study .stem{padding:14px 16px 10px;font-size:17px;font-weight:600;line-height:1.4;display:flex;gap:12px}
 .study .why{display:none;padding:0 16px 16px;font-size:15.5px;line-height:1.55} .study .q[data-done] .why{display:block}
 .study .why ul{margin:6px 0 8px;padding-left:20px}
@@ -255,7 +255,7 @@ def _ask(text):
 
 def render(kind, doc, brand, titles):
     from . import deck, pagestyle
-    kit = deck.brand_kit(brand)
+    kit = deck.brand_kit(brand, "study:" + kind)
     label = LABELS[kind]
     body = ""
     if kind in ("studyguide", "faq"):
@@ -304,7 +304,7 @@ def render(kind, doc, brand, titles):
     srcs = "".join(f"<li><b>{_e(c)}</b>{_e(titles.get(c, ''))}</li>" for c in cited if c in titles)
     return (f'<!doctype html><html lang="en" data-brand="{_e(kit["brand"])}"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{_e(doc.get("title"))}</title>'
-            f'<style>{kit["css"]}\n{pagestyle.CSS}\n{_CSS}\n.srcs ol{{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--muted)}}'
+            f'<style>{kit["fonts_css"]}\n{kit["css"]}\n{pagestyle.CSS}\n{_CSS}\n.srcs ol{{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--muted)}}'
             f'.srcs b{{font:500 12px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--deep);margin-right:8px}}'
             f'sup.cite{{font:500 11px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--deep)}}</style></head><body><div class="page study">'
             f'<header class="masthead"><span class="k">{_e(label.capitalize())}</span>{kit["mark"]}</header>'

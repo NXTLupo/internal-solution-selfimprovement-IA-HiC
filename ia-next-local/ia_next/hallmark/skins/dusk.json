@@ -1,0 +1,278 @@
+{
+ "slug": "dusk",
+ "posture": "dark",
+ "material": "A real photograph of land at the turn of the light behind the opening, the head set dark on a fog scrim over its palest part, then slate below; the content sits in smoked glass with a lit top edge, light surfaces are bone wells holding one white card, Wix Madefor at a quiet 500, and two small signals only: a periwinkle dot for done and an apricot strip for what is still open.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "color-mix(in srgb, var(--color-paper-2) 58%, transparent)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "18px",
+   "shadow": "inset 0 1px 0 color-mix(in srgb, var(--color-light, var(--color-ink)) 10%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-light, var(--color-ink)) 6%, transparent), 0 40px 80px -32px color-mix(in srgb, var(--color-shade, var(--color-paper)) 70%, transparent)"
+  },
+  "strong": {
+   "bg": "var(--color-well, var(--color-ink))",
+   "fg": "var(--color-well-ink, var(--color-paper))",
+   "border": "none",
+   "radius": "18px",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "none",
+   "radius": "999px",
+   "shadow": "inset 0 1px 0 color-mix(in srgb, var(--color-light, var(--color-ink)) 35%, transparent), 0 1px 2px color-mix(in srgb, var(--color-shade, var(--color-paper)) 30%, transparent)"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "1px solid var(--color-rule)"
+  },
+  "quote": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "transform": "none",
+   "bg": "var(--color-well-2, var(--color-ink-2))",
+   "fg": "var(--color-well-ink, var(--color-paper))",
+   "border": "none",
+   "radius": "12px",
+   "mark": "“",
+   "mark_color": "currentColor"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "border": "none",
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "400",
+   "th_transform": "none",
+   "td_rule": "1px solid color-mix(in srgb, var(--color-light, var(--color-ink)) 7%, transparent)"
+  },
+  "chip": {
+   "bg": "color-mix(in srgb, var(--color-light, var(--color-ink)) 7%, transparent)",
+   "fg": "var(--color-ink-2)",
+   "border": "1px solid color-mix(in srgb, var(--color-light, var(--color-ink)) 8%, transparent)",
+   "radius": "999px",
+   "font": "var(--font-body)",
+   "weight": "400",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "1px solid color-mix(in srgb, var(--color-ink) 8%, transparent)",
+   "radius": "18px",
+   "shadow": "none",
+   "filter": "contrast(1.04) saturate(1.06)",
+   "rotate": "0",
+   "blend": "normal",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "disc"
+  },
+  "chart": {
+   "stroke": "var(--color-accent)",
+   "stroke_width": "1.75px",
+   "node_bg": "color-mix(in srgb, var(--color-paper-2) 58%, transparent)",
+   "node_border": "1px solid color-mix(in srgb, var(--color-light, var(--color-ink)) 7%, transparent)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-muted)",
+   "radius": "0",
+   "shadow": "none",
+   "active_bg": "transparent",
+   "active_fg": "var(--color-ink)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "-0.022em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.02"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "-0.022em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.1"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink)"
+  }
+ },
+ "extra": {
+  "num": {
+   "font-variant-numeric": "tabular-nums",
+   "letter-spacing": "-0.02em"
+  },
+  "control": {
+   "border-top": "1px solid var(--color-rule)"
+  },
+  "panel": {
+   "border-radius": "18px"
+  },
+  "table": {
+   "border-radius": "18px"
+  },
+  "chart": {
+   "border-radius": "18px"
+  },
+  "marker": {
+   "border-radius": "50%"
+  },
+  "strong": {
+   "border-radius": "50%"
+  },
+  "chip": {
+   "border-radius": "50%"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.15,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 6.0,
+  "radius_pt": 6.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.75,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "soft"
+ },
+ "devices": [
+  {
+   "device": "smoked glass with a lit top edge: the content's surface, blurred over slate or a photograph, a deep soft shadow below",
+   "hosts": [
+    "panel",
+    "table",
+    "chart"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "the hour: a real dusk landscape behind the opening, the head set dark on a radial fog scrim over its palest part, the foot fading into the slate",
+   "hosts": [
+    "pic",
+    "title"
+   ],
+   "applied": []
+  },
+  {
+   "device": "two signals, two jobs: a periwinkle dot with a halo for done, matched and on; an apricot strip that closes a list with the one open item and its action",
+   "hosts": [
+    "marker",
+    "strong",
+    "chip",
+    "kicker"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "the bone well: a light 5:4 surface on the slate holding one real white card, caption beneath",
+   "hosts": [
+    "strong",
+    "quote"
+   ],
+   "applied": []
+  },
+  {
+   "device": "figures with muted cents in rows and one ruled tally, never stat tiles",
+   "hosts": [
+    "num",
+    "table"
+   ],
+   "applied": []
+  },
+  {
+   "device": "a month as a strip of nights: slim rounded periwinkle bars rising from their feet, the open day apricot, the days to come hatched",
+   "hosts": [
+    "chart"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never a drawn or generated sky, and never text on the busy part of a photograph.",
+  "Never a gradient button, a third signal colour or a red debit.",
+  "Never a grid of stat tiles; figures live in rows, lists and one ruled tally.",
+  "Never glass on glass, never a glow behind glass, never glass without its lit edge.",
+  "Periwinkle is done, matched, on and focused; apricot is open, waiting or owed; neither is ever a large fill.",
+  "Labels never mono, never tracked capitals; heads stay modest at 500.",
+  "Two photographs a page at most; a neon trading screen or a dashboard of tiles is the wrong page."
+ ],
+ "sources": [
+  "site/themes/dusk/style.css",
+  "site/themes/dusk/index.html",
+  "site/themes/dusk/tokens.css",
+  "site/themes/dusk/base.css",
+  "site/themes/dusk/scene.js",
+  "skills/hallmark/references/themes/dusk.md",
+  "skills/hallmark/references/themes/dusk.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

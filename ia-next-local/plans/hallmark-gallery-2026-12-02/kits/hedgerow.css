@@ -1,0 +1,155 @@
+/* Hedgerow: a field guide opened on a bench. Deep leaf-green paper (never black), cream ink, Prata names over a quiet
+   Manrope. Square and flat: depth is a paper step (a paper-3 well, a paper-2 band), never a shadow. 1px rules between
+   rows, a muted rule where sections part, a 1.5px chartreuse rule heading the one list that matters. The index reads as
+   a field guide: the name in Prata, the note in the label style, one line after. One cream band holds the densest
+   section, with moss line work and hedge-green controls. Charts are 1.2px chartreuse strokes, unfilled. Pictures are
+   low-key, square, a cream ring at 8%; the white of a drawing is taken into the green so it never reads as a hole.
+   Controls are pills: a chartreuse fill beside a 1.5px chartreuse outline. */
+.stage[data-theme="hedgerow"]{
+  --hair:1px solid var(--color-rule);
+  --part:1px solid var(--color-muted);
+  --signal:1.5px solid var(--color-accent);
+  --cream:var(--color-ink);
+  --green:var(--color-paper);
+  --moss:var(--color-accent-deep);
+  --cream-rule:color-mix(in srgb,var(--color-paper) 22%,var(--color-ink));
+  color:var(--color-ink-2);
+  & h2.d,& .d{font-weight:400;line-height:1.08;font-synthesis:none;color:var(--cream)}
+  & .lab{font-family:var(--font-body);font-weight:500;font-size:14px;letter-spacing:0;text-transform:none;color:var(--color-muted)}
+  & .src{font-family:var(--font-body);font-weight:500;font-size:13.5px;color:var(--color-muted)}
+  & .q{font-family:var(--font-display);font-weight:400;color:var(--cream)}
+  /* depth is a paper step: the well is paper-3, square, unbordered */
+  & .card{background:var(--color-paper-3);border:0;border-radius:0;box-shadow:none}
+  /* low-key pictures: the drawing's white ground turned into the green, its lines kept light, a cream ring at 8% */
+  & .pic{background:var(--color-paper-3);border-radius:0;outline:1px solid color-mix(in srgb,var(--cream) 8%,transparent);outline-offset:-1px;box-shadow:none}
+  & .pic img{filter:invert(1) hue-rotate(180deg) saturate(.9) contrast(1.08) brightness(.92);mix-blend-mode:lighten}
+  /* the pair of pills: the chartreuse fill, ringed in its own colour */
+  & .pill{border-radius:999px;padding:11px 24px;background:var(--color-accent);color:var(--color-on-accent);border:var(--signal);font-family:var(--font-body);font-weight:700;font-size:15px;box-shadow:none}
+  & .dot{width:9px;height:9px;margin:0 10px 1px 0}
+  & .at{color:var(--cream)}
+  & .foot{border-top:var(--part);padding-top:14px;font-family:var(--font-body);font-weight:500;font-size:13.5px;color:var(--color-muted)}
+  /* tables are still logs: ruled rows, tabular figures, the name in Prata */
+  & table{font-variant-numeric:lining-nums tabular-nums}
+  & .rep th,& .gap th{font-family:var(--font-body);font-weight:500;font-size:13.5px;color:var(--color-muted);text-transform:none;letter-spacing:0}
+
+  /* the hero: the place full bleed under a hedge-green scrim, the head over it; the announcement strip on paper-2 */
+  &[data-s="cover"]{
+    & .cover{background:var(--green);color:var(--color-ink-2)}
+    & .cover .band{display:block;left:0;right:0;top:0;bottom:auto;width:auto;height:46px;background:var(--color-paper-2);z-index:1}
+    & .cover .pic{left:0;right:0;top:46px;bottom:0;width:auto;height:auto;outline:0}
+    & .cover .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--green) 70%,transparent) 0 42%,color-mix(in srgb,var(--green) 45%,transparent) 80%),linear-gradient(0deg,color-mix(in srgb,var(--green) 55%,transparent),transparent 30%)}
+    & .cover .lab{position:absolute;left:64px;top:13px;z-index:2;color:var(--color-ink-2)}
+    & .cover h2{position:relative;z-index:2;font-size:70px;max-width:760px;margin-top:150px !important;color:var(--cream)}
+    & .cover p.sub{position:relative;z-index:2;font-size:20px;max-width:540px;color:var(--cream)}
+    & .cover .foot{position:relative;z-index:2;border-top:0;color:var(--color-ink-2)}
+  }
+  /* findings as a field-guide index under the chartreuse rule; the take on the cream band with a moss rule */
+  &[data-s="ins"]{
+    & .ins .cols{gap:48px;margin-top:30px}
+    & .ins ul{padding:0;counter-reset:n;border-top:var(--signal);align-self:start}
+    & .ins li{counter-increment:n;display:grid;grid-template-columns:54px 1fr;align-items:baseline;border-top:0;border-bottom:var(--hair);padding:16px 0;font-size:18px;color:var(--color-ink-2)}
+    & .ins li::before{content:counter(n);font:400 28px/1 var(--font-display);color:var(--cream);font-variant-numeric:lining-nums}
+    & .ins .card{padding:26px 28px}
+    & .ins .card .q{font-size:26px;line-height:1.2}
+    & .ins .take{margin-top:16px;padding:18px 22px;background:var(--cream);color:var(--green);border-radius:0;border-left:3px solid var(--moss);font:400 21px/1.25 var(--font-display)}
+  }
+  /* phase names in Prata parted by verticals; the curve drawn as a 1.2px chartreuse line; the pains on a paper-2 band */
+  &[data-s="jm"]{
+    & .jm .phases{gap:0;margin-top:22px;border-bottom:var(--part)}
+    & .jm .ph{background:transparent;color:var(--cream);border-radius:0;padding:8px 14px 12px;font:400 22px/1.1 var(--font-display);border-left:var(--hair)}
+    & .jm .ph:first-child{border-left:0;padding-left:0}
+    & .jm .row{gap:0;margin-top:0}
+    & .jm .c{background:transparent;border:0;border-left:var(--hair);border-radius:0;padding:14px 14px;min-height:112px;color:var(--color-ink-2)}
+    & .jm .c:first-child{border-left:0;padding-left:0}
+    & .jm .c b{font-family:var(--font-body);font-weight:500;font-size:13px;color:var(--color-muted)}
+    & .jm svg{height:128px}
+    & .jm svg path{stroke:var(--color-accent);stroke-width:1.6}
+    & .jm svg circle{fill:var(--color-accent);stroke:var(--green);stroke-width:3;r:8px}
+    & .jm svg ~ .row{background:var(--color-paper-2);box-shadow:0 0 0 100vmax var(--color-paper-2);clip-path:inset(0 -100vmax)}
+    & .jm svg ~ .row .c{border-left-color:var(--color-paper-3)}
+  }
+  /* the cream band at the left with the drawing printed dark; the fixes as figures on a bottle label, one in chartreuse */
+  &[data-s="info"]{
+    & .info .left{background:var(--cream);color:var(--green)}
+    & .info .left h2{color:var(--green);font-size:42px}
+    & .info .left .pic{background:var(--cream);outline:1px solid var(--cream-rule)}
+    & .info .left .pic img{filter:saturate(.9) contrast(1.08);mix-blend-mode:multiply}
+    & .info .tiles{gap:0;padding:56px 44px;counter-reset:t;background:var(--color-paper-2)}
+    & .info .tile{counter-increment:t;border-top:0;border-left:var(--hair);padding:18px 22px 26px;gap:8px;font-size:15px;color:var(--color-ink-2)}
+    & .info .tile:nth-child(3n+1){border-left:0;padding-left:0}
+    & .info .tile:nth-child(n+4){border-top:var(--hair)}
+    & .info .tile::before{content:counter(t);font:400 66px/1 var(--font-display);font-variant-numeric:lining-nums;color:var(--cream)}
+    & .info .tile:first-child::before{color:var(--color-accent)}
+    & .info .tile strong{font-weight:400;font-size:22px;color:var(--cream);line-height:1.12}
+  }
+  /* the report: a statement in cream Prata; the register as a still log, the current row ruled in chartreuse */
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:var(--part);font-weight:500;color:var(--color-muted)}
+    & .rep .stand{color:var(--color-ink-2)}
+    & .rep .body p{font-size:17px;color:var(--color-ink-2)}
+    & .rep .body p.q{font-size:27px;line-height:1.18;color:var(--cream)}
+    & .rep th,& .rep td{border-bottom:var(--hair);padding:12px 10px 12px 0}
+    & .rep th{border-bottom:var(--part)}
+    & .rep td:first-child{font:400 22px/1.15 var(--font-display);color:var(--cream)}
+    & .rep tr:nth-child(3) td{border-bottom:2px solid var(--color-accent)}
+  }
+  /* the persona's facts as a field guide: the heading in Prata, the line after it, under the chartreuse rule */
+  &[data-s="per"]{
+    & .per .q{font-size:24px !important;line-height:1.2}
+    & .per .two{grid-template-columns:1fr;gap:0;margin-top:24px;border-top:var(--signal)}
+    & .per .card{display:grid;grid-template-columns:190px 1fr;align-items:baseline;background:transparent;border-bottom:var(--hair);padding:13px 0;font-size:16px;color:var(--color-ink-2)}
+    & .per .card h4{margin:0;font:400 23px/1.15 var(--font-display);color:var(--cream)}
+  }
+  /* the densest section on the one cream band: moss rules, Prata names, hedge-green tags */
+  &[data-s="gap"]{
+    & .gap table{margin-top:56px;border-collapse:collapse;border-spacing:0;background:var(--cream);color:var(--green);box-shadow:0 0 0 100vmax var(--cream);clip-path:inset(-22px -100vmax -14px)}
+    & .gap th{color:color-mix(in srgb,var(--green) 72%,var(--cream));padding:4px 14px 10px 0;border-bottom:1.5px solid var(--moss)}
+    & .gap td{background:transparent;border:0;border-bottom:1px solid var(--cream-rule);border-radius:0 !important;padding:16px 14px 16px 0;color:color-mix(in srgb,var(--green) 86%,var(--cream))}
+    & .gap tr:last-child td{border-bottom:0}
+    & .gap td:first-child{font:400 22px/1.15 var(--font-display);color:var(--green);border-left:0}
+    & .gap td:last-child{border-right:0}
+    & .gap .lvl{border:1.5px solid var(--green);color:var(--green);border-radius:999px;padding:4px 14px;font-family:var(--font-body);font-weight:700;font-size:13.5px}
+    & .gap .lvl.hi{background:var(--green);color:var(--cream);border-color:var(--green)}
+  }
+  /* the flashcard as a cream card with a moss label; answers as square inputs on paper-2, the chosen one ruled chartreuse */
+  &[data-s="sg"]{
+    & .sg .fc{background:var(--cream);color:var(--green);border-left:3px solid var(--moss);margin-top:16px}
+    & .sg .fc .lab{color:var(--moss)}
+    & .sg .fc .d{color:var(--green);font-size:30px}
+    & .sg .opt{background:var(--color-paper-2);border:1px solid var(--color-muted);border-radius:0;padding:15px 18px;margin-top:10px;color:var(--color-ink-2)}
+    & .sg .opt i{border:1.5px solid var(--color-muted)}
+    & .sg .opt.on{border:var(--signal);box-shadow:none;color:var(--cream)}
+    & .sg .opt.on i{border-color:var(--color-accent);background:radial-gradient(var(--color-accent) 0 45%,transparent 50%)}
+  }
+  /* topics in paper-3 wells on 1.2px chartreuse threads; the hub a cream plate */
+  &[data-s="mm"]{
+    & .mm > svg > g:first-child{stroke:var(--color-accent);stroke-width:1.5}
+    & .mm > svg rect{fill:var(--color-paper-3);stroke:none;rx:0}
+    & .mm > svg text{font-family:var(--font-body);font-weight:500;font-size:15.5px;fill:var(--cream)}
+    & .mm .hub rect{fill:var(--cream)}
+    & .mm .hub text{font-family:var(--font-display);font-weight:400;font-size:23px;fill:var(--green)}
+  }
+  /* the nav on a paper-2 band, the current page the outlined pill; rows as a field guide under the chartreuse rule */
+  &[data-s="proto"]{
+    & .proto nav{background:var(--color-paper-2);border-right:0;gap:8px}
+    & .proto nav a{border-radius:999px;padding:9px 16px;font-weight:500;color:var(--color-ink-2)}
+    & .proto nav a.on{background:transparent;color:var(--cream);box-shadow:inset 0 0 0 1.5px var(--color-accent)}
+    & .proto .list{border:0;border-radius:0;border-top:var(--signal);overflow:visible}
+    & .proto .li{background:transparent;border-bottom:var(--hair);padding:14px 2px;align-items:baseline}
+    & .proto .li strong{font:400 22px/1.15 var(--font-display);color:var(--cream)}
+    & .proto .li span{font-size:14.5px;font-weight:500;color:var(--color-muted)}
+    & .proto .li .at{color:var(--cream);font-weight:500 !important}
+    & .proto .draft{background:var(--color-paper-3);border-radius:0;margin-top:24px;padding:20px 24px 22px;color:var(--color-ink-2)}
+    & .proto .draft p:has(> .pill){margin-top:16px !important}
+  }
+  /* the timeline as line work: a chartreuse stroke, open rings, the decisive ones filled; events parted by verticals */
+  &[data-s="chr"]{
+    & .chr .line{border-top:var(--signal);gap:0;padding-top:28px}
+    & .chr .ev{padding:0 16px 8px;border-left:var(--hair);color:var(--color-ink-2)}
+    & .chr .ev:first-child{border-left:0;padding-left:0}
+    & .chr .ev::before{top:-38px;left:14px;width:16px;height:16px;border:1.5px solid var(--color-accent);background:var(--green)}
+    & .chr .ev:first-child::before{left:0}
+    & .chr .ev.key::before{background:var(--color-accent)}
+    & .chr .ev strong{font-weight:400;font-size:27px;color:var(--cream);margin-bottom:8px}
+  }
+}

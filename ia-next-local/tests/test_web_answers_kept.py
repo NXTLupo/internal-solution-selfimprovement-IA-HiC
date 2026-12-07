@@ -18,7 +18,7 @@ def _read(url):
 
 def test_a_web_answers_pages_are_filed_indexed_listed_and_noted():
     eid = store.create_engagement("Commerce watch", "Shopify")
-    got = webfiling.keep("When is Shopify's next earnings call?", ANSWER, focus=eid, read=_read, archive=False)
+    got = webfiling.keep("When is Shopify's next earnings call?", ANSWER, focus=eid, read=_read)
     assert got == {"engagement": eid, "filed": 2, "read_in_full": 1, "already": 0}
     hits = store.search_evidence("Shopify fourth-quarter results conference call", engagement_id=eid)
     assert hits and hits[0]["url"] == "https://news.example/shop" and "conference call" in hits[0]["text"]     # the page itself
@@ -28,12 +28,12 @@ def test_a_web_answers_pages_are_filed_indexed_listed_and_noted():
     assert listed[webfiling.source_id("https://news.example/shop")]["web_answer"] is True   # in the engagement's sources
     notes = [r["text"] for r in store.conn().execute("SELECT text FROM memory_notes WHERE tier = 'engagement' AND scope = ?", (eid,))]
     assert any("Shopify" in n and "Web answer" in n for n in notes)                         # and its memory
-    again = webfiling.keep("When is Shopify's next earnings call?", ANSWER, focus=eid, read=_read, archive=False)
+    again = webfiling.keep("When is Shopify's next earnings call?", ANSWER, focus=eid, read=_read)
     assert again["filed"] == 0 and again["already"] == 2                                    # asked twice: kept once
 
 
 def test_with_no_engagement_in_focus_the_pages_go_to_web_answers():
-    got = webfiling.keep("Shopify earnings date", ANSWER, focus="", read=_read, archive=False)
+    got = webfiling.keep("Shopify earnings date", ANSWER, focus="", read=_read)
     e = store.get_engagement(got["engagement"])
     assert e["title"] == webfiling.WEB_ENGAGEMENT and got["filed"] + got["already"] == 2
     assert webfiling.engagement_for("") == got["engagement"]                                # one such engagement, reused
@@ -43,7 +43,7 @@ def test_chat_recall_finds_a_kept_web_answer(monkeypatch):
     from ia_next import agent
     from ia_next import attachments
     eid = store.create_engagement("Commerce watch 2", "Shopify")
-    webfiling.keep("When is Shopify's next earnings call?", ANSWER, focus=eid, read=_read, archive=False)
+    webfiling.keep("When is Shopify's next earnings call?", ANSWER, focus=eid, read=_read)
     monkeypatch.setattr(attachments, "current", lambda: {"selection": None, "focus": eid, "files": []})
     monkeypatch.setattr(secondbrain, "recall", lambda q, engagement="": [])
     out = agent._recall({"query": "Shopify fourth-quarter results date"})
@@ -68,7 +68,7 @@ def test_this_weeks_leaves_no_stray_letter_in_the_topic():
 
 def test_recall_returns_the_note_of_an_earlier_web_answer(monkeypatch):
     from ia_next import agent, attachments
-    webfiling.keep("When is Shopify's next earnings call?", ANSWER, focus="", read=_read, archive=False)
+    webfiling.keep("When is Shopify's next earnings call?", ANSWER, focus="", read=_read)
     monkeypatch.setattr(attachments, "current", lambda: {"selection": None, "focus": "", "files": []})
     monkeypatch.setattr(secondbrain, "recall", lambda q, engagement="": [])
     out = agent._recall({"query": "Shopify earnings call date"})

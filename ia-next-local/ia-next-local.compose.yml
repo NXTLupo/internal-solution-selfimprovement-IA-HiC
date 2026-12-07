@@ -4,14 +4,17 @@
 #   - its own compose project name (ia-next-local), containers, networks and data volume (ia-next-local-data);
 #   - its own port, 9460, bound to 127.0.0.1 only (IA Next keeps 9400);
 #   - NO env_file and NO provider key: the container cannot authenticate to a paid model API, and providers.py
-#     refuses any request to one. Only the free Reddit application credentials are passed, by name.
+#     refuses any request to one. Only the free Reddit application and search keys are passed, by name.
 # Models are served by Ollama on the host (model store on D:, OLLAMA_MODELS). Search is a self-hosted SearXNG.
-# It calls HiC's research proxy only on routes that use no paid model (hic.py allow-list): source collectors, the
-# shared wiki, passage retrieval, the native diagram renderer and the PowerPoint exporter.
+# Nothing here reads or calls the suite or HiC (5 Dec 2026): the diagram renderer, the PowerPoint exporter, the data
+# packs and the second brain all run in IA Next Local's own services.
 #
-#   docker compose -f ia-next-local.compose.yml --env-file D:/NXT-HUMANS_AI_CX_WORKBENCH/.env up -d --build   # start
-#   docker compose -f ia-next-local.compose.yml down                                                          # stop
-# (--env-file only fills the two REDDIT_ names below; nothing else from that file reaches a container.)
+# This is the second way to run IA Next Local; the main way is without Docker (scripts/start_native.ps1). Both use
+# port 9460, so only one runs at a time.
+#   docker compose -f ia-next-local.compose.yml up -d --build   # start
+#   docker compose -f ia-next-local.compose.yml stop            # stop
+# (compose fills the four key names below from the .env beside this file, IA Next Local's own; nothing else from it
+# reaches a container.)
 name: ia-next-local
 
 services:
@@ -24,7 +27,6 @@ services:
       - IA_NEXT_DATA=/data
       # (29 Nov) where this worktree sits on the host, so the Scheduled work panel shows the helper's full path
       - IA_NEXT_HOST_DIR=D:/NXT-HUMANS_AI_CX_WORKBENCH-ia-next-local/ia-next-local
-      - IA_NEXT_HIC_URL=http://host.docker.internal:5012
       - IA_NEXT_OLLAMA_URL=http://host.docker.internal:11434
       - IA_NEXT_SEARCH_URL=http://ia-next-local-search:8080
       - IA_NEXT_RENDER_URL=http://ia-next-local-render:9500
@@ -44,10 +46,9 @@ services:
       - "127.0.0.1:9460:9460"
     volumes:
       - ia-next-local-data:/data
-      # HiC publishes its proxy token here; read-only, and only config.json is read.
-      - D:/NXT-HUMANS_AI_CX_WORKBENCH/humans-in-control-research/hic-workspace/.runtime:/hic-workspace/.runtime:ro
-      # The earlier research system's wiki, read-only: the Library migrates its pages from here (hicmigrate.py, 26 Nov)
-      - D:/NXT-HUMANS_AI_CX_WORKBENCH/humans-in-control-research/hic-workspace/wiki:/hic-wiki:ro
+      # (30 Nov) The system guide's chapters, read-only: a commit that changes one reaches the running app with no
+      # rebuild (selfdocs.py files changed chapters in the idle pass).
+      - ./docs/system:/app/docs/system:ro
       # Speech models already on this machine, read-only: Piper voices and the Whisper weights in the HF cache.
       - D:/nxt-ai-capabilities/local/models/piper:/models/speech/piper:ro
       - D:/ia-next-local-models/piper:/models/speech/piper-extra:ro
@@ -73,7 +74,11 @@ services:
 
   # Untrusted, model-written pages run here: no keys, no volume, no published port, no route to the internet.
   ia-next-local-render:
-    build: ./render
+    build:
+      context: ./render
+      # (5 Dec) the Hallmark theme web fonts, built into TrueType in the image (render/theme_fonts.py)
+      additional_contexts:
+        themefonts: ./ia_next/fonts
     image: ia-next-local-render:0.1
     container_name: ia-next-local-render
     networks:

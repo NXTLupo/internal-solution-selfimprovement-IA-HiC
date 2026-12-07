@@ -1,0 +1,299 @@
+{
+ "slug": "ribbon",
+ "posture": "dark",
+ "material": "Blue-black night (the two-in-the-morning colourway the site ships) drawn as slow light over a sky-to-land gradient with a far row of lit amber windows on the horizon, machined parts lit from above (top-to-bottom gradients, a 1px light edge, deep black shadows, recessed beds), Instrument Sans at 400 upright and tightly set, Figtree in a soft grey, hairlines instead of boxes in reading, one amber li",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "radial-gradient(120% 60% at 50% 88%, color-mix(in srgb, var(--color-sky-low, var(--color-paper-3)) 90%, transparent), transparent 70%), linear-gradient(to bottom, var(--color-sky-top, var(--color-paper)), var(--color-paper) 50%, var(--color-sky-low, var(--color-paper-3)))",
+   "texture_size": "auto",
+   "texture_where": "bands"
+  },
+  "panel": {
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "20px",
+   "shadow": "inset 0 1px 0 color-mix(in srgb, var(--color-ink) 7%, transparent), 0 1px 0 color-mix(in srgb, var(--color-band) 50%, transparent), 0 24px 48px -16px color-mix(in srgb, var(--color-band) 85%, transparent), 0 64px 96px -32px color-mix(in srgb, var(--color-band) 70%, transparent)"
+  },
+  "strong": {
+   "bg": "var(--color-band)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "14px",
+   "shadow": "inset 0 1px 3px color-mix(in srgb, var(--color-band) 65%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-band) 35%, transparent), 0 1px 0 color-mix(in srgb, var(--color-ink) 5%, transparent)"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-accent-ink)",
+   "border": "1px solid color-mix(in srgb, var(--color-accent) 80%, var(--color-accent-ink))",
+   "radius": "999px",
+   "shadow": "inset 0 1px 0 color-mix(in srgb, var(--color-ink) 50%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--color-accent-ink) 35%, transparent), 0 1px 0 color-mix(in srgb, var(--color-band) 50%, transparent), 0 10px 24px -14px color-mix(in srgb, var(--color-accent) 40%, transparent)"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "1px solid var(--color-rule)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid color-mix(in srgb, var(--color-rule) 85%, var(--color-ink))",
+   "radius": "999px",
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "inset 0 1px 0 color-mix(in srgb, var(--color-ink) 7%, transparent), 0 1px 0 color-mix(in srgb, var(--color-band) 55%, transparent), 0 10px 18px -6px color-mix(in srgb, var(--color-band) 60%, transparent)"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "20px",
+   "shadow": "inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 5%, transparent)",
+   "filter": "saturate(0.65) contrast(0.97) sepia(0.14)",
+   "rotate": "0",
+   "blend": "normal",
+   "bg": "var(--color-slot)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "bar"
+  },
+  "chart": {
+   "stroke": "var(--color-ink)",
+   "stroke_width": "1.5px",
+   "node_bg": "color-mix(in srgb, var(--color-ink) 30%, var(--color-paper-3))",
+   "node_border": "none",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid color-mix(in srgb, var(--color-rule) 85%, var(--color-ink))",
+   "radius": "999px",
+   "shadow": "inset 0 1px 0 color-mix(in srgb, var(--color-ink) 7%, transparent), 0 1px 0 color-mix(in srgb, var(--color-band) 55%, transparent), 0 10px 18px -6px color-mix(in srgb, var(--color-band) 60%, transparent)",
+   "active_bg": "var(--color-accent)",
+   "active_fg": "var(--color-accent-ink)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.035em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.04"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.035em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.04"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.035em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-muted)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  }
+ },
+ "extra": {
+  "table": {
+   "border-top": "1px solid var(--color-rule)",
+   "border-radius": "14px"
+  },
+  "strong": {
+   "border-radius": "14px"
+  },
+  "chart": {
+   "border-radius": "14px"
+  },
+  "title": {
+   "letter-spacing": "-0.035em",
+   "text-transform": "none",
+   "font-style": "normal"
+  },
+  "head": {
+   "letter-spacing": "-0.035em",
+   "text-transform": "none",
+   "font-style": "normal"
+  },
+  "subhead": {
+   "letter-spacing": "-0.035em",
+   "text-transform": "none",
+   "font-style": "normal"
+  },
+  "num": {
+   "letter-spacing": "-0.035em",
+   "text-transform": "none",
+   "font-style": "normal"
+  },
+  "quote": {
+   "letter-spacing": "-0.035em",
+   "text-transform": "none",
+   "font-style": "normal"
+  },
+  "body": {
+   "font-variant-numeric": "lining-nums tabular-nums"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": false,
+  "title_scale": 1.4,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 6.0,
+  "radius_pt": 6.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.0,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "soft"
+ },
+ "devices": [
+  {
+   "device": "machined parts lit from above: top-to-bottom gradient, a 1px light top edge, deep shadows falling from black",
+   "hosts": [
+    "panel",
+    "chip",
+    "control"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the recessed bed: a well sunk below the panel face, darker than the night",
+   "hosts": [
+    "strong",
+    "chart",
+    "table"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "the night drawn as light: sky to land, a fading horizon hairline and a far row of lit amber windows",
+   "hosts": [
+    "strong",
+    "foot"
+   ],
+   "applied": []
+  },
+  {
+   "device": "Instrument Sans at 400, upright, tightly set, sentence case, one colour",
+   "hosts": [
+    "title",
+    "head",
+    "subhead",
+    "num",
+    "quote"
+   ],
+   "applied": [
+    "font-style",
+    "letter-spacing",
+    "text-transform"
+   ]
+  },
+  {
+   "device": "one amber light: glowing index lines, fader glows and the lit primary",
+   "hosts": [
+    "marker",
+    "chart",
+    "accent_field",
+    "control"
+   ],
+   "applied": []
+  },
+  {
+   "device": "rules, not boxes: reading rows on hairlines with the level in the display face at the right edge",
+   "hosts": [
+    "table",
+    "rule",
+    "body"
+   ],
+   "applied": [
+    "font-variant-numeric"
+   ]
+  }
+ ],
+ "never": [
+  "Never an italic or a heavy head; the display stays upright at 400 and 500.",
+  "Never a starfield, a moon, a navy-to-violet gradient or a stock sleeper.",
+  "Never a plastic or flat control on the instrument; parts are machined, lit from above, one light.",
+  "Never a drawn waveform or equaliser; levels live on faders and lines.",
+  "Never a photograph behind the head.",
+  "The accent only on the primary, the focus ring, fader glows, index lines and one figure; --color-accent-soft is a track or a pressed pill, never type.",
+  "Boxes around reading text: reading sections are ruled with hairlines."
+ ],
+ "sources": [
+  "site/themes/ribbon/style.css",
+  "site/themes/ribbon/index.html",
+  "site/themes/ribbon/tokens.css",
+  "site/themes/ribbon/base.css",
+  "site/themes/ribbon/night.js (canvas only, skimmed for colours)",
+  "skills/hallmark/references/themes/ribbon.md",
+  "skills/hallmark/references/themes/ribbon.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

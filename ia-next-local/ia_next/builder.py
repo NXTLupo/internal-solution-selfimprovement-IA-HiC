@@ -23,7 +23,7 @@ and requires the same visible steps, the same message, system and schema for eve
 document, byte for byte, for a clean run and for one whose second step fails. The same inputs at a fixed seed give the
 same artifact, so the move is not a regression.
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Callable, Optional
 
 from . import providers, store
@@ -75,7 +75,12 @@ def _value(v, *args):
 
 
 def run(spec, head, ask, model, tid=""):
-    """The document, written step by step. `ask(system, message, schema)` returns the parsed reply."""
+    """The document, written step by step. `ask(system, message, schema)` returns the parsed reply. (2 Dec) The page
+    theme in force joins the system prompt as the composer's reference (materials.reference); none, nothing changes."""
+    from . import materials
+    ref = materials.reference()
+    if ref:
+        spec = replace(spec, system=spec.system + ref)
     doc = {}
     for step in spec.steps:
         for _ in range(max(1, step.times)):

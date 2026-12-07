@@ -1,0 +1,291 @@
+{
+ "slug": "dose",
+ "posture": "light",
+ "material": "Warm morning paper with a fibre grain and window light, bands of pale translucent plastic like a pill organiser (a glint along the top edge, a deeper shade at the foot, coloured light pooled beneath), moulded app controls, Schibsted Grotesk over Instrument Sans, DM Mono pharmacy labels with a double-ringed green stamp, and one pharmacy green for every signal.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .42 -.16'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E\")",
+   "texture_size": "180px 180px",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-paper)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "14px",
+   "shadow": "0 0 0 1px var(--color-rule), 0 1px 1px color-mix(in srgb, var(--color-ink) 10%, transparent), 8px 18px 28px -14px color-mix(in srgb, var(--color-ink) 32%, transparent), 18px 40px 60px -30px color-mix(in srgb, var(--color-accent-deep, var(--color-ink)) 30%, transparent)"
+  },
+  "strong": {
+   "bg": "color-mix(in srgb, var(--color-paper) 32%, transparent)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "32px",
+   "shadow": "inset 0 1.5px 0 color-mix(in srgb, var(--color-paper) 90%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-accent-deep, var(--color-ink)) 24%, transparent), inset 0 -24px 36px -28px color-mix(in srgb, var(--color-accent-deep, var(--color-ink)) 45%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--color-paper) 55%, transparent)"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "none",
+   "radius": "10px",
+   "shadow": "inset 0 1px 0 color-mix(in srgb, var(--color-paper) 45%, transparent), 0 0 0 1px var(--color-accent-deep, var(--color-accent)), 0 3px 0 var(--color-accent-deep, var(--color-accent))"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "1px solid var(--color-rule)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "style": "normal",
+   "transform": "none",
+   "bg": "var(--color-paper)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "10px"
+  },
+  "cite": {
+   "font": "var(--font-outlier, var(--font-body))",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-accent-deep, var(--color-accent-text))"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-muted)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "999px",
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "color": "var(--color-muted)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "14px",
+   "shadow": "0 0 0 1px var(--color-rule)",
+   "filter": "saturate(0.85) contrast(0.94)",
+   "rotate": "0",
+   "blend": "normal",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "disc"
+  },
+  "chart": {
+   "stroke": "var(--color-accent)",
+   "stroke_width": "2px",
+   "node_bg": "var(--color-paper)",
+   "node_border": "1px solid var(--color-rule)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  },
+  "control": {
+   "bg": "var(--color-paper)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "12px",
+   "shadow": "inset 0 1px 0 var(--color-paper), 0 0 0 1px var(--color-rule), 0 3px 0 var(--color-rule), 3px 8px 14px -8px color-mix(in srgb, var(--color-ink) 40%, transparent)",
+   "active_bg": "var(--color-paper-3)",
+   "active_fg": "var(--color-ink)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "transform": "none",
+   "tracking": "-0.03em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.0"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "transform": "none",
+   "tracking": "-0.03em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.02"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "transform": "none",
+   "tracking": "-0.02em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink)"
+  }
+ },
+ "extra": {
+  "table": {
+   "border-top": "1px solid var(--color-rule)"
+  },
+  "num": {
+   "letter-spacing": "-0.04em",
+   "font-variant-numeric": "tabular-nums"
+  },
+  "strong": {
+   "border-radius": "32px"
+  },
+  "panel": {
+   "border-radius": "32px"
+  },
+  "control": {
+   "border-radius": "10px"
+  },
+  "accent_field": {
+   "border-radius": "10px"
+  },
+  "chip": {
+   "border-radius": "10px"
+  },
+  "marker": {
+   "border-radius": "8px"
+  },
+  "label": {
+   "font-variant-numeric": "tabular-nums"
+  },
+  "title": {
+   "letter-spacing": "-0.045em"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": false,
+  "title_scale": 1.3,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 6.0,
+  "radius_pt": 6.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.75,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "soft"
+ },
+ "devices": [
+  {
+   "device": "tinted translucent plastic: a band with a glint along its top edge, a deeper shade at its foot and its coloured light pooled on the paper below",
+   "hosts": [
+    "strong",
+    "panel"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "moulded app controls: a 1px rim, a 3px rim below, a bevel of light on top, a soft cast shadow; they sink 3px when pressed and turn mint when checked",
+   "hosts": [
+    "control",
+    "accent_field",
+    "chip"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "the pharmacy label: grained white paper at 10px, DM Mono name and time, a muted head line over a hairline, a tear-off stub on a perforated rule with a scalloped edge",
+   "hosts": [
+    "panel",
+    "quote",
+    "table",
+    "chip"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the confirmation stamp: a double ring pressed in deep green, DM Mono, rotated -2.5deg; missed or due is the same in grey",
+   "hosts": [
+    "cite",
+    "chip",
+    "marker"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "DM Mono for the time and the dose, set like a pharmacy label beside plain Instrument Sans",
+   "hosts": [
+    "num",
+    "table",
+    "label"
+   ],
+   "applied": [
+    "font-variant-numeric"
+   ]
+  },
+  {
+   "device": "the one statement on the green-black ink band, with one line in mint beneath",
+   "hosts": [
+    "strong",
+    "title"
+   ],
+   "applied": [
+    "letter-spacing"
+   ]
+  }
+ ],
+ "never": [
+  "Never red or amber for a missed or late state; it is grey.",
+  "Never a plastic tint as a signal or a second brand colour; the green does every signal.",
+  "Never clinical stock: spilled pills, blister packs in close-up, white coats; never a face to camera or a clinic.",
+  "Never glossy toy plastic: tints stay pale, light is daylight, no gradients beyond the glint and the shade.",
+  "DM Mono only for times, doses and pharmacy labels; never a tab, a table head or a display figure.",
+  "The accent proper stays on controls, focus, a stamp and one figure; mint marks what is checked.",
+  "Three weights a page: 400, 500, 700; one ink band a page at most.",
+  "Not a clinical blue portal, not a wellness pastel and not an alarm."
+ ],
+ "sources": [
+  "site/themes/dose/style.css",
+  "site/themes/dose/index.html",
+  "site/themes/dose/tokens.css",
+  "site/themes/dose/base.css",
+  "skills/hallmark/references/themes/dose.md",
+  "skills/hallmark/references/themes/dose.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

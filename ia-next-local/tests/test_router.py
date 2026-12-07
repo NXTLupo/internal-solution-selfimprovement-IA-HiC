@@ -10,8 +10,14 @@ FOCUS = "eng_test"
 CASES = [
     # the misroutes, each once patched by a separate guard
     ("Build a clickable prototype of a syllabus AI policy lookup for students", "start_prototype", "", {}),
+    # (3 Dec, owner: "I thought the architecture map was a diagram NOT A DECK!") the four diagram kinds are drawn
     ("Draw the technical architecture of how college students, AI tools, course policies and assessment systems connect #architecture",
-     "start_artifact", "arch", {"kind": "arch"}),
+     "start_diagram", "architecture", {"family": "architecture", "mode": "diagram"}),
+    ("Draw an org chart of the advising office from this engagement #org", "start_diagram", "org-chart", {"family": "org-chart"}),
+    ("Draw a service blueprint of the co-op application from this engagement #blueprint", "start_diagram", "blueprint", {"family": "blueprint"}),
+    ("Draw a technology audit of the advancement office as a systems map #audit", "start_diagram", "systems-map", {"family": "systems-map"}),
+    ("Make an architecture map of the student systems", "start_diagram", "architecture", {"family": "architecture"}),
+    ("Create a service blueprint of how students book an advisor", "start_diagram", "blueprint", {"family": "blueprint"}),
     ("Please transcribe this talk and keep it in the second brain: https://www.youtube.com/watch?v=UF8uR6Z6KLc",
      "transcribe_video", "", {"url": "https://www.youtube.com/watch?v=UF8uR6Z6KLc"}),
     ("Make a slide deck for a provost: how college students use AI today and what the university should do about it #slides",

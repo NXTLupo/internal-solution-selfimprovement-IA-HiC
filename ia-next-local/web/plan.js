@@ -4,6 +4,7 @@
 // and the work's own cards appear beneath them.
 
 import { dot } from './orchestra.js';
+import { openLooks } from './looks.js';
 
 let kit = null;                        // { h, icon, api, P, taskCard, toast }
 export function initPlan(k) { kit = k; }
@@ -19,6 +20,16 @@ function timeTitle(s) {
   return s.runs ? `The middle value of the last ${s.runs} finished run${s.runs === 1 ? '' : 's'} on this machine`
     : 'Measured once when this build was set up; it updates as runs finish here';
 }
+
+// (2 Dec, owner: "I want to be able to hand select (and give the user the ability to hand select) any image style with
+// any theme! And have a preview so they see what that looks like prior to committing!!!") The page theme and the picture
+// style are two independent choices, shown as one Look row that opens a picker with a live preview (/design/, served by
+// ia_next/themepreview.py). The same picker sets the page and panel backgrounds and the brand's own faces ("background
+// colors on each panel and background of each deliverable can be modified by the user"), and keeps a look as the start
+// for one kind of work ("set default themes for each deliverable separately"). The picker itself is web/looks.js, shared
+// with the Looks gallery on the rail, where every deliverable's starting look is set.
+const LOOK_KEYS = ['theme', 'pictures'];
+const LOOK_KIND = { start_deck: 'deck', start_diagram: 'diagram', start_journey_map: 'journey_map' };   // materials.TOOL_KIND
 
 export function planCard(pid) {
   const { h, api } = kit;
@@ -45,6 +56,55 @@ export function planCard(pid) {
   // card's YouTube offer follows what the card shows: its period, its "Data packs" choice, and its research step. A
   // change asks for the offer that fits it (kept per choice on the server, so going back asks YouTube nothing).
   const VIDEO_KEYS = ['period', 'pack_choice'];
+
+  // (3 Dec) the card's backgrounds and type: colours belong to the theme they came with (materials.default_look), so a
+  // theme changed on the card keeps only the type adjustments
+  function cardLook(looks) {
+    if (st.chosen.look) return st.chosen.look;
+    const lk = { ...(st.plan.look || {}) };
+    const t = looks.find((o) => o.key === 'theme');
+    if (t && st.chosen.theme != null && st.chosen.theme !== t.value) for (const c of ['paper', 'panel', 'ink', 'head', 'accent']) delete lk[c];
+    return lk;
+  }
+
+  // the Look row: the theme, the picture style and any own backgrounds or faces, and the way into the picker
+  function lookRow(looks, proposed) {
+    const name = (k) => {
+      const o = looks.find((x) => x.key === k);
+      if (!o) return '';
+      const v = st.chosen[k] ?? o.value;
+      return (o.choices.find((c) => c.value === v) || {}).label || v;
+    };
+    const lk = cardLook(looks);
+    const dot = (hex, what) => h('span', { class: 'plan__lookdot', style: `background:${hex}`, title: `${what} ${hex}` });
+    return h('div', { class: 'plan__opt plan__look' },
+      h('span', { class: 'plan__optk', text: 'Look' }),
+      h('button', { type: 'button', class: 'plan__lookb', disabled: proposed ? null : '',
+        title: 'Choose a page theme, a picture style and backgrounds, and see this work in them before it starts',
+        onclick: () => openLook(looks) },
+        looks.some((o) => o.key === 'theme') ? h('span', null, h('b', { text: 'Theme ' }), name('theme')) : null,
+        looks.some((o) => o.key === 'pictures') ? h('span', null, h('b', { text: 'Pictures ' }), name('pictures')) : null,
+        lk.paper || lk.panel ? h('span', null, h('b', { text: 'Backgrounds ' }), lk.paper ? dot(lk.paper, 'Page') : null, lk.panel ? dot(lk.panel, 'Panels') : null) : null,
+        lk.type === 'brand' ? h('span', null, h('b', { text: 'Type ' }), 'the brand’s') : null,
+        proposed ? h('span', { class: 'plan__lookgo', text: 'Choose and preview' }) : null));
+  }
+
+  // the Look picker (web/looks.js) opened on this card's deliverable; "Use this look" applies it to the card
+  function openLook(looks) {
+    const allowed = Object.fromEntries(LOOK_KEYS.map((k) => [k, new Set(((looks.find((o) => o.key === k) || {}).choices || []).map((c) => c.value))]));
+    const val = (k) => st.chosen[k] ?? (looks.find((o) => o.key === k) || {}).value;
+    const bopt = (st.plan.options || []).find((o) => o.key === 'brand');
+    openLooks({ kind: st.plan.look_kind || LOOK_KIND[st.plan.tool], theme: val('theme'), pictures: val('pictures'), look: cardLook(looks),
+      brand: st.chosen.brand ?? (bopt && bopt.value) ?? 'nxt', allowed,
+      onUse: (pick) => {
+        for (const k of LOOK_KEYS) if (looks.some((o) => o.key === k)) st.chosen[k] = pick[k];
+        st.chosen.look = { ...pick.look };
+        // a brand tile ("Northeastern standard") picked on a card sets this run's brand, when the card offers that brand
+        if (bopt && pick.brand && (bopt.choices || []).some((c) => c.value === pick.brand)) st.chosen.brand = pick.brand;
+        paint();
+      } });
+  }
+
   function refreshVideos() {
     clearTimeout(st.vtimer);
     st.vtimer = setTimeout(async () => {
@@ -111,14 +171,16 @@ export function planCard(pid) {
     });
 
     // the choices this artifact takes (shape, detail, format, length, brand): one row of small pickers
-    const opts = (p.options || []).length ? h('div', { class: 'plan__opts' }, p.options.map((o) => {
+    const looks = (p.options || []).filter((o) => LOOK_KEYS.includes(o.key));
+    const plainOpts = (p.options || []).filter((o) => !LOOK_KEYS.includes(o.key));
+    const opts = (p.options || []).length ? h('div', { class: 'plan__opts' }, plainOpts.map((o) => {
       const value = st.chosen[o.key] ?? o.value;
       return h('div', { class: 'plan__opt', role: 'radiogroup', 'aria-label': o.label },
         h('span', { class: 'plan__optk', text: o.label }),
         h('span', { class: 'seg' }, o.choices.map((c) => h('button', { type: 'button', role: 'radio', class: 'seg__b',
           'aria-checked': String(c.value === value), disabled: proposed ? null : '',
           onclick: () => { st.chosen[o.key] = c.value; paint(); if (VIDEO_KEYS.includes(o.key)) refreshVideos(); } }, c.label))));
-    })) : null;
+    }), looks.length ? lookRow(looks, proposed) : null) : null;
 
     // (29 Nov, memory plan approach 6) the person's preferences that apply to this work, from their memory: each a switch,
     // on unless switched off; a kept plan-card choice has already set its picker above. Off ones never reach the writer.

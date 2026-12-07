@@ -1,0 +1,257 @@
+{
+ "slug": "ink",
+ "posture": "light",
+ "material": "A notice printed in plain black on white: hueless ink, Epilogue 700 heads with tight negative tracking over Epilogue 400 for reading, lists that open on a 1px ink rule and run on hairlines, flat paper-2 wells with a hairline edge, state pills, muted daylight photographs, and one teal that only ever means in or open.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "12px",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "border": "none",
+   "radius": "12px",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent-soft)",
+   "fg": "var(--color-accent-soft-ink)",
+   "border": "none",
+   "radius": "999px",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "1px solid var(--color-ink)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-ink-2)",
+   "th_font": "var(--font-body)",
+   "th_weight": "400",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink-2)",
+   "border": "none",
+   "radius": "999px",
+   "font": "var(--font-body)",
+   "weight": "600",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "12px",
+   "shadow": "none",
+   "filter": "saturate(0.65) contrast(0.97)",
+   "rotate": "0deg",
+   "blend": "normal",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "disc"
+  },
+  "chart": {
+   "stroke": "var(--color-ink)",
+   "stroke_width": "1.5px",
+   "node_bg": "var(--color-paper-2)",
+   "node_border": "1px solid var(--color-rule)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "10px",
+   "shadow": "none",
+   "active_bg": "var(--color-ink)",
+   "active_fg": "var(--color-paper)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "transform": "none",
+   "tracking": "-0.04em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.0"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "transform": "none",
+   "tracking": "-0.04em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.02"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "transform": "none",
+   "tracking": "-0.025em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-ink-2)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-ink-2)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "table": {
+   "border-top": "1px solid var(--color-ink)"
+  },
+  "num": {
+   "letter-spacing": "-0.04em",
+   "font-variant-numeric": "tabular-nums"
+  },
+  "title": {
+   "font-synthesis": "none"
+  },
+  "head": {
+   "font-synthesis": "none"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.4,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 6.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.75,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "the shelf as a ruled list: opens on a 1px ink rule, hairline rows, the name at 700, one plain line, a state pill at the row's end",
+   "hosts": [
+    "table",
+    "rule",
+    "subhead"
+   ],
+   "applied": []
+  },
+  {
+   "device": "tags carry state and nothing else: in is pale teal, out is a hairline outline, on is ink-filled, neutral is paper-3",
+   "hosts": [
+    "chip",
+    "accent_field",
+    "marker"
+   ],
+   "applied": []
+  },
+  {
+   "device": "steps as a notice: numerals in Epilogue 700 at display size over hairlines, dim in the rule colour until the step is current",
+   "hosts": [
+    "num",
+    "rule"
+   ],
+   "applied": []
+  },
+  {
+   "device": "flat paper: a paper-2 well with a hairline edge at 12px radius; a shadow only under what floats",
+   "hosts": [
+    "panel"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the ink card: a hueless black surface with paper type, its secondary lines at 78% paper, a pale teal pill the only colour on it",
+   "hosts": [
+    "strong",
+    "kicker"
+   ],
+   "applied": []
+  },
+  {
+   "device": "muted daylight photographs in a 12px frame with a hairline drawn inside, no shadow",
+   "hosts": [
+    "pic"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never a second colour: teal means in, and out is an outline, never red.",
+  "Never a warm black; the ink and greys have no hue at all.",
+  "Never a teal field or teal running text; teal is a state, not a surface.",
+  "Never a resting shadow; the paper stays flat.",
+  "Labels, captions and table heads are sentence case and untracked, never mono; mono only in code and column-compared figures.",
+  "No texture.",
+  "Two bands a page at most: a paper-2 band or an ink band with paper text."
+ ],
+ "sources": [
+  "site/themes/ink/style.css",
+  "site/themes/ink/index.html",
+  "site/themes/ink/tokens.css",
+  "site/themes/ink/base.css",
+  "skills/hallmark/references/themes/ink.md",
+  "skills/hallmark/references/themes/ink.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

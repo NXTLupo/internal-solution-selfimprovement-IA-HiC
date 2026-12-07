@@ -1,0 +1,274 @@
+{
+ "slug": "cobalt",
+ "posture": "light",
+ "material": "An exact technical sheet: cool near-white paper edged and split by 1px blue-grey hairlines, panels cut on two opposite corners, keycap buttons with a real bottom edge, Familjen Grotesk heads over IBM Plex Sans, a ground of characters snapped to an 8 by 16 cell in pale cobalt tints, JetBrains Mono on graphite panes, and one electric cobalt signal kept under five percent of a screen.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "radial-gradient(circle at 4px 9px, var(--color-glyph-2) 0.9px, transparent 1.3px)",
+   "texture_size": "8px 16px",
+   "texture_where": "bands"
+  },
+  "panel": {
+   "bg": "var(--color-paper)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule-2)",
+   "radius": "16px 4px 16px 4px",
+   "shadow": "0 1px 0 var(--color-rule), 0 18px 32px -24px color-mix(in srgb, var(--color-ink) 28%, transparent)"
+  },
+  "strong": {
+   "bg": "var(--color-graphite)",
+   "fg": "var(--color-graphite-ink)",
+   "border": "1px solid var(--color-graphite-2)",
+   "radius": "16px 4px 16px 4px",
+   "shadow": "0 1px 0 var(--color-rule), 0 18px 32px -24px color-mix(in srgb, var(--color-ink) 28%, transparent)"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "1px solid var(--color-accent-edge)",
+   "radius": "6px",
+   "shadow": "0 3px 0 0 var(--color-accent-edge), 0 6px 8px -4px var(--color-key-drop-accent), inset 0 1px 0 var(--color-key-hi-on-accent)"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "1px solid var(--color-ink)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "style": "normal",
+   "transform": "none",
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "16px 4px 16px 4px"
+  },
+  "cite": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "border": "1px solid var(--color-ink)",
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-display)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "var(--color-paper)",
+   "fg": "var(--color-ink-2)",
+   "border": "1px solid var(--color-rule-2)",
+   "radius": "8px 3px 8px 3px",
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "1px solid var(--color-rule-2)",
+   "radius": "16px 4px 16px 4px",
+   "shadow": "0 1px 0 var(--color-rule), 0 18px 32px -24px color-mix(in srgb, var(--color-ink) 28%, transparent)",
+   "filter": "grayscale(1) contrast(1.08)",
+   "rotate": "0",
+   "blend": "multiply",
+   "bg": "var(--color-paper)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "var(--color-ink-2)",
+   "stroke_width": "1px",
+   "node_bg": "var(--color-paper)",
+   "node_border": "1px solid var(--color-rule-2)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "var(--color-key-face)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule-2)",
+   "radius": "6px",
+   "shadow": "0 3px 0 0 var(--color-key-edge), 0 6px 8px -4px var(--color-key-drop), inset 0 1px 0 var(--color-key-hi)",
+   "active_bg": "var(--color-paper-2)",
+   "active_fg": "var(--color-ink)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "-0.028em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "0.98"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "-0.028em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.02"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "-0.028em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-display)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink)"
+  }
+ },
+ "extra": {
+  "panel": {
+   "border-radius": "16px 4px 16px 4px"
+  },
+  "strong": {
+   "border-radius": "16px 4px 16px 4px"
+  },
+  "chip": {
+   "border-radius": "16px 4px 16px 4px"
+  },
+  "pic": {
+   "border-radius": "16px 4px 16px 4px"
+  },
+  "control": {
+   "border-radius": "6px"
+  },
+  "accent_field": {
+   "border-radius": "6px"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.1,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 0.75,
+  "radius_pt": 6.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.75,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "soft"
+ },
+ "devices": [
+  {
+   "device": "panels and chips cut on two opposite corners, one character cell off",
+   "hosts": [
+    "panel",
+    "strong",
+    "chip",
+    "quote",
+    "pic"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "keycap buttons with a real bottom edge that lift on hover and sink when chosen, on a sunken tray",
+   "hosts": [
+    "control",
+    "chip",
+    "accent_field"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "a ground of characters on the 8 by 16 cell, behind one band only, the text on a calm paper patch",
+   "hosts": [
+    "strong"
+   ],
+   "applied": []
+  },
+  {
+   "device": "graphite panes with a header strip and one selected line barred in the light cobalt",
+   "hosts": [
+    "strong",
+    "quote",
+    "label"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the hairline table that is the API: ink line on top, rule hairlines between rows, mono values, one row on the cobalt wash",
+   "hosts": [
+    "table",
+    "rule"
+   ],
+   "applied": []
+  },
+  {
+   "device": "a timeline as a ruler: large Familjen figures over notched ticks on one hairline, waits as dimension lines",
+   "hosts": [
+    "chart",
+    "num",
+    "marker"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never a warm accent, a pill or a gradient button.",
+  "Never noise for its own sake: the field maps traffic or state the product has, and no type sits on its densest cells.",
+  "Never fake code: a snippet compiles or returns; with no host in the prompt, call example.com.",
+  "Never mono for a label, a head or a chip; JetBrains Mono is for code, machine values and the field.",
+  "Status is text with one icon, never a filled chip; cobalt stays under 5% of a screen outside the field.",
+  "Syntax takes the light cobalt, never a rainbow; two bands a page at most, one graphite.",
+  "Photographs are rare, one at most, in the duotone, with no type on it.",
+  "No bounce, no parallax; it is not a dark developer page or a terminal costume."
+ ],
+ "sources": [
+  "site/themes/cobalt/style.css",
+  "site/themes/cobalt/index.html",
+  "site/themes/cobalt/tokens.css",
+  "site/themes/cobalt/base.css",
+  "site/themes/cobalt/wire.js",
+  "skills/hallmark/references/themes/cobalt.md",
+  "skills/hallmark/references/themes/cobalt.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md (section 5, treatments)"
+ ]
+}

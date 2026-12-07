@@ -130,7 +130,7 @@ def test_the_persons_packs_win_then_the_agents_then_the_fast_models(monkeypatch)
     assert "40 of 90 sources answered the search \"nurse staffing US hospitals\"" in str(stop.value)
     used, summary, rec = _research(monkeypatch, {"packs": ["retail"]})
     assert used["packs"] == ["retail"] and rec["chosen_by"] == "the agent" and used["extra"] == ["gdelt"]
-    assert "0 kept from HiC data packs (Retail & Commerce 0; chosen by the agent; 90 of 100 sources searched, 40 returned items, 10 skipped" in summary
+    assert "0 kept from data packs (Retail & Commerce 0; chosen by the agent; 90 of 100 sources searched, 40 returned items, 10 skipped" in summary
     used, summary, rec = _research(monkeypatch, {})
     assert used["packs"] == ["healthcare"] and rec["chosen_by"] == "IA Next" and rec["coverage"]["answered"] == 40
     used, summary, rec = _research(monkeypatch, {}, picked=())

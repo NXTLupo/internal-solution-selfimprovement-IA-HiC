@@ -26,22 +26,13 @@ def test_each_call_records_prompt_reuse_and_model_loads():
 # ---- WS-3 step 1: health that tells the truth ------------------------------------------------------------------------
 def test_deep_health_names_what_is_down_and_what_it_disables(monkeypatch):
     monkeypatch.setattr(health, "CHECKS", (("models", lambda: (True, "10 models", "")),
-                                           ("embedder", lambda: (False, "HiC's embedder is not answering", "second-brain search")),
+                                           ("embedder", lambda: (False, "the embedding model is not in the local model server", "second-brain search")),
                                            ("broken", lambda: 1 / 0)))
     d = health.deep(force=True)
     assert not d["ok"] and d["down"] == ["embedder", "broken"]
     emb = next(s for s in d["services"] if s["name"] == "embedder")
     assert emb["disables"] == "second-brain search"
     assert "ZeroDivisionError" in next(s for s in d["services"] if s["name"] == "broken")["detail"]
-
-
-def test_a_slow_hic_answer_is_not_reported_as_hic_not_running(monkeypatch):
-    def slow(*a, **k):
-        raise httpx.ReadTimeout("slow")
-    monkeypatch.setattr(httpx, "request", slow)
-    with pytest.raises(hic.HicUnavailable) as e:
-        hic._forward("POST", "/api/wiki/chunks-backfill", 30)
-    assert "is running but did not answer /api/wiki/chunks-backfill within 30 s" in str(e.value)
 
 
 # ---- WS-1 steps 1 and 2: the scorecard ----------------------------------------------------------------------------------
@@ -190,67 +181,38 @@ def _engagement_with_sources():
     return eid
 
 
-def test_recall_answers_from_the_engagement_when_hic_cannot_search(monkeypatch):
-    from ia_next import secondbrain
+def test_recall_answers_from_the_engagement_when_the_library_has_nothing(monkeypatch):
+    from ia_next import librarysearch, secondbrain
     eid = _engagement_with_sources()
-
-    def down(*a, **k):
-        raise hic.HicUnavailable("HiC is not running")
-    monkeypatch.setattr(hic, "_call", down)
+    monkeypatch.setattr(hic, "_call", lambda *a, **k: (_ for _ in ()).throw(AssertionError("HiC was asked")))
+    monkeypatch.setattr(librarysearch, "recall", lambda q, k=5, call=None: [])
     got = secondbrain.recall("why do students hide AI use", engagement=eid, k=2)
-    assert got and "hide AI use" in got[0]["excerpt"] and "unavailable" in got[0]["via"]
-    # HiC up but its embedder down: chunks-by-goal returns nothing, and the engagement still answers
-    monkeypatch.setattr(hic, "_call", lambda *a, **k: {"chunk_ids": [], "pages": {}})
-    monkeypatch.setattr(health, "deep", lambda force=False: {"services": [{"name": "embedder", "ok": False}]})
-    got = secondbrain.recall("employers AI skills", engagement=eid, k=1)
-    assert got and "Employers" in got[0]["excerpt"]
+    assert got and "hide AI use" in got[0]["excerpt"] and "nothing in the Library matched" in got[0]["via"]
 
 
-def test_recall_expands_a_broad_question_and_reranks_after_the_manifest(monkeypatch):
+def test_recall_expands_a_broad_question_and_reranks(monkeypatch):
     from ia_next import secondbrain
-    asked, read = [], {"w/a.md#c0": "Detectors flag essays.", "w/b.md#c0": "Unrelated budget note.",
-                       "w/c.md#c0": "Students hide AI use from instructors.", "w/d.md#c0": "Syllabus rules differ."}
-
-    def fake_hic(method, path, timeout, **kw):
-        if path == "/api/manifest/chunks-by-goal":
-            asked.append(kw["params"]["goal"])
-            return {"chunk_ids": ["w/a.md#c0", "w/b.md#c0"] if len(asked) == 1 else ["w/c.md#c0", "w/d.md#c0"], "pages": {}}   # thin
-        import urllib.parse
-        return {"chunk": read[urllib.parse.unquote(path.split("/api/wiki/read-article/")[1])]}
-
-    def fake_model(model, system, messages, ledger, **kw):
-        if "rephrase" in system:
-            return json.dumps({"variants": ["why students conceal AI"]}), None, None
-        return json.dumps({"scores": [1, 0, 3, 2]}), None, None
-    monkeypatch.setattr(hic, "_call", fake_hic)
-    got = secondbrain.recall("AI use and honesty", k=3, call=fake_model)
-    assert asked == ["AI use and honesty", "why students conceal AI"]          # the broad question was widened
-    assert [g["pointer"] for g in got] == ["w/c.md#c0", "w/d.md#c0", "w/a.md#c0"]   # reranked, best first
+    items = [{"pointer": f"lib/w/{x}.md#c0", "excerpt": t} for x, t in (("a", "Detectors flag essays."), ("b", "Unrelated budget note."),
+                                                                      ("c", "Students hide AI use from instructors."), ("d", "Syllabus rules differ."))]
+    scores = lambda *a, **k: (json.dumps({"scores": [1, 0, 3, 2]}), None, None)
+    assert [g["pointer"] for g in secondbrain.rerank("AI use and honesty", items, scores)][:3] == ["lib/w/c.md#c0", "lib/w/d.md#c0", "lib/w/a.md#c0"]
     assert secondbrain.expand("a long and specific question about the second detector study in the spring term") == []
     near = lambda *a, **k: (json.dumps({"variants": ["AI use and honesty (alternative phrasing)", "students concealing chatbot help"]}), None, None)
     assert secondbrain.expand("AI use and honesty", call=near) == ["students concealing chatbot help"]
 
 
-def test_pages_archived_while_the_embedder_was_down_are_embedded_when_it_returns(monkeypatch):
-    from ia_next import secondbrain
+def test_coverage_counts_filed_pages_still_waiting_for_a_vector(monkeypatch):
+    """(3 Dec) Pages are filed in the Library at once; their vectors follow on the Library's idle pass
+    (libraryview.backfill). Before, pages archived in HiC's wiki while its embedder was down were sent again."""
+    from ia_next import librarysearch, secondbrain
+    monkeypatch.setattr(hic, "_call", lambda *a, **k: (_ for _ in ()).throw(AssertionError("HiC was asked")))
     eid = _engagement_with_sources()
-    sid = secondbrain.all_sources(eid)[0]["id"]
-    monkeypatch.setattr(hic, "_call", lambda *a, **k: {"wikiPath": "articles/ia-next/x1.md", "embedded": False})
     secondbrain.archive(eid, secondbrain.all_sources(eid)[0])
-    assert secondbrain.coverage(eid) == {"sources": 2, "archived": 1, "chunks": 0, "waiting_for_embedder": 1}
-    assert (eid, sid, "articles/ia-next/x1.md") in secondbrain.pending_embeds()
-    monkeypatch.setattr(health, "deep", lambda force=False: {"services": [{"name": "embedder", "ok": False}]})
-    assert secondbrain.embed_pending()["embedded"] == 0                         # nothing sent while it is down
-    sent = []
-
-    def backfill(method, path, timeout, **kw):
-        sent.append((path, kw.get("params")))
-        return {"embedded": 1}
-    monkeypatch.setattr(health, "deep", lambda force=False: {"services": [{"name": "embedder", "ok": True}]})
-    monkeypatch.setattr(hic, "_call", backfill)
-    assert secondbrain.embed_pending()["embedded"] >= 1
-    assert ("/api/wiki/chunks-backfill", {"path_contains": "articles/ia-next/x1.md", "force": 1}) in sent
+    cov = secondbrain.coverage(eid)
+    assert cov["sources"] == 2 and cov["archived"] == 1 and cov["chunks"] >= 1 and cov["waiting_for_embedder"] == 1
+    assert librarysearch.embed_pending(embed_fn=lambda texts: [[0.1] * 8 for _ in texts]) >= 1
     assert secondbrain.coverage(eid)["waiting_for_embedder"] == 0
+    assert not hasattr(secondbrain, "embed_pending") and not hasattr(secondbrain, "pending_embeds")
 
 
 def test_an_audio_transcript_is_kept_as_timestamped_paragraphs(monkeypatch):

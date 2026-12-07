@@ -1,0 +1,277 @@
+{
+ "slug": "sticker",
+ "posture": "light",
+ "material": "A print shop's sheet: warm off-white paper and warm black ink, wide Bowlby One SC capitals over Sofia Sans, and every raised surface edged in a thick white die-cut on a hard no-blur ink offset, tilted a degree or two, with hot pink, lime and ink as solid fills that carry type.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink)",
+   "border": "6px solid var(--color-white)",
+   "radius": "18px",
+   "shadow": "5px 6px 0 var(--color-ink)"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "border": "6px solid var(--color-white)",
+   "radius": "18px",
+   "shadow": "5px 6px 0 var(--color-ink)"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "6px solid var(--color-white)",
+   "radius": "18px",
+   "shadow": "5px 6px 0 var(--color-ink)"
+  },
+  "rule": {
+   "line": "2px dashed var(--color-rule)",
+   "heavy": "2px dashed color-mix(in srgb, var(--color-ink) 35%, transparent)"
+  },
+  "quote": {
+   "font": "var(--font-body)",
+   "weight": "600",
+   "style": "normal",
+   "transform": "none",
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink)",
+   "border": "6px solid var(--color-white)",
+   "radius": "18px"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "700",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-ink)",
+   "th_font": "var(--font-body)",
+   "th_weight": "700",
+   "th_transform": "none",
+   "td_rule": "2px dashed color-mix(in srgb, var(--color-ink) 28%, transparent)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "999px",
+   "font": "var(--font-body)",
+   "weight": "700",
+   "transform": "none",
+   "shadow": "inset 0 0 0 2px var(--color-ink)"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "6px solid var(--color-white)",
+   "radius": "22px",
+   "shadow": "5px 6px 0 var(--color-ink)",
+   "filter": "saturate(1.08) contrast(1.05)",
+   "rotate": "-2deg",
+   "blend": "normal",
+   "bg": "var(--color-slot)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "disc"
+  },
+  "chart": {
+   "stroke": "var(--color-ink)",
+   "stroke_width": "2px",
+   "node_bg": "var(--color-paper-3)",
+   "node_border": "6px solid var(--color-white)"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "0",
+   "radius": "999px",
+   "shadow": "inset 0 0 0 2px var(--color-ink)",
+   "active_bg": "var(--color-ink)",
+   "active_fg": "var(--color-paper)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "uppercase",
+   "tracking": "0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.02"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "uppercase",
+   "tracking": "0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.02"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "uppercase",
+   "tracking": "0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "700",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "700",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "600",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink)"
+  }
+ },
+ "extra": {
+  "num": {
+   "font-variant-numeric": "tabular-nums"
+  },
+  "panel": {
+   "border-radius": "18px"
+  },
+  "strong": {
+   "border-radius": "18px"
+  },
+  "accent_field": {
+   "border-radius": "18px"
+  },
+  "pic": {
+   "border-radius": "18px"
+  },
+  "chart": {
+   "border-radius": "18px"
+  },
+  "marker": {
+   "border-radius": "50%"
+  }
+ },
+ "deck": {
+  "title_caps": true,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.35,
+  "panel_edge_pt": 4.5,
+  "shadow_offset_pt": 4.0,
+  "radius_pt": 6.0,
+  "rule_pt": 1.5,
+  "pic_frame_pt": 4.5,
+  "pic_tilt_deg": 2.0,
+  "panel_shadow": "hard"
+ },
+ "devices": [
+  {
+   "device": "the white die-cut on a hard no-blur ink offset around every raised surface",
+   "hosts": [
+    "panel",
+    "strong",
+    "accent_field",
+    "pic",
+    "quote",
+    "chart"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "raised surfaces tilted a degree or two in alternating directions",
+   "hosts": [
+    "panel",
+    "accent_field",
+    "pic",
+    "quote"
+   ],
+   "applied": []
+  },
+  {
+   "device": "facts as solid colour fills carrying type: pink with white type, lime with ink type, ink with paper type, white with ink",
+   "hosts": [
+    "accent_field",
+    "strong",
+    "panel"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the lone Bowlby figure, the loudest thing the theme owns, on the pink fill",
+   "hosts": [
+    "num"
+   ],
+   "applied": []
+  },
+  {
+   "device": "step numerals on a lime disc ringed in white with the hard offset",
+   "hosts": [
+    "num",
+    "marker"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "the dashed rule as the only divider",
+   "hosts": [
+    "rule",
+    "table",
+    "chart",
+    "foot"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never a soft blurred drop under a raised surface; the shadow is a hard offset or there is no shadow.",
+  "Never a die-cut border thinner than 4px, or in any colour but white.",
+  "Never pink text on the paper; pink is a fill with white on it.",
+  "Never a drawn sticker, mascot or doodle; the die-cut edges a real surface, a fact or a photograph.",
+  "No texture, no gradient behind type: depth is the hard offset alone.",
+  "Never tilt every surface the same way; tables and inputs stay square.",
+  "Bowlby is never a paragraph; the lone big figure is one a screen.",
+  "Bands two a page at most; type never sits on a picture."
+ ],
+ "sources": [
+  "site/themes/sticker/style.css",
+  "site/themes/sticker/index.html",
+  "site/themes/sticker/tokens.css",
+  "site/themes/sticker/base.css",
+  "skills/hallmark/references/themes/sticker.md",
+  "skills/hallmark/references/themes/sticker.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

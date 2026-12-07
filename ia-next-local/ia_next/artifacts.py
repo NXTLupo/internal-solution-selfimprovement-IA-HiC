@@ -16,6 +16,7 @@ import re
 import threading
 import time
 
+from . import brands as _brands
 from . import config, deck, hic, providers, secondbrain, store, verify
 
 KINDS = {
@@ -346,11 +347,14 @@ def start_artifact_task(eid, kind, goal, brand, audience="", source_ids=None, re
     return tid, created
 
 
+# (3 Dec, owner) an architecture map, org chart, service blueprint and technology audit are drawn as diagrams by
+# diagram.start_diagram; the kinds stay here so earlier tasks still open and run again
+DIAGRAM_KINDS = ("blueprint", "arch", "org", "tech-audit")
 STR = {"type": "string"}
 _MAP = ("#prd or product requirements -> prd; #roadmap -> roadmap; #recs or #recommendations -> recommendations; "
-        "#strategy -> strategy; #brief -> brief; #blueprint or service blueprint -> blueprint; #personas -> personas; "
-        "#competitive -> competitive; #gap -> gap; #arch or architecture -> arch; #org -> org; #audit or tech audit -> "
-        "tech-audit; a written mind map document -> mindmap (#mindmap as a picture uses start_diagram); "
+        "#strategy -> strategy; #brief -> brief; #personas -> personas; "
+        "#competitive -> competitive; #gap -> gap; a written mind map document -> mindmap (#mindmap as a picture uses "
+        "start_diagram); "
         "#case-study -> case-study; #report -> report; #whitepaper -> whitepaper; "
         "#explainer -> explainer; #heuristic or UX review -> heuristic-ux; research plan -> research-plan; "
         "#studyguide or study guide -> studyguide; #faq -> faq; #chronology or #timeline of events in the sources -> "
@@ -358,8 +362,9 @@ _MAP = ("#prd or product requirements -> prd; #roadmap -> roadmap; #recs or #rec
 TOOLS = [
     {"name": "start_artifact", "strict": False,      # fields checked in code; keeps the strict grammar under the API limit
      "description": ("Start a background task in which HiC's artifact studio makes one document from an engagement's "
-                     "material: " + ", ".join(KINDS.values()) + ". Map the person's hashtag or words to kind: " + _MAP +
-                     ". Decks (#slides), journey maps, prototypes, themes, social listening, diagrams and infographics, data "
+                     "material: " + ", ".join(v for k, v in KINDS.items() if k not in DIAGRAM_KINDS) + ". Map the person's hashtag or words to kind: " + _MAP +
+                     ". Decks (#slides), journey maps, prototypes, themes, social listening, diagrams and infographics (architecture "
+                     "maps #arch, org charts #org, service blueprints #blueprint and technology audits #audit included), data "
                      "tables and audio overviews have their own tools. goal "
                      "is what the artifact must answer, in the person's words. brand, source_ids and whole_engagement as "
                      "in start_deck. render_mode is \"slides\" only when the person asks for this artifact as slides. "
@@ -367,7 +372,7 @@ TOOLS = [
                      "It is written on this machine at no cost."),
      "input_schema": {"type": "object", "additionalProperties": False, "required": ["engagement_id", "kind", "goal", "brand"],
                       "properties": {"engagement_id": STR, "kind": {"type": "string", "enum": sorted(KINDS)}, "goal": STR,
-                                     "audience": STR, "brand": {"type": "string", "enum": ["deciem", "nu", "nxt"]},
+                                     "audience": STR, "brand": {"type": "string", "enum": _brands.ENUM},
                                      "source_ids": {"type": "array", "items": STR},
                                      "whole_engagement": {"type": "boolean"},
                                      "render_mode": {"type": "string", "enum": ["document", "slides"]}}}},

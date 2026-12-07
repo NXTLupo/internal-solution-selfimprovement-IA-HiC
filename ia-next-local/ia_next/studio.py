@@ -584,12 +584,13 @@ MAX_WEB_SOURCES = 14        # was 8 (24 Nov: a clean themes run kept 9 sources i
 
 
 def _collect_named(eid, brief, add, seen):
-    """Publications the person named, through HiC's registry; returns the per-name report for sources.json."""
+    """Publications the person named (hic.named_publications, found on this machine); returns the per-name report for
+    sources.json."""
     from . import hic
     report = []
     try:
         pubs = hic.named_publications(brief["publications"], f"{brief['goal']} {brief['scope']}", eid)
-    except hic.HicUnavailable as e:
+    except Exception as e:                       # a search service that is down: the rest of the run carries on
         return [{"name": n, "status": "skipped", "count": 0, "note": str(e)[:200]} for n in brief["publications"]]
     for p in pubs:
         n = 0
@@ -598,11 +599,8 @@ def _collect_named(eid, brief, add, seen):
                 continue
             reg = (p.get("registry") or [{}])[0].get("name") or p["name"]
             title = it["title"] if reg.lower() in it["title"].lower() else f"{reg}: {it['title']}"
-            src = add({"url": it["url"], "title": title, "text": it["content"][:PAGE_CHARS], "untrusted": True,
-                       "publisher": reg, "date": it.get("published") or "", "requested": p["name"]})
-            if it.get("wikiPath"):
-                from . import secondbrain
-                secondbrain.adopt(eid, src, it["wikiPath"], [])
+            add({"url": it["url"], "title": title, "text": it["content"][:PAGE_CHARS], "untrusted": True,
+                 "publisher": reg, "date": it.get("published") or "", "requested": p["name"]})
             n += 1
         report.append({"name": p["name"], "status": p.get("status") if n or p.get("status") != "found" else "nothing",
                        "count": n, "host": p.get("host") or "", "note": p.get("note") or ""})
@@ -1074,7 +1072,7 @@ def research_lead(eid, brief, ledger, tid=None):
     if not pack_note:
         names = ", ".join(f"{hic.PACKS.get(p, p)} {by_pack.get(p, 0)}" for p in chosen) or "no pack fitted"
         general = by_pack.get("general", 0)
-        pack_note = (f"; {sum(by_pack.values())} kept from HiC data packs ({names}" + (f", general sources {general}" if general else "")
+        pack_note = (f"; {sum(by_pack.values())} kept from data packs ({names}" + (f", general sources {general}" if general else "")
                      + (f"; chosen by {chosen_by}" if chosen_by else "")
                      + (f"; all {whole.get('sources', 0)} sources of the chosen packs read, {whole.get('answered', 0)} answered"
                         f"{' (read earlier today)' if whole.get('fresh') and not whole.get('asked') else ''}, "
@@ -1135,23 +1133,19 @@ def research_lead(eid, brief, ledger, tid=None):
             "on. " + WIDEN)
     for s in sources:
         s["currency"] = currency.tier(s.get("date"), w)
-    # Every newly collected source goes into HiC's wiki now (chunked, in the manifest, embedded), so this run's
-    # evidence is reusable by every later run, and the Analyst reads it back as manifest chunk pointers.
+    # Every newly collected source goes into the Library now (cut into passages, embedded on the Library's pass), so
+    # this run's evidence is reusable by every later run, and the Analyst reads it back as passage pointers.
     fresh = [s for s in sources if not s.get("reused") and s.get("kind") != "social" and not secondbrain.known(eid, s)]
     if LIBRARY_FILING:
         # (speed, owner 27 Nov) filed in IA Next Local's own Library on this machine, in seconds, with exact passage
-        # pointers; HiC gets the pages after the run, in the background (162 s of the 27 Nov deep run waited on HiC)
-        # Reddit posts too (timed run 28 Nov: 26 posts left out were sent to HiC one by one inside the Analyst step,
-        # 196 s with the card idle); they are filed here and reach HiC after the run like every other new page
+        # pointers (162 s of the 27 Nov deep run had waited on HiC's wiki); Reddit posts too (timed run 28 Nov: 26 posts
+        # sent to HiC one by one inside the Analyst step took 196 s). Since 3 Dec nothing is sent to HiC at all.
         posts = [s for s in sources if s.get("kind") == "social" and not secondbrain.known(eid, s)]
         store.say(f"filing {len(fresh) + len(posts)} new sources in the Library")
         archived = secondbrain.file_locally(eid, fresh + posts) if fresh or posts else {}
         kept_early = [s for s in early_filed if s in sources and not s.get("reused") and s.get("kind") != "social"]
         archived.update({s["id"]: "lib" for s in kept_early})         # filed as they arrived (EarlyReader)
-        later = fresh + posts + [s for s in kept_early if s not in fresh]
-        if later and os.environ.get("IA_NEXT_KEEP_READY", "1") != "0":       # not under test: no late thread
-            secondbrain.archive_hic_later(eid, later)
-        fresh = later
+        fresh = fresh + posts + [s for s in kept_early if s not in fresh]
     else:
         store.say(f"archiving {len(fresh)} new sources in the second brain")
         archived = secondbrain.archive_all(eid, fresh) if fresh else {}
@@ -2025,9 +2019,19 @@ def run_journey_task(tid):
         store.event("task_failed", {"error": str(e)[:500]}, eid, tid)
 
 
-def start_journey_task(engagement_id, persona, scope, budget_usd, idem_key, brand="nxt", source_ids=None):
+def start_journey_task(engagement_id, persona, scope, budget_usd, idem_key, brand="nxt", source_ids=None, pictures="", theme="",
+                       look=None):
     from . import deck
     brief = {"persona": persona, "scope": scope, "brand": deck.brand_id(brand)}
+    if pictures:                                   # (2 Dec) the picture style picked on the plan card (worlds.py)
+        brief["pictures"] = pictures
+        from . import worlds
+        worlds.remember(engagement_id, pictures)
+    if theme:                                      # (2 Dec) the page theme picked on the plan card (materials.py)
+        brief["theme"] = theme
+    from . import materials
+    if look is not None:                           # (2 Dec) the person's own backgrounds and type
+        brief["look"] = materials.clean_look(look)
     if source_ids:
         brief["source_ids"] = list(source_ids)
     tid, created = store.create_task(engagement_id, "journey_map", brief, budget_usd, idem_key)

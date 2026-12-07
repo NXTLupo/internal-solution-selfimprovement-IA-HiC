@@ -17,6 +17,7 @@ The words come from sections the diagram studio has already checked against the 
 import base64
 import html
 import json
+import os
 import re
 
 import httpx
@@ -51,11 +52,20 @@ def _colour_word(hex6):
 def style(brand="nxt"):
     """The one style every illustration of a canvas is made in. The palette is the brand's own (owner, 25 Nov: the
     pictures of a DECIEM or Northeastern poster were drawn in NXT's teal and chartreuse)."""
-    kit = deck.brand_kit(brand)
-    found = dict(re.findall(r"--(accent|deep|cool|rail)\s*:\s*#([0-9A-Fa-f]{6})", str(kit.get("css") or "")))
-    words = list(dict.fromkeys(w for w in (_colour_word(found.get(k, "")) for k in ("accent", "deep", "cool")) if w and w not in ("white", "black")))
-    palette = ", ".join(words + ["charcoal", "warm grey"])
-    return f"{STYLE} Limited palette of {palette}."
+    # (2 Dec, owner: "get rid of the photorealism and stick to the illustrative line art style for all graphics in
+    # the infographic AND in the journeymap deck") the deck's one line-illustration style, in the brand's strokes
+    from . import deckstudio as ds
+    with deck.use_brand(brand):
+        return ds.illustration_style()
+
+
+def _line_art(subject, brand, size="1024x1024"):
+    """One line illustration by the deck's illustration pipeline: PNG bytes."""
+    from . import deckstudio as ds, providers
+    ledger = providers.Ledger(5.0) if hasattr(providers, "Ledger") else None
+    with deck.use_brand(brand):
+        png, _ = ds.draw_picture(ds.picture_request(subject), size, ledger, empty=not ds.names_a_person(subject))
+    return png
 SUBJECT_SCHEMA = {"type": "object", "required": ["scenes"], "properties": {"scenes": {"type": "array", "items": {
     "type": "object", "required": ["n", "who", "doing", "where"],
     "properties": {"n": {"type": "integer"}, "who": {"type": "string"}, "doing": {"type": "string"}, "where": {"type": "string"}}}}}}
@@ -66,37 +76,38 @@ SUBJECT_SCHEMA = {"type": "object", "required": ["scenes"], "properties": {"scen
 # every idea, and some ideas led by their quotation. A detailed portrait poster grows taller; its type never shrinks.
 _CSS = """
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background:#FFFFFF}
+html,body{margin:0;padding:0;background:var(--paper)}
 #stage{position:relative;overflow:hidden;background:var(--paper);display:grid;grid-template-columns:minmax(0,33fr) minmax(0,67fr);
   font-family:var(--font-body);color:var(--ink)}
 #stage.portrait,#stage.square{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr)}
-.lead{background:var(--rail);color:#FFFFFF;display:grid;grid-template-rows:1fr auto;gap:30px;padding:60px 48px 34px;min-height:0;min-width:0}
+.lead{background:var(--rail);color:var(--paper);display:grid;grid-template-rows:1fr auto;gap:30px;padding:60px 48px 34px;min-height:0;min-width:0}
 .portrait .lead,.square .lead{padding:58px 60px 34px;gap:26px}
 .kicker{font:500 15px/1 ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;letter-spacing:.18em;text-transform:uppercase;
   color:var(--accent);margin:0 0 22px}
-h1{font:600 var(--h1,64px)/.98 var(--font-display);letter-spacing:-.01em;margin:0;color:#FFFFFF;text-transform:var(--title-transform);text-wrap:balance}
-.sub{font:400 23px/1.4 var(--font-body);color:#FFFFFF;opacity:.84;margin:22px 0 0;max-width:34em}
+h1{font:600 var(--h1,64px)/.98 var(--font-display);letter-spacing:-.01em;margin:0;color:var(--paper);text-transform:var(--title-transform);text-wrap:balance}
+.sub{font:400 23px/1.4 var(--font-body);color:var(--paper);opacity:.84;margin:22px 0 0;max-width:34em}
 .point{background:var(--accent);color:var(--on-accent);padding:26px 60px 28px;display:grid;gap:8px;min-width:0}
 .landscape .point{grid-column:1;padding:26px 48px 28px}
 .point .k,.tag{font:500 12.5px/1.3 ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;margin:0}
 .point p.say{font:600 var(--point,34px)/1.14 var(--font-display);margin:0;text-wrap:balance}
 .landscape .side{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;min-width:0}
-.foot{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;font:400 12.5px/1.35 var(--font-body);color:#FFFFFF}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;font:400 12.5px/1.35 var(--font-body);color:var(--paper)}
 .foot ul{list-style:none;margin:0;padding:0;display:grid;gap:3px;opacity:.72}
-.foot .mm-mark{height:24px;width:auto;color:#FFFFFF;flex:0 0 auto;display:inline-flex}
+.foot .mm-mark{height:24px;width:auto;color:var(--paper);flex:0 0 auto;display:inline-flex}
 .foot .mm-mark svg{height:24px;width:auto}
 .grid{display:grid;gap:14px;padding:14px;min-height:0;min-width:0}
 .card{position:relative;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);align-content:start;gap:12px;padding:26px 26px 22px;border-radius:3px;min-width:0;min-height:0;overflow:hidden}
 .num{font:600 60px/.82 var(--font-display);letter-spacing:-.02em;opacity:.9;margin:0}
 .f-panel .num,.f-tint .num{color:var(--deep)}
-.f-deep .num,.f-rail .num{color:var(--accent)}
+.f-rail .num{color:var(--accent-on-dark,var(--accent))}
+.f-deep .num{color:var(--accent-on-deep,var(--accent))}
 .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start}
-.pic{width:168px;height:168px;border-radius:50%;overflow:hidden;background:#FFFFFF;border:5px solid #FFFFFF;flex:none}
+.pic{width:168px;height:168px;border-radius:50%;overflow:hidden;background:var(--paper);border:5px solid var(--paper);flex:none}
 .landscape .pic{width:118px;height:118px;border-width:4px}
 .pic img{display:block;width:100%;height:100%;object-fit:cover}
 .card h2{font:600 32px/1.06 var(--font-display);margin:0;text-transform:var(--title-transform);text-wrap:balance}
 .cap{font:400 19px/1.42 var(--font-body);margin:0}
-.proof{align-self:end;margin:0;padding:10px 12px;border-radius:3px;font:400 15.5px/1.4 var(--font-body);background:color-mix(in srgb,#FFFFFF 80%,transparent);color:var(--ink)}
+.proof{align-self:end;margin:0;padding:10px 12px;border-radius:3px;font:400 15.5px/1.4 var(--font-body);background:color-mix(in srgb,var(--paper) 80%,transparent);color:var(--ink)}
 .proof q,.say q{quotes:"\\201C" "\\201D"}
 .proof q{font-style:italic}
 .proof cite,.big cite{display:block;font-style:normal;font-size:13px;margin-top:6px;opacity:.78}
@@ -129,13 +140,22 @@ h1{font:600 var(--h1,64px)/.98 var(--font-display);letter-spacing:-.01em;margin:
 .big cite{font:400 13px/1.3 var(--font-body)}
 .qled h2{font-size:21px;line-height:1.15;opacity:.92}
 .f-accent{background:var(--accent);color:var(--on-accent)}
-.f-deep{background:var(--deep);color:#FFFFFF}
-.f-rail{background:var(--rail);color:#FFFFFF}
+.f-deep{background:var(--deep);color:var(--paper)}
+.f-rail{background:var(--rail);color:var(--paper)}
 .f-panel{background:var(--panel);color:var(--ink)}
-.f-tint{background:color-mix(in srgb,var(--cool) 22%,#FFFFFF);color:var(--ink)}
-.f-panel .proof,.f-tint .proof{background:#FFFFFF}
+.f-tint{background:color-mix(in srgb,var(--cool) 22%,var(--paper));color:var(--ink)}
+.f-panel .proof,.f-tint .proof{background:var(--paper)}
 .landscape .card h2{font-size:28px}.landscape .cap{font-size:17.5px}.landscape .hero h2{font-size:40px}.landscape .hero .num{font-size:104px}
 .landscape .num{font-size:50px}.landscape .big{font-size:21px}.landscape .proof{font-size:14.5px}
+.lead.haspic{grid-template-rows:auto minmax(0,1fr) auto}
+.leadpic{margin:0;min-height:0;border-radius:4px;overflow:hidden;background:var(--paper);border-bottom:6px solid var(--accent)}
+.leadpic img{display:block;width:100%;height:100%;object-fit:cover}
+.card.side{padding-right:calc(32% + 20px)}.card.side .top{grid-template-columns:minmax(0,1fr)}
+.card.side .pic,.landscape .card.side .pic{position:absolute;right:0;top:0;width:32%;height:100%;border-radius:0;border:0}
+.card.side[style] .pic,.landscape .card.side[style] .pic{width:38%}.card.side[style]{padding-right:calc(38% + 24px)}
+.hero.haspic{padding-left:0}.hero .pic,.landscape .hero .pic{position:relative;width:300px;height:auto;min-height:230px;align-self:stretch;border-radius:0;border:0}
+.hero .pic img{position:absolute;inset:0}
+.hero.haspic .pic{margin:-30px 0}.card.side{gap:10px}.card.side .top{display:block;min-height:58px;flex:none}.card.side>div,.card.side>p,.card.side>blockquote{min-height:min-content}.card.side .num,.landscape .card.side .num{display:block;line-height:1.02;height:1.02em;margin:0 0 6px}
 """
 
 
@@ -156,7 +176,7 @@ _FIT_JS = ("<script>(function(){function over(c){if(c.scrollHeight>c.clientHeigh
            # down at most about a fifth.
            "function fit(){document.querySelectorAll('#stage .card').forEach(function(c){"
            "if(over(c)&&!c.classList.contains('hero')){var p=c.querySelector('blockquote.proof');if(p)p.remove();}"
-           "var n=0;while(over(c)&&n<8){var pic=c.querySelector('.pic');if(pic){var w=pic.getBoundingClientRect().width*0.92;"
+           "var n=0;while(over(c)&&n<8){var pic=c.classList.contains('side')||c.classList.contains('hero')?null:c.querySelector('.pic');if(pic){var w=pic.getBoundingClientRect().width*0.92;"
            "pic.style.width=w+'px';pic.style.height=w+'px';}"
            "c.querySelectorAll('.cap,.big,.proof,h2,.num,.tag').forEach("
            "function(el){el.style.fontSize=(parseFloat(getComputedStyle(el).fontSize)*0.975)+'px';});n++;}});}"
@@ -356,17 +376,38 @@ def subjects(groups, goal, ledger=None):
     return groups
 
 
+def cover(title, goal="", brand="nxt", groups=None):
+    """One larger illustration for the poster's title panel, in the same style and palette as the ideas' pictures
+    (2 Dec, owner: "improve infographics to include illustrations via our image generation pipeline like in decks. See
+    all of the empty space"). "" when it cannot be drawn: the poster is whole without it."""
+    from . import localmedia
+    # the scene is built from what the ideas' own pictures show, never from the title's words: a title given to the
+    # engine came back written on a screen in the picture (first draw, 2 Dec)
+    seen = [str(n.get("subject") or "").strip(" .") for g in groups or [] for n in g.get("nodes") or [] if str(n.get("subject") or "").strip()][:2]
+    subject = cover_subject(groups)
+    try:
+        return "data:image/png;base64," + base64.b64encode(_line_art(subject, brand, "1024x768")).decode("ascii")
+    except Exception:
+        return ""
+
+
+def cover_subject(groups):
+    seen = [str(n.get("subject") or "").strip(" .") for g in groups or [] for n in g.get("nodes") or [] if str(n.get("subject") or "").strip()][:2]
+    return ("one room that brings these together, every screen, page and board blank: " + "; ".join(seen)) if seen \
+        else "a shared table with printed pages, folders and an open laptop, every screen and page blank"
+
+
 def illustrate(groups, check_stop=lambda: None, brand="nxt"):
     """An illustration for every node, in one style and the brand's palette. Raises ProviderError when the picture
     engine is not running: an infographic without its pictures is not this artifact."""
-    from . import localmedia
-    look = style(brand)
+    from . import localmedia, providers
+    if not localmedia.available(wait=localmedia.ENGINE_WAIT):
+        raise providers.ProviderError("the picture engine is not running, so the infographic's illustrations cannot be drawn")
     for g in groups:
         for n in g["nodes"]:
             check_stop()
-            png, engine = localmedia.image(f"{n['subject'].rstrip('.')}. {look}", "768x768", negative=NEGATIVE)
-            n["image"] = "data:image/png;base64," + base64.b64encode(png).decode("ascii")
-            n["engine"] = engine
+            n["image"] = "data:image/png;base64," + base64.b64encode(_line_art(n["subject"].rstrip("."), brand)).decode("ascii")
+            n["engine"] = "the local picture engine"
     return groups
 
 
@@ -386,7 +427,7 @@ def page(spec, brand, orientation="landscape"):
     band in the accent colour, the lead idea across the full width, then the other ideas, each with its numeral, some
     led by the quotation that carries them. All of it is text laid out by code in the brand's own faces and colours."""
     e = html.escape
-    kit = deck.brand_kit(brand)
+    kit = deck.brand_kit(brand, "infographic")
     groups = spec.get("groups") or []
     nodes = [dict(n, group=g.get("heading") or "") for g in groups for n in g["nodes"]]
     n = len(nodes) or 1
@@ -404,6 +445,7 @@ def page(spec, brand, orientation="landscape"):
         pic = f'<div class="pic"><img src="{nd["image"]}" alt="{e(nd.get("subject") or "")}"></div>' if nd.get("image") else ""
         tag = f'<p class="tag">{e(nd["group"])}</p>' if nd.get("group") and len(groups) > 1 else ""
         quote = (f'<q>{e(pr["quote"])}</q>' + (f'<cite>{e(pr["source"])}</cite>' if pr.get("source") else "")) if pr else ""
+        side = " side" if pic else ""            # (2 Dec) the picture fills a panel at the card's edge, top to bottom
         if i == 0:                               # the lead idea, across the full width
             # owner, 25 Nov: an illustration always accompanies an idea. The lead idea showed its quotation in place
             # of its picture; it now shows the picture first and the quotation beside the text.
@@ -419,10 +461,10 @@ def page(spec, brand, orientation="landscape"):
         # that sets titles in capitals runs longer, and its caption was covered by the quotation (preview, 25 Nov)
         shown = bool(quote) and (not wide or rows <= (1 if caps else 2))
         if quote and i % 3 == 0:                 # led by its quotation: the source's words are the largest thing on the card
-            cards += (f'<div class="card qled f-{fill}"{span}><div class="top">{num}{pic}</div>'
+            cards += (f'<div class="card qled f-{fill}{side}"{span}><div class="top">{num}{pic}</div>'
                       f'<blockquote class="big">{quote}</blockquote><h2>{e(nd["label"])}</h2></div>')
         else:
-            cards += (f'<div class="card f-{fill}{"" if shown else " plain"}"{span}><div class="top">{num}{pic}</div><div>{tag}<h2>{e(nd["label"])}</h2></div>'
+            cards += (f'<div class="card f-{fill}{"" if shown else " plain"}{side}"{span}><div class="top">{num}{pic}</div><div>{tag}<h2>{e(nd["label"])}</h2></div>'
                       f'<p class="cap">{e(nd["caption"])}</p>' + (f'<blockquote class="proof">{quote}</blockquote>' if shown else "") + "</div>")
     # the publications by name, each once (a cut-off article title was printed here)
     srcs = list(dict.fromkeys(_publication(s) for s in spec.get("sources") or [] if s))[:5]
@@ -435,7 +477,9 @@ def page(spec, brand, orientation="landscape"):
     take = str(spec.get("takeaway") or "").strip()
     tpx = (34 if len(take) <= 110 else 28) if not wide else (27 if len(take) <= 110 else 23)
     point = f'<div class="point" style="--point:{tpx}px"><p class="k">The point</p><p class="say">{e(take)}</p></div>' if take else ""
-    lead = (f'<div class="lead" style="--h1:{_headline_px(spec.get("title"), wide)}px"><div>{kicker}<h1>{e(spec.get("title") or "")}</h1>{sub}</div>'
+    cov = str(spec.get("cover") or "")
+    covpic = f'<figure class="leadpic"><img src="{cov}" alt=""></figure>' if wide and cov.startswith("data:image/") else ""
+    lead = (f'<div class="lead{" haspic" if covpic else ""}" style="--h1:{_headline_px(spec.get("title"), wide)}px"><div>{kicker}<h1>{e(spec.get("title") or "")}</h1>{sub}</div>{covpic}'
             f'<div class="foot">{f"<ul>{src}</ul>" if src else "<span></span>"}{mark}</div></div>')
     grid = (f'<div class="grid" style="grid-template-columns:repeat({cols},minmax(0,1fr));'
             f'grid-template-rows:{"auto" if rows else "minmax(0,1fr)"}{f" repeat({rows},minmax(0,1fr))" if rows else ""}">{cards}</div>')
@@ -468,3 +512,129 @@ def draw(spec, brand, orientation="landscape"):
 def record(groups):
     """The nodes without their picture bytes, for the saved data."""
     return json.loads(json.dumps([{"heading": g["heading"], "nodes": [{k: v for k, v in n.items() if k != "image"} for n in g["nodes"]]} for g in groups]))
+
+
+# ---- the pictures of a finished infographic, kept so each can be made again (owner, 2 Dec) ------------------------------
+ART = "art"
+
+
+def keep_art(folder, spec, orientation, brand):
+    """Save what a finished illustrated infographic was drawn from: its layout data without picture bytes, and each
+    picture as a file (cover.png, n01.png, ...), so one picture can be made again and the poster drawn again."""
+    d = os.path.join(folder, ART)
+    os.makedirs(d, exist_ok=True)
+    nodes = [n for g in spec.get("groups") or [] for n in g["nodes"]]
+
+    def put(name, uri):
+        if str(uri or "").startswith("data:image/"):
+            with open(os.path.join(d, name), "wb") as fh:
+                fh.write(base64.b64decode(uri.split(",", 1)[1]))
+    put("cover.png", spec.get("cover"))
+    for i, n in enumerate(nodes, 1):
+        put(f"n{i:02d}.png", n.get("image"))
+    plain = dict(spec, cover="", groups=record(spec.get("groups") or []))
+    with open(os.path.join(d, "spec.json"), "w", encoding="utf-8") as fh:
+        json.dump({"spec": plain, "orientation": orientation, "brand": brand, "prompts": {}}, fh, indent=1, ensure_ascii=False)
+
+
+def _art(folder):
+    """The kept layout data of an infographic; for one made before pictures were kept, rebuilt from its saved files."""
+    d = os.path.join(folder, ART)
+    sp = os.path.join(d, "spec.json")
+    if not os.path.isfile(sp):
+        with open(os.path.join(folder, "diagram.json"), encoding="utf-8") as fh:
+            dj = json.load(fh)
+        if dj.get("drawn_by") != "illustrated" or not dj.get("illustrated"):
+            raise ValueError("this picture has no illustrations to make again")
+        with open(os.path.join(folder, "slide.html"), encoding="utf-8") as fh:
+            pics = re.findall(r'src="(data:image/[^"]+)"', fh.read())
+        groups = json.loads(json.dumps(dj["illustrated"]))
+        nodes = [n for g in groups for n in g["nodes"]]
+        pics = pics[-len(nodes):]
+        for n, pic in zip(nodes, pics):
+            n["image"] = pic
+            if n.get("evidence") and not n.get("proof"):
+                n["proof"] = proof(n.get("evidence"))
+        spec = {"title": dj.get("title"), "subtitle": dj.get("standfirst"), "groups": groups, "cover": "",
+                "takeaway": next((x.get("takeaway") for x in dj.get("sections") or [] if x.get("takeaway")), ""),
+                "sources": [x.get("title") if isinstance(x, dict) else x for x in dj.get("sources") or []]}
+        keep_art(folder, spec, dj.get("orientation") or "landscape", dj.get("brand") or "nxt")
+    with open(sp, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _rows(folder):
+    a = _art(folder)
+    nodes = [n for g in a["spec"].get("groups") or [] for n in g["nodes"]]
+    rows = [("cover", "The title panel", cover_subject(a["spec"].get("groups")))] if a["orientation"] == "landscape" else []
+    rows += [(f"n{i:02d}", f"{i:02d}: {n.get('label')}", str(n.get("subject") or n.get("label") or "")) for i, n in enumerate(nodes, 1)]
+    return a, rows
+
+
+def pictures(folder):
+    """[{"slide", "title", "file", "prompt", "can_undo"}] for the "Change a picture" panel."""
+    try:
+        a, rows = _rows(folder)
+    except (OSError, ValueError):
+        return []
+    d = os.path.join(folder, ART)
+    return [{"slide": n, "title": label, "label": label, "kind": "illustration", "defects": [],
+             "file": f"{ART}/{k}.png" if os.path.isfile(os.path.join(d, k + ".png")) else "", "prompt": a["prompts"].get(k) or scene,
+             "can_undo": os.path.isfile(os.path.join(d, "before_" + k + ".png"))} for n, (k, label, scene) in enumerate(rows, 1)]
+
+
+def _redraw(folder, a):
+    """The poster drawn again from its kept data and pictures; infographic.png and the slide page are replaced."""
+    d = os.path.join(folder, ART)
+
+    def uri(name):
+        p = os.path.join(d, name)
+        if not os.path.isfile(p):
+            return ""
+        with open(p, "rb") as fh:
+            return "data:image/png;base64," + base64.b64encode(fh.read()).decode("ascii")
+    spec = json.loads(json.dumps(a["spec"]))
+    spec["cover"] = uri("cover.png")
+    for i, n in enumerate([n for g in spec.get("groups") or [] for n in g["nodes"]], 1):
+        n["image"] = uri(f"n{i:02d}.png")
+    png, slide_page = draw(spec, a["brand"], a["orientation"])
+    with open(os.path.join(folder, "infographic.png"), "wb") as fh:
+        fh.write(png)
+    with open(os.path.join(folder, "slide.html"), "w", encoding="utf-8", newline=chr(10)) as fh:
+        fh.write(slide_page)
+    with open(os.path.join(d, "spec.json"), "w", encoding="utf-8") as fh:
+        json.dump(a, fh, indent=1, ensure_ascii=False)
+
+
+def regenerate(folder, n, prompt=""):
+    """Make picture n of a finished infographic again and draw the poster again with it."""
+    a, rows = _rows(folder)
+    if not 1 <= n <= len(rows):
+        raise ValueError("there is no picture with that number")
+    key, label, scene = rows[n - 1]
+    ask = " ".join(str(prompt or "").split()) or a["prompts"].get(key) or scene
+    png = _line_art(ask, a["brand"], "1024x768" if key == "cover" else "1024x1024")
+    d = os.path.join(folder, ART)
+    path = os.path.join(d, key + ".png")
+    if os.path.isfile(path):
+        os.replace(path, os.path.join(d, "before_" + key + ".png"))
+    with open(path, "wb") as fh:
+        fh.write(png)
+    a["prompts"]["before_" + key], a["prompts"][key] = a["prompts"].get(key) or scene, ask
+    _redraw(folder, a)
+    return {"slide": n, "kind": "illustration", "prompt": ask, "file": f"{ART}/{key}.png", "message": f"{label}: the picture was drawn again and the infographic redrawn."}
+
+
+def restore(folder, n):
+    a, rows = _rows(folder)
+    if not 1 <= n <= len(rows):
+        raise ValueError("there is no picture with that number")
+    key, label, scene = rows[n - 1]
+    d = os.path.join(folder, ART)
+    old = os.path.join(d, "before_" + key + ".png")
+    if not os.path.isfile(old):
+        raise ValueError("there is no earlier picture to put back")
+    os.replace(old, os.path.join(d, key + ".png"))
+    a["prompts"][key] = a["prompts"].pop("before_" + key, None) or scene
+    _redraw(folder, a)
+    return {"slide": n, "kind": "illustration", "prompt": a["prompts"][key], "file": f"{ART}/{key}.png", "message": f"{label}: the earlier picture is back."}

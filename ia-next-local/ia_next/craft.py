@@ -37,8 +37,22 @@ AI_EXPERIENCE = (
     "question with the specifics of this product's records and rules, and says what it cannot tell. It never claims "
     "certainty it does not have, never invents a policy, a person or a number, and never acts without being asked.")
 
-STANDARD = "\n".join((CREATIVE_DIRECTION, UX, UI, GRAPHIC_DESIGN, AI_EXPERIENCE))
+# (2 Dec) The craft floor and the picture rules, after Impeccable's craft-floor and visualize playbooks
+# (github.com/pbakaus/impeccable, Apache 2.0), written for IA Next Local's deliverables.
+FLOOR = (
+    "Craft floor: reading text is never smaller than 14 px on a page or 14 pt on a slide, a line of running text holds "
+    "65 to 75 characters, and text meets a 4.5 to 1 contrast against what is behind it. Refuse the forms every "
+    "generator repeats: a grid of identical icon-heading-text cards, one huge number with a small label, a small "
+    "tracked label above every heading, text filled with a gradient, a coloured bar down one side of a rounded box, "
+    "boxes inside boxes, and the same gap between everything.")
+IMAGERY = (
+    "Pictures: a picture shows one specific place or object from the material, named concretely, never a stock scene "
+    "(a handshake, a lightbulb, a puzzle piece, a rocket, a brain, people pointing at a chart). One dominant subject, "
+    "the rest of the frame quiet. No two pictures in one piece show the same scene. A picture never carries words. "
+    "Every picture in a piece is drawn in the same style, the one chosen for it.")
+
+STANDARD = "\n".join((CREATIVE_DIRECTION, UX, UI, GRAPHIC_DESIGN, FLOOR, IMAGERY, AI_EXPERIENCE))
 # a written document has no controls: its author works to direction, design and the reader's task
-EDITORIAL = "\n".join((CREATIVE_DIRECTION, GRAPHIC_DESIGN,
+EDITORIAL = "\n".join((CREATIVE_DIRECTION, GRAPHIC_DESIGN, FLOOR, IMAGERY,
                        "Reader's task: an executive reads the title, the standfirst and the headings first. Those "
                        "alone must carry the argument, in order, with the answer before the reasons."))

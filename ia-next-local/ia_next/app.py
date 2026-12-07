@@ -3,6 +3,8 @@
 Bound to 127.0.0.1:9400 by its compose file, on its own network. It shares nothing with the existing
 Intelligence Augmentation suite except the provider keys read from the workbench's root .env.
 """
+import hashlib
+import json
 import os
 import re
 import threading
@@ -50,6 +52,9 @@ def _startup():
         pass
     from . import schedule
     schedule.start_background(agent.execute_tool)
+    if os.environ.get("IA_NEXT_KEEP_READY", "1") != "0":      # (30 Nov) the system guide is filed shortly after start
+        from . import selfdocs
+        selfdocs.sync_later()
     try:                                     # (29 Nov) once: the memory files' entries become beliefs with a scope
         from . import beliefs
         beliefs.migrate_files()
@@ -119,14 +124,14 @@ class NewMessage(BaseModel):
     notes: list[str] = []                 # optional: what happened in the workspace since the last message (B6)
     attachments: list[dict] = []          # optional: files attached in this conversation, {engagement_id, source_id, fresh} (C2)
     selected_sources: dict | None = None  # optional: the Sources panel's checked sources, {engagement_id, source_ids} (Part 6 C2)
-    packs: list[str] = []                 # optional: the HiC data packs the person selected for research (2026-11-19)
+    packs: list[str] = []                 # optional: the data packs the person selected for research (2026-11-19)
     web: bool = False                     # optional: the composer's Web search toggle is on (2026-11-27)
 
 
 @app.get("/api/packs")
 def data_packs():
-    """HiC's data packs for the composer's picker, read live (a pack HiC adds appears here), and how many of HiC's
-    sources sit in no pack (searched on every research run). {"available": false} when the suite is not running."""
+    """The data packs for the composer's picker (HiC's 17, copied into IA Next Local, and the local ones), and how many
+    sources sit in no pack (searched on every research run). Answered on this machine (3 Dec)."""
     from . import hic
     try:
         packs = hic._call("GET", "/api/source-packs", 20).get("packs") or []
@@ -431,17 +436,8 @@ def trace_view(trace: str):
     return store.trace_view(trace)
 
 
-@app.post("/api/library/migrate")
-def library_migrate(phases: str = "import,embed,restore,embed"):
-    """Start the migration of the old research system's second brain into the Library (hicmigrate.py), in the
-    background. Safe to start again: unchanged pages are not rewritten and restored addresses are not fetched twice."""
-    from . import hicmigrate
-    want = tuple(p for p in phases.split(",") if p in ("import", "embed", "restore", "retry", "videos", "videos-whisper", "tidy"))
-    if not os.path.isdir(hicmigrate.WIKI_DIR):
-        raise HTTPException(409, f"the old wiki is not mounted at {hicmigrate.WIKI_DIR}")
-    return hicmigrate.start(want or ("import", "embed", "restore", "embed"))
-
-
+# (5 Dec 2026, owner: "Finish, then remove") HiC's wiki import finished on 5 Dec; the route that started it and the
+# wiki mount are gone, so nothing in IA Next Local reads HiC's files. The migration's state stays readable here.
 @app.get("/api/library/migration")
 def library_migration():
     from . import hicmigrate
@@ -514,6 +510,44 @@ def library_item_download(ev: str, fmt: str):
 
 class LibraryDownload(BaseModel):
     ids: list[str]
+
+
+@app.get("/api/system-guide")
+def system_guide():
+    """(30 Nov) The system guide: its switch, its engagement, and every chapter with its size."""
+    from . import selfdocs
+    return selfdocs.status()
+
+
+class GuideSwitch(BaseModel):
+    on: bool
+
+
+@app.post("/api/system-guide")
+def system_guide_switch(body: GuideSwitch):
+    from . import selfdocs
+    return selfdocs.set_on(body.on)
+
+
+@app.get("/api/pictures/wanted")
+def pictures_wanted():
+    """For the host helper scripts/picture_engine_on_demand.ps1: start the picture engine when this says wanted."""
+    from . import localmedia
+    return dict(localmedia.wanted(), helper=localmedia.helper())
+
+
+@app.post("/api/system-guide/sync")
+def system_guide_sync():
+    from . import selfdocs
+    return selfdocs.sync(force=True)
+
+
+@app.get("/api/system-guide/download")
+def system_guide_download():
+    """Every chapter as Markdown files in one zip, for reading offline."""
+    from . import selfdocs
+    data, name = selfdocs.bundle()
+    return _file_response(data, name, "application/zip")
 
 
 @app.post("/api/library/download")
@@ -1720,16 +1754,17 @@ async def upload(eid: str, file: UploadFile = File(...), title: str = Form(""), 
         return {"source_id": sid, "chars": len(text)}
     from . import hic
     if name.endswith(hic.DOC_EXT):
-        # Part 2 (owner decision 17 Nov): HiC reads PDF (scanned ones too), Word, PowerPoint, Excel and images
+        # PDF (scanned ones too), Word, PowerPoint, Excel and images, read on this machine (localhic: the local vision
+        # model for pictures and scans, python-docx, python-pptx and openpyxl for Office files)
         try:
             got = hic.parse_upload(file.filename, data, file.content_type or "")
         except hic.HicUnavailable as ex:
-            raise HTTPException(503, f"{ex}. Text, subtitle, CSV and audio files still work without it.")
+            raise HTTPException(503, f"{ex}. Text, subtitle, CSV and audio files still work.")
         except ValueError as ex:
             raise HTTPException(422, f"nothing readable in {file.filename}: {str(ex)[:160]}")
         sid = transcripts.add_text_source(eid, title or file.filename, got["text"], "document")
         secondbrain.archive_upload_later(eid, sid)          # into the second brain (plan Part 2)
-        return {"source_id": sid, "chars": len(got["text"]), "read_by": "HiC", "method": got["method"]}
+        return {"source_id": sid, "chars": len(got["text"]), "read_by": "this machine", "method": got["method"]}
     raise HTTPException(415, "send a document (.pdf .docx .pptx .xlsx), an image, a text file (.txt .md .vtt .srt .csv) "
                              "or audio (.mp3 .m4a .wav .webm .mp4 .ogg)")
 
@@ -1914,6 +1949,314 @@ def task_rebrand(tid: str, body: Rebrand):
         raise HTTPException(400, f"brand must be one of: {', '.join(sorted(deck.BRANDS))}")
     try:
         return deck.rebrand(tid, body.brand)
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+
+
+class PictureAsk(BaseModel):
+    prompt: str = ""
+    world: str = ""            # (2 Dec) a picture style for this one picture (worlds.py); "" keeps the deliverable's
+
+
+@app.get("/api/pictures/styles")
+def picture_styles():
+    """The picture styles a person may pick (2 Dec), the default first."""
+    from . import worlds
+    return {"styles": worlds.listing(), "default": worlds.DEFAULT}
+
+
+# ---- the Look picker: any page theme with any picture style, previewed before the work starts (2 Dec) -------------
+# Owner, 2 Dec: "I want to be able to hand select (and give the user the ability to hand select) any image style with any
+# theme! And have a preview so they see what that looks like prior to committing". The plan card's Look row opens the
+# picker; the preview is ia_next/themepreview.py's page, framed, with the person's brand, theme and picture style.
+_LOOK_PICTURES = ("design_previews", "themes_proof", "worlds_proof")      # drawn on this machine, newest kind first
+_LOOK_LOCK = threading.Lock()
+
+
+@app.get("/design/")
+def design_page():
+    from . import themepreview
+    return HTMLResponse(themepreview.page(), headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/design/real")
+def design_real(kind: str, brand: str = "nxt", theme: str = "", world: str = "", look: str = "", sample: str = ""):
+    """A deliverable as itself (3 Dec, owner: "Editing the style of a journeymap should be done on the deliverable not the
+    pptx form of that deliverable!"): drawn by its own renderer from the sample engagement in the theme, picture style and
+    look (lookpreview). edit=1 and sel= in the address switch on click-to-change, as on the specimen page."""
+    from . import lookpreview
+    try:
+        lk = json.loads(look) if look else {}
+    except ValueError:
+        lk = {}
+    lk = lk if isinstance(lk, dict) else {}
+    picked = dict(x.split(":", 1) for x in sample.split(",") if ":" in x)
+    page = lookpreview.render(kind, brand, theme, world, lk, picked)
+    if not page:
+        raise HTTPException(404, "that deliverable is shown by its specimen")
+    return HTMLResponse(lookpreview.dress(page, lookpreview.fitted_note(brand, theme, lk)), headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/design/kits/{slug}.css")
+def design_kit(slug: str):
+    from . import materials
+    css = materials.kit(slug)
+    if not css:
+        raise HTTPException(404, "no kit for that theme")
+    return Response(css, media_type="text/css", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/design/hallmark/{slug}.jpg")
+def design_hallmark(slug: str):
+    from . import materials
+    path = os.path.join(materials.HERE, "pictures", materials.clean(slug) + ".jpg")
+    if not materials.clean(slug) or not os.path.isfile(path):
+        raise HTTPException(404, "no picture for that theme")
+    return FileResponse(path, headers={"Cache-Control": "max-age=86400"})
+
+
+@app.get("/design/pictures/{name}")
+def design_picture(name: str):
+    if not re.fullmatch(r"[a-z0-9_-]+\.png", name or ""):
+        raise HTTPException(404, "no such picture")
+    for d in _LOOK_PICTURES:
+        path = os.path.join(config.DATA_DIR, d, name)
+        if os.path.isfile(path):
+            return FileResponse(path, media_type="image/png", headers={"Cache-Control": "max-age=3600"})
+    raise HTTPException(404, "not drawn yet")
+
+
+@app.get("/api/design/looks")
+def design_looks():
+    """The page themes and picture styles a person may combine, with the defaults (the brand's own page, the line
+    illustration). The theme list carries what the picker shows for each: its genre, posture and paper."""
+    from . import lookpreview, materials, worlds
+    themes = [{"id": materials.BRAND, "label": "Brand standard", "genre": "brand", "material": "the brand's own pages"}]
+    themes += [{k: t[k] for k in ("id", "label", "genre", "posture", "band", "material")} for t in materials.listing()]
+    styles = [w for w in worlds.listing()] + [{"id": worlds.HALLMARK, "label": "The theme's own", "family": "theme",
+                                                 "lineage": "the picture Hallmark directs for the theme, drawn as an illustration"}]
+    from . import brands
+    every = brands.ids() + [brands.PURE]            # (3 Dec) brands as data: drafts too, so a new brand can be previewed
+    return {"themes": themes, "pictures": styles, "default_theme": materials.BRAND, "default_pictures": worlds.DEFAULT,
+            "swatches": {b: materials.swatches(b) for b in every}, "defaults": materials.defaults(),
+            "ink_swatches": {b: materials.ink_swatches(b) for b in every}, "brands": brands.listing(),
+            "deliverables": [dict(d, real=bool(lookpreview.form(d["id"])), slots=lookpreview.SLOTS.get(lookpreview.form(d["id"]), ""))
+                             for d in materials.deliverables()], "tool_kind": materials.TOOL_KIND}
+
+
+# ---- brands as data (3 Dec, owner: "a loader for new branding to load into the system later") ----------------------
+class BrandIn(BaseModel):
+    core: dict = {}
+    id: str = ""
+
+
+class BrandLive(BaseModel):
+    live: bool = True
+
+
+@app.get("/api/brands")
+def brands_list():
+    """Every brand: the shipped three and any added in the Looks gallery, drafts marked, with what a tile shows."""
+    from . import brands
+    return {"brands": brands.listing(), "live": brands.ids(live=True)}
+
+
+@app.post("/api/brands/extract")
+async def brands_extract(file: UploadFile = File(...)):
+    """A proposed brand read from a PowerPoint template, a PDF brand guide, a picture or an SVG logo, with no model.
+    Nothing is kept: the person confirms the fields and saves."""
+    from . import brands
+    data = await file.read()
+    if len(data) > 60 * 1024 * 1024:
+        raise HTTPException(413, "That file is over 60 MB.")
+    try:
+        return brands.extract(file.filename or "", data)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except Exception as e:                         # a damaged file: say so plainly
+        raise HTTPException(400, f"That file could not be read as a brand source ({type(e).__name__}).")
+
+
+@app.post("/api/brands")
+def brands_save(body: BrandIn):
+    """Keep a brand as a draft (or change an added one): its faces are fetched and it can be previewed at once."""
+    from . import brands
+    try:
+        p = brands.save(body.core or {}, body.id)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"brand": next(x for x in brands.listing() if x["id"] == p["id"]), "brands": brands.listing()}
+
+
+@app.put("/api/brands/{bid}")
+def brands_live(bid: str, body: BrandLive):
+    """Make an added brand live (offered wherever a brand is chosen) or take it back to a draft."""
+    from . import brands
+    try:
+        brands.set_live(bid, body.live)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"brands": brands.listing()}
+
+
+@app.delete("/api/brands/{bid}")
+def brands_remove(bid: str):
+    from . import brands
+    try:
+        brands.remove(bid)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"brands": brands.listing()}
+
+
+@app.get("/api/design/css")
+def design_css(theme: str = "", brand: str = "nxt", paper: str = "", panel: str = "", type: str = "", fit: str = "stretch",
+               look: str = ""):
+    """The declarations for a theme (or the brand's own pages) in the person's look, for the preview: the colour
+    variables, the type rules (materials.look_rules, scoped to the specimens), and each colour as used, since a colour
+    that would not read is moved until it does and the picker says so. `look` is the whole look as JSON (3 Dec, the
+    click-to-change preview); paper, panel and type remain for the older links."""
+    from . import deck, materials
+    b, t = deck.brand_id(brand), materials.clean(theme)
+    try:
+        sent = json.loads(look) if look else {}
+    except ValueError:
+        sent = {}
+    lk = materials.clean_look((sent if isinstance(sent, dict) else {}) | {k: v for k, v in (("paper", paper), ("panel", panel), ("type", type)) if v})
+    css = materials.css(t, b, stretch=fit != "strict", look=lk) if t else materials.brand_css(b, lk)
+    used = dict(x.split(":", 1) for x in css.strip(";").split(";") if x.startswith("--color-"))
+    pp = used.get("--color-paper", "")
+    head = materials.readable(lk["head"], pp or "#FFFFFF", 4.5) if lk.get("head") else ""
+    return {"css": css, "rules": materials.look_rules(lk, pp, scope=".stage", heads="h1,h2,h3,.d"),
+            "paper": pp, "panel": used.get("--color-paper-2", ""), "ink": used.get("--color-ink", ""), "head": head,
+            "accent": used.get("--color-accent", "")}
+
+
+class LookDefault(BaseModel):
+    kind: str
+    theme: str = ""
+    pictures: str = ""
+    look: dict = {}
+
+
+@app.put("/api/design/defaults")
+def design_set_default(body: LookDefault):
+    """Keep the look a deliverable starts with (kind "*": every deliverable), or clear it with no theme and no pictures.
+    Owner, 2 Dec: "the ability to set default themes for each deliverable separately"."""
+    from . import materials
+    try:
+        return {"defaults": materials.set_default(body.kind, body.theme, body.pictures, body.look)}
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+class LookSample(BaseModel):
+    brand: str = "nxt"
+    theme: str = ""
+    pictures: str = ""
+    subject: str = "cover"
+    look: dict = {}
+
+
+@app.post("/api/design/sample")
+def design_sample(body: LookSample):
+    """One picture drawn in the chosen style, in the chosen theme's colours and brand, for the preview (about 45 s on
+    the local picture engine; drawn once per combination and slot, and kept). {"name"} of the picture, "" for No picture."""
+    from . import deck, deckstudio, materials, themepreview, worlds
+    brand, theme = deck.brand_id(body.brand), materials.clean(body.theme)
+    style = worlds.clean(body.pictures) or worlds.DEFAULT
+    subject = body.subject if body.subject in themepreview.SUBJECTS else "cover"   # each matches its own slide
+    look = materials.clean_look(body.look)
+    if style == worlds.NONE:
+        return {"name": ""}
+    key = hashlib.sha256(f"{brand}|{theme}|{style}|{subject}|{json.dumps(look, sort_keys=True)}|v2".encode()).hexdigest()[:16]
+    name = f"look_{key}.png"
+    out = os.path.join(config.DATA_DIR, "design_previews", name)
+    if os.path.isfile(out):
+        return {"name": name}
+    with _LOOK_LOCK:                                 # one preview picture at a time on the engine
+        if not os.path.isfile(out):
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            with materials.use(theme or materials.BRAND, look), worlds.use(style), deck.use_brand(brand):
+                what = themepreview.SUBJECTS[subject][1]
+                ask = deckstudio.picture_request(what)
+                from . import providers
+                png, _ = deckstudio.draw_picture(ask, "1024x1024", providers.Ledger(5.0), seed=20261202, tries=1,
+                                                 empty=worlds.current()["people"] == "none" or not deckstudio.names_a_person(what))
+            with open(out + ".part", "wb") as fh:
+                fh.write(png)
+            os.replace(out + ".part", out)
+    return {"name": name}
+
+
+@app.get("/api/tasks/{tid}/pictures")
+def task_pictures(tid: str):
+    """The generated pictures of a finished deck, each with the request it was made from (1 Dec)."""
+    from . import deckstudio
+    t = store.get_task(tid)
+    if t and t["status"] == "done" and t["kind"] in ("journey_map", "diagram"):      # (2 Dec) the same panel for these
+        from . import illustrated, journeyart
+        folder = os.path.dirname(t.get("result_path") or "")
+        rows = journeyart.pictures(t) if t["kind"] == "journey_map" else illustrated.pictures(folder)
+        base = f"/api/engagements/{t['engagement_id']}/files/results/tasks/{tid}/" + ("deck_art/" if t["kind"] == "journey_map" else "")
+        return {"pictures": [dict(r, url=(base + r["file"]) if r["file"] else "") for r in rows]}
+    if not t or t["kind"] != "deck" or t["status"] != "done":
+        raise HTTPException(404, "no finished deck for this task")
+    rows = deckstudio.deck_pictures(t["engagement_id"], tid)
+    base = f"/api/engagements/{t['engagement_id']}/files/results/decks/{tid}/"
+    return {"pictures": [dict(r, url=(base + r["file"]) if r["file"] else "") for r in rows]}
+
+
+@app.post("/api/tasks/{tid}/pictures/{n}")
+def task_picture_again(tid: str, n: int, body: PictureAsk):
+    """Make one picture of a finished deliverable again, from its own request or an edited one, in the deliverable's
+    picture style or the one asked for. Only that picture changes."""
+    from . import worlds
+    t = store.get_task(tid)
+    with worlds.use(worlds.clean(body.world) or worlds.of((t or {}).get("brief"), tid, (t or {}).get("engagement_id") or "")):
+        return _task_picture_again(tid, n, body)
+
+
+def _task_picture_again(tid, n, body):
+    from . import deckstudio
+    t = store.get_task(tid)
+    if t and t["status"] == "done" and t["kind"] in ("journey_map", "diagram"):
+        from . import illustrated, journeyart
+        try:
+            if t["kind"] == "journey_map":
+                return journeyart.regenerate(t, n, body.prompt[:900])
+            return illustrated.regenerate(os.path.dirname(t.get("result_path") or ""), n, body.prompt[:900])
+        except ValueError as e:
+            raise HTTPException(409, str(e))
+        except Exception as e:
+            raise HTTPException(503, f"the picture could not be made: {str(e)[:200]}")
+    if not t or t["kind"] != "deck" or t["status"] != "done":
+        raise HTTPException(404, "no finished deck for this task")
+    try:
+        return deckstudio.regenerate_picture(t["engagement_id"], tid, n, body.prompt[:900])
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+    except Exception as e:
+        raise HTTPException(503, f"the picture could not be made: {str(e)[:200]}")
+
+
+@app.post("/api/tasks/{tid}/pictures/{n}/undo")
+def task_picture_back(tid: str, n: int):
+    """Put back the picture a slide had before it was last made again (1 Dec)."""
+    from . import deckstudio
+    t = store.get_task(tid)
+    if t and t["status"] == "done" and t["kind"] in ("journey_map", "diagram"):
+        from . import illustrated, journeyart
+        try:
+            if t["kind"] == "journey_map":
+                return journeyart.restore(t, n)
+            return illustrated.restore(os.path.dirname(t.get("result_path") or ""), n)
+        except ValueError as e:
+            raise HTTPException(409, str(e))
+    if not t or t["kind"] != "deck" or t["status"] != "done":
+        raise HTTPException(404, "no finished deck for this task")
+    try:
+        return deckstudio.restore_picture(t["engagement_id"], tid, n)
     except ValueError as e:
         raise HTTPException(409, str(e))
 

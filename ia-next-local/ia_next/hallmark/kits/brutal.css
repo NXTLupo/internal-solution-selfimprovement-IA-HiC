@@ -1,0 +1,165 @@
+/* Brutal: a raw poster sheet. Near-white stock, near-black ink that arrives as 3px rules, boxed cells that share one
+   rule where they meet, solid ink fills with paper type, Libre Franklin 900 capitals for heads and for a word or number
+   set as a cell's whole content, 400 sentence case for everything read. The one accent only ever fills, under ink: a
+   chosen option, a mark, a flagged cell; never type, never a rule, never a band. Photographs print hard in the ink,
+   flush inside a 3px frame. Zero radius, no shadow, no texture, no ornament. */
+.stage[data-theme="brutal"]{
+  --bar:var(--rule-bar,3px) solid var(--color-ink);
+  --hair-ink:1px solid var(--color-ink);
+  & h2.d{font-weight:900;text-transform:uppercase;line-height:1;letter-spacing:var(--tracking-display,-.03em)}
+  & .lab,& .src,& th{font-family:var(--font-body);font-weight:400;font-size:14px;letter-spacing:0;text-transform:none;color:var(--color-muted)}
+  & .at{color:var(--color-ink)}
+  /* the bullet is a boxed cell filled with the accent, under its ink rule */
+  & .dot{width:14px;height:14px;border-radius:0;background:var(--color-accent);box-shadow:inset 0 0 0 3px var(--color-ink);vertical-align:-1px;margin-right:10px}
+  & .card{background:var(--color-paper);border:var(--bar);border-radius:0;box-shadow:none}
+  /* the photograph: hard in the ink, flush in a 3px frame */
+  & .pic{border-radius:0;border:var(--bar);background:var(--color-paper);isolation:isolate}
+  & .pic img{filter:grayscale(1) contrast(1.5) brightness(1.06);mix-blend-mode:multiply}
+  /* the control: a solid ink cell, 700 sentence case, square, 48px */
+  & .pill{border-radius:0;background:var(--color-ink);color:var(--color-paper);border:var(--bar);min-height:48px;padding:13px 24px;font:700 15px/1.2 var(--font-body);letter-spacing:0}
+  & .q{font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:1.02}
+  /* the foot is a row of two cells under a 3px rule, the second boxed off by a shared rule */
+  & .foot{border-top:var(--bar);align-items:stretch;color:var(--color-ink);font:400 14px/1.2 var(--font-body)}
+  & .foot > *{padding-top:13px;display:flex;align-items:center}
+  & .foot > * + *{border-left:var(--bar);padding-left:18px}
+
+  /* tables are boxed indexes: one 3px box, a 3px rule under the head, hairlines between rows, the first column in 900 */
+  & .rep table,& .gap table{border-collapse:collapse;border-spacing:0;border:var(--bar)}
+  & .rep th,& .gap th{border-bottom:var(--bar);padding:10px 14px;background:var(--color-paper)}
+  & .rep td,& .gap td{background:transparent;border:0;border-bottom:var(--hair-ink);border-radius:0 !important;padding:14px}
+  & .rep td + td,& .gap td + td,& .rep th + th,& .gap th + th{border-left:var(--hair-ink)}
+  & .rep td:first-child,& .gap td:first-child{font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
+
+  /* the poster: an ink block with paper type flush against a full-bleed photograph, a paper strip under both for the foot */
+  &[data-s="cover"]{
+    & .cover .band{left:0;right:auto;top:0;bottom:112px;width:700px;background:var(--color-ink)}
+    & .cover .pic{left:700px;right:0;top:0;bottom:112px;width:auto;height:auto;border:0;border-bottom:var(--bar)}
+    & .cover > .lab,& .cover h2,& .cover p.sub{position:relative;z-index:1}
+    & .cover > .lab{align-self:start;background:var(--color-accent);color:var(--color-on-accent);padding:5px 10px;font-weight:700}
+    & .cover h2{color:var(--color-paper);font-size:58px;max-width:580px;margin-top:64px !important}
+    & .cover p.sub{color:var(--color-paper);max-width:560px;font-size:20px}
+    & .cover .foot{position:absolute;left:64px;right:64px;bottom:34px;border-top:0}
+    & .cover .foot > *{padding-top:0}
+  }
+  /* findings as a boxed index beside a boxed quote; the action is an ink cell sharing the quote's rule */
+  &[data-s="ins"]{
+    & .ins h2{font-size:44px}
+    & .ins .cols{gap:0;margin:30px 0 34px;align-items:stretch;flex:1}
+    & .ins ul{padding:0;border:var(--bar);counter-reset:n;display:grid;grid-auto-rows:1fr}
+    & .ins li{display:grid;grid-template-columns:62px 1fr;align-items:center;padding:0;border-top:var(--hair-ink);counter-increment:n;font-size:18px;line-height:1.4}
+    & .ins li:first-child{border-top:0}
+    & .ins li::before{content:counter(n);align-self:stretch;display:grid;place-items:center;border-right:var(--hair-ink);font:900 30px/1 var(--font-display);font-variant-numeric:tabular-nums}
+    & .ins li{padding-right:16px}
+    & .ins li{column-gap:16px}
+    & .ins .cols > div{display:flex;flex-direction:column;margin-left:-3px}
+    & .ins .card{flex:1;padding:22px 24px}
+    & .ins .card .q{font-size:32px}
+    & .ins .card{display:flex;flex-direction:column;justify-content:space-between}
+    & .ins .take{margin-top:-3px;border:var(--bar);border-radius:0;background:var(--color-ink);color:var(--color-paper);padding:16px 22px;font-weight:700}
+  }
+  /* one boxed grid: the phases an ink band of 900 capitals, the rows cells sharing 3px rules, the curve on a grey band */
+  &[data-s="jm"]{
+    & .jm h2{font-size:36px}
+    & .jm .phases{gap:0;margin-top:20px;border:var(--bar);background:var(--color-ink)}
+    & .jm .ph{border-radius:0;background:var(--color-ink);color:var(--color-paper);font-weight:900;text-transform:uppercase;letter-spacing:-.01em;font-size:16px;padding:12px 14px}
+    & .jm .ph + .ph{border-left:1px solid var(--color-paper)}
+    & .jm .row{gap:0;margin-top:0;border:var(--bar);border-top:0}
+    & .jm .c{background:transparent;border:0;border-radius:0;min-height:100px}
+    & .jm .c + .c{border-left:var(--bar)}
+    & .jm .c b{font-weight:400;color:var(--color-muted);font-size:13px}
+    & .jm > svg{height:116px;margin-top:0;background:var(--color-paper-2);border-left:var(--bar);border-right:var(--bar)}
+    & .jm > svg + .row{border-top:var(--bar)}
+  }
+  /* a bento: the ink cell holds the head and the photograph; six facts in boxed cells sharing their rules, the index
+     number set big in 900, one cell inverted to ink */
+  &[data-s="info"]{
+    & .info .left{background:var(--color-ink);color:var(--color-paper);padding:48px 40px 40px}
+    & .info .left h2{font-size:46px}
+    & .info .left .pic{border-color:var(--color-paper)}
+    & .info .tiles{gap:0;padding:40px 44px;counter-reset:t;align-content:stretch}
+    & .info .tiles{grid-template-rows:1fr 1fr}
+    & .info .tile{counter-increment:t;border:var(--bar);margin:0 0 -3px -3px;padding:16px 18px 20px;gap:8px;align-content:end;position:relative;font-size:15.5px}
+    & .info .tile:nth-child(3n+1){margin-left:0}
+    & .info .tile:nth-child(3n+2){border-top-color:var(--color-ink)}
+    & .info .tile::before{content:counter(t);position:absolute;left:16px;top:6px;font:900 96px/1 var(--font-display);letter-spacing:-.04em}
+    & .info .tile strong{font-weight:900;text-transform:uppercase;font-size:20px;line-height:1.02;letter-spacing:-.01em}
+    & .info .tile:nth-child(5){background:var(--color-ink);color:var(--color-paper)}
+  }
+  /* the running head as two cells; the pull line a 900 statement on a 3px rule; the table a boxed index */
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:var(--bar);padding-bottom:0;align-items:stretch;color:var(--color-ink)}
+    & .rep .head > *{padding-bottom:12px;display:flex;align-items:end}
+    & .rep .head > * + *{border-left:var(--bar);padding-left:18px}
+    & .rep h2{font-size:48px}
+    & .rep .stand{color:var(--color-ink)}
+    & .rep .body p{font-size:17px}
+    & .rep .body p.q{margin:16px 0 6px !important;padding-top:12px;border-top:var(--bar);font-size:24px}
+  }
+  /* the photograph flush in its frame; the four facts a bento of cells sharing rules, one inverted to ink */
+  &[data-s="per"]{
+    & .per h2{font-size:44px}
+    & .per .q{margin-top:18px !important;padding-top:12px;border-top:var(--bar);font-size:24px !important}
+    & .per .two{gap:0;margin-top:22px;border-top:var(--bar);border-left:var(--bar)}
+    & .per .card{border:0;border-right:var(--bar);border-bottom:var(--bar);padding:16px 18px 18px;font-weight:700;font-size:16px}
+    & .per .card h4{font-weight:400;color:var(--color-muted);font-size:14px}
+    & .per .card:nth-child(4){background:var(--color-ink);color:var(--color-paper)}
+    & .per .card:nth-child(4) h4{color:color-mix(in srgb,var(--color-paper) 75%,var(--color-ink))}
+  }
+  /* a boxed index; the gap is a boxed word, the wide ones filled with the accent under their ink */
+  &[data-s="gap"]{
+    & .gap h2{font-size:40px}
+    & .gap table{margin-top:28px}
+    & .gap td{padding:20px 14px}
+    & .gap .lvl{border-radius:0;border:var(--bar);padding:5px 12px;font:700 14px/1.2 var(--font-body);color:var(--color-ink);background:var(--color-paper)}
+    & .gap .lvl.hi{background:var(--color-accent);color:var(--color-on-accent);border-color:var(--color-ink)}
+  }
+  /* the form as the grid: the flashcard a box, the answers word cells sharing their rules, the chosen one filled,
+     the action an ink cell joined to them */
+  &[data-s="sg"]{
+    & .sg h2{font-size:48px;margin-bottom:14px}
+    & .sg .fc{min-height:300px}
+    & .sg .fc .d{font-weight:900;text-transform:uppercase;font-size:28px;line-height:1.02;letter-spacing:-.02em}
+    & .sg > div:nth-child(2) > p.d{font-weight:900;text-transform:uppercase;font-size:26px !important;margin-bottom:16px;letter-spacing:-.02em}
+    & .sg .opt{border:var(--bar);border-radius:0;margin-top:-3px;padding:18px 18px;font-weight:700;font-size:17px}
+    & .sg > div:nth-child(2) > p.d + .opt{margin-top:0}
+    & .sg .opt i{border-radius:0;border:var(--bar);width:20px;height:20px}
+    & .sg .opt.on{background:var(--color-accent);color:var(--color-on-accent);border-color:var(--color-ink);box-shadow:none}
+    & .sg .opt.on i{border-color:var(--color-ink);background:var(--color-ink)}
+    & .sg p:has(> .pill){margin-top:-3px !important}
+    & .sg .pill{display:block;text-align:center;padding:16px 24px}
+  }
+  /* topics as boxed cells on 3px rules; the hub an ink cell in 900 capitals */
+  &[data-s="mm"]{
+    & .mm path{stroke:var(--color-ink);stroke-width:3}
+    & .mm rect{fill:var(--color-paper);stroke:var(--color-ink);stroke-width:3;rx:0}
+    & .mm text{font-family:var(--font-body);font-weight:700;font-size:16px;fill:var(--color-ink)}
+    & .mm .hub rect{fill:var(--color-ink);stroke:var(--color-ink)}
+    & .mm .hub text{font-family:var(--font-display);font-weight:900;font-size:21px;text-transform:uppercase;letter-spacing:-.01em;fill:var(--color-paper)}
+  }
+  /* the screen as a drawn grid: nav items as cells sharing rules, the current one inverted; the list a boxed index;
+     the draft a boxed well with the ink cell as its action */
+  &[data-s="proto"]{
+    & .proto{grid-template-columns:258px 1fr}
+    & .proto nav{background:var(--color-paper);border-right:var(--bar);gap:0;padding:28px 18px}
+    & .proto nav a{border-radius:0;border:var(--bar);margin-top:-3px;padding:12px 14px;font-weight:700}
+    & .proto nav a.on{background:var(--color-ink);color:var(--color-paper)}
+    & .proto h2{font-size:40px}
+    & .proto .list{border:var(--bar);border-radius:0;margin-top:22px}
+    & .proto .li{background:transparent;border-bottom:var(--hair-ink);padding:16px 18px}
+    & .proto .li strong{font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
+    & .proto .li span + span{border-left:var(--hair-ink);padding-left:14px;align-self:stretch;display:flex;align-items:center}
+    & .proto .li .at{font-weight:700 !important;color:var(--color-ink)}
+    & .proto .draft{margin-top:-3px;border:var(--bar);border-radius:0;background:var(--color-paper-2);padding:22px}
+  }
+  /* the chronology as a boxed row of cells sharing rules, an index number set big in each, the key cells inverted */
+  &[data-s="chr"]{
+    & .chr h2{font-size:46px}
+    & .chr .line{margin-top:56px;border:var(--bar);padding-top:0;gap:0;counter-reset:e}
+    & .chr .ev{counter-increment:e;padding:18px 18px 24px;min-height:290px;display:flex;flex-direction:column;justify-content:end}
+    & .chr .ev + .ev{border-left:var(--bar)}
+    & .chr .ev::before{content:counter(e);position:absolute;left:16px;top:8px;width:auto;height:auto;border:0;border-radius:0;background:none;font:900 88px/1 var(--font-display);letter-spacing:-.04em}
+    & .chr .ev.key::before{background:none;border:0}
+    & .chr .ev strong{font-weight:900;text-transform:uppercase;font-size:24px;line-height:1;letter-spacing:-.02em;margin-bottom:8px}
+    & .chr .ev.key{background:var(--color-ink);color:var(--color-paper)}
+  }
+}

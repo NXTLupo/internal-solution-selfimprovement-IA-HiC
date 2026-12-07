@@ -1,0 +1,179 @@
+/* Rim: an instrument at night. Warm black paper, warm off-white ink, a medium grotesk for every head (never bold),
+   Geist Mono for every figure that counts or measures. Hairlines do all the dividing: one above each section head,
+   one under a table's head, rows parted finer. Nothing is round: square controls, square markers, square frames.
+   Depth by lightness only (paper-2 lifts a well, paper-3 sinks one); a well or a picture may drop its border for two
+   12px corner ticks set just outside the frame. Axes carry hairline ticks; a window is a 10px band of the second
+   signal; the current state is a small orange square. Pictures print as light line on the black, through a faint ink
+   ring. No shadow, glow, blur, halo or starfield. */
+.stage[data-theme="rim"]{
+  --mono:var(--font-outlier,"Geist Mono",monospace);
+  --hair:1px solid var(--color-rule);
+  --hair-2:1px solid color-mix(in srgb,var(--color-rule) 70%,var(--color-paper));
+  --tickc:var(--color-muted);
+  --sig:var(--color-accent); --sig-ink:var(--color-on-accent); --sky:var(--color-accent-2);
+  color:var(--color-ink-2);
+
+  & .d{font-weight:500;letter-spacing:-0.03em;line-height:1.02;color:var(--color-ink);text-transform:none}
+  & .lab,& .src,& th,& h4,& .foot{font-family:var(--font-body);font-weight:500;letter-spacing:0;text-transform:none;color:var(--color-muted)}
+  & .lab{font-size:14px}
+  & .src{font-size:13px}
+  & .at{color:var(--color-ink)}
+  /* wells: a lightness step, no border, two corner ticks just outside */
+  & .card{position:relative;background:var(--color-paper-2);border:0;border-radius:0;box-shadow:none}
+  & .card::before,& .pic::before{content:"";position:absolute;left:-7px;top:-7px;width:12px;height:12px;border-left:1px solid var(--tickc);border-top:1px solid var(--tickc);pointer-events:none}
+  & .card::after,& .pic::after{content:"";position:absolute;right:-7px;bottom:-7px;width:12px;height:12px;border-right:1px solid var(--tickc);border-bottom:1px solid var(--tickc);pointer-events:none}
+  /* pictures: the line printed light on the black, square, a faint ink ring inside */
+  & .pic{border-radius:0;overflow:visible;background:var(--color-paper-3);outline:1px solid color-mix(in srgb,var(--color-ink) 9%,transparent);outline-offset:-1px}
+  & .pic img{filter:grayscale(1) invert(1) contrast(1.12) brightness(.86);mix-blend-mode:screen}
+  & .dot{border-radius:0;width:8px;height:8px;background:var(--sig);vertical-align:1px}
+  /* the control: a square orange block, the medium grotesk */
+  & .pill{border-radius:0;padding:12px 20px;font:500 15px/1 var(--font-body);background:var(--sig);color:var(--sig-ink)}
+  & .q{font-family:var(--font-display);font-weight:500;letter-spacing:-0.02em;color:var(--color-ink);line-height:1.22}
+  & .foot{border-top:var(--hair);padding-top:12px;font-size:13.5px}
+  & .foot .mark{color:var(--color-ink)}
+  /* tables: a hairline under the head, finer rows, figures in mono */
+  & .rep table,& .gap table{border-collapse:collapse;border-spacing:0;border-top:var(--hair)}
+  & .rep th,& .rep td,& .gap th,& .gap td{background:transparent;border:0;border-bottom:var(--hair-2);border-radius:0 !important}
+  & .rep th,& .gap th{font-size:13px;padding:10px 12px;border-bottom:1px solid var(--color-muted-2,var(--color-muted))}
+  & .rep td:first-child,& .gap td:first-child{color:var(--color-ink);font-weight:500}
+
+  /* the capture across the top, its strip along the foot; the head below on the black */
+  &[data-s="cover"]{
+    & .cover .band{display:none}
+    & .cover .pic{left:0;right:0;top:0;width:auto;height:338px;outline:0}
+    & .cover .pic::before,& .cover .pic::after{display:none}
+    & .cover .lab{position:absolute;left:0;right:0;top:288px;z-index:2;height:50px;display:flex;align-items:center;padding:0 64px;background:color-mix(in srgb,var(--color-paper) 78%,transparent);color:var(--color-ink-2);border-top:var(--hair)}
+    & .cover h2{margin-top:330px !important;font-size:54px;letter-spacing:-0.04em;max-width:620px}
+    & .cover p.sub{position:absolute;left:740px;top:400px;max-width:420px;margin:0;font-size:18px;line-height:1.55;color:var(--color-ink-2)}
+  }
+  &[data-s="ins"]{
+    & .ins .lab{border-top:var(--hair);padding-top:14px}
+    & .ins h2{font-size:38px;max-width:900px}
+    & .ins .cols{margin-top:30px;gap:44px}
+    & .ins ul{padding:0;border-top:var(--hair);counter-reset:n;align-self:start}
+    & .ins li{counter-increment:n;border-top:0;border-bottom:var(--hair-2);display:grid;grid-template-columns:52px 1fr;align-items:baseline;padding:15px 0;font-size:17.5px;line-height:1.5}
+    & .ins li::before{content:counter(n,decimal-leading-zero);font:400 14px/1 var(--mono);color:var(--color-muted)}
+    & .ins .card{padding:26px 26px 22px;margin-top:6px}
+    & .ins .card .q{font-size:24px}
+    & .ins .take{position:relative;margin-top:22px;background:transparent;color:var(--color-ink);border:var(--hair);border-radius:0;padding:14px 16px 14px 42px;font-weight:500;font-size:16.5px}
+    & .ins .take::before{content:"";position:absolute;left:16px;top:21px;width:10px;height:10px;background:var(--sig)}
+  }
+  /* the journey drawn as an instrument trace: phases on a ticked axis, the window in the second signal, the low point an orange square */
+  &[data-s="jm"]{
+    & .jm .lab{border-top:var(--hair);padding-top:12px}
+    & .jm h2{font-size:31px}
+    & .jm .phases{gap:0;margin-top:20px;border-bottom:var(--hair)}
+    & .jm .ph{position:relative;background:transparent;color:var(--color-ink);border-radius:0;font:500 15px/1.2 var(--font-body);padding:0 12px 10px 12px}
+    & .jm .ph::before{content:"";position:absolute;left:0;bottom:-1px;width:1px;height:12px;background:var(--color-muted)}
+    & .jm .row{gap:0;margin-top:0}
+    & .jm .c{background:transparent;border:0;border-left:var(--hair-2);border-radius:0;min-height:92px;padding:12px;font-size:15px;color:var(--color-ink-2)}
+    & .jm .c b{font:500 12.5px/1.2 var(--font-body);color:var(--color-muted);margin-bottom:4px}
+    & .jm svg{margin-top:0;height:120px;border-top:var(--hair);border-bottom:var(--hair);background:linear-gradient(var(--sky),var(--sky)) 50% 100%/20% 10px no-repeat,repeating-linear-gradient(90deg,var(--color-rule) 0 1px,transparent 1px 23px) 0 100%/100% 7px no-repeat}
+    & .jm svg path{stroke:var(--color-ink);stroke-width:1.5}
+    & .jm svg circle{r:13px;fill:var(--sig);stroke:none;clip-path:inset(3.9px)}
+    & .jm svg ~ .row .c:nth-child(3){background:var(--color-paper-2);color:var(--color-ink);position:relative}
+    & .jm svg ~ .row .c:nth-child(3) b::before{content:"";display:inline-block;width:8px;height:8px;background:var(--sig);margin-right:7px;vertical-align:1px}
+  }
+  /* a paper-2 band edged by a hairline holds the head; the six fixes as indexed figures parted by vertical hairlines */
+  &[data-s="info"]{
+    & .info .left{background:var(--color-paper-2);color:var(--color-ink);border-right:var(--hair);padding:48px 40px}
+    & .info .left .mark{border-bottom:var(--hair);padding-bottom:16px}
+    & .info .left h2{font-size:40px;letter-spacing:-0.04em}
+    & .info .left .pic{background:var(--color-paper-3);margin:8px 7px 7px}
+    & .info .tiles{gap:0;padding:60px 52px;counter-reset:t;border:0;align-content:center}
+    & .info .tile{counter-increment:t;border-top:var(--hair);border-left:var(--hair);padding:20px 20px 26px;min-height:214px;font-size:15px;line-height:1.5;color:var(--color-ink-2)}
+    & .info .tile:nth-child(3n+1){border-left:0;padding-left:0}
+    & .info .tile:nth-child(n+4){border-bottom:var(--hair)}
+    & .info .tile::before{content:counter(t,decimal-leading-zero);font:400 52px/1 var(--mono);letter-spacing:-0.03em;color:var(--color-ink);margin-bottom:14px}
+    & .info .tile:nth-child(3)::before{color:var(--sky)}
+    & .info .tile strong{font:500 18px/1.2 var(--font-display);letter-spacing:-0.02em;color:var(--color-ink)}
+  }
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:var(--hair);padding-bottom:14px;align-items:center;color:var(--color-muted)}
+    & .rep .head .mark{color:var(--color-ink)}
+    & .rep h2{font-size:44px;letter-spacing:-0.035em;margin-top:28px}
+    & .rep .stand{font-size:18px;color:var(--color-ink-2);max-width:800px}
+    & .rep .body{margin-top:26px;gap:52px}
+    & .rep .body p{font-size:16.5px;line-height:1.55;margin-bottom:12px}
+    & .rep .body p.q{font-size:24px !important;margin:18px 0 6px !important;padding-left:18px;border-left:var(--hair)}
+    & .rep .body p.src{padding-left:19px}
+    & .rep td{padding:13px 12px;font-size:15.5px}
+    & .rep tr:last-child td{background:var(--color-paper-2);color:var(--color-ink)}
+    & .rep tr:last-child td:first-child::before{content:"";display:inline-block;width:8px;height:8px;background:var(--sig);margin-right:9px;vertical-align:1px}
+  }
+  /* the picture framed by corner ticks; the four facts as a hairline grid */
+  &[data-s="per"]{
+    & .per{gap:52px}
+    & .per .pic{height:auto;align-self:stretch;margin:7px 0 7px 7px}
+    & .per .lab{border-top:var(--hair);padding-top:12px}
+    & .per h2{font-size:42px;letter-spacing:-0.035em}
+    & .per .q{font-size:22px !important}
+    & .per .two{gap:1px;background:var(--color-rule);border:var(--hair);margin-top:24px}
+    & .per .card{background:var(--color-paper);padding:16px 18px 18px;font-size:15.5px;color:var(--color-ink-2)}
+    & .per .card::before,& .per .card::after{display:none}
+    & .per .card h4{font-size:13.5px;margin-bottom:6px}
+    & .per .card:nth-child(4){background:var(--color-paper-2);color:var(--color-ink)}
+  }
+  &[data-s="gap"]{
+    & .gap .lab{border-top:var(--hair);padding-top:12px}
+    & .gap h2{font-size:36px}
+    & .gap table{margin-top:26px;font-size:15.5px;color:var(--color-ink-2)}
+    & .gap td{padding:19px 12px}
+    & .gap .lvl{border:1px solid var(--color-rule);border-radius:0;color:var(--color-ink-2);font:500 13.5px/1 var(--font-body);padding:6px 11px}
+    & .gap .lvl.hi{background:var(--sig);color:var(--sig-ink);border-color:var(--sig)}
+  }
+  /* the card as a lifted well with corner ticks; answers as square fields, the chosen one sunk with an orange square */
+  &[data-s="sg"]{
+    & .sg h2{font-size:38px}
+    & .sg .fc{margin:16px 7px 0}
+    & .sg .fc .d{font-size:28px;letter-spacing:-0.03em}
+    & .sg .opt{border:var(--hair);border-radius:0;color:var(--color-ink-2);font-size:16px;margin-top:-1px}
+    & .sg .opt i{border-radius:0;border:1px solid var(--color-muted);width:14px;height:14px}
+    & .sg .opt.on{background:var(--color-paper-3);border-color:var(--color-muted);box-shadow:none;color:var(--color-ink);position:relative;z-index:1}
+    & .sg .opt.on i{background:var(--sig);border-color:var(--sig)}
+    & .sg p:has(> .pill){margin-top:26px !important}
+  }
+  &[data-s="mm"]{
+    & .mm{background:repeating-linear-gradient(90deg,var(--color-rule) 0 1px,transparent 1px 24px) 0 0/100% 7px no-repeat,repeating-linear-gradient(90deg,var(--color-rule) 0 1px,transparent 1px 24px) 0 100%/100% 7px no-repeat}
+    & .mm path{stroke:var(--color-muted);stroke-width:1}
+    & .mm rect{fill:var(--color-paper-2);stroke:var(--color-rule);stroke-width:1;rx:0}
+    & .mm text{font-family:var(--font-body);font-weight:500;font-size:15.5px;fill:var(--color-ink-2)}
+    & .mm .hub rect{fill:var(--sig);stroke:none}
+    & .mm .hub text{font:500 20px var(--font-display);letter-spacing:-0.02em;fill:var(--sig-ink)}
+  }
+  /* the queue as the product built: a paper-2 well with corner ticks, the chosen row sunk with an orange square */
+  &[data-s="proto"]{
+    & .proto{grid-template-columns:254px 1fr}
+    & .proto nav{padding:26px 16px;background:var(--color-paper-2);border-right:var(--hair);gap:0}
+    & .proto nav .mark{border-bottom:var(--hair);padding-bottom:16px}
+    & .proto nav a{position:relative;border-radius:0;font:500 15px/1.2 var(--font-body);padding:11px 12px 11px 28px;border-bottom:var(--hair-2);color:var(--color-ink-2)}
+    & .proto nav a.on{background:var(--color-paper-3);color:var(--color-ink)}
+    & .proto nav a.on::before{content:"";position:absolute;left:10px;top:50%;width:8px;height:8px;margin-top:-4px;background:var(--sig)}
+    & .proto main{padding:34px 44px}
+    & .proto .lab{border-top:var(--hair);padding-top:12px}
+    & .proto h2{font-size:32px}
+    & .proto .list{position:relative;overflow:visible;border:0;border-radius:0;background:var(--color-paper-2);margin:22px 7px 0}
+    & .proto .list::before{content:"";position:absolute;left:-7px;top:-7px;width:12px;height:12px;border-left:1px solid var(--tickc);border-top:1px solid var(--tickc)}
+    & .proto .list::after{content:"";position:absolute;right:-7px;bottom:-7px;width:12px;height:12px;border-right:1px solid var(--tickc);border-bottom:1px solid var(--tickc)}
+    & .proto .li{background:transparent;border-bottom:var(--hair-2);color:var(--color-ink-2)}
+    & .proto .li strong{font-weight:500;color:var(--color-ink)}
+    & .proto .li:first-child{background:var(--color-paper-3)}
+    & .proto .li:first-child strong::before{content:"";display:inline-block;width:8px;height:8px;background:var(--sig);margin-right:10px;vertical-align:1px}
+    & .proto .li .at{color:var(--color-ink-2);font-weight:500 !important}
+    & .proto .draft{border-radius:0;background:var(--color-paper-3);border:var(--hair);margin:24px 7px 0}
+  }
+  /* time on a ticked hairline axis: each event a 1px pin, the key moments pinned in the two signals */
+  &[data-s="chr"]{
+    & .chr .lab{border-top:var(--hair);padding-top:12px}
+    & .chr h2{font-size:44px;letter-spacing:-0.035em}
+    & .chr .line{margin-top:118px;border-top:1px solid var(--color-muted);padding-top:22px;gap:20px;background:repeating-linear-gradient(90deg,var(--color-rule) 0 1px,transparent 1px 24px) 0 0/100% 8px no-repeat}
+    & .chr .ev{font-size:16px;color:var(--color-ink-2);line-height:1.5}
+    & .chr .ev::before{top:-62px;left:0;width:1px;height:62px;border:0;border-radius:0;background:var(--color-muted)}
+    & .chr .ev.key::before{background:var(--sky);width:2px}
+    & .chr .ev.key:last-child::before{background:var(--sig)}
+    & .chr .ev::after{content:"";position:absolute;left:-4px;top:-66px;width:9px;height:9px;background:var(--color-muted)}
+    & .chr .ev.key::after{background:var(--sky)}
+    & .chr .ev.key:last-child::after{background:var(--sig)}
+    & .chr .ev strong{font:500 22px/1.15 var(--font-display);letter-spacing:-0.025em;color:var(--color-ink);margin-bottom:6px}
+  }
+}

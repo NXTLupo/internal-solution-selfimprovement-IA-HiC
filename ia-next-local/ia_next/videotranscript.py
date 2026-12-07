@@ -29,6 +29,7 @@ import re
 import threading
 import time
 
+from . import brands as _brands
 from . import config, store
 
 WHISPER_MODEL = os.environ.get("IA_NEXT_WHISPER_MODEL", "large-v3")
@@ -568,7 +569,7 @@ TOOLS = [
                      "link exactly as given. title: optional. No cost; a few minutes per ten minutes of speech."),
      "input_schema": {"type": "object", "additionalProperties": False, "required": ["engagement_id", "url"],
                       "properties": {"engagement_id": STR, "url": STR, "title": STR,
-                                     "brand": {"type": "string", "enum": ["deciem", "nu", "nxt"]}}}},
+                                     "brand": {"type": "string", "enum": _brands.ENUM}}}},
 ]
 
 

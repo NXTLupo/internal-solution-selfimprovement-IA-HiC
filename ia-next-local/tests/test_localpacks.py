@@ -42,27 +42,60 @@ def test_every_pack_can_be_picked_from_a_request_and_searched_on_youtube():
     assert set(hic.PACKS) <= set(hic.PACK_WORDS) and set(hic.PACKS) <= set(youtube.PACK_WORDS)
 
 
-def test_the_pack_list_and_a_pack_route_answer_locally():
-    def forward(method, path, timeout, **kw):
-        return {"packs": [{"id": "retail", "name": "Retail"}]}
+def test_every_pack_route_answers_on_this_machine_and_nothing_goes_to_hic(monkeypatch):
+    """3 Dec (owner): HiC restarting made Higher Ed, Retail and 15 more packs vanish from the panel. The pack list, each
+    pack's sources, the source catalogue and search are answered here from the copied registry; HiC is never asked."""
+    def forward(*a, **k):
+        raise AssertionError("a pack route went to HiC")
     got = localpacks.intercept("GET", "/api/source-packs", 10, {}, forward)
     ids = [p["id"] for p in got["packs"]]
-    assert ids[0] == "retail" and "mens_health" in ids and "fintech" in ids
+    assert {"higher_ed", "retail", "fundraising", "healthcare", "ai_trends", "mens_health", "fintech"} <= set(ids)
+    assert len(ids) == len(localpacks.registry()["packs"]) + len(localpacks.load()["packs"]) >= 19
+    kinds = [p["kind"] for p in got["packs"]]
+    assert kinds == sorted(kinds, key=lambda k: k != "industry")                 # industries first, as HiC listed them
+    assert all(p["sourceCount"] > 0 for p in got["packs"])
+    retail = localpacks.intercept("GET", "/api/source-packs/retail", 10, {}, forward)
+    assert retail["sourceIds"] == localpacks.source_ids("retail") and len(retail["sourceIds"]) > 100
     assert localpacks.intercept("GET", "/api/source-packs/fintech", 10, {}, forward)["sourceIds"] == localpacks.source_ids("fintech")
-    assert localpacks.intercept("GET", "/api/source-packs/retail", 10, {}, forward) is None
-
-
-def test_multi_search_splits_local_sources_from_hic_ones(monkeypatch):
+    cats = localpacks.intercept("GET", "/api/sources", 10, {}, forward)["categories"]
+    assert sum(len(c["sources"]) for c in cats.values()) == len(localpacks.all_sources())
+    hic_rss = next(s for s in localpacks.source_ids("higher_ed") if localpacks.all_sources()[s]["kind"] == "rss")
     mine = next(s for s in localpacks.source_ids("mens_health") if localpacks.load()["sources"][s]["kind"] == "rss")
-    monkeypatch.setattr(localpacks, "search_sources", lambda ids, q, limit: {i: {"source": i, "items": [{"title": "local"}]} for i in ids})
-    seen = {}
+    monkeypatch.setattr(localpacks, "search_sources", lambda ids, q, limit: {i: {"source": i, "items": [{"title": i}]} for i in ids})
+    out = localpacks.intercept("GET", "/api/multi-search", 10, {"params": {"q": "enrollment", "sources": f"{hic_rss},{mine}"}}, forward)
+    assert [r["items"][0]["title"] for r in out["results"]] == [hic_rss, mine]
 
-    def forward(method, path, timeout, **kw):
-        seen["sources"] = kw["params"]["sources"]
-        return {"results": [{"source": "hic_one", "items": [{"title": "from HiC"}]}]}
-    out = localpacks.intercept("GET", "/api/multi-search", 10, {"params": {"q": "finasteride", "sources": f"hic_one,{mine}"}}, forward)
-    assert seen["sources"] == "hic_one"
-    assert [r["items"][0]["title"] for r in out["results"]] == ["from HiC", "local"]
+
+def test_hics_connector_kinds_are_read_here(monkeypatch):
+    """HiC's REST sources (address, query and limit parameters, results path), CKAN and Socrata portals, read with
+    HiC's method on this machine."""
+    import json as _json
+    reg = localpacks.all_sources()
+    assert all(s.get("url") or s.get("domain") or s.get("base_url") for s in reg.values()
+               if s.get("kind") in ("rss", "rest", "ckan", "socrata", "static_url"))      # every readable source has an address
+    t = localpacks.rest_template({"base_url": "https://api.example.org/search", "params": {"sort": "new"},
+                                  "query_param": "query", "limit_param": "n"}, 3)
+    assert t.startswith("https://api.example.org/search?") and "query={q}" in t and "n=10" in t and "sort=new" in t
+    assert "cat:cs.AI" in localpacks.rest_template({"base_url": "http://export.arxiv.org/api/query"}, 3, "arxiv_cs_ai")
+    asked = []
+
+    def fake_get(url):
+        asked.append(url)
+        if "hn.example" in url:
+            return 200, _json.dumps({"hits": [{"title": "Student loans story", "url": "https://n.example/a", "created_at": "2026-12-01T10:00:00Z"}]}).encode(), "application/json"
+        if "package_search" in url:
+            return 200, _json.dumps({"result": {"results": [{"name": "enrolments", "title": "Enrolments", "notes": "By school."}]}}).encode(), ""
+        if "socrata.com" in url:
+            return 200, _json.dumps({"results": [{"resource": {"name": "School report cards", "updatedAt": "2026-11-02T00:00:00Z"},
+                                                  "link": "https://data.example.gov/d/abcd"}]}).encode(), ""
+        return 404, b"", ""
+    monkeypatch.setattr(localpacks, "_get", fake_get)
+    hn = localpacks._rest_items({"base_url": "https://hn.example/api/search", "query_param": "query", "results_path": "hits"}, "student loans", 3)
+    assert hn[0]["url"] == "https://n.example/a" and hn[0]["date"].startswith("2026-12-01") and "query=student+loans" in asked[-1]
+    ck = localpacks._ckan_items({"base_url": "https://catalog.example.gov/api/3/action/package_search"}, "enrolment", 3)
+    assert ck[0]["url"] == "https://catalog.example.gov/dataset/enrolments"
+    so = localpacks._socrata_items({"domain": "data.example.gov"}, "schools", 3)
+    assert so[0]["title"] == "School report cards" and "domains=data.example.gov" in asked[-1]
 
 
 FEED = b"""<?xml version="1.0"?><rss version="2.0"><channel><title>Urology Times</title>

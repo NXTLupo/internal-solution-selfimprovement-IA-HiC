@@ -1,0 +1,268 @@
+{
+ "slug": "formwork",
+ "posture": "light",
+ "material": "Warm grey poured concrete for paper with a multiplied speck grain across it, near-black ink, Oswald 700 capitals over Archivo, square cast edges, plates on a hard 6px ink shadow, 3px ink bars over every list, hard black-and-white photographs, and one safety orange that only the primary key, one figure and the focus ring may carry.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 -4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E\")",
+   "texture_size": "200px 200px",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-plate, var(--color-paper))",
+   "fg": "var(--color-ink)",
+   "border": "3px solid var(--color-ink)",
+   "radius": "0",
+   "shadow": "6px 6px 0 var(--color-ink)"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "0 3px 0 var(--color-accent-deep, var(--color-accent-text))"
+  },
+  "rule": {
+   "line": "1px solid var(--color-paper-3)",
+   "heavy": "3px solid var(--color-ink)"
+  },
+  "quote": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-ink)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-paper-3)"
+  },
+  "chip": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "2px solid var(--color-ink)",
+   "radius": "0",
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "2px solid var(--color-ink)",
+   "radius": "0",
+   "shadow": "none",
+   "filter": "saturate(0) contrast(1.35) brightness(1.08)",
+   "rotate": "0",
+   "blend": "normal",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "var(--color-ink)",
+   "stroke_width": "3px",
+   "node_bg": "var(--color-plate, var(--color-paper))",
+   "node_border": "3px solid var(--color-ink)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "2px solid var(--color-ink)",
+   "radius": "0",
+   "shadow": "inset 0 2px 3px color-mix(in srgb, var(--color-ink) 30%, transparent)",
+   "active_bg": "var(--color-ink)",
+   "active_fg": "var(--color-paper)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "transform": "uppercase",
+   "tracking": "-0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "0.98"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "transform": "uppercase",
+   "tracking": "-0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.02"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "transform": "uppercase",
+   "tracking": "-0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-ink)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "quote": {
+   "border-top": "3px solid var(--color-ink)"
+  },
+  "table": {
+   "border-top": "3px solid var(--color-ink)"
+  },
+  "num": {
+   "letter-spacing": "-0.02em",
+   "font-variant-numeric": "lining-nums tabular-nums"
+  },
+  "panel": {
+   "border-radius": "0"
+  },
+  "chart": {
+   "border-radius": "0"
+  },
+  "pic": {
+   "outline-offset": "-2px",
+   "border-radius": "0"
+  }
+ },
+ "deck": {
+  "title_caps": true,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.5,
+  "panel_edge_pt": 2.25,
+  "shadow_offset_pt": 4.5,
+  "radius_pt": 0.0,
+  "rule_pt": 2.25,
+  "pic_frame_pt": 1.5,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "hard"
+ },
+ "devices": [
+  {
+   "device": "the cast paper: a speck grain multiplied across the whole warm grey wall at 0.05, so it may sit under running text",
+   "hosts": [
+    "strong"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the cast plate: a lighter pour boxed in a 3px ink border on a hard 6px ink offset shadow, square",
+   "hosts": [
+    "panel",
+    "chart"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "the site board rows: a 3px ink bar over a list, Oswald capitals naming each row, Archivo beside, paper-3 hairlines between",
+   "hosts": [
+    "table",
+    "rule",
+    "subhead",
+    "head"
+   ],
+   "applied": []
+  },
+  {
+   "device": "a figure cast in the paper: one real count in Oswald at 20rem in ink, its unit under a 3px ink bar in Archivo Narrow",
+   "hosts": [
+    "num"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the press pair: an orange key raised on a hard 0 3px 0 deep-orange edge that presses down 3px, beside a pressed-in paper-2 key with a 2px ink border, both in Oswald capitals",
+   "hosts": [
+    "control",
+    "chip",
+    "accent_field"
+   ],
+   "applied": []
+  },
+  {
+   "device": "hard black-and-white photographs of the concrete itself in a 2px ink frame inside the edge, no shadow",
+   "hosts": [
+    "pic"
+   ],
+   "applied": [
+    "border-radius",
+    "outline-offset"
+   ]
+  }
+ ],
+ "never": [
+  "Never a rounded corner, a blurred shadow or a second accent; the hard shadow and the orange are the material.",
+  "Never draw the concrete (board seams, tie holes, cracks, a hazard stripe); photograph it.",
+  "Never a colour photograph beside the orange; pictures print in black and white.",
+  "Never Oswald in lowercase or at a light weight; it is 700 capitals.",
+  "Never an orange field; bands are the darker pour or the ink. Orange stays under 5% of a screen: the primary, one figure, the focus ring.",
+  "Muted sits on paper and paper-2 only; on anything darker the text is ink, and on the ink band it is paper.",
+  "Not a black-and-yellow hazard page and not a glossy architecture portfolio; no mono on the page."
+ ],
+ "sources": [
+  "site/themes/formwork/style.css",
+  "site/themes/formwork/index.html",
+  "site/themes/formwork/tokens.css",
+  "site/themes/formwork/base.css",
+  "skills/hallmark/references/themes/formwork.md",
+  "skills/hallmark/references/themes/formwork.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

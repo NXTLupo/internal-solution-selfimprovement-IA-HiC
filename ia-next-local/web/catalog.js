@@ -10,7 +10,7 @@ export const CAPS = [
     note: 'Every quote is checked against the page or file it came from.',
     items: [
       { id: 'research', icon: 'report', title: 'Researched report', label: 'Research', short: "A cited report from data packs, publications and the web", tag: '',
-        desc: 'Searches HiC data packs, publications you name and the web, then writes a cited report that a second model reviews.',
+        desc: 'Searches the data packs, publications you name and the web, then writes a cited report that a second model reviews.',
         who: 'Research Lead, Analyst, Writer and Verifier',
         ask: 'Write a researched, cited report on [topic] for [audience]' },
       { id: 'reddit', icon: 'social', title: 'Reddit listening', label: 'Reddit', short: "Themes and sentiment from a subreddit", tag: '',
@@ -43,6 +43,10 @@ export const CAPS = [
         desc: "Drawn by HiC's renderer. Every label rests on a passage checked word for word.",
         who: 'Information Designer',
         ask: 'Draw a mind map of [subject] from this engagement #mindmap' },
+      { id: 'diagrams', icon: 'layers', title: 'Architecture map, org chart or blueprint', label: 'Diagram', short: "A system, team or service drawn as one editable diagram", tag: 'arch',
+        desc: "An architecture map, org chart, service blueprint or technology audit drawn as a systems map. Every box rests on a passage checked word for word; it downloads as an editable PowerPoint.",
+        who: 'Information Designer',
+        ask: 'Draw an architecture map of [systems] from this engagement #arch' },
       { id: 'table', icon: 'grid', title: 'Data table', label: 'Data table', short: "Things the sources name, compared, with a CSV", tag: 'datatable',
         desc: 'The organizations, systems or programs the sources name, by the attributes you choose, with a CSV download.',
         who: 'Table Analyst',
@@ -69,8 +73,8 @@ export const CAPS = [
         desc: 'A 3 to 15 second clip with sound. It always asks for your approval before it is made.',
         who: 'Media Producer',
         ask: 'Make a 6-second clip of [scene]' },
-      { id: 'docs', icon: 'report', title: 'Documents', label: 'Documents', short: "A PRD, roadmap, personas and 15 more kinds", tag: 'prd', docs: true,
-        desc: "A PRD, roadmap, strategy, personas, service blueprint or one of 13 more from HiC's artifact studio.",
+      { id: 'docs', icon: 'report', title: 'Documents', label: 'Documents', short: "A PRD, roadmap, personas and 16 more kinds", tag: 'prd', docs: true,
+        desc: "A PRD, roadmap, strategy, personas or one of 15 more from the artifact studio.",
         who: 'HiC artifact studio',
         ask: 'Write a product requirements document for [product] from this engagement #prd' },
     ],
@@ -98,25 +102,30 @@ export const CAPS = [
     chosen values into the request that lands in the message box. */
 const lower = (s) => String(s || '').toLowerCase();
 export const OPTIONS = {
-  deck: { fields: [['style', ['Detailed', 'Presenter']], ['brand', ['NXT', 'Northeastern', 'DECIEM']]],
-    ask: (o) => `Make a ${lower(o.style)} slide deck in the ${o.brand} brand from this engagement for [audience]` },
+  deck: { fields: [['style', ['Detailed', 'Presenter']], ['brand', ['NXT', 'Northeastern', 'DECIEM', 'Theme’s own (no brand)']]],
+    ask: (o) => `Make a ${lower(o.style)} slide deck ${o.brand.startsWith('Theme') ? 'unbranded, in the theme’s own colours and type,' : `in the ${o.brand} brand`} from this engagement for [audience]` },
   audio: { fields: [['format', ['Deep dive', 'Brief', 'Critique', 'Debate']], ['length', ['Default', 'Short', 'Long']]],
     ask: (o) => `Make a ${o.length === 'Default' ? '' : `${lower(o.length)} `}${lower(o.format)} audio overview of this engagement ${o.format === 'Debate' ? '#podcast' : '#audio'}` },
   picture: { fields: [['kind', ['Mind map', 'Infographic']], ['orientation', ['Landscape', 'Portrait', 'Square']], ['detail', ['Standard', 'Concise', 'Detailed']]],
     ask: (o) => (o.kind === 'Mind map' ? 'Draw a mind map of [subject] from this engagement #mindmap'
       : `Make a ${lower(o.orientation)} infographic (${lower(o.detail)} detail) of [subject] from this engagement #infographic`) },
+  diagrams: { fields: [['kind', ['Architecture map', 'Org chart', 'Service blueprint', 'Technology audit (systems map)']]],
+    ask: (o) => ({ 'Architecture map': 'Draw an architecture map of [systems] from this engagement #arch',
+      'Org chart': 'Draw an org chart of [organization] from this engagement #org',
+      'Service blueprint': 'Draw a service blueprint of [service] from this engagement #blueprint' }[o.kind]
+      || 'Draw a technology audit of [organization] as a systems map from this engagement #audit') },
   table: { fields: [['compare', null, 'What should it compare? (optional)']],
     ask: (o) => `Build a table of the [things] named in this engagement, ${o.compare ? `comparing ${o.compare}` : 'with [attributes]'} #datatable` },
   prototype: { fields: [['for', null, 'Who is it for? (optional)']],
     ask: (o) => `Build a clickable prototype of [product] for ${o.for || '[audience]'}` },
 };
 
-/** HiC's artifact studio kinds (ia_next/artifacts.py KINDS, without the mind map, which has its own item). */
+/** HiC's artifact studio kinds (ia_next/artifacts.py KINDS, without the mind map and the four diagram kinds, which
+    have their own items: architecture map, org chart, service blueprint and technology audit are diagrams since 3 Dec). */
 export const DOCS = [
   ['prd', 'Product requirements'], ['roadmap', 'Roadmap'], ['recommendations', 'Recommendations'],
-  ['strategy', 'Strategy'], ['brief', 'Executive brief'], ['blueprint', 'Service blueprint'], ['personas', 'Personas'],
-  ['competitive', 'Competitive analysis'], ['gap', 'Gap analysis'], ['arch', 'Architecture map'], ['org', 'Org chart'],
-  ['tech-audit', 'Technology audit'], ['case-study', 'Case study'], ['report', 'Report'], ['whitepaper', 'White paper'],
+  ['strategy', 'Strategy'], ['brief', 'Executive brief'], ['personas', 'Personas'],
+  ['competitive', 'Competitive analysis'], ['gap', 'Gap analysis'], ['case-study', 'Case study'], ['report', 'Report'], ['whitepaper', 'White paper'],
   ['explainer', 'Explainer'], ['heuristic-ux', 'Heuristic UX review'], ['research-plan', 'Research plan'],
   ['studyguide', 'Study guide'], ['faq', 'FAQ'], ['chronology', 'Timeline'], ['flashcards', 'Flashcards'], ['quiz', 'Quiz'],
 ];
@@ -148,7 +157,8 @@ export const ASK_EXAMPLES = [
 /** Composer coaching: what the request asks for, and whether it names an audience and its data. */
 const OUTPUTS = [
   [/\b(deck|slides?|powerpoint|pptx)\b/i, 'a slide deck', true],
-  [/#(prd|roadmap|recommendations|strategy|brief|blueprint|personas|competitive|gap|arch|org|tech-audit|case-study|whitepaper|explainer|heuristic-ux|research-plan)\b|\b(requirements document|roadmap|personas?|service blueprint|competitive analysis|gap analysis|case study|white ?paper|explainer|org chart|executive brief)\b/i, 'a document', true],
+  [/#(arch|architecture|org|blueprint|audit)\b|\b(architecture map|org chart|service blueprint|technology audit|systems map)\b/i, 'a diagram', true],
+  [/#(prd|roadmap|recommendations|strategy|brief|personas|competitive|gap|case-study|whitepaper|explainer|heuristic-ux|research-plan)\b|\b(requirements document|roadmap|personas?|competitive analysis|gap analysis|case study|white ?paper|explainer|executive brief)\b/i, 'a document', true],
   [/\bjourney\b/i, 'a journey map', false],
   [/#mindmap|#diagram|#infographic|\b(mind ?map|infographic|diagram|flowchart)\b/i, 'a picture', false],
   [/#datatable|\b(data )?table\b/i, 'a data table', false],

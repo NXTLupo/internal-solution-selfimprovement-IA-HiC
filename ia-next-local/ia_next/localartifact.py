@@ -560,6 +560,10 @@ def generate(kind, brand, goal, corpus, render_mode="document", titles=None, tid
     if kind in SHAPED and render_mode != "slides":
         return _generate_shaped(kind, brand, goal, corpus, titles, label, tid)
     system = SYSTEM.format(label=label, outline=OUTLINES.get(kind, OUTLINES["report"]), craft=craft.EDITORIAL)
+    # (3 Dec, composer check) the page theme in force rides beside the craft floor, as builder.run gives the shaped kinds;
+    # until then the document writer (PRD, roadmap, strategy, report ...) never saw it. "" without a theme.
+    from . import materials
+    system += materials.reference()
     msg = f"Goal: {goal}\nWrite the {label}.\n\n<material>\n{corpus}\n</material>"
     model = config.SEATS["artifact"]["primary"]
     if getattr(config, "LOCAL", False) and getattr(config, "DOC_STEPS", True):

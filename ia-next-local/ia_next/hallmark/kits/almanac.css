@@ -1,0 +1,151 @@
+/* Almanac: a printed reference book. Cool slate stock with a pale printed sheet laid on it (a 2px ink rule at its head,
+   hairlines inside), two rule weights only, square corners, grotesk heads over serif prose, mono for numerals alone,
+   italic serif captions, one chart magenta kept small (a pointed row, a series, the filled control). No boxed card,
+   no shadow, no magenta field. */
+.stage[data-theme="almanac"]{
+  --mono:var(--font-outlier,"IBM Plex Mono",monospace); --bar:var(--rule-bar,2px); --sheet:var(--color-sheet,var(--color-paper-2));
+  --firm:var(--color-rule-2,var(--color-ink)); --point:color-mix(in oklab,var(--color-accent) 11%,var(--sheet));
+  color:var(--color-ink-2);
+  & .d{color:var(--color-ink);line-height:1.05}
+  & h2.d{letter-spacing:-0.03em;line-height:1}
+  & .lab,& th{font-family:var(--font-body);font-weight:500;font-size:14.5px;color:var(--color-muted);letter-spacing:0;text-transform:none}
+  & .mark{font-family:var(--font-display);font-weight:600;font-size:17px;letter-spacing:-0.01em;color:var(--color-ink)}
+  & .src{font-family:var(--font-body);font-style:italic;font-size:14px;color:var(--color-muted)}
+  /* the sheet: the printed page laid on the slate */
+  & .card{background:var(--sheet);border:0;border-top:var(--bar) solid var(--color-ink);border-radius:0;box-shadow:none}
+  & .pic{background:var(--sheet);border-radius:0;border-top:var(--bar) solid var(--color-ink)}
+  & .pic::after{content:"";position:absolute;inset:0;border:1px solid var(--firm);border-top:0;pointer-events:none}
+  & .pic img{filter:grayscale(.55) contrast(.96);mix-blend-mode:multiply}
+  & .pill{border-radius:var(--radius-pill,2px);font-family:var(--font-display);font-weight:500;font-size:15px;padding:12px 18px}
+  & .dot{border-radius:0;width:8px;height:8px;margin-bottom:1px}
+  & .q{font-family:var(--font-body);font-weight:400;letter-spacing:0;line-height:1.35;color:var(--color-ink)}
+  & .at{color:var(--color-accent-text)}
+  /* the foot of a printed page: a hairline and italic captions */
+  & .foot{border-top:1px solid var(--firm);padding-top:10px;font-family:var(--font-body);font-style:italic;font-size:14px;color:var(--color-muted)}
+  & .foot .mark{font-style:normal;font-size:15px}
+  /* tables as the book sets them: on the sheet, a firm rule under the head, hairlines between rows */
+  & .rep table,& .gap table{background:var(--sheet);border-collapse:collapse;border-spacing:0;border-top:var(--bar) solid var(--color-ink)}
+  & .rep th,& .gap th{padding:12px 16px 9px;border:0;border-bottom:var(--bar) solid var(--firm);background:transparent}
+  & .rep td,& .gap td{padding:13px 16px;background:transparent;border:0;border-top:1px solid var(--color-rule);border-radius:0 !important}
+  & .rep td:first-child,& .gap td:first-child{font-family:var(--font-body);font-weight:600;color:var(--color-ink)}
+
+  &[data-s="cover"]{
+    /* the running head: a firm rule across the page, no colour band */
+    & .cover .band{left:64px;right:64px;top:96px;bottom:auto;width:auto;height:var(--bar);background:var(--color-ink)}
+    & .cover .lab{font-family:var(--font-display);font-weight:600;font-size:17px;color:var(--color-ink)}
+    & .cover h2{font-size:64px;max-width:600px;margin-top:118px !important;letter-spacing:-0.035em;line-height:.97}
+    & .cover p.sub{font-size:20px;max-width:520px}
+    & .cover .pic{right:64px;top:134px;width:440px;height:440px}
+  }
+  &[data-s="ins"]{
+    & .ins ul{background:var(--sheet);border-top:var(--bar) solid var(--color-ink);padding:6px 22px;counter-reset:n;align-self:start}
+    & .ins li{border-top:1px solid var(--color-rule);padding:15px 0 15px 46px;position:relative;counter-increment:n;font-size:18.5px}
+    & .ins li:first-child{border-top:0}
+    & .ins li::before{content:"0" counter(n);position:absolute;left:0;top:18px;font-family:var(--mono);font-size:14px;font-weight:500;color:var(--color-muted)}
+    & .ins .card{padding:22px 24px}
+    & .ins .q{font-size:25px}
+    /* the pointed row: a magenta tint and a magenta line, never a magenta field */
+    & .ins .take{background:var(--point);color:var(--color-ink);border-radius:0;border-top:var(--bar) solid var(--color-accent);font-family:var(--font-display);font-weight:600}
+  }
+  /* the journey as one table on the sheet: stage names over a firm rule, hairline rows, one chart with its axes */
+  &[data-s="jm"]{
+    & .jm .phases{gap:0;margin-top:20px;background:var(--sheet);border-top:var(--bar) solid var(--color-ink);border-bottom:var(--bar) solid var(--firm);padding:0 8px}
+    & .jm .ph{background:transparent;color:var(--color-ink);border-radius:0;font-family:var(--font-display);font-weight:600;font-size:16px;padding:11px 12px 9px}
+    & .jm .row{gap:0;margin-top:0;background:var(--sheet);padding:0 8px}
+    & .jm .c{background:transparent;border:0;border-radius:0;padding:12px 12px;min-height:96px;font-size:15.5px}
+    & .jm .c b{font-family:var(--font-body);font-style:italic;font-weight:400;font-size:13.5px}
+    & .jm .row:last-of-type .c{border-top:1px solid var(--color-rule)}
+    & .jm svg{margin-top:0;height:120px;background:
+        linear-gradient(var(--color-rule) 1px,transparent 1px) 0 0/100% 30px,
+        var(--sheet);
+      border-top:1px solid var(--color-rule);border-left:8px solid var(--sheet);border-right:8px solid var(--sheet)}
+    & .jm svg path{stroke:var(--color-accent);stroke-width:2}
+    & .jm svg circle{fill:var(--sheet);stroke:var(--color-accent);r:6}
+  }
+  /* the file on the ink band, beside an index of entries on ruled paper */
+  &[data-s="info"]{
+    & .info .left{background:var(--color-ink);color:var(--color-paper)}
+    & .info .left .mark{color:var(--sheet)}
+    & .info .left h2{color:var(--color-paper);border-top:1px solid color-mix(in oklab,var(--color-paper) 35%,transparent);padding-top:22px}
+    & .info .left .pic{background:var(--sheet);border-top:0}
+    & .info .left .pic::after{display:none}
+    & .info .tiles{gap:0 28px;padding:56px 48px;counter-reset:t;align-content:center}
+    & .info .tile{border-top:1px solid var(--color-rule);padding:16px 0 30px;counter-increment:t;gap:4px}
+    & .info .tile:nth-child(-n+3){border-top:var(--bar) solid var(--firm)}
+    & .info .tile:nth-child(3n+2){border-top-color:var(--color-rule)}
+    & .info .tile:nth-child(2){border-top-color:var(--firm)}
+    & .info .tile::before{content:"0" counter(t);font-family:var(--mono);font-size:14px;font-weight:500;color:var(--color-muted)}
+    & .info .tile:nth-child(3)::before{color:var(--color-accent-text)}
+    & .info .tile strong{font-size:22px;color:var(--color-ink)}
+    & .info .tile span{font-size:16px}
+  }
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:var(--bar) solid var(--color-ink);font-family:var(--font-body);font-style:italic}
+    & .rep .head .mark{font-style:normal}
+    & .rep .stand{color:var(--color-ink-2)}
+    & .rep .q{font-style:italic;font-size:24px;border-top:1px solid var(--color-rule);padding-top:14px}
+    & .rep tr:nth-child(4) td{background:var(--point);color:var(--color-accent-text)}
+  }
+  /* a directory entry: the plate on the left, four ruled definitions, no boxes */
+  &[data-s="per"]{
+    & .per .q{font-style:italic;border-top:1px solid var(--color-rule);border-bottom:0;padding-top:14px}
+    & .per .two{gap:0 28px;margin-top:20px}
+    & .per .card{background:transparent;border-top:1px solid var(--color-rule);padding:12px 0 16px;font-size:16px}
+    & .per .card:nth-child(-n+2){border-top:var(--bar) solid var(--firm)}
+    & .per .card h4{font-family:var(--font-display);font-weight:600;font-size:15px;color:var(--color-ink);margin-bottom:4px}
+  }
+  &[data-s="gap"]{
+    & .gap table{margin-top:26px}
+    & .gap td{padding:17px 16px}
+    & .gap th:last-child,& .gap td:last-child{text-align:right}
+    /* levels are words in the last column, not badges; the wide ones print in the chart magenta */
+    & .gap .lvl{border:0;padding:0;border-radius:0;background:transparent;font-family:var(--font-display);font-weight:500;font-size:15px;color:var(--color-ink-2)}
+    & .gap .lvl.hi{background:transparent;color:var(--color-accent-text);font-weight:600}
+    & .gap tr:nth-child(2) td{background:var(--point)}
+  }
+  &[data-s="sg"]{
+    & .sg .fc{padding:30px 32px;justify-content:flex-start;min-height:300px}
+    & .sg .fc .lab{border-bottom:var(--bar) solid var(--firm);padding-bottom:10px;margin-bottom:10px}
+    & .sg .fc .d{font-size:28px}
+    /* answers as rows of a table, the chosen one pointed in magenta */
+    & .sg .opt{border:0;border-top:1px solid var(--color-rule);border-radius:0;margin-top:0;padding:16px 12px;font-size:17px}
+    & .sg .opt:first-of-type{border-top:var(--bar) solid var(--firm);margin-top:14px}
+    & .sg .opt:last-of-type{border-bottom:1px solid var(--color-rule)}
+    & .sg .opt i{border-radius:2px;border:1px solid var(--color-muted);width:16px;height:16px}
+    & .sg .opt.on{background:color-mix(in oklab,var(--color-accent) 10%,var(--color-paper));box-shadow:none;color:var(--color-accent-text);font-weight:500}
+    & .sg .opt.on i{background:var(--color-accent);border-color:var(--color-accent)}
+  }
+  /* a chart of terms: sheet labels with an ink rule at the head, hairline leaders, the subject on the ink band */
+  &[data-s="mm"]{
+    & .mm rect{fill:var(--sheet);stroke:none;rx:0}
+    & .mm g:not(.hub) rect{filter:drop-shadow(0 -2px 0 var(--color-ink))}
+    & .mm path{stroke:var(--firm);stroke-width:1}
+    & .mm text{font-family:var(--font-body);font-size:17px;fill:var(--color-ink)}
+    & .mm .hub rect{fill:var(--color-ink);rx:0;filter:none}
+    & .mm .hub text{fill:var(--color-paper);font-family:var(--font-display);font-size:23px;letter-spacing:-0.02em}
+  }
+  &[data-s="proto"]{
+    & .proto nav{background:var(--color-paper-2);border-right:1px solid var(--color-rule);gap:0}
+    & .proto nav .mark{border-bottom:var(--bar) solid var(--firm);padding-bottom:14px}
+    & .proto nav a{border-radius:0;border-bottom:1px solid var(--color-rule);padding:12px 2px;font-family:var(--font-display);font-weight:500}
+    & .proto nav a.on{background:transparent;color:var(--color-ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--color-accent);border-bottom-color:var(--color-accent)}
+    & .proto .list{background:var(--sheet);border:0;border-top:var(--bar) solid var(--color-ink);border-radius:0}
+    & .proto .li{background:transparent;border-bottom:1px solid var(--color-rule);padding:15px 18px}
+    & .proto .li strong{font-family:var(--font-body);font-weight:600;color:var(--color-ink)}
+    & .proto .li .at{font-family:var(--font-display);font-weight:500 !important;text-align:right}
+    & .proto .li:first-child{background:var(--point)}
+    /* the well: a paper step under a firm rule */
+    & .proto .draft{background:var(--color-paper-2);border-radius:0;border-top:var(--bar) solid var(--firm);padding:16px 18px;font-size:17px}
+    & .proto .draft .lab{font-style:italic;font-weight:400}
+  }
+  /* the chronology as a dated table on the sheet: a firm rule at the head, hairlines between columns */
+  &[data-s="chr"]{
+    & .chr .line{margin-top:96px;gap:0;background:var(--sheet);border-top:var(--bar) solid var(--color-ink);padding:0 8px}
+    & .chr .ev{padding:20px 16px 34px;border-left:1px solid var(--color-rule);font-size:16.5px}
+    & .chr .ev:first-child{border-left:0}
+    & .chr .ev::before{display:none}
+    & .chr .ev strong{font-size:21px;color:var(--color-ink);border-bottom:var(--bar) solid var(--firm);padding-bottom:12px;margin-bottom:14px}
+    & .chr .ev.key{background:var(--point)}
+    & .chr .ev.key strong{color:var(--color-accent-text);border-bottom-color:var(--color-accent)}
+  }
+}

@@ -12,6 +12,7 @@ A screen is reached by clicking the control whose visible text is its name (exac
 
 POST /pages {html, mode, selector?, screens?, width?, height?, out_width?, css?, want: [png|pdf|stages], brand?}
   -> {pages: [png, ...], pdf, stages: [html, ...], width, height, truncated, unreachable}
+mode "whole" is the page in one piece, however tall: one picture and a one-page PDF (2 Dec, a journey map kept whole).
 mode "flow" cuts a long page into 16:9 pages without cutting through a line, a picture or a small box; "slides"
 makes one page of each element matching selector; "screens" makes one page of each screen of an app (as /shots).
 A stage is one page as a 1920x1080 document for HiC's PowerPoint exporter: a picture of the page with its text
@@ -25,6 +26,8 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 app = FastAPI(title="IA Next renderer")
+from diagrams import router as _diagrams          # noqa: E402 (3 Dec) HiC's diagram renderer and exporter, copied here
+app.include_router(_diagrams)
 MAX_HTML = 2_000_000
 MAX_SCREENS = 8
 
@@ -263,6 +266,9 @@ def shots(r: ShotRequest):
 # ---- 16:9 pages of a finished artifact ------------------------------------------------------------------------------
 MAX_DOC = 40_000_000
 MAX_PAGES = 80
+WHOLE_PIXELS = 16000               # the tallest picture the browser captures in one piece, in device pixels
+WHOLE_AREA = 120_000_000           # and the most pixels in it
+WHOLE_PDF = 18000                  # the tallest PDF page, in CSS pixels (a PDF page stops at 200 inches)
 
 
 class PagesRequest(BaseModel):
@@ -635,13 +641,13 @@ def fit(r: FitRequest):
 def pages(r: PagesRequest):
     if not r.html or len(r.html) > MAX_DOC:
         raise HTTPException(400, "send one HTML document under 40 MB")
-    if r.mode not in ("flow", "slides", "screens", "print"):
-        raise HTTPException(400, "mode is flow, slides, screens or print")
+    if r.mode not in ("flow", "slides", "screens", "print", "whole"):
+        raise HTTPException(400, "mode is flow, slides, screens, print or whole")
     if r.mode == "slides" and not r.selector.strip():
         raise HTTPException(400, "slides mode needs a selector")
     want = {w for w in r.want if w in ("png", "pdf", "stages", "dom")} or {"png"}
     from playwright.sync_api import sync_playwright
-    W = max(640, min(r.width, 2560))
+    W = max(640, min(r.width, 4000 if r.mode == "whole" else 2560))
     H = r.height if r.height > 0 else round(W * 9 / 16)
     H = max(360, min(H, 6000))
     max_pages = max(1, min(r.max_pages, MAX_PAGES))
@@ -665,7 +671,7 @@ def pages(r: PagesRequest):
 
             scale = r.out_width / W
             page = open_page(W, H, scale)
-            if r.mode == "flow":
+            if r.mode in ("flow", "whole"):
                 # content wider than the page, either the page itself or a table scrolling sideways inside it: lay the
                 # page out at the width that shows all of it (twice at most: centred content can move when widened)
                 unscroll = False
@@ -681,6 +687,39 @@ def pages(r: PagesRequest):
                     page.context.close()
                     page = open_page(W, H, scale, unscroll=unscroll)
                     out["width"], out["height"] = W, H
+            if r.mode == "whole":
+                # (2 Dec, owner: "I do NOT understand why the full journey cannot be completely represented, intact, in
+                # the image download. It would just be a very large .png") The page in one piece: nothing cut, nothing
+                # laid out again. The picture is as sharp as the browser allows for its height; the PDF is one page of
+                # the page's own size, with its text kept as text.
+                page.emulate_media(media="screen")
+                page.evaluate(_UNSCROLL_JS)
+                _settle(page)
+                measure = "() => Math.ceil(Math.max(document.documentElement.scrollHeight, document.body.scrollHeight))"
+                full = int(page.evaluate(measure))
+                if "png" in want:
+                    best = min(scale, WHOLE_PIXELS / max(full, 1), (WHOLE_AREA / max(full * W, 1)) ** 0.5)
+                    best = max(0.25, min(scale, best))
+                    if best < scale - 0.01:               # too tall for this sharpness: the same page, less magnified
+                        page.context.close()
+                        scale = best
+                        page = open_page(W, H, scale, unscroll=True)
+                        page.emulate_media(media="screen")
+                        page.evaluate(_UNSCROLL_JS)
+                        _settle(page)
+                        full = int(page.evaluate(measure))
+                    out["pages"].append(base64.b64encode(page.screenshot(type="png", full_page=True)).decode("ascii"))
+                if "pdf" in want:
+                    k = min(1.0, WHOLE_PDF / max(full, 1))    # a PDF page has a largest size; a taller page is printed smaller
+                    pw, ph = W * k, (full + 4) * k
+                    page.add_style_tag(content=f"@page{{size:{pw:.2f}px {ph:.2f}px;margin:0}}"
+                                               "html,body{margin-top:0!important;margin-bottom:0!important}"
+                                               "*{break-inside:auto!important;break-before:auto!important;break-after:auto!important}")
+                    out["pdf"] = base64.b64encode(page.pdf(width=f"{pw:.2f}px", height=f"{ph:.2f}px", scale=k, print_background=True,
+                                                           prefer_css_page_size=True, page_ranges="1",
+                                                           margin={"top": "0", "right": "0", "bottom": "0", "left": "0"})).decode("ascii")
+                out["width"], out["height"] = W, full
+                return out
             if r.mode == "screens":
                 return _screens(page, r, W, H, scale, want, out)
             if r.mode == "print":

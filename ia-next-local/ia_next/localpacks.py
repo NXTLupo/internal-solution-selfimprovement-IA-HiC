@@ -58,8 +58,39 @@ def is_local(pid):
     return pid in load()["packs"]
 
 
+REGISTRY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pack_registry.json")
+# GDELT's document search, for HiC's GDELT source (its definition names no address)
+GDELT_DOC = "https://api.gdeltproject.org/api/v2/doc/doc?query={q}&mode=artlist&format=json&maxrecords=25&sort=datedesc"
+
+
+def registry():
+    """HiC's 17 packs and their sources, copied into IA Next Local (pack_registry.json, IA Next Local's
+    own copy since 5 Dec 2026): {"packs": {id: {name, kind, industries, description}}, "sources": {id: {...}}}.
+    (3 Dec, owner: IA Next Local never needs HiC's containers; HiC restarting once made 17 packs vanish from the panel.)"""
+    if "reg" not in _CACHE:
+        try:
+            with open(REGISTRY, encoding="utf-8") as fh:
+                d = json.load(fh) or {}
+        except (OSError, ValueError):
+            d = {}
+        d.setdefault("packs", {})
+        d.setdefault("sources", {})
+        _CACHE["reg"] = d
+    return _CACHE["reg"]
+
+
+def all_packs():
+    """{id: pack} for HiC's packs and the local ones."""
+    return dict(registry()["packs"], **{pid: dict(p, local=True) for pid, p in load()["packs"].items()})
+
+
+def all_sources():
+    """{id: source} for every source of every pack (and HiC's few sources outside every pack)."""
+    return dict(registry()["sources"], **sources())
+
+
 def source_ids(pid):
-    return [sid for sid, s in load()["sources"].items() if pid in (s.get("packs") or [])]
+    return [sid for sid, s in all_sources().items() if pid in (s.get("packs") or [])]
 
 
 def sources():
@@ -77,50 +108,44 @@ def subreddits():
 
 
 def pack_listing():
-    """The local packs as HiC's /api/source-packs lists its own."""
-    out = []
-    for pid, p in load()["packs"].items():
-        out.append({"id": pid, "name": p.get("name") or pid, "kind": "industry", "industries": p.get("industries") or [],
-                    "description": p.get("description") or "", "sourceCount": len(source_ids(pid)), "local": True})
-    return out
+    """Every pack as HiC's /api/source-packs listed them (industry packs first, then themes, each by name), with the
+    number of sources IA Next searches for it."""
+    count = {}
+    for s in all_sources().values():
+        for pid in s.get("packs") or []:
+            count[pid] = count.get(pid, 0) + 1
+    out = [{"id": pid, "name": p.get("name") or pid, "kind": p.get("kind") or "industry", "industries": p.get("industries") or [],
+            "description": p.get("description") or "", "sourceCount": count.get(pid, 0), **({"local": True} if p.get("local") else {})}
+           for pid, p in all_packs().items()]
+    return sorted(out, key=lambda p: (p["kind"] != "industry", p["name"]))
 
 
 # ---- the HiC call layer -----------------------------------------------------------------------------------------------
 def intercept(method, path, timeout, kw, forward):
-    """The local answer for a pack route, or None to let the call go to HiC unchanged."""
-    if method != "GET" or not load()["packs"]:
+    """The answer for every pack route, made on this machine (3 Dec, owner: IA Next Local is self-contained; nothing
+    here goes to HiC). None for any other route."""
+    if method != "GET":
         return None
     if path == "/api/source-packs":
-        try:
-            got = forward(method, path, timeout, **kw) or {}
-        except Exception:
-            got = {"packs": []}                    # HiC down: the local packs are still listed and searchable
-        have = {p.get("id") for p in got.get("packs") or []}
-        return dict(got, packs=list(got.get("packs") or []) + [p for p in pack_listing() if p["id"] not in have])
+        return {"packs": pack_listing(), "totalSources": len(all_sources())}
     if path.startswith("/api/source-packs/"):
         pid = path.rsplit("/", 1)[1]
-        if is_local(pid):
-            return {"id": pid, "sourceIds": source_ids(pid)}
-        return None
+        p = all_packs().get(pid)
+        ids = source_ids(pid) if p else []
+        return {"id": pid, "name": (p or {}).get("name") or pid, "sourceIds": ids, "sourceCount": len(ids)}
+    if path == "/api/sources":
+        cats = {}
+        for sid, s in all_sources().items():
+            cats.setdefault(s.get("category") or "Other", {"sources": []})["sources"].append(
+                {"id": sid, "name": s.get("name") or sid, "type": s.get("type") or s.get("kind") or "", "packs": s.get("packs") or []})
+        return {"categories": cats, "total": len(all_sources())}
     if path == "/api/multi-search":
         params = dict(kw.get("params") or {})
         ids = [s for s in str(params.get("sources") or "").split(",") if s]
-        mine = [s for s in ids if s in load()["sources"]]
-        if not mine:
-            return None
-        q = str(params.get("q") or "")
-        limit = int(params.get("limit") or 3)
-        local = search_sources(mine, q, limit)
-        theirs = [s for s in ids if s not in load()["sources"]]
-        hic_results = {}
-        if theirs:
-            try:
-                out = forward(method, path, timeout, **dict(kw, params=dict(params, sources=",".join(theirs)))) or {}
-                for sid, res in zip(theirs, out.get("results") or []):
-                    hic_results[sid] = res
-            except Exception:
-                pass                               # HiC's half failed: the local half still answers
-        return {"results": [local.get(s) or hic_results.get(s) or {"source": s, "items": []} for s in ids], "local": len(mine)}
+        found = search_sources(ids, str(params.get("q") or ""), int(params.get("limit") or 3))
+        every = all_sources()
+        return {"results": [found.get(s) or {"source": (every.get(s) or {}).get("name") or s, "items": []} for s in ids],
+                "local": len(ids)}
     return None
 
 
@@ -387,15 +412,144 @@ def _api_items(url, q):
     return [x for x in out if str(x.get("url") or "").startswith("http")]
 
 
+# ---- HiC's own connector kinds, read here (3 Dec; HiC's method in its multi-search, on this machine) ------------------
+_KNOWN_API = ("openalex.org", "crossref.org", "europepmc", "ebi.ac.uk", "clinicaltrials.gov", "api.fda.gov",
+              "federalregister.gov", "efts.sec.gov", "eutils.ncbi", "gdeltproject.org", "arxiv.org")
+
+
+def _text(v):
+    """A field as plain text (HiC's to_str): dicts give their English or text value, lists their first items."""
+    if v is None:
+        return ""
+    if isinstance(v, dict):
+        return str(v.get("en") or v.get("text") or next(iter(v.values()), ""))
+    if isinstance(v, list):
+        return ", ".join(str(x) for x in v[:5])
+    return str(v)
+
+
+def rest_template(s, limit=3, sid=""):
+    """The address of a HiC REST source with {q} where the question goes: its base address, fixed parameters, query
+    parameter and limit parameter, as HiC's connector builds them. "" when it has no address."""
+    from urllib.parse import urlencode
+    base = s.get("base_url") or s.get("url") or ""
+    if not base:
+        return ""
+    n = str(min(max(limit * 3, 10), 50))
+    if "arxiv.org" in base:                       # an arxiv_cs_ai source searches its own category, as in HiC
+        arch, _, sub = sid[len("arxiv_"):].partition("_") if sid.startswith("arxiv_") else ("", "", "")
+        cat = f"{arch}.{sub.upper()}" if sub else arch          # arXiv's categories are case-sensitive: cs.AI
+        where = f"cat:{cat}+AND+all:{{q}}" if cat else "all:{q}"
+        return f"https://export.arxiv.org/api/query?search_query={where}&sortBy=relevance&sortOrder=descending&max_results={n}"
+    params = {k: str(v) for k, v in (s.get("params") or {}).items()}
+    if s.get("limit_param"):
+        params[s["limit_param"]] = n
+    qp = s.get("query_param")
+    if qp == "_query_":                            # the question is part of the path (DOAJ)
+        return base.rstrip("/") + "/{q}" + ("?" + urlencode(params) if params else "")
+    if qp:
+        params[qp] = "QQQ"
+    return base + (("&" if "?" in base else "?") + urlencode(params).replace("QQQ", "{q}") if params else "")
+
+
+def _path(d, path):
+    for part in str(path or "").split("."):
+        if part:
+            d = d.get(part) if isinstance(d, dict) else None
+    return d
+
+
+def _rest_items(s, q, limit, sid=""):
+    from . import currency
+    url = rest_template(s, limit, sid)
+    if not url:
+        return []
+    if any(h in urlparse(url).netloc.lower() for h in _KNOWN_API):
+        return _api_items(url, q)
+    status, body, _ = _get(_template(url, q))
+    if status != 200 or not body:
+        return []
+    try:
+        d = json.loads(body.decode("utf-8", "replace"))
+    except ValueError:
+        return []
+    rows = _path(d, s.get("results_path")) if s.get("results_path") else d
+    out = []
+    for r in (rows if isinstance(rows, list) else [rows] if isinstance(rows, dict) else []):
+        if not isinstance(r, dict):
+            continue
+        if isinstance(r.get("data"), dict) and "title" in r["data"]:          # Reddit's {data: {...}}
+            r = r["data"]
+        link = _text(r.get("url") or r.get("doi") or r.get("link") or r.get("URL") or r.get("permalink") or r.get("html_url"))
+        link = "https://www.reddit.com" + link if link.startswith("/r/") else "https://doi.org/" + link if link.startswith("10.") else link
+        title = _text(r.get("title") or r.get("name") or r.get("story_title"))
+        if title and link.startswith("http"):
+            out.append({"title": title, "url": link,
+                        "content": _text(r.get("abstract") or r.get("description") or r.get("snippet") or r.get("selftext")
+                                         or r.get("body") or r.get("story_text"))[:3000],
+                        "date": currency.parse_date(_text(r.get("date") or r.get("published") or r.get("publication_date")
+                                                          or r.get("created_at") or r.get("lastModified"))) or ""})
+    return out
+
+
+def _ckan_items(s, q, limit):
+    """A CKAN open-data portal's datasets for the question (package_search)."""
+    from . import currency
+    base = s.get("base_url") or ""
+    if not base:
+        return []
+    status, body, _ = _get(_template(base + ("&" if "?" in base else "?") + f"q={{q}}&rows={max(limit * 2, 5)}", q))
+    try:
+        rows = ((json.loads(body.decode("utf-8", "replace")).get("result") or {}).get("results") or []) if status == 200 else []
+    except ValueError:
+        rows = []
+    site = "{0.scheme}://{0.netloc}".format(urlparse(base))
+    return [{"title": r.get("title") or r.get("name"), "url": f"{site}/dataset/{r['name']}",
+             "content": str(r.get("notes") or "")[:3000], "date": currency.parse_date(str(r.get("metadata_modified") or "")) or ""}
+            for r in rows if isinstance(r, dict) and r.get("name")]
+
+
+def _socrata_items(s, q, limit):
+    """A Socrata open-data portal's datasets for the question (the public Discovery API)."""
+    from . import currency
+    dom = s.get("domain") or ""
+    if not dom:
+        return []
+    status, body, _ = _get(_template(f"https://api.us.socrata.com/api/catalog/v1?domains={dom}&q={{q}}&limit={max(limit * 2, 5)}", q))
+    try:
+        rows = json.loads(body.decode("utf-8", "replace")).get("results") or [] if status == 200 else []
+    except ValueError:
+        rows = []
+    out = []
+    for r in rows:
+        res = r.get("resource") or {}
+        link = r.get("link") or r.get("permalink") or ""
+        if res.get("name") and str(link).startswith("http"):
+            out.append({"title": res["name"], "url": link, "content": str(res.get("description") or "")[:3000],
+                        "date": currency.parse_date(str(res.get("updatedAt") or "")) or ""})
+    return out
+
+
+READABLE = ("rss", "reddit_feed", "news_query", "api", "news_sites", "rest", "ckan", "socrata", "gdelt")
+
+
 def read_source(sid, q, limit=3):
-    """One local source's items for a question, in multi-search's shape."""
-    s = load()["sources"].get(sid) or {}
+    """One source's items for a question, in multi-search's shape: the local packs' sources and HiC's, read here."""
+    s = all_sources().get(sid) or {}
     kind, url = s.get("kind") or "", s.get("url") or ""
     items = []
     trig = triggers_for(sid)
     try:
-        if kind == "rss":
+        if kind in ("rss", "reddit_feed"):
             items = _rank(_feed(url), q, limit, trig)
+        elif kind == "rest":
+            items = _rank(_rest_items(s, q, limit, sid), q, limit, trig)
+        elif kind == "ckan":
+            items = _rank(_ckan_items(s, q, limit), q, limit, trig)
+        elif kind == "socrata":
+            items = _rank(_socrata_items(s, q, limit), q, limit, trig)
+        elif kind == "gdelt":
+            items = _rank(_gdelt_items(url or GDELT_DOC, q), q, limit, trig)
         elif kind == "news_query":
             items = _rank(_feed(_template(url, q)), q, limit, trig)
         elif kind == "api":
@@ -404,14 +558,16 @@ def read_source(sid, q, limit=3):
             items = _rank(_site_items(s, q), q, limit * max(1, len(s.get("sites") or []) // 2), trig)
     except Exception:
         items = []
-    return {"source": s.get("name") or sid, "items": items, "credibilityTier": int(s.get("tier") or 2), "local": True}
+    return {"source": s.get("name") or sid, "items": items, "credibilityTier": int(s.get("tier") or 2),
+            "category": s.get("category") or "", "local": True}
 
 
 def search_sources(ids, q, limit=3):
-    """{source id: result} for local sources, read side by side, with stories two independent outlets carry marked
+    """{source id: result} for the sources asked, read side by side, with stories two independent outlets carry marked
     (corroborate)."""
     from concurrent.futures import ThreadPoolExecutor
-    readable = [s for s in ids if (load()["sources"].get(s) or {}).get("kind") in ("rss", "news_query", "api", "news_sites")]
+    every = all_sources()
+    readable = [s for s in dict.fromkeys(ids) if (every.get(s) or {}).get("kind") in READABLE]
     out = {}
     with ThreadPoolExecutor(max_workers=WORKERS) as ex:
         for sid, res in zip(readable, ex.map(lambda s: read_source(s, q, limit), readable)):
@@ -459,3 +615,99 @@ def corroborate(results, share=0.4, days=1):
     for res in results.values():
         res["items"] = sorted(res.get("items") or [], key=lambda it: 0 if it.get("corroborated_by") else 1)
     return results
+
+
+# ---- publications the person named (3 Dec: HiC's /api/sources/named before; IA Next Local is self-contained) --------
+def _squash(s):
+    return re.sub(r"[^a-z0-9]", "", str(s or "").lower())
+
+
+def _host(s):
+    return (s.get("domain") or urlparse(s.get("url") or "").netloc or "").lower().removeprefix("www.").split("/")[0]
+
+
+def resolve_name(name):
+    """The registry sources that are this publication: [(source id, source)], best first. A name matches a source whose
+    name starts with it or holds it as a whole phrase, or whose domain is it ("Higher Ed Dive", "highereddive.com")."""
+    want, sq = str(name or "").strip().lower(), _squash(name)
+    if len(sq) < 3:
+        return []
+    hits = []
+    for sid, s in all_sources().items():
+        nm = str(s.get("name") or "").lower()
+        host = _host(s)
+        if nm.startswith(want) or re.search(r"(^|\W)" + re.escape(want) + r"(\W|$)", nm):
+            hits.append((0 if nm.startswith(want) else 1, sid, s))
+        elif host and _squash(host.rsplit(".", 1)[0]) == sq:
+            hits.append((2, sid, s))
+    return [(sid, s) for _r, sid, s in sorted(hits, key=lambda h: (h[0], h[1]))]
+
+
+def _safe(fn, *a):
+    try:
+        got = fn(*a)
+    except Exception:
+        return {}
+    return got if isinstance(got, dict) else {}
+
+
+def named(names, query, per_name=3, search=None, read=None):
+    """Pages about the query from each named publication, found on this machine: [{"name", "status": found|nothing|
+    unresolved, "host", "registry": [{"id", "name"}], "note", "items": [{"title", "url", "published", "content"}]}].
+    The publication's own feed or API in the registry is read first (read_source); a `site:` search on its domain fills
+    the rest (localsearch); each page is then read in full (pagetext.read, no browser), since a builder needs the text."""
+    from concurrent.futures import ThreadPoolExecutor
+    if search is None:
+        from . import localsearch
+        search = localsearch.search
+    if read is None:
+        from . import pagetext
+        read = lambda u: pagetext.read(u, deep=True, browser=False)      # noqa: E731
+    out = []
+    for name in [str(n).strip() for n in names or [] if str(n or "").strip()][:8]:
+        regs = resolve_name(name)
+        hosts = list(dict.fromkeys(h for h in (_host(s) for _sid, s in regs) if h))
+        if not hosts and "." in name and " " not in name:
+            hosts = [name.lower().removeprefix("https://").removeprefix("http://").removeprefix("www.").split("/")[0]]
+        found = []
+        for sid, s in regs[:3]:
+            if s.get("kind") in READABLE:
+                found += [{"title": it.get("title") or "", "url": it.get("url") or "", "published": it.get("date") or it.get("published") or ""}
+                          for it in read_source(sid, query, per_name * 2).get("items") or []]
+        if not hosts and not regs:                # not in the registry and not an address: its own site on the open web
+            sq = _squash(name)
+            for r in _safe_list(search, f'"{name}" {query}', 12):
+                h = (urlparse(r.get("url") or "").hostname or "").lower().removeprefix("www.")
+                if sq and sq in _squash(h):
+                    hosts = [h]
+                    break
+        for h in hosts[:2]:
+            if len(found) >= per_name * 2:
+                break
+            for r in _safe_list(search, f"site:{h} {query}", 8):
+                u = str(r.get("url") or "")
+                rh = (urlparse(u).hostname or "").lower().removeprefix("www.")
+                if u.startswith("http") and (rh == h or rh.endswith("." + h)):
+                    found.append({"title": r.get("title") or "", "url": u, "published": r.get("date") or ""})
+        todo = list({it["url"]: it for it in found if str(it["url"]).startswith("http")}.values())[:per_name * 2]
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            pages = list(ex.map(lambda it: _safe(read, it["url"]), todo))
+        items = []
+        for it, pg in zip(todo, pages):
+            text = str(pg.get("text") or "").strip()
+            if pg.get("ok") and len(text) >= 400 and len(items) < per_name:
+                items.append({"title": pg.get("title") or it["title"], "url": it["url"], "content": text,
+                              "published": it["published"] or str(pg.get("date") or "")[:10]})
+        known = bool(hosts or regs)
+        out.append({"name": name, "status": "found" if items else ("nothing" if known else "unresolved"),
+                    "host": hosts[0] if hosts else "",
+                    "note": "" if items else ("no page on the subject could be read" if known else "not in the source registry or found on the web"),
+                    "registry": [{"id": sid, "name": s.get("name") or sid} for sid, s in regs[:3]], "items": items})
+    return out
+
+
+def _safe_list(search, q, limit):
+    try:
+        return search(q, limit=limit) or []
+    except Exception:
+        return []

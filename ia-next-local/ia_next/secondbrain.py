@@ -1,16 +1,15 @@
-"""The second brain (plan Part 2, owner decision 17 Nov: use HiC's engine through the host).
-
-Every source IA Next builds from is archived in HiC's wiki through /api/wiki/write-article, where HiC chunks it, enters
-it in the manifest and embeds it: one knowledge store for HiC and IA Next, reusable by later work. Builders then read
-evidence back as manifest chunk pointers (`<wikiPath>#cN`), resolved to verbatim text by /api/wiki/read-article, instead
-of the first few thousand characters of each source.
+"""The second brain: every source IA Next Local builds from is filed in its own Library (librarysearch.py), cut into
+passages on this machine and embedded by the local embedding model, so later work reuses it. Builders read evidence back
+as passage pointers (`lib/<page>#cN`) instead of the first few thousand characters of each source.
 
 Why (17 Nov owner failure): a product vision deck asked to use three attached documents saw only the first 12,000
 characters of each source, alongside an old test interview. With chunks, a named source is read whole when it fits the
 budget, and the rest of the engagement is never mixed in (source_ids select the pages, as a manifest selection).
 
-When HiC is not running, sources are cut into local chunks of the same size so coverage never falls back to truncation;
-the evidence report says which path served each source.
+History: until 3 Dec 2026 pages went to HiC's wiki through its proxy (/api/wiki/write-article, chunks-by-goal,
+read-article). HiC's wiki was copied into the Library on 26 Nov (hicmigrate.py), and on 3 Dec the owner asked for IA Next
+Local to stand on its own ("Why do we have to be coupled to HiC's containers?"), so nothing here calls HiC any more. An
+old pointer into HiC's wiki (`articles/...#cN`) is read from the Library's copy of that page.
 """
 import hashlib
 import json
@@ -63,45 +62,26 @@ def _save_map(eid, m):
 
 
 def archive(eid, src):
-    """Archive one source in HiC's wiki and return its wiki path (HiC's canonical page when it already held the same
-    body). Re-archives only when the text changed. Raises hic.HicUnavailable when HiC is not running."""
+    """File one source in IA Next Local's Library and return its page pointer ("lib/..."). Re-files only when the text
+    changed; a source an older run archived in HiC's wiki is filed in the Library the first time it is used again.
+    (3 Dec, owner: IA Next Local is self-contained; sources used to go to HiC's wiki through its proxy.)"""
     text = src.get("text") or ""
     if len(text) < 40:
         return ""
     digest = _sha(text)
     with _LOCK:
         known = _map(eid).get(src["id"])
-    if known and known.get("sha256") == digest and known.get("wiki_path"):
+    if known and known.get("sha256") == digest and str(known.get("wiki_path") or "").startswith("lib/"):
         return known["wiki_path"]
-    upload = not src.get("url")
-    body = {"url": src.get("url") or f"ia-next://{eid}/{src['id']}/{digest[:16]}", "content": text,
-            "title": src.get("title") or src["id"], "kind": "upload" if upload else "article", "engagement": eid,
-            "method": "upload" if upload else "api", "source": "IA Next upload" if upload else (src.get("publisher") or "web")}
-    # field test 23 Nov (E8): pages were archived with date "", author "" and no tier although the feed gave them
-    from . import currency
-    if currency.parse_date(src.get("date")):
-        body["date"] = currency.parse_date(src["date"])
-    if src.get("author"):
-        body["author"] = str(src["author"])[:120]
-    if src.get("tier"):
-        body["tier"] = int(src["tier"])
-    got = hic._call("POST", "/api/wiki/write-article", 180, json=body)
-    path = got.get("canonicalPath") or got.get("wikiPath") or ""
-    if not path:
-        raise hic.HicUnavailable(f"HiC did not archive {src['id']}: {str(got.get('error') or 'no wiki path')[:200]}")
-    with _LOCK:
-        m = _map(eid)
-        # uplift plan WS-3 step 5: a page HiC could not embed (its embedder down) is written and chunked but not
-        # searchable; it waits in this map for embed_pending() to re-chunk it once the embedder answers again
-        m[src["id"]] = {"wiki_path": path, "sha256": digest, "title": src.get("title") or "",
-                        "embedded": bool(got.get("embedded", True))}
-        _save_map(eid, m)
-    return path
+    return file_locally(eid, [src]).get(src["id"]) or ""
 
 
 def archive_upload_later(eid, sid):
     """Archive a new upload in the background (the upload does not wait for it). A failure is left alone: the source
     is archived when work is next built from it, and that build's evidence report says which path served it."""
+    import os
+    if os.environ.get("IA_NEXT_KEEP_READY", "1") == "0":   # under test: a late thread on a database being reset crashes the run
+        return
     def run():
         try:
             from . import transcripts
@@ -114,33 +94,9 @@ def archive_upload_later(eid, sid):
     threading.Thread(target=run, daemon=True, name=f"archive-{sid}").start()
 
 
-_SPAN = re.compile(r'id:\s*"[^"\n]*#c(\d+)"\s*\n\s*char_span:\s*\[\s*(\d+)\s*,\s*(\d+)\s*\]')
-
-
-def slice_chunks(path, content):
-    """The page's manifest chunks, cut exactly as HiC's read-article cuts one (its _slice_chunk_from_article): each
-    chunk's char_span in the frontmatter indexes the body after the frontmatter. [(pointer, text)] in order."""
-    if not (content or "").startswith("---"):
-        return []
-    fm_end = content.find("\n---", 4)
-    if fm_end < 0:
-        return []
-    front, body = content[:fm_end], content[fm_end + 4:].lstrip("\n")
-    out = {}
-    for m in _SPAN.finditer(front):
-        i, a, b = int(m.group(1)), int(m.group(2)), int(m.group(3))
-        if 0 <= a < b <= len(body):
-            out[i] = (f"{path}#c{i}", body[a:b].strip())
-    return [out[i] for i in sorted(out) if out[i][1]]
-
-
 def _manifest_chunks(eid, src):
-    """The source's chunks from the manifest, in document order: [{source_id, title, pointer, text}].
-
-    17 Nov: this used to call /api/manifest/chunks-from-selection and then one read per chunk. Each selection call made
-    HiC load its whole manifest on its event loop, and during the owner's HiC session those loads stalled HiC's proxy
-    long enough for a worker to be killed. Now: one read of the page, the chunks cut by their manifest spans, and the
-    chunks kept here, so an unchanged source is never read from HiC again."""
+    """The source's Library passages, in document order: [{source_id, title, pointer, text}]. The passages are kept in
+    the engagement's map, so an unchanged source is never cut again."""
     path = archive(eid, src)
     if not path:
         return []
@@ -148,21 +104,16 @@ def _manifest_chunks(eid, src):
     with _LOCK:
         entry = _map(eid).get(src["id"]) or {}
     cached = entry.get("chunks") if entry.get("sha256") == digest and entry.get("wiki_path") == path else None
-    if not cached:
-        got = hic._call("GET", "/api/wiki/read-article/" + urllib.parse.quote(path, safe="/."), 30)
-        cached = [{"pointer": p, "text": t} for p, t in slice_chunks(path, str(got.get("content") or ""))]
-        if cached:
-            with _LOCK:
-                m = _map(eid)
-                if (m.get(src["id"]) or {}).get("sha256") == digest:
-                    m[src["id"]]["chunks"] = cached
-                    _save_map(eid, m)
+    if not cached:                                # filed before its passages were kept here: file it again, once
+        file_locally(eid, [src])
+        with _LOCK:
+            cached = (_map(eid).get(src["id"]) or {}).get("chunks") or []
     return [{"source_id": src["id"], "title": src.get("title") or src["id"], "pointer": c["pointer"], "text": c["text"]}
             for c in cached]
 
 
 def _local_chunks(src):
-    """Paragraph-packed chunks of the whole text, so a long source is read in full even without HiC."""
+    """Paragraph-packed chunks of the whole text, so a long source is read in full when the Library cannot take it."""
     paras = [p.strip() for p in re.split(r"\n\s*\n", src.get("text") or "") if p.strip()]
     out, cur = [], ""
     for p in paras:
@@ -210,7 +161,7 @@ def material(eid, sources, objective="", budget=BUDGET_CHARS, prefer=None):
         got = None
         try:
             got = _manifest_chunks(eid, s)
-        except hic.HicUnavailable as e:
+        except Exception as e:                      # the Library could not take it: plain local chunks below
             via.setdefault("_reason", str(e)[:200])
         if got:
             via[s["id"]] = "manifest"
@@ -234,12 +185,6 @@ def material(eid, sources, objective="", budget=BUDGET_CHARS, prefer=None):
     picked = [c for c in chunks if id(c) in keep]
     report.update(chunks_used=len(picked), full_coverage=False)
     return picked, report
-
-
-def _hic_recall(query, engagement="", limit=20):
-    """HiC's objective-ranked chunk pointers and page records (chunks-by-goal), or ([], {})."""
-    got = hic._call("GET", "/api/manifest/chunks-by-goal", 60, params={"goal": query, "engagement": engagement or "", "limit": limit})
-    return list(got.get("chunk_ids") or []), got.get("pages") or {}
 
 
 def expand(query, call=None):
@@ -291,8 +236,8 @@ def rerank(query, items, call=None):
 
 
 def local_recall(query, engagement, k=5):
-    """When HiC cannot search (its embedder down, or HiC stopped): the engagement's own sources, chunked here and
-    ranked by term overlap. Each passage keeps its manifest pointer when this engagement has one for it."""
+    """When the Library finds nothing for the question: the engagement's own sources, chunked here and ranked by term
+    overlap. Each passage keeps its pointer when this engagement has one for it."""
     if not engagement:
         return []
     chunks = []
@@ -306,18 +251,18 @@ def local_recall(query, engagement, k=5):
             chunks += _local_chunks(s)
     top = _rank(chunks, query)[:k]
     return [{"pointer": c.get("pointer") or f"local:{c['source_id']}", "title": c.get("title") or c["source_id"],
-             "excerpt": c["text"][:900], "via": "this engagement's sources (second-brain search unavailable)"} for c in top]
+             "excerpt": c["text"][:900], "via": "this engagement's sources (nothing in the Library matched)"} for c in top]
 
 
 def recall(query, engagement="", k=5, call=None):
-    """Passages from the whole second brain, manifest first (uplift plan WS-3 step 4): HiC's objective-ranked pointers
-    for the question and, for a broad question, two rephrasings; the union read by pointer; then reranked by the fast
-    model. When HiC cannot search, the engagement's own sources answer, and each passage says so."""
+    """Passages from the whole second brain (uplift plan WS-3 step 4): the Library, searched by words and meaning on
+    this machine and reranked by the fast model; when it has nothing, the engagement's own sources answer, and each
+    passage says so."""
     q = (query or "").strip()
     if not q:
         return []
     # (26 Nov) The Library holds the old second brain and every source collected here, cut into passages and searched by
-    # words and meaning on this machine in well under a second; HiC is asked only when the Library has nothing.
+    # words and meaning on this machine in well under a second.
     try:
         from . import librarysearch
         lib = librarysearch.recall(q, k, call=call)
@@ -325,85 +270,32 @@ def recall(query, engagement="", k=5, call=None):
             return lib
     except Exception:
         pass
-    try:
-        ids, pages = _hic_recall(q, engagement, max(k * 4, 20))
-        # each search costs HiC about 25 s (measured 23 Nov over 123,842 chunks), so other phrasings are searched only
-        # when the question's own search came back thin
-        for v in (expand(q, call) if ids and len(ids) < 2 * k else []):
-            more, more_pages = _hic_recall(v, engagement, max(k * 2, 10))
-            ids += [c for c in more if c not in ids]
-            pages.update(more_pages)
-    except hic.HicUnavailable:
-        return local_recall(q, engagement, k)
-    if not ids:
-        from . import health
-        if any(s["name"] == "embedder" and not s["ok"] for s in health.deep()["services"]):
-            return local_recall(q, engagement, k)
-        return []
-    items = []
-    for cid in ids[: max(k * 3, 12)]:
-        try:
-            r = hic._call("GET", f"/api/wiki/read-article/{urllib.parse.quote(cid, safe='/.')}", 30)
-        except hic.HicUnavailable:
-            continue
-        text = str(r.get("chunk") or "").strip()
-        if text:
-            page = pages.get(cid.split("#")[0]) or {}
-            items.append({"pointer": cid, "title": page.get("title") or cid.split("#")[0], "excerpt": text[:900]})
-    return rerank(q, items, call)[:k]
-
-
-def pending_embeds():
-    """[(engagement id, source id, wiki path)] for every page archived while HiC could not embed it."""
-    out = []
-    for e in store.list_engagements(include_hidden=True):
-        for sid, entry in _map(e["id"]).items():
-            if entry.get("wiki_path") and entry.get("embedded") is False:
-                out.append((e["id"], sid, entry["wiki_path"]))
-    return out
-
-
-def embed_pending(limit=20):
-    """Each page archived while the embedder was down gets one targeted re-chunk (HiC's chunks-backfill limited to
-    that page) once the embedder answers again. Nothing is sent while it is still down. Called by the scheduler."""
-    todo = pending_embeds()
-    if not todo:
-        return {"pending": 0, "embedded": 0}
-    from . import hicmigrate                      # background work: never alongside the person's own (26 Nov)
-    if hicmigrate.foreground_busy():
-        return {"pending": len(todo), "embedded": 0, "why": "your work is running"}
-    from . import health
-    if any(s["name"] == "embedder" and not s["ok"] for s in health.deep(force=True)["services"]):
-        return {"pending": len(todo), "embedded": 0, "why": "the embedder is still down"}
-    done, failed = 0, []
-    for eid, sid, path in todo[:limit]:
-        try:
-            got = hic._call("POST", "/api/wiki/chunks-backfill", 300, params={"path_contains": path, "force": 1})
-        except hic.HicUnavailable as e:
-            failed.append(f"{path}: {str(e)[:120]}")
-            break
-        if int(got.get("embedded") or 0) >= 1:
-            with _LOCK:
-                m = _map(eid)
-                if sid in m:
-                    m[sid]["embedded"] = True
-                    _save_map(eid, m)
-            done += 1
-        else:
-            failed.append(f"{path}: {str(got.get('error') or got.get('sample_failures') or 'not embedded')[:120]}")
-    store.event("embed_retry", {"pending": len(todo), "embedded": done, "failed": failed[:5]})
-    return {"pending": len(todo), "embedded": done, "failed": failed}
+    # (3 Dec, owner: IA Next Local is self-contained) HiC's wiki is no longer asked: the Library holds its copy
+    return local_recall(q, engagement, k)
 
 
 def coverage(eid):
-    """How much of the engagement the second brain holds (uplift plan WS-3 step 3): sources, archived in HiC's wiki,
-    manifest chunks kept here, and pages waiting for the embedder (archived but not yet searchable)."""
+    """How much of the engagement the second brain holds (uplift plan WS-3 step 3): sources, pages filed in the
+    Library, passages kept here, and filed pages whose passages still wait for a vector (findable by words, not yet by
+    meaning; the Library's idle embedding pass gives them one, libraryview.backfill)."""
     m = _map(eid)
     srcs = all_sources(eid)
     archived = [m[s["id"]] for s in srcs if (m.get(s["id"]) or {}).get("wiki_path")]
+    pages = list({str(e["wiki_path"])[4:] for e in archived if str(e["wiki_path"]).startswith("lib/")})
+    waiting = 0
+    if pages:
+        try:
+            from . import librarysearch
+            c = librarysearch.ensure_schema()
+            marks = ",".join("?" * len(pages))
+            waiting = c.execute(
+                "SELECT COUNT(DISTINCT c.evidence_id) AS n FROM library_chunks c LEFT JOIN library_meta l ON l.evidence_id = c.evidence_id "
+                f"WHERE c.vec IS NULL AND (c.evidence_id IN ({marks}) OR l.wiki_path IN ({marks}))", pages + pages).fetchone()["n"]
+        except Exception:
+            waiting = 0
     return {"sources": len(srcs), "archived": len(archived),
             "chunks": sum(len(e.get("chunks") or []) for e in archived),
-            "waiting_for_embedder": sum(1 for e in archived if e.get("embedded") is False)}
+            "waiting_for_embedder": int(waiting)}
 
 
 def as_prompt(chunks, esc=lambda s: s):
@@ -425,97 +317,33 @@ def as_prompt(chunks, esc=lambda s: s):
     return "\n\n".join(parts)
 
 
-REUSE_TYPES = "article,transcript,documentation"   # external evidence only (manifest types): never uploads, synthesis, insights
 REUSE_MAX_PAGES = 4
-_PROVIDERS = {"gemini", "google gemini", "gemini deep research", "openai", "chatgpt", "gpt", "claude", "anthropic",
-              "deepseek", "perplexity", "grok", "xai", "copilot"}
-REUSE_MIN_SCORE = 0.45                                  # HiC's objective similarity for the page's best chunk
-_FRONT = re.compile(r'^(title|source|url|date|published|author|kind):\s*"?(.*?)"?\s*$', re.M)
-
-
-def _front(content):
-    """The page's own attribution from its frontmatter: {title, source, url, date, author, kind} and the body."""
-    if not (content or "").startswith("---"):
-        return {}, content or ""
-    end = content.find("\n---", 4)
-    if end < 0:
-        return {}, content
-    meta = {}
-    for k, v in _FRONT.findall(content[:end]):
-        meta.setdefault(k, v.replace('\\"', '"').strip())
-    return meta, content[end + 4:].lstrip("\n")
+REUSE_MIN_SCORE = 0.45
 
 
 def reuse(eid, goal, known_urls=(), max_pages=REUSE_MAX_PAGES, min_score=REUSE_MIN_SCORE, window=None):
-    """Phase 2 of the Unified Vision (collect from the cached second brain, not only fresh searches): pages HiC's wiki
-    already holds that answer this goal, ranked by HiC's objective-first admission (/api/manifest/chunks-by-goal, which
-    collapses duplicate copies and refuses other engagements' uploads). Only external evidence types are asked for, so
-    model-written synthesis never returns as evidence. Returns [{"title", "url", "text", "publisher", "date", "wiki_path",
-    "chunks": [(pointer, text)], "score", "why"}], best first; [] when HiC is down or nothing clears the bar."""
+    """Phase 2 of the Unified Vision (collect from the cached second brain, not only fresh searches): pages the Library
+    already holds that answer this goal (librarysearch.reuse_pages: collected articles only, never model-written pages,
+    inside the run's period). Returns [{"title", "url", "text", "publisher", "date", "wiki_path", "chunks": [(pointer,
+    text)], "score", "why"}], best first; [] when nothing clears the bar. Reuse is a bonus: collection carries on
+    without it."""
     q = (goal or "").strip()
     if not q:
         return []
-    try:                                         # (26 Nov) the Library first: the old second brain lives here now
+    try:
         from . import librarysearch
         local = librarysearch.reuse_pages(q, known_urls=known_urls, max_pages=max_pages, window=window)
-        if local:
-            for pg in local:
-                store.event("second_brain_reused", {"url": pg["url"], "score": pg["score"], "via": "library"}, eid or None)
-            return local
-    except Exception:
-        pass
-    try:
-        got = hic._call("GET", "/api/manifest/chunks-by-goal", 60,
-                        params={"goal": q[:500], "engagement": eid or "", "limit": 60, "types": REUSE_TYPES})
-    except Exception as e:                      # reuse is a bonus: collection carries on without it
+    except Exception as e:
         store.event("second_brain_reuse_skipped", {"error": str(e)[:200]}, eid or None)
         return []
-    scores = got.get("scores") or {}
-    best = {}
-    for cid in got.get("chunk_ids") or []:
-        path = cid.split("#")[0]
-        s = float(scores.get(cid) or 0)
-        if s > best.get(path, -1):
-            best[path] = s
-    pages = got.get("pages") or {}
-    out, seen_urls = [], {u for u in known_urls if u}
-    for path, s in sorted(best.items(), key=lambda kv: -kv[1]):
-        if len(out) >= max_pages or s < min_score:
-            break
-        if path.startswith(("uploads/", "synthesis/", "engagements/", "deep-research/")):
-            continue
-        try:
-            r = hic._call("GET", "/api/wiki/read-article/" + urllib.parse.quote(path, safe="/."), 30)
-        except Exception:
-            break
-        content = str(r.get("content") or "")
-        meta, body = _front(content)
-        url = meta.get("url") or ""
-        if not url.startswith("http") or url in seen_urls or len(body) < 400:
-            continue
-        # a page labeled with a model provider, or still at a grounding redirect, has no attributable publisher
-        if re.sub(r"\s*\(.*?\)\s*", " ", meta.get("source") or "").strip().lower() in _PROVIDERS or "vertexaisearch" in url:
-            continue
-        # currency contract (23 Nov): a page is reused only when its date sits in the run's window; a page with no
-        # date cannot be shown to be current, so it is not reused into a dated run
-        from . import currency
-        when = currency.parse_date(meta.get("date") or meta.get("published"))
-        if (window or {}).get("since") and not currency.inside(when, window):
-            continue
-        chunks = slice_chunks(path, content)
-        if not chunks:
-            continue
-        seen_urls.add(url)
-        title = meta.get("title") or (pages.get(path) or {}).get("title") or path
-        out.append({"title": title, "url": url, "text": body, "publisher": meta.get("source") or "",
-                    "date": when, "wiki_path": path, "chunks": chunks,
-                    "score": round(s, 3), "why": f"already in the second brain; its best passage matches the goal at {s:.2f}"})
-    return out
+    for pg in local:
+        store.event("second_brain_reused", {"url": pg["url"], "score": pg["score"], "via": "library"}, eid or None)
+    return local
 
 
 def adopt(eid, src, wiki_path, chunks):
-    """Record a source whose page is already in HiC's wiki (a reused page, or one HiC archived while collecting it),
-    so material() reads its manifest chunks without archiving it again."""
+    """Record a source whose page is already in the Library (a reused page, or one filed while collecting it), so
+    material() reads its passages without filing it again."""
     with _LOCK:
         m = _map(eid)
         m[src["id"]] = {"wiki_path": wiki_path, "sha256": _sha(src.get("text") or ""), "title": src.get("title") or "",
@@ -554,7 +382,7 @@ def file_locally(eid, sources):
             path = chunks[0][0].split("#")[0]
             adopt(eid, s, path, chunks)
             out[s["id"]] = path
-        except Exception as e:                  # material() falls back to HiC or to plain local chunks for this one
+        except Exception as e:                  # material() falls back to plain local chunks for this one
             store.event("library_file_skipped", {"source": s.get("id"), "error": str(e)[:200]}, eid)
             out[s["id"]] = ""
     return out
@@ -596,50 +424,10 @@ def unfile(eid, source_ids, since=0.0):
     return gone
 
 
-def archive_hic_later(eid, sources, workers=2):
-    """Send a run's new sources to HiC's wiki after the run, in the background, so HiC's second brain keeps growing
-    without holding the run up (it took 162 s of a 29.7-minute deep run on 27 Nov). The pages' Library pointers stay
-    as they are; HiC's path is kept beside them. A failure is logged and left."""
-    items = [s for s in sources if len(s.get("text") or "") >= 40]
-    if not items:
-        return None
-
-    def one(s):
-        try:
-            upload = not s.get("url")
-            digest = _sha(s.get("text") or "")
-            body = {"url": s.get("url") or f"ia-next://{eid}/{s['id']}/{digest[:16]}", "content": s.get("text") or "",
-                    "title": s.get("title") or s["id"], "kind": "upload" if upload else "article", "engagement": eid,
-                    "method": "upload" if upload else "api",
-                    "source": "IA Next upload" if upload else (s.get("publisher") or "web")}
-            from . import currency
-            if currency.parse_date(s.get("date")):
-                body["date"] = currency.parse_date(s["date"])
-            got = hic._call("POST", "/api/wiki/write-article", 180, json=body)
-            path = got.get("canonicalPath") or got.get("wikiPath") or ""
-            if path:
-                with _LOCK:
-                    m = _map(eid)
-                    if s["id"] in m:
-                        m[s["id"]]["hic_path"] = path
-                        _save_map(eid, m)
-        except Exception as e:
-            store.event("second_brain_archive_skipped", {"source": s.get("id"), "error": str(e)[:200], "background": True}, eid)
-
-    def run():
-        from concurrent.futures import ThreadPoolExecutor
-        with ThreadPoolExecutor(max_workers=max(1, workers), thread_name_prefix="hic-archive") as ex:
-            list(ex.map(one, items))
-        store.event("second_brain_archived_later", {"sources": len(items)}, eid)
-    t = threading.Thread(target=run, daemon=True, name=f"hic-archive-{eid}")
-    t.start()
-    return t
-
-
 def archive_all(eid, sources, workers=3):
-    """Archive every collected source now (Unified Vision phase 2: knowledge compounds across runs), a few at a time so
-    HiC's proxy is never flooded. Returns {source_id: wiki_path or ""}; a source HiC cannot take is left for the next
-    build, whose evidence report says which path served it."""
+    """File every collected source in the Library now (Unified Vision phase 2: knowledge compounds across runs). Returns
+    {source_id: page pointer or ""}; a source the Library cannot take is left for the next build, whose evidence report
+    says which path served it."""
     from concurrent.futures import ThreadPoolExecutor
     def one(s):
         try:
@@ -652,7 +440,7 @@ def archive_all(eid, sources, workers=3):
 
 
 def known(eid, src):
-    """True when this exact text of the source is already in HiC's wiki (archived or adopted)."""
+    """True when this exact text of the source is already filed (in the Library, or adopted from it)."""
     with _LOCK:
         entry = _map(eid).get(src.get("id")) or {}
     return bool(entry.get("wiki_path")) and entry.get("sha256") == _sha(src.get("text") or "")
@@ -698,8 +486,9 @@ def all_sources(eid):
 
 
 def guide(eid, sid, force=False):
-    """The source guide (summary, key topics, suggested questions) for one source, made by HiC from its wiki page and
-    kept here: {"status": "ready"|"failed", ...}. The source is archived first when it is not yet in the wiki."""
+    """The source guide (summary, key topics, suggested questions) for one source, written by the fast local model from
+    the source's text (localhic._guide) and kept here: {"status": "ready"|"failed", ...}. The source is filed in the
+    Library first when it is not there yet."""
     src = next((s for s in all_sources(eid) if s["id"] == sid), None)
     if not src:
         raise ValueError(f"no source {sid} in this engagement")
@@ -711,7 +500,8 @@ def guide(eid, sid, force=False):
         path = archive(eid, src)
         if not path:
             raise hic.HicUnavailable("this source is too short to guide")
-        got = hic._call("POST", "/api/sources/guide", 120, json={"wikiPath": path, "force": bool(force)})
+        body = {"wikiPath": path, "force": bool(force), "text": str(src.get("text") or "")[:14000]}
+        got = hic._call("POST", "/api/sources/guide", 120, json=body)
         if not got.get("ok"):
             raise hic.HicUnavailable(str(got.get("error") or "no guide")[:200])
         entry = {"status": "ready", "summary": got.get("summary", ""), "key_topics": got.get("keyTopics") or [],
@@ -797,7 +587,8 @@ def overview(eid):
 
 def passage(eid, pointer="", source_id=""):
     """The passage behind a citation. With a pointer: that chunk's verbatim text, from the chunks kept here or from
-    HiC. With only a source id: the source's details and the verified quotes taken from it, each with its pointer."""
+    the Library (an old pointer into HiC's wiki, "articles/...#cN", is read from the Library's copy of that page). With
+    only a source id: the source's details and the verified quotes taken from it, each with its pointer."""
     srcs = {s["id"]: s for s in all_sources(eid)}
     if pointer:
         m = _map(eid)
@@ -809,18 +600,21 @@ def passage(eid, pointer="", source_id=""):
                             "url": s.get("url") or "", "publisher": s.get("publisher") or "", "date": s.get("date") or ""}
         page = pointer.split("#")[0]
         sid = next((k for k, v in m.items() if v.get("wiki_path") == page), "")
+        from . import librarysearch
         if pointer.startswith("lib/"):           # a passage of the Library (recall cites these): read it here
-            from . import librarysearch
             got = librarysearch.passage(pointer)
             if got:
                 s = srcs.get(sid) or {}
                 return dict(got, source_id=sid, title=s.get("title") or got["title"])
         if not sid:
             raise ValueError("that passage does not belong to this engagement's sources")
-        got = hic._call("GET", "/api/wiki/read-article/" + urllib.parse.quote(pointer, safe="/."), 30)
+        got = librarysearch.passage("lib/" + pointer) or {}      # an old HiC wiki pointer: the Library's copy
+        if not got.get("text"):
+            raise ValueError("that passage is no longer held on this machine")
         s = srcs.get(sid) or {}
-        return {"pointer": pointer, "text": str(got.get("chunk") or ""), "source_id": sid, "title": s.get("title") or "",
-                "url": s.get("url") or "", "publisher": s.get("publisher") or "", "date": s.get("date") or ""}
+        return {"pointer": pointer, "text": got["text"], "source_id": sid, "title": s.get("title") or got.get("title") or "",
+                "url": s.get("url") or got.get("url") or "", "publisher": s.get("publisher") or got.get("publisher") or "",
+                "date": s.get("date") or got.get("date") or ""}
     s = srcs.get(source_id)
     if not s:
         raise ValueError(f"no source {source_id} in this engagement")

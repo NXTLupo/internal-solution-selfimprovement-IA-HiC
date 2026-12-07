@@ -24,14 +24,14 @@ def test_every_artifact_kind_the_agent_makes_is_offered_on_the_page():
     js = _read("catalog.js")
     docs = re.search(r"export const DOCS = \[(.*?)\];", js, re.S).group(1)
     offered = set(re.findall(r"\['([a-z-]+)', '", docs))
-    assert offered == set(artifacts.KINDS) - {"mindmap"}          # the mind map has its own item
-    assert "#mindmap" in js
+    assert offered == set(artifacts.KINDS) - {"mindmap"} - set(artifacts.DIAGRAM_KINDS)    # these have their own items
+    assert "#mindmap" in js and all(f"#{t}" in js for t in ("arch", "org", "blueprint", "audit"))
 
 
 def test_the_catalog_covers_each_kind_of_work_the_agent_starts():
     js = _read("catalog.js")
     for word in ("Researched report", "Reddit listening", "Your files", "Slide deck", "Documents", "Journey map", "Themes",
-                 "Mind map or infographic", "Data table", "Audio overview", "Clickable prototype", "Images", "Short video clip",
+                 "Mind map or infographic", "Architecture map, org chart or blueprint", "Data table", "Audio overview", "Clickable prototype", "Images", "Short video clip",
                  "Scheduled watch", "Memory", "Email a result"):
         assert f"title: '{word}'" in js, word
 

@@ -1,0 +1,164 @@
+/* Halftone: a one-colour screen print on butter-cream stock. Brown-black ink, a fat Ultra slab for heads, Chivo for the
+   rest. 3px ink rules do the work of borders across the top and foot of a section, a list or a table, 1px hairlines
+   part the rows; the label panel reads like the back of a can (the name in Chivo bold, the value in Ultra). The one
+   boxed surface is the well: paper-2 inside a 3px ink border, square. One spot ink prints solid on controls and fields
+   with type knocked out of it, and as a dot screen that fades from solid to nothing, never under type or a picture.
+   Photographs are the only full colour, square, a 1px ink hairline. Chips are full pills, buttons 3px. */
+.stage[data-theme="halftone"]{
+  --bar:var(--rule-bar,3px) solid var(--color-ink);
+  --hair:1px solid var(--color-rule);
+  --spot:var(--color-accent);
+  --knock:var(--color-on-accent);
+  --deep:var(--color-accent-deep);
+  --screen:radial-gradient(var(--spot) var(--halftone-dot,3px),transparent calc(var(--halftone-dot,3px) + .5px)) 0 0/var(--halftone-size,12px) var(--halftone-size,12px);
+  color:var(--color-ink-2);
+  & h2.d,& .d{font-weight:400;line-height:1.08;letter-spacing:.005em;color:var(--color-ink)}
+  & .lab{font-family:var(--font-body);font-weight:500;font-size:14px;letter-spacing:0;text-transform:none;color:var(--color-ink-2)}
+  & .src{font-family:var(--font-body);font-weight:500;font-size:13.5px;color:var(--color-muted)}
+  & .q{font-family:var(--font-display);font-weight:400;line-height:1.18;color:var(--color-ink)}
+  /* the well: the one boxed surface */
+  & .card{background:var(--color-paper-2);border:var(--bar);border-radius:0;box-shadow:none}
+  /* the photograph: full colour, close and bright, square, a 1px ink hairline */
+  & .pic{background:var(--color-paper);border-radius:0;outline:1px solid var(--color-ink);outline-offset:-1px;box-shadow:none}
+  & .pic img{filter:saturate(1.25) contrast(1.06)}
+  /* the spot button: Chivo bold at a 3px corner */
+  & .pill{border-radius:var(--radius-input,3px);padding:13px 24px;background:var(--spot);color:var(--knock);font-family:var(--font-body);font-weight:700;font-size:15px;box-shadow:none}
+  & .dot{width:12px;height:12px;background:var(--spot);box-shadow:0 0 0 1.5px var(--color-ink);margin:0 10px 0 1px;vertical-align:-1px}
+  & .at{color:var(--color-ink)}
+  & .foot{border-top:var(--bar);padding-top:12px;font-family:var(--font-body);font-weight:700;font-size:13.5px;color:var(--color-ink-2)}
+  /* the label panel: a 3px rule over and under, hairlines between rows */
+  & .rep table,& .gap table{border-collapse:collapse;border-spacing:0;border-top:var(--bar);border-bottom:var(--bar)}
+  & .rep th,& .gap th{font-family:var(--font-body);font-weight:500;font-size:13.5px;color:var(--color-ink-2);text-transform:none;letter-spacing:0}
+  & .rep td,& .gap td{background:transparent;border:0;border-top:var(--hair);border-radius:0 !important}
+
+  /* the ink bar across the top, the spot field at the right with a screen fading in at its edge, the picture framed on it */
+  &[data-s="cover"]{
+    & .cover .lab{position:absolute;left:0;right:0;top:0;height:58px;padding:19px 64px 0;background:var(--color-ink);color:var(--color-paper);font-weight:700;font-size:15px;border-bottom:var(--rule-bar,3px) solid var(--spot);z-index:2}
+    & .cover .band{top:61px;width:500px;background:var(--spot)}
+    & .cover .band::before{content:"";position:absolute;top:0;bottom:0;right:100%;width:60px;background:var(--screen);-webkit-mask:linear-gradient(90deg,transparent,var(--color-ink));mask:linear-gradient(90deg,transparent,var(--color-ink))}
+    & .cover h2{font-size:54px;max-width:610px;margin-top:118px !important}
+    & .cover p.sub{max-width:520px;font-size:19px;color:var(--color-ink-2)}
+    & .cover .pic{right:64px;top:118px;width:372px;height:420px}
+    & .cover .foot{border-top:0;position:relative;z-index:2}
+    & .cover .foot > span:last-child{color:var(--knock)}
+  }
+  /* findings as a label panel numbered in Ultra; the quote in the well; the take knocked out of the spot */
+  &[data-s="ins"]{
+    & .ins h2{font-size:40px}
+    & .ins .cols{gap:44px;margin-top:30px}
+    & .ins ul{padding:0;counter-reset:n;border-top:var(--bar);border-bottom:var(--bar);align-self:start}
+    & .ins li{counter-increment:n;display:grid;grid-template-columns:52px 1fr;align-items:baseline;border-top:var(--hair);padding:15px 0;font-size:18px}
+    & .ins li:first-child{border-top:0}
+    & .ins li::before{content:counter(n);font:400 30px/1 var(--font-display);color:var(--color-ink)}
+    & .ins .card{padding:24px 26px}
+    & .ins .card .q{font-size:23px}
+    & .ins .take{margin-top:18px;padding:18px 22px;background:var(--spot);color:var(--knock);border-radius:0;font:400 19px/1.25 var(--font-display)}
+  }
+  /* phases on a 3px rule, the hard one a spot chip; a screen pools under the dip; the pains held in one well */
+  &[data-s="jm"]{
+    & .jm h2{font-size:31px}
+    & .jm .phases{gap:0;margin-top:20px;border-top:var(--bar)}
+    & .jm .ph{background:transparent;color:var(--color-ink);border-radius:0;padding:12px 14px 10px;font:400 16px/1.15 var(--font-display)}
+    & .jm .ph:nth-child(3){background:var(--spot);color:var(--knock);border-radius:999px;margin:8px 6px 0;padding:6px 14px;align-self:start;justify-self:start}
+    & .jm .row{gap:0;margin-top:6px}
+    & .jm .c{background:transparent;border:0;border-left:var(--hair);border-radius:0;padding:10px 14px;min-height:96px;color:var(--color-ink-2)}
+    & .jm .c:first-child{border-left:0}
+    & .jm .c b{font-family:var(--font-body);font-weight:700;font-size:13px;color:var(--color-ink)}
+    & .jm svg{height:126px;margin-top:4px;background:linear-gradient(var(--color-paper) 18%,transparent 96%),var(--screen)}
+    & .jm svg path{stroke:var(--color-ink);stroke-width:3}
+    & .jm svg circle{fill:var(--spot);stroke:var(--color-ink);stroke-width:3;r:11px}
+    & .jm svg ~ .row{margin-top:6px;border:var(--bar);background:var(--color-paper-2)}
+  }
+  /* the spot field knocked out at the left with its screen fading at the edge; the fixes as a poster of figures */
+  &[data-s="info"]{
+    & .info .left{position:relative;background:var(--spot);color:var(--knock)}
+    & .info .left::after{content:"";position:absolute;top:0;bottom:0;left:100%;width:56px;background:var(--screen);-webkit-mask:linear-gradient(270deg,transparent,var(--color-ink));mask:linear-gradient(270deg,transparent,var(--color-ink))}
+    & .info .left h2{font-size:38px;color:var(--knock)}
+    & .info .left .pic{background:var(--color-paper)}
+    & .info .tiles{gap:26px 28px;padding:44px 44px 44px 84px;counter-reset:t}
+    & .info .tile{counter-increment:t;border-top:var(--bar);padding:12px 0 0;gap:6px;font-size:15px}
+    & .info .tile:nth-child(3n+2){border-top-color:var(--color-ink)}
+    & .info .tile::before{content:counter(t);font:400 64px/.95 var(--font-display);letter-spacing:-.02em;color:var(--color-ink)}
+    & .info .tile:first-child::before{color:var(--spot);-webkit-text-stroke:1.5px var(--color-ink)}
+    & .info .tile strong{font-weight:400;font-size:18px;line-height:1.12;color:var(--color-ink)}
+  }
+  /* the report: a 3px rule under the masthead, the quote knocked out of the ink, the register as a label panel */
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:var(--bar);font-weight:700;color:var(--color-ink-2)}
+    & .rep h2{font-size:42px}
+    & .rep .stand{color:var(--color-ink-2);font-size:19px}
+    & .rep .body p{font-size:17px}
+    & .rep .body p.q{margin:16px 0 8px !important;padding:14px 20px 16px;background:var(--color-ink);color:var(--color-paper);font-size:22px}
+    & .rep th{padding:10px 8px 8px 0}
+    & .rep td{padding:13px 8px 13px 0}
+    & .rep tr:nth-child(2) td{border-top:0}
+    & .rep td:first-child{font-family:var(--font-body);font-weight:700;font-size:15px;color:var(--color-ink)}
+    & .rep td:nth-child(2){font:400 16px/1.2 var(--font-display);color:var(--color-ink)}
+  }
+  /* the persona's facts read like the back of the can: the name in Chivo bold, the value in Ultra */
+  &[data-s="per"]{
+    & .per h2{font-size:42px}
+    & .per .q{font-size:22px !important}
+    & .per .two{grid-template-columns:1fr;gap:0;margin-top:22px;border-top:var(--bar);border-bottom:var(--bar)}
+    & .per .card{display:grid;grid-template-columns:140px 1fr;align-items:baseline;background:transparent;border:0;border-top:var(--hair);padding:12px 0;font:400 17px/1.25 var(--font-display);color:var(--color-ink)}
+    & .per .card:first-child{border-top:0}
+    & .per .card h4{margin:0;font:700 14px/1.3 var(--font-body);color:var(--color-ink)}
+  }
+  /* the gaps as a label panel with chips, the wide ones solid spot; a screen fades into the top corner */
+  &[data-s="gap"]{
+    & .orn.a{display:block;right:0;top:0;width:240px;height:200px;background:var(--screen);-webkit-mask:linear-gradient(225deg,var(--color-ink) 10%,transparent 72%);mask:linear-gradient(225deg,var(--color-ink) 10%,transparent 72%)}
+    & .gap h2{font-size:38px;max-width:900px}
+    & .gap table{margin-top:28px}
+    & .gap th{padding:10px 14px 8px 0}
+    & .gap tr:nth-child(2) td{border-top:0}
+    & .gap td{padding:18px 14px 18px 0;color:var(--color-ink-2)}
+    & .gap td:first-child{font:400 17px/1.2 var(--font-display);color:var(--color-ink);border-left:0}
+    & .gap td:last-child{border-right:0}
+    & .gap .lvl{border:1.5px solid var(--color-ink);border-radius:999px;padding:4px 14px;font-family:var(--font-body);font-weight:700;font-size:13.5px;color:var(--color-ink)}
+    & .gap .lvl.hi{background:var(--spot);color:var(--knock);border-color:var(--color-ink)}
+  }
+  /* the flashcard is the spot field with the question knocked out; answers are 3px inputs, the chosen one a well */
+  &[data-s="sg"]{
+    & .sg .fc{background:var(--spot);color:var(--knock);border:0;margin-top:16px}
+    & .sg .fc .lab{color:var(--knock);font-weight:700}
+    & .sg .fc .d{color:var(--knock);font-size:26px}
+    & .sg .opt{border:1px solid var(--color-ink);border-radius:var(--radius-input,3px);padding:15px 18px;margin-top:10px;background:var(--color-paper);color:var(--color-ink)}
+    & .sg .opt i{border:1.5px solid var(--color-ink)}
+    & .sg .opt.on{background:var(--color-paper-2);border:var(--bar);box-shadow:none;padding:13px 16px;font-weight:700}
+    & .sg .opt.on i{border-color:var(--color-ink);background:radial-gradient(var(--spot) 0 46%,transparent 50%)}
+  }
+  /* topics in 3px-ruled wells on ink lines; the hub solid spot, a screen fading out around it */
+  &[data-s="mm"]{
+    & .mm{background:radial-gradient(circle 250px at 50% 49%,transparent 25%,var(--color-paper) 100%),var(--screen)}
+    & .mm > svg > g:first-child{stroke:var(--color-ink);stroke-width:2.5}
+    & .mm > svg rect{fill:var(--color-paper-2);stroke:var(--color-ink);stroke-width:3;rx:0}
+    & .mm > svg text{font-family:var(--font-body);font-weight:700;font-size:15.5px;fill:var(--color-ink)}
+    & .mm .hub rect{fill:var(--spot);stroke:var(--color-ink);stroke-width:3}
+    & .mm .hub text{font-family:var(--font-display);font-weight:400;font-size:20px;fill:var(--knock)}
+  }
+  /* the nav is the ink bar with cream type, the current page on a spot underline; rows as a label panel with chips */
+  &[data-s="proto"]{
+    & .proto nav{background:var(--color-ink);color:var(--color-paper);border:0;--color-logo:var(--color-paper);gap:4px}
+    & .proto nav .logo .nm{color:var(--color-paper)}
+    & .proto nav a{border-radius:0;padding:10px 4px 8px;margin:0 8px;font-weight:500;color:var(--color-paper);border-bottom:var(--rule-bar,3px) solid transparent}
+    & .proto nav a.on{background:transparent;color:var(--color-paper);font-weight:700;border-bottom-color:var(--spot)}
+    & .proto h2{font-size:30px}
+    & .proto .list{border:0;border-radius:0;border-top:var(--bar);border-bottom:var(--bar);overflow:visible}
+    & .proto .li{background:transparent;border-bottom:var(--hair);padding:14px 2px}
+    & .proto .li:last-child{border-bottom:0}
+    & .proto .li strong{font:400 17px/1.2 var(--font-display);color:var(--color-ink)}
+    & .proto .li .at{justify-self:start;padding:3px 12px;border:1.5px solid var(--color-ink);border-radius:999px;font-weight:700 !important;font-size:13.5px;color:var(--color-ink)}
+    & .proto .li:first-child .at{background:var(--spot);color:var(--knock)}
+    & .proto .draft{background:var(--color-paper-2);border:var(--bar);border-radius:0;margin-top:22px;padding:18px 22px 20px}
+    & .proto .draft p:has(> .pill){margin-top:14px !important}
+  }
+  /* the timeline is a 3px ink rule with fat printed dots; a screen fades along the space above it */
+  &[data-s="chr"]{
+    & .chr h2{font-size:42px}
+    & .chr .line{margin-top:170px}
+    & .chr .line::after{content:"";position:absolute;left:0;right:0;bottom:calc(100% + 34px);height:72px;background:var(--screen);-webkit-mask:linear-gradient(90deg,transparent 5%,var(--color-ink));mask:linear-gradient(90deg,transparent 5%,var(--color-ink))}
+    & .chr .ev::before{top:-38px;width:20px;height:20px;border:3px solid var(--color-ink);background:var(--color-paper)}
+    & .chr .ev.key::before{background:var(--spot);border-color:var(--color-ink)}
+    & .chr .ev strong{font-weight:400;font-size:21px;color:var(--color-ink);margin-bottom:6px}
+  }
+}

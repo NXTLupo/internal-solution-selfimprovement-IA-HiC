@@ -1,0 +1,251 @@
+{
+ "slug": "lumen",
+ "posture": "dark",
+ "material": "A night console with a literary voice: violet-black paper, near-white ink, all-lowercase Instrument Serif heads set a step large over Geist and Geist Mono readouts, hairline wells at 10px radius, a faint 48px blueprint grid inside one well, duotone photographs printed in the ground's violet, one molten brass signal kept under 5% of a screen and one rose verb.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "linear-gradient(color-mix(in srgb, var(--color-ink) 5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--color-ink) 5%, transparent) 1px, transparent 1px)",
+   "texture_size": "48px 48px",
+   "texture_where": "bands"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "10px",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule-2)",
+   "radius": "10px",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-accent-ink)",
+   "border": "none",
+   "radius": "999px",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "2px solid var(--color-accent)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "transform": "lowercase",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "400",
+   "th_transform": "lowercase",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "999px",
+   "font": "var(--font-outlier)",
+   "weight": "400",
+   "transform": "lowercase",
+   "shadow": "inset 0 0 0 1px var(--color-rule-2)"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "10px",
+   "shadow": "inset 0 0 0 1px var(--color-rule)",
+   "filter": "grayscale(1) contrast(1.08)",
+   "rotate": "0deg",
+   "blend": "multiply",
+   "bg": "var(--color-ink-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "bar"
+  },
+  "chart": {
+   "stroke": "color-mix(in srgb, var(--color-ink-2) 55%, transparent)",
+   "stroke_width": "1.5px",
+   "node_bg": "var(--color-paper)",
+   "node_border": "1px solid var(--color-rule-2)"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "999px",
+   "shadow": "inset 0 0 0 1px var(--color-rule-2)",
+   "active_bg": "var(--color-paper-3)",
+   "active_fg": "var(--color-ink)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "lowercase",
+   "tracking": "-0.015em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "0.9"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "lowercase",
+   "tracking": "-0.015em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "0.98"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "lowercase",
+   "tracking": "-0.01em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-outlier)",
+   "weight": "400",
+   "transform": "lowercase",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "transform": "lowercase",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "num": {
+   "letter-spacing": "-0.02em"
+  },
+  "title": {
+   "font-synthesis": "none"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": false,
+  "title_scale": 1.6,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 6.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.75,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "all-lowercase Instrument Serif heads set a step large, tight and light, like a note in a lab book",
+   "hosts": [
+    "title",
+    "head",
+    "subhead"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the one rose verb: a single verb in the hero head in the second accent, its 1px underline drawn in once",
+   "hosts": [
+    "title"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the blueprint grid: ink hairlines at 5% on a 48px pitch inside one well or band, never under running text",
+   "hosts": [
+    "panel",
+    "chart"
+   ],
+   "applied": []
+  },
+  {
+   "device": "a path as a diagram: hairline nodes in mono on a rule-2 connector, the product's path ruled 2px in brass with brass-ringed nodes",
+   "hosts": [
+    "chart",
+    "rule"
+   ],
+   "applied": []
+  },
+  {
+   "device": "hairline wells holding the machine's voice: Geist Mono readouts at 13px, a serif figure with its unit in brass mono, a live dot only for live",
+   "hosts": [
+    "panel",
+    "num",
+    "kicker",
+    "table"
+   ],
+   "applied": []
+  },
+  {
+   "device": "duotone photographs printed in the ground's violet: paper and ink-2, grayscale multiplied under a lighten layer",
+   "hosts": [
+    "pic"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never a drawn or generated light: no orb, lamp, ring, halo or glowing object behind or beside a head; never a glow or a coloured shadow.",
+  "Never let the violet climb: a violet field or a violet-to-blue gradient is the generated look.",
+  "Never colour a noun, never a second accented word; one verb, in the hero.",
+  "Never sentence-case heads (heads, nav, controls and labels are lowercase; prose keeps sentence case), and never a head at the plain section size.",
+  "Never a warm ground or a third warm colour; the brass and the rose verb carry all the warmth, and the brass stays under 5% of a screen.",
+  "No accent field and no bone band on a night page; --color-live marks a live state only.",
+  "Mono is the machine speaking (readouts, ids, code), never the label voice; no glass, no blur, the blueprint grid never under running text."
+ ],
+ "sources": [
+  "site/themes/lumen/style.css",
+  "site/themes/lumen/index.html",
+  "site/themes/lumen/tokens.css",
+  "site/themes/lumen/base.css",
+  "site/themes/lumen/page.js",
+  "skills/hallmark/references/themes/lumen.md",
+  "skills/hallmark/references/themes/lumen.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

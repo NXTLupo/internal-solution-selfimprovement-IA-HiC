@@ -1,0 +1,171 @@
+/* Paste-up: a hand-made flyer. Kraft board with a fibre wash on its deeper bands; white copy paper sheets lifted on real
+   paper shadows, square, a few tilted 1 to 2.5 degrees (three a screen at most); one sheet of fluorescent (the brand
+   accent) carrying toner type; a toner band with board-coloured capitals. League Gothic capitals at poster size over a
+   Newsreader galley. Pictures come off the copier: black and white, greys crushed, multiplied onto a copy sheet with a
+   margin. Controls sit on a hard 4px ink offset. Tables and long reading stay square. No tape, stickers, stamps, torn
+   edges or grunge. */
+.stage[data-theme="pasteup"]{
+  --sheet:var(--color-paper-3);
+  --lift:var(--shadow-sheet);
+  --well:var(--shadow-card);
+  --offset:4px 4px 0 var(--color-ink);
+  --hair-board:1px solid var(--color-rule);
+  --hair-sheet:1px solid var(--color-rule-2,var(--color-rule));
+  --fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 0.03' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -0.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  color:var(--color-ink);
+
+  & .d{font-weight:400;letter-spacing:var(--tracking-display,.01em);line-height:.95}
+  & .lab,& .src,& th,& h4,& .foot{font-family:var(--font-body);font-weight:500;letter-spacing:0;text-transform:none}
+  & .lab{font-size:15px;color:var(--color-ink)}
+  & .src{font-size:13.5px;color:var(--color-ink-2)}
+  & .at{color:var(--color-ink)}
+  /* a copy sheet: white paper on a paper shadow, square */
+  & .card{background:var(--sheet);border:0;border-radius:0;box-shadow:var(--well)}
+  /* the copier: the picture multiplied onto its own sheet with a margin, lifted and tilted */
+  & .pic{background:var(--sheet);border-radius:0;padding:14px;box-shadow:var(--lift)}
+  & .pic img{filter:grayscale(1) contrast(1.55) brightness(1.04);mix-blend-mode:multiply}
+  & .dot{border-radius:0;width:11px;height:11px;background:var(--color-ink);vertical-align:0}
+  /* the control: fluorescent with toner type on a hard ink offset */
+  & .pill{border-radius:0;padding:12px 20px;font:500 15px/1.2 var(--font-body);background:var(--color-accent);color:var(--color-on-accent);box-shadow:var(--offset)}
+  & .q{font-family:var(--font-display);font-weight:400;text-transform:uppercase;line-height:1.0;letter-spacing:.01em}
+  & .foot{font-size:14.5px;color:var(--color-ink);border-top:var(--hair-board);padding-top:12px}
+  & .foot .mark{color:var(--color-ink)}
+  /* the typed sheet: rows on copy paper, the first column in League Gothic */
+  & .rep table,& .gap table{border-collapse:separate;border-spacing:0;background:var(--sheet);box-shadow:var(--lift);padding:8px 20px 12px}
+  & .rep th,& .rep td,& .gap th,& .gap td{background:transparent;border:0;border-bottom:var(--hair-sheet);border-radius:0 !important}
+  & .rep tr:last-child td,& .gap tr:last-child td{border-bottom:0}
+  & .rep th,& .gap th{font-size:14px;color:var(--color-ink-2);padding:10px 12px}
+  & .rep td:first-child,& .gap td:first-child{font:400 22px/1 var(--font-display);text-transform:uppercase;letter-spacing:.01em;padding-left:0}
+  & .rep th:first-child,& .gap th:first-child{padding-left:0}
+
+  /* the flyer: a poster head on the board, the photocopy pinned on a deeper kraft band, the label on the fluorescent sheet */
+  &[data-s="cover"]{
+    & .cover .band{left:auto;right:0;top:0;bottom:0;width:470px;background:var(--color-paper-2)}
+    & .cover .band::after{content:"";position:absolute;inset:0;background:var(--color-ink);opacity:.07;mix-blend-mode:multiply;-webkit-mask:var(--fibre) 0 0/300px;mask:var(--fibre) 0 0/300px}
+    & .cover .pic{right:86px;top:64px;width:360px;height:470px;rotate:2deg}
+    & .cover .lab{position:absolute;right:300px;top:470px;z-index:3;max-width:240px;padding:16px 20px 14px;background:var(--color-accent);color:var(--color-on-accent);font:400 34px/.95 var(--font-display);text-transform:uppercase;letter-spacing:.01em;rotate:-2.5deg;box-shadow:var(--lift)}
+    & .cover h2{margin-top:70px !important;font-size:92px;line-height:.92;max-width:640px}
+    & .cover p.sub{font-size:20px;max-width:440px;margin-top:26px;color:var(--color-ink)}
+    & .cover .foot{margin-right:470px}
+  }
+  /* the findings typed on one square sheet, the quote on a tilted sheet, the takeaway on the fluorescent */
+  &[data-s="ins"]{
+    & .ins h2{font-size:56px;line-height:.94;max-width:1060px}
+    & .ins .cols{margin-top:26px;gap:40px}
+    & .ins ul{background:var(--sheet);box-shadow:var(--lift);padding:6px 24px 8px;counter-reset:n;align-self:start}
+    & .ins li{counter-increment:n;border-top:var(--hair-sheet);display:grid;grid-template-columns:44px 1fr;align-items:baseline;font-size:18px;line-height:1.4;padding:13px 0}
+    & .ins li:first-child{border-top:0}
+    & .ins li::before{content:counter(n);font:400 30px/1 var(--font-display)}
+    & .ins .card{rotate:1.4deg;box-shadow:var(--lift);padding:22px 24px 20px}
+    & .ins .card .q{font-size:31px}
+    & .ins .take{margin-top:26px;rotate:-1.5deg;border-radius:0;background:var(--color-accent);color:var(--color-on-accent);box-shadow:var(--lift);padding:16px 20px;font-weight:500;font-size:18px}
+  }
+  /* phases on a toner band; every cell a small copy sheet; the low point on the fluorescent */
+  &[data-s="jm"]{
+    & .jm h2{font-size:44px}
+    & .jm .phases{gap:0;margin-top:16px;background:var(--color-ink)}
+    & .jm .ph{background:transparent;color:var(--color-paper);border-radius:0;font:400 25px/1 var(--font-display);text-transform:uppercase;letter-spacing:.01em;padding:9px 14px 7px}
+    & .jm .row{gap:12px;margin-top:12px}
+    & .jm .c{background:var(--sheet);border:0;border-radius:0;box-shadow:var(--well);min-height:92px;padding:11px 13px;font-size:15.5px;line-height:1.35}
+    & .jm .c b{font:500 13px/1.2 var(--font-body);color:var(--color-ink-2);margin-bottom:4px}
+    & .jm svg{margin-top:8px;height:104px}
+    & .jm svg path{stroke-width:3}
+    & .jm svg circle{r:10px;fill:var(--color-ink);stroke:var(--color-paper-3);stroke-width:3}
+    & .jm svg ~ .row{margin-top:8px}
+    & .jm svg ~ .row .c:nth-child(3){background:var(--color-accent);color:var(--color-on-accent);rotate:-2deg;box-shadow:var(--lift)}
+    & .jm svg ~ .row .c:nth-child(3) b{color:inherit}
+  }
+  /* the head on a toner band with the photocopy pinned below; the six fixes as a wall of flyers */
+  &[data-s="info"]{
+    & .info .left{background:var(--color-ink);color:var(--color-paper);padding:46px 40px 44px}
+    & .info .left h2{font-size:60px;line-height:.92}
+    & .info .left .pic{background:var(--sheet);padding:12px;rotate:-1.5deg;margin:6px 4px 0}
+    & .info .tiles{gap:18px 16px;padding:40px 40px 40px 36px;counter-reset:t}
+    & .info .tile{counter-increment:t;background:var(--sheet);border:0;box-shadow:var(--lift);padding:14px 18px 18px;min-height:250px;align-content:end;font-size:15px;line-height:1.38;position:relative}
+    & .info .tile::before{content:counter(t);position:absolute;left:18px;top:8px;font:400 76px/1 var(--font-display)}
+    & .info .tile strong{font:400 27px/.95 var(--font-display);text-transform:uppercase;letter-spacing:.01em}
+    & .info .tile:nth-child(1){background:var(--color-accent);color:var(--color-on-accent);rotate:-1.6deg;z-index:2}
+    & .info .tile:nth-child(4){background:var(--color-ink);color:var(--color-paper)}
+    & .info .tile:nth-child(5){rotate:1.3deg;margin-top:-6px}
+  }
+  &[data-s="rep"]{
+    & .rep .head{background:var(--sheet);box-shadow:var(--well);padding:12px 18px;align-items:center;font:500 14.5px/1.2 var(--font-body);color:var(--color-ink);border:0}
+    & .rep h2{font-size:62px;line-height:.92;margin-top:26px}
+    & .rep .stand{font-size:19px;color:var(--color-ink);max-width:900px}
+    & .rep .body{margin-top:22px;gap:44px;grid-template-columns:minmax(0,560px) 1fr}
+    & .rep .body p{font-size:17px;margin-bottom:10px}
+    & .rep .body p.q{display:inline-block;font-size:30px !important;margin:10px 0 6px !important;padding:10px 16px 8px;background:var(--color-accent);color:var(--color-on-accent);rotate:-1.2deg;box-shadow:var(--lift)}
+    & .rep table{rotate:1deg}
+    & .rep td{padding:12px 12px;font-size:16px}
+  }
+  /* the photocopy pinned on its sheet; the four facts as sheets, one fluorescent and one on toner */
+  &[data-s="per"]{
+    & .per{grid-template-columns:350px 1fr;gap:46px}
+    & .per .pic{height:auto;align-self:start;aspect-ratio:3/4;rotate:-1.6deg;margin-top:8px}
+    & .per h2{font-size:58px;line-height:.92}
+    & .per .q{font-size:31px !important}
+    & .per .two{gap:16px;margin-top:20px}
+    & .per .card{padding:14px 18px 16px;font-size:15.5px}
+    & .per .card h4{font:400 24px/1 var(--font-display);text-transform:uppercase;letter-spacing:.01em;color:inherit;margin-bottom:6px}
+    & .per .card:nth-child(1){background:var(--color-accent);color:var(--color-on-accent);rotate:1.2deg;box-shadow:var(--lift)}
+    & .per .card:nth-child(4){background:var(--color-ink);color:var(--color-paper)}
+  }
+  &[data-s="gap"]{
+    & .gap h2{font-size:52px;line-height:.92}
+    & .gap table{margin-top:22px;font-size:16px}
+    & .gap td{padding:17px 12px}
+    & .gap .lvl{border:1px solid var(--color-ink);border-radius:0;font:500 14px/1 var(--font-body);padding:6px 12px}
+    & .gap .lvl.hi{background:var(--color-accent);color:var(--color-on-accent);border-color:var(--color-ink);box-shadow:3px 3px 0 var(--color-ink)}
+  }
+  /* the flashcard as a lifted sheet; answers as square copy-paper fields; the primary on its hard offset */
+  &[data-s="sg"]{
+    & .sg h2{font-size:56px}
+    & .sg .fc{rotate:-1.3deg;box-shadow:var(--lift);margin-top:14px}
+    & .sg .fc .d{font-size:40px;line-height:.95}
+    & .sg .opt{background:var(--sheet);border:1px solid var(--color-ink);border-radius:0;font-size:17px}
+    & .sg .opt i{border-radius:0;border:1px solid var(--color-ink);background:var(--sheet)}
+    & .sg .opt.on{border:2px solid var(--color-ink);box-shadow:var(--offset);font-weight:500}
+    & .sg .opt.on i{background:var(--color-ink)}
+    & .sg p:has(> .pill){margin-top:24px !important}
+  }
+  /* topics as copy sheets on the board, two tilted; the hub on the fluorescent */
+  &[data-s="mm"]{
+    & .mm path{stroke:var(--color-ink);stroke-width:1.6}
+    & .mm rect{fill:var(--color-paper-3);stroke:none;rx:0;filter:drop-shadow(0 4px 7px color-mix(in srgb,var(--color-ink) 24%,transparent))}
+    & .mm svg > g:not(:first-child){transform-box:fill-box;transform-origin:center}
+    & .mm svg > g:nth-child(2){rotate:-2deg}
+    & .mm svg > g:nth-child(7){rotate:1.8deg}
+    & .mm text{font-family:var(--font-body);font-weight:500;font-size:17px}
+    & .mm .hub rect{fill:var(--color-accent)}
+    & .mm .hub text{font:400 30px var(--font-display);text-transform:uppercase;letter-spacing:.01em;fill:var(--color-on-accent)}
+  }
+  /* the nav on a deeper kraft band with fibre; the queue typed on one square sheet; the draft on a tilted sheet */
+  &[data-s="proto"]{
+    & .proto{grid-template-columns:254px 1fr}
+    & .proto nav{padding:26px 16px}
+    & .proto nav{position:relative;background:var(--color-paper-2);border-right:0;gap:8px;isolation:isolate}
+    & .proto nav::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--color-ink);opacity:.07;-webkit-mask:var(--fibre) 0 0/300px;mask:var(--fibre) 0 0/300px}
+    & .proto nav a{border-radius:0;font:500 16px/1.2 var(--font-body);padding:10px 12px}
+    & .proto nav a.on{background:var(--sheet);color:var(--color-ink);box-shadow:var(--well)}
+    & .proto h2{font-size:44px}
+    & .proto .list{border:0;border-radius:0;background:var(--sheet);box-shadow:var(--lift);padding:4px 20px}
+    & .proto .li{background:transparent;border-bottom:var(--hair-sheet);padding:13px 0}
+    & .proto .li:last-child{border-bottom:0}
+    & .proto .li strong{font:400 24px/1 var(--font-display);text-transform:uppercase;letter-spacing:.01em}
+    & .proto .li .at{font-weight:500 !important}
+    & .proto .draft{margin-top:28px;background:var(--sheet);border-radius:0;box-shadow:var(--lift);rotate:-1deg;padding:18px 22px 22px;font-size:16.5px}
+    & .proto .draft p:has(> .pill){margin-top:16px !important}
+  }
+  /* the chronology as flyers pasted along one ruled line: the key moments on the fluorescent and on toner */
+  &[data-s="chr"]{
+    & .chr h2{font-size:62px;line-height:.92}
+    & .chr .line{margin-top:72px;border-top:2px solid var(--color-ink);padding-top:0;gap:16px}
+    & .chr .ev{margin-top:-18px;background:var(--sheet);box-shadow:var(--lift);padding:16px 16px 20px;font-size:16.5px;line-height:1.38;min-height:178px}
+    & .chr .ev::before{display:none}
+    & .chr .ev strong{font:400 32px/.95 var(--font-display);text-transform:uppercase;letter-spacing:.01em;margin-bottom:10px}
+    & .chr .ev:nth-child(2){margin-top:4px}
+    & .chr .ev:nth-child(4){margin-top:-2px;rotate:1.4deg}
+    & .chr .ev.key{background:var(--color-accent);color:var(--color-on-accent);rotate:-1.6deg}
+    & .chr .ev.key:last-child{background:var(--color-ink);color:var(--color-paper);rotate:0deg;margin-top:-30px}
+  }
+}

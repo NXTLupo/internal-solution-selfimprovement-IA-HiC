@@ -1,0 +1,155 @@
+/* Hum: cut paper made by hand. Grained cream paper, sheets torn along their edges, card stock that presses down on a
+   solid 5px edge, a blue sugar-paper mat under a picture, torn kraft strips and far hills as grounds, a page curl on a
+   card, small label chips, a highlighter band for emphasis. Round everywhere, light from the top left. No square
+   corner, no clean edge on a cut sheet, no blend between accents. */
+.stage[data-theme="hum"]{
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --stock:var(--radius-stock,16px); --edge:var(--color-edge); --deep:var(--color-accent-deep);
+  --tear-top:polygon(0 9px,4% 4px,9% 8px,15% 3px,22% 7px,28% 2px,35% 6px,41% 1px,48% 6px,55% 3px,61% 8px,68% 2px,74% 6px,81% 3px,87% 7px,93% 2px,100% 6px,100% 100%,0 100%);
+  --tear-bottom:polygon(0 0,100% 0,100% calc(100% - 6px),94% calc(100% - 2px),88% calc(100% - 7px),81% calc(100% - 3px),75% calc(100% - 8px),68% calc(100% - 2px),61% calc(100% - 6px),54% calc(100% - 1px),47% calc(100% - 7px),40% calc(100% - 3px),33% calc(100% - 8px),26% calc(100% - 2px),19% calc(100% - 6px),12% calc(100% - 3px),6% calc(100% - 7px),0 calc(100% - 2px));
+  --tear-right:polygon(0 0,calc(100% - 5px) 0,calc(100% - 1px) 7%,calc(100% - 7px) 14%,calc(100% - 2px) 22%,calc(100% - 8px) 30%,calc(100% - 3px) 39%,calc(100% - 7px) 47%,calc(100% - 1px) 56%,calc(100% - 6px) 64%,calc(100% - 2px) 73%,calc(100% - 8px) 81%,calc(100% - 3px) 90%,calc(100% - 6px) 100%,0 100%);
+  --tear-all:polygon(1% 1%,12% 0,25% 1.2%,40% .2%,55% 1.4%,70% .3%,86% 1.3%,99% .4%,100% 14%,98.8% 30%,99.8% 48%,98.6% 66%,99.7% 84%,99% 99%,85% 98.6%,70% 99.8%,54% 98.7%,38% 99.7%,22% 98.6%,8% 99.6%,.6% 99%,1.2% 82%,0 64%,1.3% 46%,.2% 28%,1.1% 12%);
+  /* the grain lies over every paper, card and fill */
+  &::before{content:"";position:absolute;inset:0;background:var(--grain);mix-blend-mode:multiply;pointer-events:none;z-index:6}
+  & h2.d{line-height:1.04}
+  & .lab,& .src{font-weight:500;color:var(--color-muted)}
+  & .mark{font-family:var(--font-display);font-weight:600;font-size:19px;letter-spacing:-.02em}
+  /* a card is a round cut sheet lit from the top left */
+  & .card{background:var(--color-card);border:0;border-radius:var(--radius-card);box-shadow:inset 0 0 0 1px var(--color-rule),2px 3px 2px color-mix(in oklab,var(--color-ink) 8%,transparent),8px 16px 22px -8px color-mix(in oklab,var(--color-ink) 20%,transparent);position:relative}
+  /* card stock: a pressed control on a solid edge */
+  & .pill{border-radius:var(--stock);padding:15px 24px;font-weight:600;box-shadow:0 5px 0 0 var(--deep),2px 9px 10px -3px color-mix(in oklab,var(--color-ink) 32%,transparent)}
+  & .dot{width:14px;height:14px;border-radius:5px;box-shadow:0 2px 0 var(--deep);vertical-align:-1px}
+  & .q{font-weight:600;letter-spacing:-.02em}
+  & .foot{font-weight:500;position:relative;z-index:2}
+  /* a picture is a torn sheet; colour kept natural and a touch brighter */
+  & .pic{border-radius:0;clip-path:var(--tear-all);background:var(--color-card)}
+  & .pic img{filter:saturate(1.12) brightness(1.04)}
+
+  /* the cover: far hills torn along the foot, the picture on a blue sugar-paper mat */
+  &[data-s="cover"]{
+    & .cover{z-index:1}
+    & .cover .band{left:0;right:0;top:auto;bottom:0;width:auto;height:118px;background:var(--color-hill-2);clip-path:var(--tear-top)}
+    & .orn.b{display:block;left:0;right:0;bottom:0;height:150px;background:var(--color-hill-1);clip-path:var(--tear-top);z-index:0}
+    & .cover .pic{right:84px;top:76px;width:390px;height:470px;rotate:2deg}
+    & .orn.a{display:block;right:58px;top:58px;width:440px;height:516px;rotate:-2.5deg;filter:var(--shadow-paper);z-index:0}
+    & .orn.a::before{content:"";position:absolute;inset:0;background:var(--color-sugar);clip-path:var(--tear-all)}
+    & .cover h2{margin-top:96px !important;max-width:620px}
+    & .cover .lab{align-self:flex-start;background:var(--color-paper-2);box-shadow:inset 0 0 0 1px var(--color-rule);border-radius:10px;padding:5px 12px;color:var(--color-ink-2)}
+    & .cover .foot{color:var(--color-ink-2)}
+  }
+  /* the points are card-stock tiles; the takeaway is the one pressed primary */
+  &[data-s="ins"]{
+    & .ins ul{display:grid;gap:14px;align-content:start;padding:0}
+    & .ins li{border:0;background:var(--color-card);border-radius:var(--stock);padding:16px 20px;font-weight:500;box-shadow:inset 0 0 0 1px var(--color-rule),0 5px 0 0 var(--edge)}
+    & .ins .card{padding:26px 26px 30px}
+    & .ins .card::after{content:"";position:absolute;right:0;bottom:0;width:34px;height:34px;border-radius:10px 0 0 0;background:linear-gradient(135deg,var(--color-paper-3) 0 50%,var(--color-paper) 50%);box-shadow:-2px -2px 3px color-mix(in oklab,var(--color-ink) 10%,transparent)}
+    & .ins .take{border-radius:var(--stock);margin-top:26px;padding:17px 22px;box-shadow:0 5px 0 0 var(--deep),2px 9px 10px -3px color-mix(in oklab,var(--color-ink) 28%,transparent)}
+  }
+  /* the stages are word tiles on a torn kraft strip; the stuck stage pops in the loud accent */
+  &[data-s="jm"]{
+    & .jm .phases{position:relative;gap:12px;padding:14px 16px 20px;margin-top:16px;filter:drop-shadow(2px 3px 2px color-mix(in oklab,var(--color-ink) 16%,transparent))}
+    & .jm .phases::before{content:"";position:absolute;inset:0;background:var(--color-kraft);clip-path:var(--tear-all)}
+    & .jm .ph{position:relative;background:var(--color-card);color:var(--color-ink);border-radius:12px;box-shadow:0 4px 0 0 var(--edge);font-weight:600;padding:9px 14px}
+    & .jm .ph:nth-child(3){background:var(--color-accent-3);box-shadow:0 4px 0 0 color-mix(in oklab,var(--color-accent-3) 72%,var(--color-ink))}
+    & .jm .row{gap:12px;margin-top:8px}
+    & .jm .c{background:var(--color-card);border:0;border-radius:var(--stock);box-shadow:inset 0 0 0 1px var(--color-rule);min-height:92px;padding:12px 16px;font-size:15.5px}
+    & .jm .row:last-of-type .c{background:var(--color-paper-2)}
+    & .jm .c b{display:block;width:fit-content;background:var(--color-paper-3);border-radius:8px;padding:1px 9px;color:var(--color-ink-2);margin-bottom:6px}
+    & .jm .c:nth-child(3){box-shadow:inset 0 0 0 2px var(--color-accent-3)}
+    & .jm svg{height:112px;margin-top:8px;background:var(--color-hill-1);clip-path:var(--tear-all)}
+    & .jm svg path{stroke-width:6;stroke-linecap:round;stroke:var(--color-accent-2)}
+    & .jm svg circle{fill:var(--color-accent-3);stroke:var(--color-card);stroke-width:4}
+  }
+  /* a torn ink sheet with paper text; six card-stock tiles, each with a chip in one accent */
+  &[data-s="info"]{
+    & .info .left{background:var(--color-ink);color:var(--color-paper);clip-path:var(--tear-right);padding-right:48px}
+    & .info .left .pic{background:var(--color-card);rotate:-2deg;margin:6px 4px}
+    & .info .tiles{gap:20px 18px;padding:44px 40px 44px 30px}
+    & .info .tile{border-top:0;background:var(--color-card);border-radius:var(--radius-card);padding:20px 20px 24px;box-shadow:inset 0 0 0 1px var(--color-rule),0 5px 0 0 var(--edge);font-weight:500}
+    & .info .tile::before{content:"";width:40px;height:16px;border-radius:6px;background:var(--color-accent);box-shadow:0 3px 0 var(--deep);margin-bottom:8px}
+    & .info .tile:nth-child(3n+2)::before{background:var(--color-accent-2);box-shadow:0 3px 0 color-mix(in oklab,var(--color-accent-2) 70%,var(--color-ink))}
+    & .info .tile:nth-child(3n)::before{background:var(--color-accent-3);box-shadow:0 3px 0 color-mix(in oklab,var(--color-accent-3) 70%,var(--color-ink))}
+    & .info .tile:nth-child(5)::before{background:var(--color-mint);box-shadow:0 3px 0 var(--color-mint-deep)}
+  }
+  /* the report: a quote under a highlighter band, the table a round sheet of rows */
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:0;padding-bottom:0;font-weight:500}
+    & .rep .head span:last-child{background:var(--color-paper-2);box-shadow:inset 0 0 0 1px var(--color-rule);border-radius:10px;padding:4px 12px}
+    & .rep .body p.q{display:inline;background:color-mix(in oklab,var(--color-accent) 55%,transparent);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:2px 6px;border-radius:6px;font-size:24px}
+    & .rep .body .src{margin-top:12px}
+    & .rep table{border-collapse:separate;border-spacing:0;background:var(--color-card);border-radius:var(--radius-card);box-shadow:inset 0 0 0 1px var(--color-rule),0 5px 0 0 var(--edge);overflow:hidden}
+    & .rep th,& .rep td{padding:14px 18px;border-bottom:1px solid var(--color-rule)}
+    & .rep th{background:var(--color-paper-2);font-weight:500}
+    & .rep tr:last-child td{border-bottom:0}
+    & .rep td:first-child{font-weight:600}
+  }
+  /* the persona: a torn photograph on its mat, four cards headed by chips */
+  &[data-s="per"]{
+    & .per .pic{rotate:-1.5deg;margin:8px 6px 8px 10px;height:auto}
+    & .orn.a{display:block;left:50px;top:44px;width:392px;height:632px;rotate:1.5deg;filter:var(--shadow-paper);z-index:0}
+    & .orn.a::before{content:"";position:absolute;inset:0;background:var(--color-sugar);clip-path:var(--tear-all)}
+    & .per{z-index:1}
+    & .per .lab{display:inline-block;background:var(--color-paper-2);box-shadow:inset 0 0 0 1px var(--color-rule);border-radius:10px;padding:4px 12px;color:var(--color-ink-2)}
+    & .per .card{border-radius:var(--stock);box-shadow:inset 0 0 0 1px var(--color-rule),0 5px 0 0 var(--edge);padding:16px 18px 18px;font-weight:500}
+    & .per .card h4{display:block;width:fit-content;background:var(--color-accent);color:var(--color-on-accent);border-radius:8px;padding:2px 10px;font-weight:600;margin-bottom:8px}
+    & .per .card:nth-child(2) h4{background:var(--color-accent-3);color:var(--color-ink)}
+    & .per .card:nth-child(3) h4{background:var(--color-accent-2);color:var(--color-card)}
+    & .per .card:nth-child(4) h4{background:var(--color-mint);color:var(--color-ink)}
+  }
+  /* each moment is a strip of card; the width of a gap is a card-stock tag */
+  &[data-s="gap"]{
+    & .gap table{border-spacing:0 12px;margin-top:14px}
+    & .gap th{font-weight:500}
+    & .gap td{background:var(--color-card);border:0;padding:18px 16px;box-shadow:0 5px 0 0 var(--edge);font-weight:500}
+    & .gap td:first-child{border-radius:var(--stock) 0 0 var(--stock);font-weight:600;font-size:17px}
+    & .gap td:last-child{border-radius:0 var(--stock) var(--stock) 0}
+    & .gap .lvl{border:0;border-radius:10px;padding:5px 12px;background:var(--color-paper-2);box-shadow:inset 0 0 0 1px var(--color-rule),0 3px 0 var(--edge)}
+    & .gap .lvl.hi{background:var(--color-accent-3);color:var(--color-ink);box-shadow:0 3px 0 color-mix(in oklab,var(--color-accent-3) 70%,var(--color-ink))}
+  }
+  /* the flashcard curls at one corner; choices are card stock, the chosen one ink with paper type */
+  &[data-s="sg"]{
+    & .sg .fc{rotate:-1.2deg;margin-top:10px;min-height:310px}
+    & .sg .fc::after{content:"";position:absolute;right:0;bottom:0;width:40px;height:40px;border-radius:12px 0 0 0;background:linear-gradient(135deg,var(--color-paper-3) 0 50%,var(--color-paper) 50%);box-shadow:-2px -2px 3px color-mix(in oklab,var(--color-ink) 10%,transparent)}
+    & .sg .fc .lab{align-self:flex-start;background:var(--color-paper-2);box-shadow:inset 0 0 0 1px var(--color-rule);border-radius:10px;padding:4px 12px;color:var(--color-ink-2)}
+    & .sg .opt{border:0;background:var(--color-card);border-radius:var(--stock);min-height:54px;padding:0 20px;margin-top:14px;font-weight:600;box-shadow:inset 0 0 0 1px var(--color-rule),0 5px 0 0 var(--edge)}
+    & .sg .opt i{border:2px solid var(--color-muted);border-radius:7px}
+    & .sg .opt.on{background:var(--color-ink);color:var(--color-paper);box-shadow:0 2px 0 0 color-mix(in oklab,var(--color-ink) 70%,var(--color-muted));translate:0 3px}
+    & .sg .opt.on i{border-color:var(--color-accent);background:var(--color-accent)}
+    & .sg .pill{margin-top:8px}
+  }
+  /* branches are thick paper strips, topics card-stock tiles, the hub the one pear sheet */
+  &[data-s="mm"]{
+    & .mm path{stroke:var(--color-kraft);stroke-width:7;stroke-linecap:round}
+    & .mm g{filter:drop-shadow(0 5px 0 var(--edge))}
+    & .mm g[fill="none"]{filter:none}
+    & .mm rect{rx:16px;fill:var(--color-card);stroke:var(--color-rule);stroke-width:1}
+    & .mm text{font-weight:600;font-size:16px}
+    & .mm .hub{filter:drop-shadow(0 6px 0 var(--deep))}
+    & .mm .hub rect{rx:24px;fill:var(--color-accent);stroke:none}
+    & .mm .hub text{font-size:23px;letter-spacing:-.02em}
+  }
+  /* the app: a torn side sheet, card-stock destinations, a mint well for the draft */
+  &[data-s="proto"]{
+    & .proto nav{border-right:0;background:var(--color-paper-2);clip-path:var(--tear-right);gap:12px;padding:26px 26px 26px 20px}
+    & .proto nav a{background:var(--color-card);border-radius:12px;box-shadow:inset 0 0 0 1px var(--color-rule),0 4px 0 0 var(--edge);font-weight:600;padding:10px 14px}
+    & .proto nav a.on{background:var(--color-ink);color:var(--color-paper);box-shadow:0 1px 0 0 var(--color-muted);translate:0 3px}
+    & .proto .list{border:0;border-radius:var(--radius-card);background:var(--color-card);box-shadow:inset 0 0 0 1px var(--color-rule),0 5px 0 0 var(--edge)}
+    & .proto .li{background:transparent;padding:16px 22px;font-weight:500}
+    & .proto .li strong{font-weight:600;font-size:17px}
+    & .proto .li .at{justify-self:start;background:var(--color-paper-2);color:var(--color-ink);border-radius:10px;padding:4px 12px;box-shadow:inset 0 0 0 1px var(--color-rule)}
+    & .proto .li:first-child .at{background:var(--color-accent-3)}
+    & .proto .li:last-child .at{background:var(--color-mint)}
+    & .proto .draft{margin-top:24px;background:color-mix(in oklab,var(--color-mint) 38%,var(--color-card));border-radius:var(--radius-card);padding:22px 24px 26px;font-weight:500}
+    & .proto .draft .lab{color:var(--color-ink-2)}
+  }
+  /* time runs along a torn strip of soil; each season is a card planted on it */
+  &[data-s="chr"]{
+    & .chr .line{margin-top:96px;border-top:0;padding-top:44px;gap:16px}
+    & .chr .line::before{content:"";position:absolute;left:-64px;right:-64px;top:0;height:26px;background:var(--color-leaf);clip-path:var(--tear-top)}
+    & .chr .line::after{content:"";position:absolute;left:-64px;right:-64px;top:18px;height:14px;background:var(--color-kraft);clip-path:var(--tear-bottom)}
+    & .chr .ev{background:var(--color-card);border-radius:var(--stock);padding:16px 16px 20px;box-shadow:inset 0 0 0 1px var(--color-rule),0 5px 0 0 var(--edge);font-weight:500;font-size:16px}
+    & .chr .ev::before{top:-62px;left:18px;width:22px;height:22px;border:0;border-radius:8px;background:var(--color-card);box-shadow:0 4px 0 var(--edge);z-index:1}
+    & .chr .ev.key::before{background:var(--color-accent);box-shadow:0 4px 0 var(--deep)}
+    & .chr .ev.key{box-shadow:inset 0 0 0 1px var(--color-rule),0 5px 0 0 var(--deep)}
+  }
+}

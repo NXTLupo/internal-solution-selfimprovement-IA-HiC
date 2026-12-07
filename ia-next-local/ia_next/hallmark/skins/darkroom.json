@@ -1,0 +1,293 @@
+{
+ "slug": "darkroom",
+ "posture": "dark",
+ "material": "A print room with the lights off: a warm black ground a step lighter than a print's own black, fibre-white ink, hairline Sofia Sans Extra Condensed capitals at poster size over Barlow, zero radius and 1px hairlines everywhere, depth made only by lightness and a fine light grain on wells, black-and-white photographs printed deeper than the ground, and one amber safelight on a single control or numb",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 9 -4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E\")",
+   "texture_size": "200px 200px",
+   "texture_where": "bands"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "1px solid var(--color-accent)",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "1px solid var(--color-ink-2)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "200",
+   "style": "normal",
+   "transform": "uppercase",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "400",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink-2)",
+   "border": "1px solid var(--color-rule)",
+   "radius": "0",
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "uppercase",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "200",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "0",
+   "shadow": "none",
+   "filter": "grayscale(1) contrast(1.18) brightness(0.97)",
+   "rotate": "0",
+   "blend": "normal",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "var(--color-ink-2)",
+   "stroke_width": "1px",
+   "node_bg": "var(--color-paper-2)",
+   "node_border": "1px solid var(--color-rule)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-ink)",
+   "radius": "0",
+   "shadow": "none",
+   "active_bg": "var(--color-accent)",
+   "active_fg": "var(--color-on-accent)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "200",
+   "transform": "uppercase",
+   "tracking": "-0.01em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.0"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "200",
+   "transform": "uppercase",
+   "tracking": "-0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.0"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "uppercase",
+   "tracking": "-0.005em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "300",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink)"
+  }
+ },
+ "extra": {
+  "strong": {
+   "border-top": "1px solid var(--color-ink-2)"
+  },
+  "table": {
+   "border-top": "1px solid var(--color-ink-2)"
+  },
+  "num": {
+   "letter-spacing": "-0.02em",
+   "text-transform": "uppercase"
+  },
+  "title": {
+   "text-transform": "uppercase",
+   "letter-spacing": "-0.01em"
+  },
+  "head": {
+   "text-transform": "uppercase",
+   "letter-spacing": "-0.01em"
+  },
+  "quote": {
+   "text-transform": "uppercase",
+   "letter-spacing": "-0.01em"
+  },
+  "control": {
+   "border-radius": "0"
+  },
+  "accent_field": {
+   "border-radius": "0"
+  },
+  "chip": {
+   "border-radius": "0"
+  },
+  "pic": {
+   "border-radius": "0"
+  }
+ },
+ "deck": {
+  "title_caps": true,
+  "quote_caps": true,
+  "strong_inverted": false,
+  "title_scale": 1.6,
+  "panel_edge_pt": 0.75,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 0.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.0,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "hairline extra-condensed capitals at poster size: weight 200, the size carries the drama",
+   "hosts": [
+    "title",
+    "head",
+    "num",
+    "quote"
+   ],
+   "applied": [
+    "letter-spacing",
+    "text-transform"
+   ]
+  },
+  {
+   "device": "depth is lightness, never light: a var(--color-paper-2) well carrying a fine light speck grain, no shadow anywhere",
+   "hosts": [
+    "strong",
+    "panel",
+    "foot"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the collector's sheet: full-width hairline rows, a muted Barlow label left and the value in display capitals right",
+   "hosts": [
+    "table",
+    "panel",
+    "subhead",
+    "label"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the one amber safelight: a single filled control or the chosen cell, never a section",
+   "hosts": [
+    "control",
+    "accent_field",
+    "chip"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "the print: black and white, deeper than the ground, no frame or mat, a plate number beneath",
+   "hosts": [
+    "pic",
+    "label"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "numerals in 1px rule cells: a contact strip or picker of hairline figures parted by verticals, nothing drawn",
+   "hosts": [
+    "num",
+    "chip",
+    "control",
+    "chart"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never an amber wash, band, glow or amber head; the safelight lights a control or a number, never a section.",
+  "Never a sprocket hole, a film strip, a grease-pencil ring or a drawn frame.",
+  "Never Sofia Sans Extra Condensed above 400 for a head, and never a figure in anything but the 200.",
+  "Never sepia, duotone or a tint on a picture, and never flat screen black under the prints.",
+  "No vignette, no bloom, no shadow; depth is lightness.",
+  "Radius 0 everywhere; rules are 1px.",
+  "Never grain over a photograph; grain lives on a well, two wells a page at most.",
+  "Never muted text on anything lighter than the 20.5 surface; labels are sentence case, untracked, no mono."
+ ],
+ "sources": [
+  "site/themes/darkroom/style.css",
+  "site/themes/darkroom/index.html",
+  "site/themes/darkroom/tokens.css",
+  "site/themes/darkroom/base.css",
+  "skills/hallmark/references/themes/darkroom.md",
+  "skills/hallmark/references/themes/darkroom.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

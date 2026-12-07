@@ -31,6 +31,10 @@ import urllib.parse
 
 from . import currency, library, librarysearch, pagetext, store
 
+# (5 Dec 2026) The import finished on 5 Dec (24,933 wiki pages read, 18,945 kept after duplicates) and the wiki mount and
+# the route that started a migration were removed, owner: "Finish, then remove". The functions stay: the Library's
+# restore, retry and video phases work on the Library alone, and foreground_busy and yield_to_foreground serve other
+# modules. A page is read from the wiki only when IA_NEXT_HIC_WIKI is set by hand for a one-off run.
 WIKI_DIR = os.environ.get("IA_NEXT_HIC_WIKI", "/hic-wiki")
 COLLECTION = "HiC library"
 

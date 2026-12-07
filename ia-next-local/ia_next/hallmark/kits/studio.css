@@ -1,0 +1,165 @@
+/* Studio: a design studio's proof sheet, caught mid-build. Cool paper with an ink dot grid on the opening sheet only,
+   crop marks off the corners of every printed piece (a card, a photograph, a control), registration targets at a
+   sheet's sides, thin accent construction guides and redlines (rules only, never accent type, never an accent field),
+   sets opened by a 1px ink rule with 1px rows beneath, one top-left sheet shadow for paper objects, the accent fill
+   kept for the one action. */
+.stage[data-theme="studio"]{
+  --mk:var(--color-mark,var(--color-ink));
+  --m:linear-gradient(var(--mk),var(--mk));
+  --o:9px; --l:6px;
+  --crop:var(--m) 0 var(--o)/var(--l) 1px,var(--m) var(--o) 0/1px var(--l),var(--m) 100% var(--o)/var(--l) 1px,var(--m) calc(100% - var(--o)) 0/1px var(--l),var(--m) 0 calc(100% - var(--o))/var(--l) 1px,var(--m) var(--o) 100%/1px var(--l),var(--m) 100% calc(100% - var(--o))/var(--l) 1px,var(--m) calc(100% - var(--o)) 100%/1px var(--l);
+  --dots:radial-gradient(circle at 1px 1px,var(--color-dot,var(--color-rule)) 1px,transparent 1.4px) 0 0/24px 24px;
+  --hi:var(--color-paper-hi,var(--color-paper));
+  --sheet:var(--shadow-sheet,none);
+  & h2.d{line-height:1.02;font-weight:400}
+  & .lab,& .src,& th{font-family:var(--font-body);font-weight:500;letter-spacing:0;color:var(--color-muted);font-variant-numeric:tabular-nums}
+  & .mark{font-family:var(--font-display);font-weight:400;font-size:19px;letter-spacing:-.01em}
+  & .at{color:var(--color-ink)}
+  /* a printed piece: paper, a hairline, crop marks set off its corners */
+  & .card{position:relative;background:var(--hi);border:1px solid var(--color-rule);border-radius:3px;box-shadow:var(--sheet)}
+  & .card::before,& .pic::before,& .pill::before{content:"";position:absolute;inset:calc(-1*var(--o));background:var(--crop);background-repeat:no-repeat;pointer-events:none}
+  & .pic{overflow:visible;background:var(--color-paper-2);border-radius:0;--o:14px;--l:9px}
+  & .pic img{border-radius:0;filter:none}
+  /* the ratio redline beside a photograph */
+  & .pic::after{content:"";position:absolute;left:-26px;top:0;bottom:0;width:9px;border-top:1px solid var(--color-accent);border-bottom:1px solid var(--color-accent);background:linear-gradient(var(--color-accent),var(--color-accent)) 4px 0/1px 100% no-repeat}
+  /* the printed control: an ink border, a second rule inset inside it */
+  & .pill{position:relative;border-radius:2px;border:1px solid var(--color-ink);padding:13px 22px;font-weight:500;box-shadow:inset 0 0 0 2px var(--color-accent),inset 0 0 0 3px var(--mk);--o:8px;--l:5px}
+  & .dot{width:18px;height:1px;border-radius:0;vertical-align:5px}
+  & .q{font-family:var(--font-display);font-weight:400;letter-spacing:-.012em;line-height:1.18}
+  & .foot{border-top:1px solid var(--color-rule);padding-top:12px}
+  & .foot .mark{color:var(--color-ink)}
+  /* registration targets */
+  & .orn.b,& .orn.c{width:17px;height:17px;border:1px solid var(--mk);border-radius:50%;background:var(--m) 50% 50%/27px 1px no-repeat,var(--m) 50% 50%/1px 27px no-repeat;background-origin:border-box;overflow:visible}
+  & .orn.b::before,& .orn.c::before{content:"";position:absolute;left:-6px;right:-6px;top:7px;height:1px;background:var(--mk)}
+  & .orn.b::after,& .orn.c::after{content:"";position:absolute;top:-6px;bottom:-6px;left:7px;width:1px;background:var(--mk)}
+
+  /* the opening sheet: dot grid fading out, a margin guide, a clear-space box round the photograph */
+  &[data-s="cover"]{
+    & .cover::before{content:"";position:absolute;inset:0;background:var(--dots);mask-image:linear-gradient(#000 40%,transparent 92%);pointer-events:none}
+    & .cover .band{left:50px;width:1px;top:0;bottom:0}
+    & .cover .lab{padding-bottom:12px;border-bottom:1px solid var(--color-ink);margin-right:500px;position:relative}
+    & .cover h2{margin-top:132px !important;font-size:60px;max-width:620px;position:relative}
+    & .cover p.sub{font-size:19px;max-width:500px;position:relative;line-height:1.55}
+    & .cover .pic{right:92px;top:112px;width:372px;height:440px}
+    & .cover .pic::after{display:none}
+    & .orn.a{display:block;right:64px;top:84px;width:428px;height:496px;border:1px dashed var(--color-accent)}
+    & .orn.b{display:block;left:24px;top:352px}
+    & .orn.c{display:block;right:24px;top:352px}
+    & .cover .foot{position:relative;border-top-color:var(--color-ink)}
+  }
+  /* findings as a set under an ink rule; the conclusion held between two guides */
+  &[data-s="ins"]{
+    & .ins h2{font-size:44px}
+    & .ins .cols{gap:56px}
+    & .ins ul{padding:0;border-top:1px solid var(--color-ink);counter-reset:n;align-self:start}
+    & .ins li{border-top:0;border-bottom:1px solid var(--color-rule);padding:18px 0 18px 52px;position:relative;counter-increment:n;color:var(--color-ink-2);line-height:1.5}
+    & .ins li::before{content:counter(n);position:absolute;left:0;top:10px;font:400 34px/1.2 var(--font-display);color:var(--color-ink)}
+    & .ins .card{padding:28px 30px;margin:9px 9px 0}
+    & .ins .take{margin:34px 9px 0;background:transparent;color:var(--color-ink);border-radius:0;border-top:1px solid var(--color-accent);border-bottom:1px solid var(--color-accent);padding:14px 0;font:400 24px/1.2 var(--font-display);letter-spacing:-.012em}
+  }
+  /* an index of stages: ink rule, serif item titles, hairline rows, the curve drawn over guides */
+  &[data-s="jm"]{
+    & .jm .phases{gap:0;margin-top:26px;border-top:1px solid var(--color-ink)}
+    & .jm .ph{background:transparent;color:var(--color-ink);border-radius:0;font:400 22px/1.1 var(--font-display);letter-spacing:-.01em;padding:12px 14px 10px 0}
+    & .jm .row{gap:0;margin-top:0;border-top:1px solid var(--color-rule)}
+    & .jm .c{background:transparent;border:0;border-radius:0;padding:12px 18px 12px 0;min-height:98px;color:var(--color-ink-2)}
+    & .jm .c b{font-size:13px}
+    & .jm svg{margin-top:0;height:120px;border-top:1px solid var(--color-rule);background:linear-gradient(var(--color-accent),var(--color-accent)) 0 22px/100% 1px no-repeat,linear-gradient(var(--color-accent),var(--color-accent)) 0 104px/100% 1px no-repeat,var(--dots)}
+    & .jm svg path{stroke-width:1.5}
+    & .jm svg circle{stroke-width:1;r:7px}
+    & .jm .foot{border-top-color:var(--color-ink)}
+  }
+  /* six alternatives as specimen cards; the second one of each row is the one chosen, crop-marked */
+  &[data-s="info"]{
+    & .info .left{background:var(--color-ink);color:var(--color-paper);padding:52px 44px}
+    & .info .left h2{font-size:46px}
+    & .info .left .pic{margin:16px 14px 14px 26px;background:var(--hi);--mk:var(--color-paper)}
+    & .info .tiles{gap:44px 26px;padding:44px 48px;background:var(--dots);counter-reset:t}
+    & .info .tile{position:relative;counter-increment:t;background:var(--hi);border:1px solid var(--color-rule);border-radius:3px;padding:20px 20px 22px;gap:10px;color:var(--color-ink-2);min-height:190px;font-size:16px}
+    & .info .tile::before{content:counter(t);font:400 30px/1 var(--font-display);color:var(--color-ink)}
+    & .info .tile strong{font-size:24px;font-weight:400;color:var(--color-ink);padding-bottom:10px;border-bottom:1px solid var(--color-rule)}
+    & .info .tile:nth-child(3n+2){border-color:var(--color-ink);box-shadow:var(--sheet)}
+    & .info .tile:nth-child(3n+2)::after{content:"";position:absolute;inset:calc(-1*var(--o) - 1px);background:var(--crop);background-repeat:no-repeat;pointer-events:none}
+  }
+  /* tables are sets: an ink rule opens them, hairlines part the rows, the item is in the serif */
+  & .rep table,& .gap table{border-collapse:collapse;border-spacing:0;border-top:1px solid var(--color-ink)}
+  & .rep th,& .rep td,& .gap th,& .gap td{background:transparent;border:0;border-bottom:1px solid var(--color-rule);border-radius:0 !important;padding:14px 14px 14px 0;color:var(--color-ink-2)}
+  & .rep th,& .gap th{padding:9px 14px 9px 0;color:var(--color-muted)}
+  & .rep td:first-child,& .gap td:first-child{font:400 22px/1.15 var(--font-display);letter-spacing:-.008em;color:var(--color-ink)}
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:1px solid var(--color-ink)}
+    & .rep h2{font-size:50px}
+    & .rep .stand{line-height:1.5}
+    & .rep .body p{color:var(--color-ink-2);font-size:17px;line-height:1.55}
+    & .rep .body p.q{color:var(--color-ink);font-size:26px;border-left:1px solid var(--color-accent);padding-left:18px}
+    & .rep .body p.src{padding-left:19px;font-size:13px;color:var(--color-muted)}
+  }
+  &[data-s="per"]{
+    & .per{gap:64px}
+    & .per .pic{margin:14px 0 14px 28px;height:auto}
+    & .per h2{font-size:46px}
+    & .per .q{border-left:1px solid var(--color-accent);padding-left:18px}
+    & .per .src{padding-left:19px}
+    & .per .two{gap:26px;margin-top:30px}
+    & .per .card{box-shadow:none;padding:16px 18px 18px;color:var(--color-ink-2)}
+    & .per .card h4{font-weight:500;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid var(--color-rule)}
+    & .per .card:first-child{border-color:var(--color-ink);box-shadow:var(--sheet)}
+    & .per .card:not(:first-child)::before{display:none}
+  }
+  &[data-s="gap"]{
+    & .gap h2{font-size:42px}
+    & .gap td{padding:20px 14px 20px 0}
+    & .gap .lvl{border-radius:2px;border:1px solid var(--color-ink);font-weight:500;padding:4px 12px;color:var(--color-ink)}
+    & .gap .lvl.hi{background:var(--color-ink);color:var(--color-paper);border-color:var(--color-ink);box-shadow:inset 0 0 0 2px var(--color-ink),inset 0 0 0 3px var(--color-paper)}
+    & .gap .foot{border-top-color:var(--color-ink)}
+  }
+  /* the flashcard is a proof sheet; the answers are fields, the chosen one crop-marked */
+  &[data-s="sg"]{
+    & .sg{gap:64px}
+    & .sg h2{margin-bottom:22px}
+    & .sg .fc{--o:14px;--l:9px;background:var(--dots),var(--hi);border-color:var(--color-ink);box-shadow:var(--sheet);margin-left:14px;min-height:300px}
+    & .sg .fc .d{font-size:32px;padding-bottom:14px;border-bottom:1px solid var(--color-accent)}
+    & .sg .fc p:last-child{color:var(--color-ink-2)}
+    & .sg .opt{position:relative;border-radius:3px;border:1px solid var(--color-muted);margin-top:14px;padding:17px 18px;background:var(--hi)}
+    & .sg .opt i{border-width:1px;border-color:var(--color-ink)}
+    & .sg .opt.on{border-color:var(--color-ink);box-shadow:none}
+    & .sg .opt.on::before{content:"";position:absolute;inset:calc(-1*var(--o) - 1px);background:var(--crop);background-repeat:no-repeat;pointer-events:none}
+    & .sg .opt.on i{border-color:var(--color-ink);background:radial-gradient(var(--color-accent) 0 52%,transparent 56%)}
+    & .sg p:has(> .pill){margin-top:30px !important}
+  }
+  /* a board on the dot grid: printed labels joined by construction lines */
+  &[data-s="mm"]{
+    & .mm{background:var(--dots)}
+    & .mm path{stroke:var(--color-accent);stroke-width:1}
+    & .mm rect{fill:var(--hi);stroke:var(--color-rule);stroke-width:1;rx:3px}
+    & .mm text{font-family:var(--font-display);font-size:20px;letter-spacing:-.008em}
+    & .mm .hub{filter:drop-shadow(8px 14px 14px color-mix(in oklab,var(--color-ink) 22%,transparent))}
+    & .mm .hub rect{fill:var(--hi);stroke:var(--color-ink);stroke-width:1;rx:3px}
+    & .mm .hub text{fill:var(--color-ink);font-weight:400;font-size:27px}
+    & .orn.b{display:block;left:28px;top:352px}
+    & .orn.c{display:block;right:28px;top:352px}
+  }
+  &[data-s="proto"]{
+    & .proto nav{background:var(--color-paper-2);border-right:1px solid var(--color-rule);gap:10px}
+    & .proto nav a{border-radius:2px;font-weight:500;color:var(--color-ink-2);border:1px solid transparent}
+    & .proto nav a.on{background:var(--hi);color:var(--color-ink);border-color:var(--color-ink);box-shadow:inset 0 0 0 2px var(--hi),inset 0 0 0 3px var(--mk)}
+    & .proto h2{font-size:38px}
+    & .proto .list{border:0;border-radius:0;border-top:1px solid var(--color-ink);margin-top:24px}
+    & .proto .li{background:transparent;border-bottom:1px solid var(--color-rule);padding:14px 0;color:var(--color-ink-2)}
+    & .proto .li:last-child{border-bottom:1px solid var(--color-rule)}
+    & .proto .li strong{font:400 24px/1.1 var(--font-display);letter-spacing:-.008em;color:var(--color-ink)}
+    & .proto .li .at{font-weight:500 !important;justify-self:start;border:1px solid var(--color-ink);border-radius:2px;padding:3px 10px;font-size:13.5px}
+    & .proto .draft{position:relative;margin:36px 14px 0;background:var(--hi);border:1px solid var(--color-ink);border-radius:3px;box-shadow:var(--sheet);padding:22px 24px 26px;--o:14px;--l:9px}
+    & .proto .draft::before{content:"";position:absolute;inset:calc(-1*var(--o) - 1px);background:var(--crop);background-repeat:no-repeat;pointer-events:none}
+    & .proto .draft p:has(> .pill){margin-top:20px !important}
+  }
+  /* a measured line: ink rule, an accent redline tick at each event, a registration target on the key ones */
+  &[data-s="chr"]{
+    & .chr h2{font-size:50px}
+    & .chr .line{border-top:1px solid var(--color-ink);gap:0;padding-top:0;margin-top:130px}
+    & .chr .ev{padding:30px 20px 20px 16px;border-left:1px solid var(--color-rule);color:var(--color-ink-2);font-size:17.5px;line-height:1.5}
+    & .chr .ev::before{top:-22px;left:-1px;width:1px;height:44px;border:0;border-radius:0;background:var(--color-accent)}
+    & .chr .ev.key::before{top:-9px;left:-9px;width:17px;height:17px;border:1px solid var(--mk);border-radius:50%;background:var(--m) 50% 50%/100% 1px no-repeat,var(--m) 50% 50%/1px 100% no-repeat,var(--color-accent)}
+    & .chr .ev strong{font-size:32px;font-weight:400;color:var(--color-ink);margin-bottom:10px;letter-spacing:-.012em}
+  }
+}

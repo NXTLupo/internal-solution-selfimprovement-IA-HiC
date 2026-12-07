@@ -118,6 +118,34 @@ def test_only_items_dated_today_answer_a_today_question_and_code_writes_the_link
     assert all(it["date"] == "2026-11-23" for it in got["items"])
 
 
+def test_the_model_reads_the_opened_pages_and_writes_fuller_points(on_23_nov, monkeypatch):
+    # (6 Dec, owner: "the web results are too shallow") the top items' pages are opened; their main text, cut to
+    # PAGE_CHARS, replaces the feed's snippet, and a page that cannot be read keeps its snippet
+    items = [_item("Regulator opens AI inquiry", "Reuters", "2026-11-23", snippet="Short teaser."),
+             _item("Chipmaker reports record quarter", "CNBC", "2026-11-23", snippet="Another teaser.")]
+    monkeypatch.setattr(webanswer, "gather", lambda q, w, news: list(items))
+    monkeypatch.setattr(webanswer, "media", lambda *a, **k: [])
+    page = "The regulator named three companies in its inquiry and set a hearing for January. " * 40
+    from ia_next import pagetext
+    monkeypatch.setattr(pagetext, "read", lambda url, **kw: {"ok": "reuters" in url, "text": page})
+    seen = {}
+
+    def call(model, system, messages, ledger, **kw):
+        seen["system"], seen["user"], seen["max_tokens"] = system, messages[0]["content"], kw.get("max_tokens")
+        return ('{"stories": [{"text": "The regulator named three companies. It set a hearing for January.", "items": [1]}, '
+                '{"text": "Dr. Chen\'s chipmaker reported a record quarter. This marks a shift in the chip market.", "items": [2]}]}'), None, None
+
+    got = webanswer.answer("today's top AI news", call=call)
+    assert "set a hearing for January" in seen["user"] and "Short teaser." not in seen["user"]
+    assert "Another teaser." in seen["user"]                                  # the unread page keeps its snippet
+    assert seen["user"].count("set a hearing") < 30                           # cut to PAGE_CHARS, never the whole page
+    assert "two or three plain sentences" in seen["system"] and seen["max_tokens"] >= 2000
+    assert got["pages_read"] == 1 and "Opened 1 of the pages to read their text." in got["reply"]
+    # a point resting only on headline-only items keeps its first sentence: the second was padding the items never said
+    assert "It set a hearing for January." in got["reply"]
+    assert "Dr. Chen's chipmaker reported a record quarter." in got["reply"] and "shift in the chip market" not in got["reply"]
+
+
 def test_a_thin_day_says_so_and_labels_late_yesterday(on_23_nov, monkeypatch):
     items = [_item("Regulator opens AI inquiry", "Reuters", "2026-11-23"),
              _item("Chipmaker reports record quarter", "CNBC", "2026-11-22")]
@@ -261,7 +289,7 @@ def test_one_empty_pack_among_two_is_named_and_the_run_goes_on(monkeypatch):
     eid = store.create_engagement("Students", "o")
     brief = {"goal": "how students use AI", "scope": "higher education", "audience": "a", "selected_packs": ["higher_ed", "ai_trends"]}
     path, summary, _ = studio.research_lead(eid, dict(brief), providers.Ledger(limit_usd=1))
-    assert "3 kept from HiC data packs (Higher Education 3, AI Trends 0" in summary.replace("Higher Ed ", "Higher Education ") or "AI Trends 0" in summary
+    assert "3 kept from data packs (Higher Education 3, AI Trends 0" in summary.replace("Higher Ed ", "Higher Education ") or "AI Trends 0" in summary
     assert "nothing on this subject" in summary and "AI Trends" in summary.split("nothing on this subject")[1]
     assert json.load(open(path, encoding="utf-8"))["data_packs"]["empty"] == [hic.PACKS["ai_trends"]]
     monkeypatch.setattr(hic, "pack_items", lambda packs, query, keep=12, report=None, extra_ids=None, loose=(): report.update(

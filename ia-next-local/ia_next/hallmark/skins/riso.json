@@ -1,0 +1,268 @@
+{
+ "slug": "riso",
+ "posture": "light",
+ "material": "A two-drum risograph run on bright uncoated stock with no black: a medium blue drum writes every word, rule and frame, a fluorescent pink drum lays every fill and screen, purple prints wherever pink overprints blue, Cabinet Grotesk 800 heads over a Literata body, paper specks where the ink skips, and one word a hair out of register.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "radial-gradient(var(--color-paper) 0.6px, transparent 0.9px), radial-gradient(var(--color-paper) 0.5px, transparent 0.8px)",
+   "texture_size": "7px 9px, 11px 13px",
+   "texture_where": "bands"
+  },
+  "panel": {
+   "bg": "var(--color-paper)",
+   "fg": "var(--color-ink)",
+   "border": "1.5px solid var(--color-ink)",
+   "radius": "2px",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-accent-ink)",
+   "border": "none",
+   "radius": "2px",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "1.5px solid var(--color-ink)"
+  },
+  "quote": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "transform": "none",
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "2px"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1.5px solid var(--color-ink)",
+   "radius": "2px",
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "2px",
+   "shadow": "none",
+   "filter": "grayscale(1) contrast(1.14)",
+   "rotate": "0",
+   "blend": "multiply",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "disc"
+  },
+  "chart": {
+   "stroke": "var(--color-ink)",
+   "stroke_width": "1.5px",
+   "node_bg": "var(--color-paper)",
+   "node_border": "1.5px solid var(--color-ink)",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "var(--color-paper)",
+   "fg": "var(--color-ink)",
+   "border": "1.5px solid var(--color-ink)",
+   "radius": "2px",
+   "shadow": "none",
+   "active_bg": "var(--color-paper-3)",
+   "active_fg": "var(--color-ink)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "none",
+   "tracking": "-0.025em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "0.92"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "none",
+   "tracking": "-0.025em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "0.98"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "800",
+   "transform": "none",
+   "tracking": "-0.025em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink)"
+  }
+ },
+ "extra": {
+  "table": {
+   "border-top": "1px solid var(--color-rule)"
+  },
+  "panel": {
+   "border-radius": "2px"
+  },
+  "chip": {
+   "border-radius": "2px"
+  },
+  "control": {
+   "border-radius": "2px"
+  },
+  "chart": {
+   "border-radius": "2px"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.2,
+  "panel_edge_pt": 1.1,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 1.5,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.0,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "two drums and no black: the blue drum writes every word, rule and frame; the pink drum lays every fill and screen",
+   "hosts": [
+    "title",
+    "body",
+    "rule",
+    "panel",
+    "accent_field",
+    "quote"
+   ],
+   "applied": []
+  },
+  {
+   "device": "overprint: pink multiplied over blue prints a purple nobody mixed",
+   "hosts": [
+    "num",
+    "strong",
+    "chart",
+    "marker"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the misregistered word: one focal word in the hero head with a pink copy 2 to 3px down and right behind the blue, once a page",
+   "hosts": [
+    "title"
+   ],
+   "applied": []
+  },
+  {
+   "device": "grain where the ink skips, on fills, bands and photographs only",
+   "hosts": [
+    "accent_field",
+    "strong",
+    "pic"
+   ],
+   "applied": []
+  },
+  {
+   "device": "photographs printed in both drums: blue shadows into a light pink screen",
+   "hosts": [
+    "pic"
+   ],
+   "applied": []
+  },
+  {
+   "device": "plates of stock framed by a 1.5px blue rule at a 2px radius; controls land 1px down and right when pressed",
+   "hosts": [
+    "panel",
+    "chip",
+    "control",
+    "chart"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  }
+ ],
+ "never": [
+  "Never black ink or a grey; the only third colour is the purple the drums make.",
+  "Never a registered, ungrained flat gradient; that is vector, not riso.",
+  "Never pink as type on the stock; the pink drum fills, the blue one writes.",
+  "Never the misregistration on a second head; one word, then rest.",
+  "Never a page of duotone photographs back to back; the drums need a page of their own between pulls.",
+  "No shadow; depth is overprint. No mono.",
+  "Grain never under running text; never two texture families."
+ ],
+ "sources": [
+  "site/themes/riso/style.css",
+  "site/themes/riso/index.html",
+  "site/themes/riso/tokens.css",
+  "site/themes/riso/base.css",
+  "skills/hallmark/references/themes/riso.md",
+  "skills/hallmark/references/themes/riso.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

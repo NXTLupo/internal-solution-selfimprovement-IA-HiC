@@ -1,0 +1,113 @@
+/* Blueprint: a drafting sheet. Lines only: keylines, a second keyline inside a figure, dimension strings with 45-degree
+   ticks, registers for tables, a title block at the foot, pictures printed as cyanotypes. No fill, no radius, no shadow. */
+.stage[data-theme="blueprint"]{
+  --mono:var(--font-outlier,"IBM Plex Mono",monospace); --heavy:var(--rule-heavy,2px); --tk:var(--tick,14px);
+  --grid:linear-gradient(var(--color-grid-2) 1px,transparent 1px) 0 0/120px 120px,linear-gradient(90deg,var(--color-grid-2) 1px,transparent 1px) 0 0/120px 120px,linear-gradient(var(--color-grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--color-grid) 1px,transparent 1px) 0 0/24px 24px;
+  & h2.d{text-transform:uppercase;line-height:1.02}
+  & .lab,& .src,& th,& .foot,& .mark{font-family:var(--mono);font-weight:500;font-size:13px;letter-spacing:0}
+  & .mark{text-transform:uppercase}
+  /* the sheet border: one keyline inset from the edge, on every deliverable */
+  &::after{content:"";position:absolute;inset:20px;border:1px solid var(--color-rule-2);pointer-events:none;z-index:3}
+  /* surfaces are lines: a keyline, and a second one 5px inside */
+  & .card{background:transparent;border:1px solid var(--color-rule);position:relative;box-shadow:none}
+  & .card::after,& .pic::after{content:"";position:absolute;inset:5px;border:1px solid var(--color-rule-2);pointer-events:none;z-index:2}
+  & .pic{background:var(--color-paper-3);border:1px solid var(--color-rule)}
+  & .pic img{filter:grayscale(1) invert(1) contrast(1.25);mix-blend-mode:screen}   /* a cyanotype: white line on the sheet's blue */
+  & .pill{border-radius:0;padding:13px 22px;font-family:var(--font-body);font-weight:500}
+  & .dot{border-radius:0;width:14px;height:1px;transform:rotate(-45deg);margin:0 10px 4px 2px;background:var(--color-ink)}
+  & .q{font-family:var(--font-body);font-weight:400}
+  /* a dimension string: a hairline, a 45-degree tick at each end */
+  & .orn.a{height:1px;background:var(--color-rule)}
+  & .orn.a::before,& .orn.a::after{content:"";position:absolute;top:calc(var(--tk)/-2);width:1px;height:var(--tk);background:var(--color-rule);transform:rotate(45deg)}
+  & .orn.a::before{left:0}
+  & .orn.a::after{right:0}
+  /* the title block: the foot as keylined cells */
+  & .foot{border:1px solid var(--color-rule);align-items:stretch;gap:0;color:var(--color-ink-2);position:relative;z-index:4;background:var(--color-paper)}
+  & .foot > *{padding:10px 14px;flex:1}
+  & .foot > * + *{border-left:1px solid var(--color-rule);text-align:right}
+  & .foot .mark{color:var(--color-ink)}
+
+  &[data-s="cover"]{
+    & .cover{background:var(--color-paper);color:var(--color-ink)}
+    & .cover .lab,& .cover .foot{color:var(--color-ink-2)}
+    & .cover p.sub{color:var(--color-ink-2)}
+    & .cover h2{margin-top:150px !important}
+    & .orn.a{display:block;left:64px;top:196px;width:560px}
+    & .cover .pic{right:64px;top:64px;width:440px;height:520px}
+  }
+  &[data-s="ins"]{
+    & .ins ul{border-bottom:var(--heavy) solid var(--color-rule);border-top:var(--heavy) solid var(--color-rule);counter-reset:n}
+    & .ins li{border-top:1px solid var(--color-rule-2);padding-left:44px;position:relative;counter-increment:n}
+    & .ins li::before{content:"0" counter(n);position:absolute;left:0;top:16px;font-family:var(--mono);font-size:14px;color:var(--color-muted)}
+    & .ins li:first-child{border-top:0}
+    & .ins .take{background:transparent;color:var(--color-ink);border:1px solid var(--color-rule);border-left:6px solid var(--color-accent);font-weight:500}
+  }
+  /* stages as a run along one long dimension string, a tick at each stage */
+  &[data-s="jm"]{
+    & .jm .phases{gap:0;border-top:1px solid var(--color-rule);margin-top:34px}
+    & .jm .ph{background:transparent;color:var(--color-ink);font-family:var(--font-display);text-transform:uppercase;padding:12px 0 6px 18px;position:relative}
+    & .jm .ph::before{content:"";position:absolute;left:0;top:calc(var(--tk)/-2 - 1px);width:1px;height:var(--tk);background:var(--color-rule);transform:rotate(45deg)}
+    & .jm .row{gap:0;border:1px solid var(--color-rule);margin-top:0}
+    & .jm svg{background:var(--grid);border-left:1px solid var(--color-rule);border-right:1px solid var(--color-rule);margin-top:0}
+    & .jm .c{background:transparent;border:0;border-left:1px solid var(--color-rule-2);min-height:104px}
+    & .jm .c:first-child{border-left:0}
+    & .jm .c b{font-family:var(--mono);text-transform:uppercase;font-size:11.5px}
+    & .jm svg path{stroke-width:2}
+  }
+  &[data-s="info"]{
+    & .info .left{background:var(--color-paper-3);color:var(--color-ink);border-right:var(--heavy) solid var(--color-rule)}
+    & .info .tiles{gap:0;padding:60px 56px;counter-reset:t}
+    & .info .tile{border:1px solid var(--color-rule);margin:0 -1px -1px 0;padding:22px 20px 26px;counter-increment:t}
+    & .info .tile::before{content:"0" counter(t);font-family:var(--mono);font-size:13px;color:var(--color-muted)}
+    & .info .tile:nth-child(3n+2){border-top-color:var(--color-rule);box-shadow:inset 0 4px 0 var(--color-accent)}
+  }
+  /* tables as drawing registers: every cell keylined, a heavy line under the head row */
+  & .rep table,& .gap table{border-collapse:collapse;border-spacing:0;border:1px solid var(--color-rule)}
+  & .rep th,& .rep td,& .gap th,& .gap td{border:1px solid var(--color-rule-2);background:transparent;border-radius:0 !important;padding:14px}
+  & .rep tr:first-child th,& .gap tr:first-child th{border-bottom:var(--heavy) solid var(--color-rule);padding:10px 14px}
+  & .rep td:first-child,& .gap td:first-child{font-family:var(--font-display);font-weight:600;font-size:17px}
+  & .gap .lvl{border-radius:0;font-family:var(--mono);font-weight:500}
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:var(--heavy) solid var(--color-rule)}
+    & .rep .body > div:first-child{border-left:1px solid var(--color-rule-2);padding-left:22px}
+  }
+  &[data-s="per"]{
+    & .per .two{gap:0}
+    & .per .card{margin:0 -1px -1px 0}
+    & .per .card::after{display:none}
+    & .per .card h4{font-family:var(--mono);text-transform:uppercase;font-size:12px}
+    & .per .q{border-left:1px solid var(--color-rule);padding-left:18px}
+  }
+  &[data-s="sg"]{
+    & .sg .opt{border-radius:0;border:1px solid var(--color-rule-2);margin-top:-1px}
+    & .sg .opt i{border-radius:0;border-width:1px;border-color:var(--color-rule)}
+    & .sg .opt.on{border-color:var(--color-rule);box-shadow:inset 6px 0 0 var(--color-accent)}
+    & .sg .opt.on i{background:var(--color-accent);border-color:var(--color-accent)}
+  }
+  &[data-s="mm"]{
+    & .mm{background:var(--grid)}
+    & .mm rect{fill:var(--color-paper);rx:0}
+    & .mm path{stroke:var(--color-rule);stroke-width:1}
+    & .mm text{font-family:var(--mono);font-size:14px}
+    & .mm .hub rect{fill:var(--color-paper);stroke:var(--color-accent);stroke-width:2}
+    & .mm .hub text{fill:var(--color-ink);font-family:var(--font-display);text-transform:uppercase}
+  }
+  &[data-s="proto"]{
+    & .proto nav{background:var(--color-paper-2);border-right:1px solid var(--color-rule)}
+    & .proto nav a{border-radius:0;border-bottom:1px solid var(--color-rule-2)}
+    & .proto nav a.on{background:var(--color-ink);color:var(--color-paper)}
+    & .proto .li{background:transparent}
+    & .proto .li strong{font-family:var(--font-display)}
+    & .proto .li span{font-family:var(--mono);font-size:13.5px}
+    & .proto .draft{background:transparent;border:1px solid var(--color-rule);position:relative}
+    & .proto .draft::after{content:"";position:absolute;inset:5px;border:1px solid var(--color-rule-2);pointer-events:none}
+  }
+  /* the timeline is a dimension string; each event sits on a 45-degree tick */
+  &[data-s="chr"]{
+    & .chr .line{border-top:1px solid var(--color-rule)}
+    & .chr .ev::before{border:0;border-radius:0;background:var(--color-rule);width:1px;height:var(--tk);top:calc(-26px - var(--tk)/2);left:6px;transform:rotate(45deg)}
+    & .chr .ev.key::before{background:var(--color-accent);width:3px}
+    & .chr .ev strong{font-family:var(--mono);font-weight:500;font-size:15px;text-transform:uppercase;color:var(--color-muted);margin-bottom:8px}
+    & .chr .ev{border-left:1px solid var(--color-rule-2);padding-left:14px}
+  }
+}

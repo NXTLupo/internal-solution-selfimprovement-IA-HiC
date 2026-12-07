@@ -1,0 +1,166 @@
+/* Ultraviolet: a producer's tool in one pigment. Lavender paper (the deck cover in the night colourway, an ink ground),
+   Outfit set lowercase on every head, label and control over a plain Onest body. Everything is round: hairline pills
+   (1.5px of rule-2) for tags and toggles, 16px surfaces that are only a step to paper-2 with a whisper of shadow and no
+   border. Rows are parted by 1px hairlines. Figures go light, Outfit 300 at display size, one of them in the violet.
+   The journey is a set of lanes under a bar ruler with a playhead. Photographs are pulled into the violet with a 1px
+   ink ring. The violet (the accent) is one pigment: one filled control, a pressed toggle, a played lane, one figure.
+   No capital in a head or control, no second hue, no gradient, no glow, nothing square. */
+.stage[data-theme="ultraviolet"]{
+  --pillring:inset 0 0 0 1.5px var(--color-rule-2);
+  --inkring:inset 0 0 0 1.5px var(--color-ink);
+  --hair:var(--rule-hair,1px) solid var(--color-rule);
+  --surface:var(--color-paper-2);
+  & .d{text-transform:lowercase;letter-spacing:-0.03em;line-height:1;font-weight:500}
+  & .lab,& .src,& th,& .foot,& .head{font-family:var(--font-display);font-weight:500;letter-spacing:0;text-transform:lowercase}
+  & .lab{font-size:15px;color:var(--color-muted)}
+  & .src{font-size:13.5px;color:var(--color-muted)}
+  & .at{color:var(--color-ink)}
+  /* a surface is a step to paper-2, round, a whisper of shadow, no border */
+  & .card{background:var(--surface);border:0;border-radius:var(--radius-card,16px);box-shadow:var(--shadow-card);color:var(--color-ink)}
+  /* photographs pulled into the violet: the soft strength under a multiplied grey print, a 1px ink ring at 8% */
+  & .pic{background:var(--color-accent-soft);border-radius:var(--radius-card,16px);border:0}
+  & .pic img{filter:grayscale(1) contrast(1.1);mix-blend-mode:multiply}
+  & .pic::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--color-ink) 8%,transparent);pointer-events:none}
+  /* the filled pill: violet, lowercase Outfit 500, 48px tall */
+  & .pill{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:var(--radius-pill,999px);background:var(--color-accent);color:var(--color-on-accent);font:500 16px/1 var(--font-display);text-transform:lowercase}
+  & .dot{width:8px;height:8px;background:var(--color-ink);margin:0 8px 1px 0}
+  & .q{font-family:var(--font-display);font-weight:400;letter-spacing:-0.015em;line-height:1.2;color:var(--color-ink)}
+  & .foot{font-size:14.5px;color:var(--color-muted);border-top:var(--hair);padding-top:14px;align-items:center}
+  /* a tag: a hairline pill */
+  & .ins > .lab,& .jm > .lab:first-child,& .gap > .lab:first-child,& .chr > .lab:first-child,& .sg .fc .lab,& .per > div > .lab:first-child,& .proto main > .lab{align-self:flex-start;width:fit-content;padding:6px 15px;border-radius:var(--radius-pill,999px);box-shadow:var(--pillring);color:var(--color-ink-2);font-size:14px}
+
+  /* the stage hero in the night colourway: an ink ground, lavender type, the picture pulled hard into the violet */
+  &[data-s="cover"]{
+    & .cover{--color-logo:var(--color-paper);background:var(--color-ink);color:var(--color-paper)}
+    & .cover .logo .nm{color:currentColor}
+    & .cover .band{display:none}
+    & .cover > .lab{align-self:flex-start;padding:7px 16px;border-radius:var(--radius-pill,999px);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--color-paper) 35%,var(--color-ink));color:var(--color-paper);font-size:14.5px}
+    & .cover h2{margin-top:96px !important;font-size:70px;max-width:620px;color:var(--color-paper)}
+    & .cover p.sub{color:color-mix(in srgb,var(--color-paper) 72%,var(--color-ink));font-size:21px;max-width:520px}
+    & .cover .pic{right:64px;top:64px;width:440px;height:520px;background:var(--color-accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--color-paper) 14%,var(--color-ink))}
+    & .cover .pic img{filter:grayscale(1) contrast(1.15)}
+    & .cover .foot{color:color-mix(in srgb,var(--color-paper) 70%,var(--color-ink));border-top-color:color-mix(in srgb,var(--color-paper) 18%,var(--color-ink))}
+  }
+  /* findings as rows under hairlines, each numeral a light Outfit figure; the quote on a paper-2 surface; the take on
+     an ink band */
+  &[data-s="ins"]{
+    & .ins h2{font-size:44px;margin-top:16px !important}
+    & .ins .cols{gap:44px;margin-top:30px}
+    & .ins ul{padding:0;counter-reset:n;align-self:start}
+    & .ins li{counter-increment:n;display:grid;grid-template-columns:64px 1fr;align-items:baseline;border-top:var(--hair);padding:16px 0;font-size:18.5px;line-height:1.45;color:var(--color-ink-2)}
+    & .ins li:last-child{border-bottom:var(--hair)}
+    & .ins li::before{content:counter(n);font:300 46px/0.9 var(--font-display);letter-spacing:-0.03em;color:var(--color-ink);font-variant-numeric:tabular-nums}
+    & .ins li:first-child::before{color:var(--color-accent-text)}
+    & .ins .card{padding:26px 28px}
+    & .ins .card .q{font-size:25px}
+    & .ins .take{margin-top:18px;background:var(--color-ink);color:var(--color-paper);border-radius:var(--radius-card,16px);padding:18px 22px;font:500 19px/1.3 var(--font-display);letter-spacing:-0.01em}
+  }
+  /* the journey as lanes: phases a bar ruler in the label voice with its bar numbers, actions and pains a lane each
+     under hairlines tagged with hairline pills, the curve a played violet line in a paper-2 lane with an ink playhead */
+  &[data-s="jm"]{
+    & .jm h2{font-size:34px}
+    & .jm .phases{gap:0;margin-top:22px;counter-reset:b;border-bottom:var(--hair)}
+    & .jm .ph{counter-increment:b;background:transparent;color:var(--color-muted);border-radius:0;border-left:1.5px solid var(--color-rule-2);padding:4px 12px 8px;font:500 16px/1.2 var(--font-display);text-transform:lowercase}
+    & .jm .ph::before{content:counter(b);margin-right:8px;font-weight:300;color:var(--color-ink)}
+    & .jm .row{gap:0;margin-top:0;border-bottom:var(--hair)}
+    & .jm .c{background:transparent;border:0;border-left:var(--hair);border-radius:0;min-height:104px;padding:14px 14px;font-size:15.5px;color:var(--color-ink-2)}
+    & .jm .c:first-child{border-left:0;padding-left:0}
+    & .jm .c b{display:block;width:fit-content;padding:3px 11px;margin-bottom:8px;border-radius:var(--radius-pill,999px);box-shadow:var(--pillring);font:500 13px/1.2 var(--font-display);text-transform:lowercase;color:var(--color-ink-2)}
+    & .jm > svg{height:112px;margin:12px 0;border-radius:var(--radius-card,16px);background:linear-gradient(90deg,transparent calc(50% - 1px),var(--color-ink) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),var(--surface)}
+    & .jm > svg path{stroke:var(--color-accent);stroke-width:6;stroke-linecap:round}
+    & .jm > svg circle{fill:var(--color-ink);stroke:var(--color-paper);stroke-width:3;r:8px}
+    & .jm > svg ~ .row{border-top:var(--hair)}
+  }
+  /* the record field: the panel in the violet; the six fixes as light Outfit figures parted by hairlines, one violet */
+  &[data-s="info"]{
+    & .info .left{background:var(--color-accent);color:var(--color-on-accent);padding:52px 40px 44px}
+    & .info .left h2{font-size:44px}
+    & .info .left .pic{background:var(--color-paper);box-shadow:none}
+    & .info .left .pic img{mix-blend-mode:normal;filter:grayscale(1) contrast(1.1)}
+    & .info .tiles{gap:0;padding:48px 44px;align-content:center;counter-reset:t}
+    & .info .tile{counter-increment:t;border:0;border-left:var(--hair);padding:14px 20px 26px 22px;gap:8px;font-size:15px;color:var(--color-ink-2)}
+    & .info .tile:nth-child(3n+1){border-left:0;padding-left:0}
+    & .info .tile:nth-child(n+4){border-top:var(--hair);padding-top:22px}
+    & .info .tile::before{content:counter(t);font:300 104px/0.85 var(--font-display);letter-spacing:-0.04em;color:var(--color-ink);font-variant-numeric:tabular-nums;margin-bottom:10px}
+    & .info .tile:nth-child(1)::before{color:var(--color-accent-text)}
+    & .info .tile strong{font-weight:500;font-size:21px;text-transform:lowercase;letter-spacing:-0.02em;line-height:1.1}
+  }
+  /* a table of uses: lowercase heads, the use at title size, hairlines between rows */
+  & .rep table,& .gap table{border-collapse:collapse;border-spacing:0}
+  & .rep th,& .gap th{font-size:14px;font-weight:500;color:var(--color-muted);padding:8px 10px;border-bottom:var(--hair);background:transparent}
+  & .rep td,& .gap td{background:transparent;border:0;border-bottom:var(--hair);border-radius:0 !important;color:var(--color-ink-2)}
+  & .rep td:first-child,& .gap td:first-child{font:500 19px/1.2 var(--font-display);text-transform:lowercase;letter-spacing:-0.015em;color:var(--color-ink)}
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:var(--hair);font-size:14.5px;align-items:center}
+    & .rep h2{font-size:48px;margin-top:28px}
+    & .rep .stand{color:var(--color-ink-2);font-size:19.5px}
+    & .rep .body p{font-size:17px;color:var(--color-ink-2)}
+    & .rep .body p.q{font-size:27px;color:var(--color-ink)}
+    & .rep .body p.src{font-size:13.5px;color:var(--color-muted)}
+    & .rep td{padding:15px 10px}
+    & .rep table{background:var(--surface);border-radius:var(--radius-card,16px);border-collapse:separate;padding:8px 16px 10px}
+    & .rep tr:last-child td{border-bottom:0}
+  }
+  /* the persona: picture pulled into the violet, four needs on paper-2 surfaces */
+  &[data-s="per"]{
+    & .per h2{font-size:44px;margin-top:12px !important}
+    & .per .q{font-size:24px !important}
+    & .per .two{gap:12px;margin-top:22px}
+    & .per .card{padding:16px 20px 18px;font-size:15.5px;color:var(--color-ink-2)}
+    & .per .card h4{font:500 14px/1.2 var(--font-display);text-transform:lowercase;color:var(--color-muted);margin-bottom:6px}
+  }
+  /* a gap is a toggle pill; a wide gap is pressed, filled violet */
+  &[data-s="gap"]{
+    & .gap h2{font-size:42px;margin-top:14px !important}
+    & .gap table{margin-top:24px}
+    & .gap td{padding:20px 10px}
+    & .gap .lvl{border:0;border-radius:var(--radius-pill,999px);box-shadow:var(--pillring);padding:5px 14px;font:500 14px/1.2 var(--font-display);text-transform:lowercase;color:var(--color-ink-2)}
+    & .gap .lvl.hi{background:var(--color-accent);color:var(--color-on-accent);box-shadow:none}
+  }
+  /* the flashcard a paper-2 surface; the answers are pill inputs, the chosen one ringed in ink with a violet fill */
+  &[data-s="sg"]{
+    & .sg h2{font-size:44px;margin-bottom:16px}
+    & .sg .fc{padding:32px 34px;font-size:18.5px;color:var(--color-ink-2)}
+    & .sg .fc .d{font-size:30px;color:var(--color-ink)}
+    & .sg > div:nth-child(2) > .lab{margin-top:56px !important}
+    & .sg .opt{border:0;border-radius:var(--radius-pill,999px);box-shadow:var(--pillring);padding:15px 22px;margin-top:12px;font:500 17px/1.2 var(--font-display);text-transform:lowercase}
+    & .sg .opt i{width:18px;height:18px;border:1.5px solid var(--color-rule-2);background:transparent}
+    & .sg .opt.on{box-shadow:var(--inkring);background:var(--surface)}
+    & .sg .opt.on i{border-color:var(--color-accent);background:radial-gradient(var(--color-accent) 0 52%,transparent 56%)}
+    & .sg p:has(> .pill){margin-top:24px !important}
+  }
+  /* topics as hairline pills on thin threads; the hub an ink pill */
+  &[data-s="mm"]{
+    & .mm path{stroke:var(--color-rule-2);stroke-width:1.5}
+    & .mm rect{fill:var(--color-paper);stroke:var(--color-rule-2);stroke-width:1.5;rx:24px}
+    & .mm text{font-family:var(--font-display);font-weight:500;font-size:18px;text-transform:lowercase;fill:var(--color-ink)}
+    & .mm .hub rect{fill:var(--color-ink);stroke:none;rx:40px}
+    & .mm .hub text{font-size:24px;letter-spacing:-0.02em;fill:var(--color-paper)}
+  }
+  /* the screen sits plain on paper-2: lowercase pill links, the chosen one ink-outlined; rows on hairlines with
+     hairline-pill states; the draft a paper-2 surface with the violet pill */
+  &[data-s="proto"]{
+    & .proto{grid-template-columns:260px 1fr}
+    & .proto nav{background:var(--surface);border-right:0;gap:6px;padding:28px 20px}
+    & .proto nav a{border-radius:var(--radius-pill,999px);padding:10px 16px;font:500 16px/1.2 var(--font-display);text-transform:lowercase;color:var(--color-ink-2)}
+    & .proto nav a.on{background:transparent;color:var(--color-ink);box-shadow:var(--inkring)}
+    & .proto main{padding:36px 44px}
+    & .proto h2{font-size:36px;margin-top:12px !important}
+    & .proto .list{border:0;border-radius:0;margin-top:22px;border-top:var(--hair)}
+    & .proto .li{background:transparent;border-bottom:var(--hair);padding:15px 2px;color:var(--color-ink-2)}
+    & .proto .li:last-child{border-bottom:var(--hair)}
+    & .proto .li strong{font:500 19px/1.2 var(--font-display);text-transform:lowercase;letter-spacing:-0.015em;color:var(--color-ink)}
+    & .proto .li .at{justify-self:start;padding:4px 13px;border-radius:var(--radius-pill,999px);box-shadow:var(--pillring);font:500 14px/1.2 var(--font-display) !important;text-transform:lowercase}
+    & .proto .draft{margin-top:24px;background:var(--surface);border-radius:var(--radius-card,16px);box-shadow:var(--shadow-card);padding:20px 24px 22px;color:var(--color-ink-2)}
+    & .proto .draft .lab{color:var(--color-muted)}
+  }
+  /* the record as a lane: a hairline track, each event a toggle pill on it, the turning points pressed violet */
+  &[data-s="chr"]{
+    & .chr h2{font-size:48px;margin-top:12px !important}
+    & .chr .line{margin-top:120px;border-top:1.5px solid var(--color-rule-2);padding-top:34px;gap:22px}
+    & .chr .ev{font-size:16.5px;color:var(--color-ink-2);line-height:1.45}
+    & .chr .ev::before{top:-44px;left:0;width:36px;height:20px;border-radius:var(--radius-pill,999px);border:0;background:var(--color-paper);box-shadow:var(--pillring)}
+    & .chr .ev.key::before{background:var(--color-accent);box-shadow:none}
+    & .chr .ev strong{font-size:28px;font-weight:500;text-transform:lowercase;letter-spacing:-0.025em;line-height:1.05;margin-bottom:8px;color:var(--color-ink)}
+  }
+}

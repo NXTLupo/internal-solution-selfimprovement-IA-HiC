@@ -1,0 +1,270 @@
+{
+ "slug": "grid",
+ "posture": "light",
+ "material": "Swiss international style as practised now: white poster stock, a blue-black ink, Radio Canada Big 700 in sentence case hung flush left from column lines at poster scale, flat ultramarine fields that run from a column line to the bleed with the head overprinting across them, one Swiss red that marks only the chosen thing, no strokes, no boxes, no radius, photographs as blue-black duotones on a ste",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-on-accent)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "none"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "border": "none",
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0",
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "0",
+   "shadow": "none",
+   "filter": "grayscale(1) contrast(1.12)",
+   "rotate": "0",
+   "blend": "multiply",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "square"
+  },
+  "chart": {
+   "stroke": "var(--color-ink)",
+   "stroke_width": "2px",
+   "node_bg": "var(--color-paper-2)",
+   "node_border": "none",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none",
+   "active_bg": "var(--color-mark, var(--color-accent-2))",
+   "active_fg": "var(--color-mark-ink, var(--color-paper))"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "transform": "none",
+   "tracking": "-0.045em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "0.9"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "transform": "none",
+   "tracking": "-0.035em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.0"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "700",
+   "transform": "none",
+   "tracking": "-0.02em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink)"
+  }
+ },
+ "extra": {
+  "num": {
+   "letter-spacing": "-0.04em",
+   "font-variant-numeric": "tabular-nums"
+  },
+  "title": {
+   "letter-spacing": "-0.045em"
+  },
+  "quote": {
+   "letter-spacing": "-0.03em",
+   "text-underline-offset": "0.12em"
+  },
+  "lead": {
+   "letter-spacing": "-0.03em",
+   "text-underline-offset": "0.12em"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.7,
+  "panel_edge_pt": 0.0,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 0.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.0,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "the overprint head: a poster-scale head hung from column 1 runs across a field that starts on a later column line, its letters turning field-ink exactly at the field's edge",
+   "hosts": [
+    "title",
+    "accent_field",
+    "strong"
+   ],
+   "applied": [
+    "letter-spacing"
+   ]
+  },
+  {
+   "device": "flat colour fields that start on a column line and run off the page, abutting white; two or three a page, never touching",
+   "hosts": [
+    "accent_field",
+    "strong"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the Swiss red marks only the chosen thing: a letter, a year, a hovered link, the selection, and the red square that hangs two lines tall beside the wordmark",
+   "hosts": [
+    "num",
+    "chip",
+    "control",
+    "marker",
+    "body"
+   ],
+   "applied": []
+  },
+  {
+   "device": "figures at poster scale, larger than any head beside them, in the display cut",
+   "hosts": [
+    "num"
+   ],
+   "applied": [
+    "font-variant-numeric"
+   ]
+  },
+  {
+   "device": "a statement hung asymmetric: one sentence at statement size in the display at 400, starting on column 3 with the columns to its left held white",
+   "hosts": [
+    "quote",
+    "lead"
+   ],
+   "applied": [
+    "letter-spacing",
+    "text-underline-offset"
+   ]
+  },
+  {
+   "device": "photographs as blue-black duotones on a step of paper tone, square, no frame line",
+   "hosts": [
+    "pic"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never a rule above a section, a black stroke round a control or a boxed card.",
+  "Never red on the ultramarine, never two fields touching, never a second blue.",
+  "Never a lowercase or an all-capitals head.",
+  "Never a photograph in colour, toned in a field colour, framed, or under type.",
+  "Never a centred head or a centred block of text.",
+  "Radius 0 and no shadow anywhere; depth is scale and colour; no texture, the white is the material.",
+  "At most one red field a page; red marks only a chosen value, a hover and its one field.",
+  "No mono, no capitals in a label."
+ ],
+ "sources": [
+  "site/themes/grid/style.css",
+  "site/themes/grid/index.html",
+  "site/themes/grid/tokens.css",
+  "site/themes/grid/base.css",
+  "skills/hallmark/references/themes/grid.md",
+  "skills/hallmark/references/themes/grid.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

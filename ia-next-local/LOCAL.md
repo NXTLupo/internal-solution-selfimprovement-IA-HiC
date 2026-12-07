@@ -12,15 +12,14 @@ IA Next, with every model call answered on this laptop. No paid API is called an
 ```powershell
 # 1. Ollama must be running on the host (it already is on this machine; its model store is on D:).
 powershell -File scripts\pull_models.ps1          # once: downloads only what is missing
-# 2. Start. --env-file only fills the two free Reddit credential names; no other value reaches a container.
-docker compose -f ia-next-local.compose.yml --env-file D:/NXT-HUMANS_AI_CX_WORKBENCH/.env up -d --build
-# 3. Open http://127.0.0.1:9460
-docker compose -f ia-next-local.compose.yml down  # stop; the data volume is kept
+# 2. Start without Docker (the main way since 5 Dec 2026): the app on Windows, renderer, reader and search in WSL.
+powershell -File scripts\start_native.ps1         # open http://127.0.0.1:9460
+# Or the second way, IA Next Local's own Docker stack (same port; compose reads this checkout's own .env):
+docker compose -f ia-next-local.compose.yml up -d --build
 ```
 
-HiC's research proxy should be running too (the suite): the local build uses its free routes for data packs, the
-shared wiki, diagrams and PowerPoint export. Without it, chat, uploads of text, and anything built from files already
-read still work.
+Nothing needs the suite or HiC (5 Dec 2026): data packs, the Library, diagrams and PowerPoint export all run in IA
+Next Local's own services. README, "How to start, rebuild and test it", has the one-time WSL installs.
 
 ## How "no paid call" is guaranteed
 
@@ -496,3 +495,24 @@ module. Tests: 516 pass, 24 skipped (from 463).
   the 9 Nov audit's instruments. Measured: two pieces of work side by side on one card are slower than one after the
   other (deck 17.2 and journey map 14.0 minutes against 9.2 and 5.3), so the studio runs one at a time, shortest first.
 - Open: a live Gemini Notebook run on the same subject needs the owner's signed-in session.
+
+## 3 Dec 2026: IA Next Local stands on its own, with no call to HiC
+
+The owner asked "Why do we have to be coupled to HiC's containers?" and chose to bring all three dependencies in:
+
+- Data packs: `scripts/sync_pack_registry.py` copied HiC's registry into `ia_next/pack_registry.json` (17 packs, 3,130
+  sources). `localpacks.intercept` answers the pack routes and reads every kind of source here; `localpacks.named`
+  replaces HiC's named-publication search.
+- Diagrams and editable PowerPoint: HiC's renderer and exporters, unmodified, run in the render container
+  (`render/diagrams.py`, `render/hic/`; refreshed by `scripts/sync_hic_render.py`).
+- Second brain: sources are filed only in the Library; nothing is sent to HiC's wiki. Source guides read the Library
+  (`localhic._library_text`); Word, PowerPoint and Excel uploads are read by `localhic.read_office`.
+- `hic._forward` refuses every route nothing here answers. The proxy token, its mount and `IA_NEXT_HIC_URL` are gone.
+
+Measured in the rebuilt container: pack list 28 ms in the page; a Higher Ed pack search 3.5 s (Retail's 180 feeds 16 to
+18 s, against about three minutes through HiC); a diagram 2.8 s; an editable diagram PowerPoint 2.1 s (native shapes,
+11 editable text boxes); a Word and an Excel file read in 0.2 s.
+
+Lesson: the tests had been offline for packs only because HiC's address pointed at a closed port. Once packs were
+read here, one research test fetched 66 live feeds. `tests/conftest.py` now stubs `localpacks._get`, and the suite was
+run with the container's network switched off.

@@ -1,0 +1,168 @@
+/* Atelier: a maker's catalogue. Limewash paper under a slow pale air, Sentient light heads over Hanken reading text,
+   hairlines with one ink rule opening every table and list. The objects a house hands you: cotton card stock (lit from
+   the top left, an inner hairline frame, pressed type), prints on a thin cotton mat with a wall label, and sample
+   strips (slim blotters with a pointed tip, a stain wicking up from it) hung from a rail on threads. Controls are
+   hairline outlines; the slate signal lives only in underlines, a drop cap and one ring. No filled control, no bold head. */
+.stage[data-theme="atelier"]{
+  --stock:var(--color-card,var(--color-paper)); --edge:var(--color-card-edge,var(--color-rule)); --pencil:var(--color-pencil,var(--color-muted));
+  --lit:var(--lit-edge,color-mix(in oklab,var(--stock) 60%,transparent));
+  --cotton:linear-gradient(160deg,var(--card-lit,var(--stock)),var(--stock) 55%,var(--card-shade,var(--color-paper-2)));
+  --lift:var(--shadow-card,0 0 0 1px var(--color-rule));
+  --s1:var(--stain-1,var(--color-accent)); --s2:var(--stain-2,var(--color-accent)); --s3:var(--stain-3,var(--color-accent)); --s4:var(--stain-4,var(--color-accent));
+  color:var(--color-ink-2);
+  & .d{font-weight:300;color:var(--color-ink);line-height:1.08;text-transform:none}
+  & .lab,& th,& .src{font-family:var(--font-body);font-weight:400;font-size:14px;color:var(--color-muted);letter-spacing:0;text-transform:none}
+  & .src{color:var(--pencil)}
+  & .mark{font-family:var(--font-display);font-weight:400;font-size:18px;letter-spacing:0;color:var(--color-ink)}
+  /* card stock */
+  & .card{background:var(--cotton);border:0;border-radius:2px;box-shadow:var(--lift),inset 1px 1px 0 var(--lit);position:relative;text-shadow:0 1px 0 var(--lit)}
+  & .card::before{content:"";position:absolute;inset:14px;border:1px solid var(--edge);pointer-events:none}
+  /* a print on a thin cotton mat */
+  & .pic{background:var(--cotton);border-radius:2px;padding:12px 12px 38px;box-shadow:var(--lift),inset 1px 1px 0 var(--lit);overflow:visible}
+  & .pic img{filter:sepia(.3) contrast(.94) saturate(.9);box-shadow:inset 0 0 0 1px var(--edge);outline:1px solid var(--edge);outline-offset:-1px}
+  /* the pencilled edition line under the print: a blank rule for the hand */
+  & .pic::after{content:"";position:absolute;left:14px;bottom:17px;width:44px;height:1px;background:var(--pencil)}
+  & .pill{background:transparent;color:var(--color-ink);border:1px solid var(--color-ink);border-radius:var(--radius-pill,3px);font-weight:400;font-size:15px;padding:14px 24px}
+  /* a rivet */
+  & .dot{width:7px;height:7px;background:var(--color-paper);border:1px solid var(--color-ink);margin-bottom:1px}
+  & .q{font-weight:300;letter-spacing:-0.02em;line-height:1.2;color:var(--color-ink)}
+  & .at{color:var(--color-ink);text-decoration:underline;text-decoration-color:var(--color-accent);text-underline-offset:.2em;font-weight:400 !important}
+  & .foot{font-size:14px;color:var(--color-muted);border-top:1px solid var(--color-rule);padding-top:12px}
+  /* tables open on an ink rule; names in the small serif; hairlines between rows */
+  & .rep table,& .gap table{border-collapse:collapse;border-spacing:0;border-top:1px solid var(--color-ink)}
+  & .rep th,& .gap th{padding:12px 14px 10px 0;border:0;border-bottom:1px solid var(--color-rule)}
+  & .rep td,& .gap td{padding:15px 14px 15px 0;background:transparent;border:0;border-bottom:1px solid var(--color-rule);border-radius:0 !important}
+  & .rep td:first-child,& .gap td:first-child{font-family:var(--font-display);font-weight:400;font-size:19px;color:var(--color-ink)}
+
+  &[data-s="cover"]{
+    /* the air: pale veils behind the page, never a band of colour */
+    & .cover{background:radial-gradient(60% 70% at 62% 60%,color-mix(in oklab,var(--s1) 13%,transparent),transparent 70%),radial-gradient(50% 60% at 18% 90%,color-mix(in oklab,var(--s3) 12%,transparent),transparent 70%),radial-gradient(40% 50% at 90% 10%,color-mix(in oklab,var(--color-paper-3) 60%,transparent),transparent 70%)}
+    & .cover .band{display:none}
+    & .cover .lab{font-family:var(--font-display);font-size:18px;color:var(--color-ink)}
+    & .cover h2{font-size:62px;max-width:620px;margin-top:104px !important;letter-spacing:-0.022em;line-height:1.04}
+    & .cover p.sub{font-size:19px;max-width:460px;margin-top:26px}
+    & .cover .pic{right:72px;top:84px;width:390px;height:500px}
+    & .cover .foot{border-top:0}
+  }
+  &[data-s="ins"]{
+    & .ins h2{font-size:44px}
+    & .ins ul{border-top:1px solid var(--color-ink);counter-reset:n;align-self:start}
+    & .ins li{border-top:0;border-bottom:1px solid var(--color-rule);padding:18px 0 18px 54px;position:relative;counter-increment:n;font-size:18px}
+    & .ins li::before{content:counter(n);position:absolute;left:4px;top:12px;font-family:var(--font-display);font-weight:400;font-size:27px;color:var(--color-muted)}
+    & .ins .card{padding:38px 38px 34px}
+    & .ins .q{font-size:27px}
+    /* the statement: serif, an ink rule above, the slate underline its only colour */
+    & .ins .take{background:transparent;color:var(--color-ink);border-radius:0;padding:18px 0 0;margin-top:30px;border-top:1px solid var(--color-ink);font-family:var(--font-display);font-weight:400;font-size:21px;
+      text-decoration:underline;text-decoration-color:var(--color-accent);text-decoration-thickness:1px;text-underline-offset:.25em}
+  }
+  /* the five stages as cotton tabs on a rail, each with a stained point; the rows beneath are ruled, never boxed */
+  &[data-s="jm"]{
+    & .jm h2{font-size:36px}
+    & .jm .phases{gap:16px;margin-top:20px;border-top:1px solid var(--color-ink);padding:0 8px;filter:drop-shadow(1px 3px 3px color-mix(in oklab,var(--color-ink) 16%,transparent))}
+    & .jm .ph{background:linear-gradient(to bottom,var(--stock) 40%,color-mix(in oklab,var(--s1) 30%,var(--stock)));color:var(--color-ink);border-radius:0;font-family:var(--font-display);font-weight:400;font-size:17px;padding:10px 12px 6px;position:relative;text-shadow:0 1px 0 var(--lit)}
+    & .jm .ph::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:color-mix(in oklab,var(--s1) 30%,var(--stock));clip-path:polygon(0 0,100% 0,50% 100%)}
+    & .jm .ph:nth-child(2),& .jm .ph:nth-child(2)::after{--s1:var(--s2)}
+    & .jm .ph:nth-child(3),& .jm .ph:nth-child(3)::after{--s1:var(--s3)}
+    & .jm .ph:nth-child(4),& .jm .ph:nth-child(4)::after{--s1:var(--s4)}
+    & .jm .row{gap:16px;margin-top:20px;padding:0 8px}
+    & .jm .row:last-of-type{margin-top:0;border-top:1px solid var(--color-rule)}
+    & .jm .c{background:transparent;border:0;border-radius:0;padding:10px 12px 8px;min-height:84px;font-size:15.5px}
+    & .jm .c b{font-size:13.5px;font-weight:400;color:var(--pencil)}
+    & .jm svg{height:104px;margin-top:0;border-top:1px solid var(--color-rule)}
+    & .jm svg path{stroke:var(--color-ink);stroke-width:1.25}
+    & .jm svg circle{fill:var(--color-paper);stroke:var(--color-accent);stroke-width:1.5;r:8}
+  }
+  /* the collection as sample strips on a rail */
+  &[data-s="info"]{
+    & .info .left{background:var(--color-paper-2);color:var(--color-ink);padding:52px 44px}
+    & .info .left h2{font-size:42px}
+    & .info .tiles{grid-template-columns:repeat(6,1fr);gap:16px;padding:0 36px;align-content:start;margin-top:96px;border-top:1px solid var(--color-ink);margin-left:28px;margin-right:28px;padding:0 8px;
+      filter:drop-shadow(2px 6px 6px color-mix(in oklab,var(--color-ink) 18%,transparent))}
+    & .info .tile{--st:var(--s1);position:relative;border:0;padding:22px 12px 70px;min-height:400px;font-size:15px;line-height:1.45;align-content:start;gap:12px;text-shadow:0 1px 0 var(--lit);
+      background:linear-gradient(to top,color-mix(in oklab,var(--st) 42%,var(--stock)) 0,var(--stock) 120px)}
+    & .info .tile::after{content:"";position:absolute;left:0;right:0;top:100%;height:30px;background:color-mix(in oklab,var(--st) 42%,var(--stock));clip-path:polygon(0 0,100% 0,50% 100%)}
+    & .info .tile::before{content:"";position:absolute;left:50%;top:-5px;width:7px;height:7px;margin-left:-4px;border-radius:50%;background:var(--color-paper);border:1px solid var(--color-ink)}
+    & .info .tile:nth-child(4n+2){--st:var(--s2)}
+    & .info .tile:nth-child(4n+3){--st:var(--s3)}
+    & .info .tile:nth-child(4n){--st:var(--s4)}
+    /* the chosen strip is let down */
+    & .info .tile:nth-child(1){margin-top:34px;box-shadow:0 -34px 0 -58px var(--color-ink)}
+    & .info .tile:nth-child(1)::before{top:-39px}
+    & .info .tile strong{font-weight:400;font-size:20px;line-height:1.15;color:var(--color-ink)}
+  }
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:1px solid var(--color-rule);font-size:14px}
+    & .rep h2{font-size:48px}
+    & .rep .stand{font-size:19px}
+    & .rep .body p{font-size:17px}
+    & .rep .body > div > p:first-child::first-letter{float:left;font:400 3.3em/0.8 var(--font-display);padding:.1em .1em 0 0;color:var(--color-accent)}
+    & .rep .body p.q{font-size:26px}
+  }
+  /* the persona as a letterpress card: four fields, each a label over a ruled line */
+  &[data-s="per"]{
+    & .per h2{font-size:46px}
+    & .per .q{font-size:24px !important}
+    & .per .two{gap:6px 34px;margin-top:26px;padding:30px 34px 24px;background:var(--cotton);border-radius:2px;box-shadow:var(--lift),inset 1px 1px 0 var(--lit);position:relative}
+    & .per .two::before{content:"";position:absolute;inset:14px;border:1px solid var(--edge);pointer-events:none}
+    & .per .card{background:transparent;box-shadow:none;padding:8px 0 12px;border-bottom:1px solid var(--color-rule);font-size:15.5px}
+    & .per .card::before{display:none}
+    & .per .card h4{font-family:var(--font-display);font-weight:400;font-size:18px;color:var(--color-ink);margin-bottom:2px}
+  }
+  &[data-s="gap"]{
+    & .gap h2{font-size:42px}
+    & .gap table{margin-top:28px}
+    & .gap td{padding:18px 14px 18px 0}
+    & .gap td:nth-child(2){color:var(--color-muted)}
+    /* levels as wall labels; the wide ones in ink on the slate underline */
+    & .gap .lvl{border:0;padding:0;border-radius:0;background:transparent;font-weight:400;font-size:15px;color:var(--color-muted)}
+    & .gap .lvl.hi{background:transparent;color:var(--color-ink);text-decoration:underline;text-decoration-color:var(--color-accent);text-underline-offset:.25em}
+  }
+  &[data-s="sg"]{
+    & .sg h2{font-size:42px;margin-bottom:16px}
+    & .sg .fc{padding:44px 42px;min-height:320px;font-size:17px}
+    & .sg .fc .d{font-size:30px}
+    & .sg .d{font-weight:300}
+    /* choices pressed into the stock; the chosen one takes an ink ring */
+    & .sg .opt{background:var(--cotton);border:0;border-radius:2px;margin-top:10px;font-size:16.5px;padding:17px 18px;box-shadow:inset 1px 1px 2px color-mix(in oklab,var(--color-ink) 14%,transparent),inset -1px -1px 0 var(--lit)}
+    & .sg .opt.on{box-shadow:0 0 0 1px var(--color-ink),inset 1px 1px 2px color-mix(in oklab,var(--color-ink) 14%,transparent)}
+    & .sg .opt i{width:16px;height:16px;border:1px solid var(--edge);box-shadow:inset 1px 1px 1px color-mix(in oklab,var(--color-ink) 16%,transparent);background:transparent}
+    & .sg .opt.on i{border-color:var(--color-accent);background:radial-gradient(var(--color-accent) 0 38%,transparent 44%)}
+  }
+  /* wall labels on cotton, joined by pencil lines; the subject is the one card with an ink ring */
+  &[data-s="mm"]{
+    & .mm rect{fill:var(--stock);stroke:none;rx:2;filter:drop-shadow(1px 3px 4px color-mix(in oklab,var(--color-ink) 18%,transparent))}
+    & .mm path{stroke:var(--pencil);stroke-width:1}
+    & .mm text{font-family:var(--font-body);font-size:16px;fill:var(--color-ink-2)}
+    & .mm .hub rect{fill:var(--stock);stroke:var(--color-ink);stroke-width:1;rx:2}
+    & .mm .hub text{fill:var(--color-ink);font-weight:300;font-size:25px}
+  }
+  &[data-s="proto"]{
+    & .proto nav{background:transparent;border-right:1px solid var(--color-rule);gap:2px;padding:30px 24px}
+    & .proto nav .mark{margin-bottom:26px !important}
+    & .proto nav a{border-radius:0;padding:9px 0;color:var(--color-ink-2)}
+    & .proto nav a.on{background:transparent;color:var(--color-ink);text-decoration:underline;text-decoration-color:var(--color-accent);text-underline-offset:.3em}
+    & .proto h2{font-size:38px}
+    & .proto .list{border:0;border-top:1px solid var(--color-ink);border-radius:0}
+    & .proto .li{background:transparent;border-bottom:1px solid var(--color-rule);padding:16px 0}
+    & .proto .li:last-child{border-bottom:1px solid var(--color-rule)}
+    & .proto .li strong{font-family:var(--font-display);font-weight:400;font-size:19px;color:var(--color-ink)}
+    & .proto .draft{background:var(--cotton);border-radius:2px;box-shadow:var(--lift),inset 1px 1px 0 var(--lit);padding:32px 34px;margin-top:30px;position:relative;font-size:17px;text-shadow:0 1px 0 var(--lit);max-width:640px}
+    & .proto .draft::before{content:"";position:absolute;inset:14px;border:1px solid var(--edge);pointer-events:none}
+  }
+  /* the seasons as strips hung from a rail on threads; the two that matter are let down */
+  &[data-s="chr"]{
+    & .chr h2{font-size:46px}
+    & .chr .line{margin-top:44px;gap:20px;border-top:1px solid var(--color-ink);padding:0 10px;align-items:start}
+    & .chr .ev{--st:var(--s1);margin-top:22px;padding:18px 14px 46px;font-size:15.5px;min-height:200px;text-shadow:0 1px 0 var(--lit);
+      background:linear-gradient(to top,color-mix(in oklab,var(--st) 42%,var(--stock)) 0,var(--stock) 90px);filter:drop-shadow(2px 5px 5px color-mix(in oklab,var(--color-ink) 18%,transparent))}
+    & .chr .ev:nth-child(2){--st:var(--s2)}
+    & .chr .ev:nth-child(3){--st:var(--s3)}
+    & .chr .ev:nth-child(4){--st:var(--s4)}
+    & .chr .ev:nth-child(5){--st:var(--s2)}
+    & .chr .ev::before{top:-22px;left:50%;width:1px;height:22px;border:0;border-radius:0;background:var(--color-ink)}
+    & .chr .ev.key{margin-top:62px}
+    & .chr .ev.key::before{top:-62px;height:62px;background:var(--color-ink)}
+    & .chr .ev::after{content:"";position:absolute;left:0;right:0;top:100%;height:30px;background:color-mix(in oklab,var(--st) 42%,var(--stock));clip-path:polygon(0 0,100% 0,50% 100%)}
+    & .chr .ev strong{font-weight:400;font-size:23px;color:var(--color-ink);margin-bottom:8px}
+  }
+}

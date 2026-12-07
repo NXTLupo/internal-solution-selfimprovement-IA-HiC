@@ -1,5 +1,5 @@
-"""Collection through the second brain and HiC's source registry (enhancement plan Part 3 data packs and second brain;
-Unified Vision phase 2). Pages the wiki already holds are reused with their own attribution, named publications are
+"""Collection through the second brain and the source registry (enhancement plan Part 3 data packs and second brain;
+Unified Vision phase 2). Pages the Library already holds are reused with their own attribution, named publications are
 looked up and their outcome reported, search redirects never become sources, one publisher cannot fill the pack share,
 every new source is archived at collection, and each finding carries the pointer of the passage its quote came from.
 No network: hic._call, the model calls and page fetches are replaced."""
@@ -16,19 +16,6 @@ BODY = ("Retained executive search firms now pair researchers with AI sourcing t
         "Partners still own the client relationship and the final slate. ") * 12
 
 
-def _page(path, url, source, title, date, parts):
-    """A wiki page as HiC writes it: frontmatter with each chunk's char_span over the body."""
-    body, spans, pos = "", [], 0
-    for p in parts:
-        spans.append((pos, pos + len(p)))
-        body += p
-        pos += len(p)
-    chunks = "".join(f'  - id: "{path}#c{i}"\n    char_span: [{a}, {b}]\n' for i, (a, b) in enumerate(spans))
-    front = (f'---\nid: {path}\nurl: "{url}"\nkind: "article"\nsource: "{source}"\ntitle: "{title}"\ndate: "{date}"\n'
-             f'chunks:\n{chunks}---\n')
-    return front + body
-
-
 @pytest.fixture(autouse=True)
 def fresh(tmp_path, monkeypatch):
     store.reset_for_tests(str(tmp_path / "t.sqlite3"))
@@ -38,66 +25,51 @@ def fresh(tmp_path, monkeypatch):
 
 
 ART = "articles/hunt-scanlon/aa11.md"
-PAGES = {
-    ART: _page(ART, "https://huntscanlon.com/ai-sourcing", "Hunt Scanlon Media", "AI sourcing reaches retained search",
-               "2026-10-04", [BODY, "Partners keep the final slate decision. " * 20]),
-    "uploads/other-eng/zz.md": _page("uploads/other-eng/zz.md", "upload://x", "client", "Another client's SOW", "", [BODY]),
-    "synthesis/themes/t1.md": _page("synthesis/themes/t1.md", "https://hic/synth", "HiC", "Theme synthesis", "", [BODY]),
-    "articles/low/bb22.md": _page("articles/low/bb22.md", "https://low.example/x", "Low", "Barely related", "", [BODY]),
-}
-
-
-def _fake_hic(calls, named=None):
+def _fake_hic(calls):
+    """Records every route asked of the HiC link; the wiki routes are refused, as hic._forward refuses them."""
     def call(method, path, timeout, **kw):
         calls.append((method, path, kw))
-        if path == "/api/manifest/chunks-by-goal":
-            assert kw["params"]["types"] == secondbrain.REUSE_TYPES
-            return {"chunk_ids": [f"{ART}#c1", f"{ART}#c0", "uploads/other-eng/zz.md#c0", "synthesis/themes/t1.md#c0",
-                                  "articles/low/bb22.md#c0"],
-                    "scores": {f"{ART}#c1": 0.71, f"{ART}#c0": 0.62, "uploads/other-eng/zz.md#c0": 0.9,
-                               "synthesis/themes/t1.md#c0": 0.88, "articles/low/bb22.md#c0": 0.2},
-                    "pages": {ART: {"title": "AI sourcing reaches retained search"}}}
-        if path.startswith("/api/wiki/read-article/"):
-            import urllib.parse
-            return {"content": PAGES[urllib.parse.unquote(path[len("/api/wiki/read-article/"):])]}
-        if path == "/api/sources/named":
-            return {"publications": named or []}
-        if path == "/api/wiki/write-article":
-            return {"wikiPath": f"articles/web/{abs(hash(kw['json']['url'])) % 10**8}.md"}
-        raise hic.HicUnavailable(f"unexpected {path}")
+        raise hic.HicUnavailable(f"IA Next Local does not call HiC, and nothing here answers {method} {path}")
     return call
 
 
-def test_reuse_returns_only_external_pages_with_their_own_attribution(monkeypatch):
-    calls = []
-    monkeypatch.setattr(hic, "_call", _fake_hic(calls))
+def test_reuse_reads_the_library_and_never_hic(monkeypatch):
+    """(3 Dec) Pages already held are found in IA Next Local's Library (librarysearch.reuse_pages: collected articles
+    only, inside the run's period); HiC's wiki is never asked."""
+    from ia_next import librarysearch
+    page = {"title": "AI sourcing reaches retained search", "url": "https://huntscanlon.com/ai-sourcing", "text": BODY,
+            "publisher": "Hunt Scanlon Media", "date": "2026-10-04", "wiki_path": "lib/" + ART,
+            "chunks": [(f"lib/{ART}#c0", BODY)], "score": 0.71, "why": "already in the Library"}
+    asked = []
+    monkeypatch.setattr(librarysearch, "reuse_pages", lambda goal, **kw: asked.append((goal, kw)) or [page])
+    monkeypatch.setattr(hic, "_call", lambda *a, **k: (_ for _ in ()).throw(AssertionError("HiC was asked")))
     eid = store.create_engagement("Search", "o")
-    got = secondbrain.reuse(eid, "AI sourcing in retained executive search")
-    assert [g["wiki_path"] for g in got] == [ART]             # uploads, synthesis and the low score are refused
-    g = got[0]
-    assert g["publisher"] == "Hunt Scanlon Media" and g["url"] == "https://huntscanlon.com/ai-sourcing" and g["date"] == "2026-10-04"
-    assert [p for p, _ in g["chunks"]] == [f"{ART}#c0", f"{ART}#c1"] and "0.71" in g["why"]
+    window = {"since": "2026-10-01", "until": "2026-10-31"}
+    assert secondbrain.reuse(eid, "AI sourcing in retained executive search", window=window) == [page]
+    assert asked[0][1]["window"] == window and asked[0][1]["max_pages"] == secondbrain.REUSE_MAX_PAGES
 
 
 def test_reuse_never_breaks_collection(monkeypatch):
+    from ia_next import librarysearch
+
     def broken(*a, **k):
-        raise RuntimeError("manifest lock")
-    monkeypatch.setattr(hic, "_call", broken)
+        raise RuntimeError("database locked")
+    monkeypatch.setattr(librarysearch, "reuse_pages", broken)
     assert secondbrain.reuse(store.create_engagement("e", "o"), "goal") == []
 
 
 def test_research_names_publications_drops_redirects_and_files_new_pages_locally(monkeypatch):
     """(27 Nov, owner) No second-brain page joins on its own any more, and new pages are filed in IA Next Local's
-    Library during the run; HiC receives them afterwards in the background (off under test), so no write-article call
-    happens inside the run."""
+    Library during the run. (3 Dec) Named publications are found on this machine and nothing is sent to HiC."""
     calls = []
     named = [{"name": "Hunt Scanlon", "status": "found", "host": "huntscanlon.com",
               "registry": [{"id": "exs_hunt_scanlon", "name": "Hunt Scanlon Media"}],
               "items": [{"title": "Search firms adopt AI agents", "url": "https://huntscanlon.com/agents", "published": "2026-11-02",
-                         "content": BODY, "wikiPath": "articles/hunt-scanlon-media/cc33.md"}]},
+                         "content": BODY}]},
              {"name": "Nursing Times", "status": "unresolved", "host": "", "registry": [], "items": [],
-              "note": "not in HiC's source registry"}]
-    monkeypatch.setattr(hic, "_call", _fake_hic(calls, named))
+              "note": "not in the source registry or found on the web"}]
+    monkeypatch.setattr(hic, "_call", _fake_hic(calls))
+    monkeypatch.setattr(hic, "named_publications", lambda names, query, engagement="", per_name=3: named)
     monkeypatch.setattr(providers, "gemini_generate", lambda *a, **k: ("summary", None, {"candidates": [{"groundingMetadata": {
         "groundingChunks": [{"web": {"uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc", "title": "redirect"}},
                             {"web": {"uri": "https://news.example/a", "title": "Web article"}}]}}]}))
@@ -114,9 +86,8 @@ def test_research_names_publications_drops_redirects_and_files_new_pages_locally
     assert not any(p == "/api/manifest/chunks-by-goal" for m, p, kw in calls)          # the second brain was not searched
     data = json.load(open(path, encoding="utf-8"))
     assert [r["status"] for r in data["requested_publications"]] == ["found", "unresolved"]
-    writes = [kw["json"]["url"] for m, p, kw in calls if p == "/api/wiki/write-article"]
-    assert writes == []                                       # HiC gets new pages after the run, not inside it
-    assert data["archived"] == {"new": 1, "in_second_brain": 1}                         # filed in the Library
+    assert not any(p.startswith("/api/wiki/") for m, p, kw in calls)                   # nothing is sent to HiC
+    assert data["archived"] == {"new": 2, "in_second_brain": 2}                         # both filed in the Library
     entry = secondbrain._map(eid)[sources[1]["id"]]
     assert entry["wiki_path"].startswith("lib/") and entry["chunks"][0]["pointer"].startswith("lib/")
 

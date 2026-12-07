@@ -12,27 +12,37 @@ required argument cannot be read from the message. The hashtag tables live here;
 """
 import re
 
+from . import brands as _brands
+
 # ---- the tables (moved from agent.py; agent re-exports them) ---------------------------------------------------------
 HASHTAG_TOOLS = [(r"#(transcribe|transcript|transcription)\b", "transcribe_video"), (r"#(reddit|social)\b", "start_social_analysis"),
                  (r"#(mindmap|diagram|infographic)\b", "start_diagram"),
+                 # (3 Dec, owner: "I thought the architecture map was a diagram NOT A DECK!") these four are diagrams
+                 (r"#(arch|architecture|org|orgchart|org-chart|blueprint|audit|systems-map)\b", "start_diagram"),
                  (r"#(slides|deck)\b", "start_deck"), (r"#journey\b", "start_journey_map"), (r"#themes\b", "start_themes"),
                  (r"#(datatable|table)\b", "start_datatable"), (r"#(audio|podcast)\b", "start_audio_overview"),
                  (r"#(proto|prototype)\b", "start_prototype"), (r"#(report|research)\b", "start_research_report"),
                  (r"#(resume|cv|coverletter|cover-letter|portfolio)\b", "start_career_doc"),
-                 (r"#(quiz|faq|flashcards|studyguide|chronology|timeline|brief|prd|roadmap|strategy|personas|blueprint|"
-                  r"competitive|gap|architecture|arch|org|audit|whitepaper|explainer|recs|recommendations|case-study|persona)\b", "start_artifact")]
+                 (r"#(quiz|faq|flashcards|studyguide|chronology|timeline|brief|prd|roadmap|strategy|personas|"
+                  r"competitive|gap|whitepaper|explainer|recs|recommendations|case-study|persona)\b", "start_artifact")]
 
 HASHTAG_KINDS = {"quiz": "quiz", "faq": "faq", "flashcards": "flashcards", "studyguide": "studyguide", "chronology": "chronology",
                  "timeline": "chronology", "brief": "brief", "prd": "prd", "roadmap": "roadmap", "strategy": "strategy",
-                 "personas": "personas", "persona": "personas", "blueprint": "blueprint", "competitive": "competitive",
-                 "gap": "gap", "architecture": "arch", "arch": "arch", "org": "org", "audit": "tech-audit",
+                 "personas": "personas", "persona": "personas", "competitive": "competitive", "gap": "gap",
                  "whitepaper": "whitepaper", "explainer": "explainer", "recs": "recommendations",
                  "recommendations": "recommendations", "case-study": "case-study"}
 
+# The diagram family each diagram hashtag names (3 Dec; diagram.FAMILIES). #arch and #audit stay apart: on 22 Nov an
+# "#architecture" was built as a technology audit.
+DIAGRAM_KINDS = {"arch": "architecture", "architecture": "architecture", "org": "org-chart", "orgchart": "org-chart",
+                 "org-chart": "org-chart", "blueprint": "blueprint", "audit": "systems-map", "systems-map": "systems-map"}
+DIAGRAM_WORDS = [(r"\b(technical |systems? |data )?architecture( map| diagram)?\b", "architecture"),
+                 (r"\borg(ani[sz]ation(al)?)? ?charts?\b", "org-chart"), (r"\bservice blueprints?\b", "blueprint"),
+                 (r"\btech(nology)? audit\b|\bsystems? maps?\b", "systems-map")]
+
 # Words that name a document kind when no hashtag does ("Write a competitive gap analysis ...").
 KIND_WORDS = [(r"\bgap analys[ie]s\b", "gap"), (r"\bcompetitive (analysis|landscape)\b", "competitive"),
-              (r"\bpersonas?\b(?! of)", "personas"), (r"\b(technical |systems? )?architecture( map| diagram)?\b", "arch"),
-              (r"\btech(nology)? audit\b", "tech-audit"), (r"\broadmap\b", "roadmap"), (r"\bservice blueprint\b", "blueprint"),
+              (r"\bpersonas?\b(?! of)", "personas"), (r"\broadmap\b", "roadmap"),
               (r"\bproduct requirements|\bprd\b", "prd"), (r"\bexecutive brief\b", "brief"), (r"\brecommendations\b", "recommendations"),
               (r"\bcase stud(y|ies)\b", "case-study"), (r"\bwhite ?paper\b", "whitepaper"), (r"\bexplainer\b", "explainer"),
               (r"\bstudy guide\b", "studyguide"), (r"\bflash ?cards\b", "flashcards"), (r"\bquiz\b", "quiz"), (r"\bfaq\b", "faq"),
@@ -73,6 +83,17 @@ def kind_from_words(said):
     return ""
 
 
+def diagram_family(said):
+    """The diagram family a request names by hashtag or in words (architecture, org-chart, blueprint, systems-map), or ""."""
+    for m in re.finditer(r"#([a-z][a-z-]*)\b", said or "", re.I):
+        if m.group(1).lower() in DIAGRAM_KINDS:
+            return DIAGRAM_KINDS[m.group(1).lower()]
+    for rx, fam in DIAGRAM_WORDS:
+        if re.search(rx, said or "", re.I):
+            return fam
+    return ""
+
+
 # ---- route --------------------------------------------------------------------------------------------------------------
 # Plain-word outputs, in the order they are tried (a "journey map" before a "map", a "mind map" before a "diagram").
 NAMED = [(r"\bjourney ?maps?\b|\bmap the journey\b", "start_journey_map"), (r"\bmind ?maps?\b", "start_diagram"),
@@ -95,7 +116,8 @@ def route(said):
     if tag:
         tool = tag[1]
         kind = ((hashtag_kind(text) or ("", ""))[1] if tool == "start_artifact"
-                else career_ask(text) or "resume" if tool == "start_career_doc" else "")
+                else career_ask(text) or "resume" if tool == "start_career_doc"
+                else diagram_family(tag[0]) if tool == "start_diagram" else "")
         return {"tool": tool, "kind": kind, "confidence": "high", "why": f"the hashtag {tag[0]}"}
     career = career_ask(text)
     if career:
@@ -108,6 +130,9 @@ def route(said):
     for rx, tool in NAMED:
         if re.search(rx, text, re.I):
             return {"tool": tool, "kind": "", "confidence": "high", "why": f"the request names {re.search(rx, text, re.I).group(0)}"}
+    fam = next((f for rx, f in DIAGRAM_WORDS if re.search(rx, text, re.I)), "")
+    if fam:
+        return {"tool": "start_diagram", "kind": fam, "confidence": "high", "why": f"the request names {fam.replace('-', ' ')}"}
     kind = kind_from_words(text)
     if kind:
         return {"tool": "start_artifact", "kind": kind, "confidence": "high", "why": f"the request names a {kind} document"}
@@ -182,7 +207,7 @@ def brand_of(text):
         return "deciem"
     if "#nu" in t or re.search(r"\bnortheastern\b", t):
         return "nu"
-    return "nxt"
+    return _brands.named(t) or "nxt"            # (3 Dec) a brand added in the Looks gallery, once it is live
 
 
 def _audience(text):
@@ -261,6 +286,9 @@ def fill(r, focus, said):
             args["length"] = "two_pages"
         return args
     if tool == "start_diagram":
+        fam = r.get("kind") if r.get("kind") in DIAGRAM_KINDS.values() else diagram_family(text)
+        if fam:                                  # an architecture map, org chart, blueprint or systems map is one diagram
+            return dict(base, goal=goal, mode="diagram", family=fam, brand=brand)
         mode = "infographic" if re.search(r"infographic", text, re.I) else "diagram"
         return dict(base, goal=goal, mode=mode, brand=brand)
     if tool == "start_audio_overview":
@@ -319,7 +347,8 @@ def split(said):
     for m in re.finditer(r"#([a-z][a-z-]*)\b", text, re.I):
         hit = hashtag_tool(m.group(0))
         if hit:
-            kind = HASHTAG_KINDS.get(m.group(1).lower(), "") if hit[1] == "start_artifact" else ""
+            kind = (HASHTAG_KINDS.get(m.group(1).lower(), "") if hit[1] == "start_artifact"
+                    else DIAGRAM_KINDS.get(m.group(1).lower(), "") if hit[1] == "start_diagram" else "")
             found.setdefault((hit[1], kind), {"tool": hit[1], "kind": kind, "words": m.group(0), "at": m.start()})
     if _MAKE_ANY.search(text) or found:
         plain = re.sub(r"#[a-z][\w-]*", lambda m: " " * len(m.group(0)), text, flags=re.I)
@@ -331,6 +360,11 @@ def split(said):
             m = re.search(rx, plain, re.I)
             if m and kind not in ("strategy",) and not any(k == ("start_artifact", kind) for k in found):
                 found[("start_artifact", kind)] = {"tool": "start_artifact", "kind": kind, "words": f"a {kind} document", "at": m.start()}
+        for rx, fam in DIAGRAM_WORDS:
+            m = re.search(rx, plain, re.I)
+            if m and not any(k == ("start_diagram", fam) for k in found):
+                found.pop(("start_diagram", ""), None)       # "a diagram" was this one
+                found[("start_diagram", fam)] = {"tool": "start_diagram", "kind": fam, "words": f"a {fam.replace('-', ' ')}", "at": m.start()}
     out = sorted(found.values(), key=lambda r: r["at"])
     return [dict(r, confidence="high", why=f"the request names {r['words']}") for r in out] if len(out) >= 2 else []
 
@@ -360,6 +394,7 @@ _BRAND_PHRASE = re.compile(
     r"(?:brand(?:ing)?|house style|visual identity|brand template|brand guidelines)\b"
     r"(?!\s+(?:loyalty|awareness|strategy|equity|value|perception|image|marketing|management|positioning|trust|voice))"
     r"|\b[\w&.'-]+[- ]branded\b")
+_FOR_BRACKET = re.compile(r"(?i)\bfor\s+\[\s*([^\[\]]{2,90}?)\s*\]")
 _FOR_TO = re.compile(
     r"(?i)\bfor\s+\[?\s*((?:the |a |an |our |my )?[\w' -]{2,60}?)\s+to\s+(?:better\s+|quickly\s+)?"
     r"(?:understand|see|learn(?: about)?|know|decide(?: on)?|grasp|review|explore|assess|evaluate|"
@@ -373,9 +408,9 @@ _FOR_AFTER_OUTPUT = re.compile(
     r"(?i)\b(deck|slides?|slide deck|presentation|powerpoint|report|infographic|journey map|brief|briefing|overview|"
     r"one[- ]pager|summary|document|memo|poster|diagram|mind ?map|podcast|table|prototype|analysis)"
     r"((?:\s+(?:from|using|based on|built on|drawing on)\s+(?:this|the|these|that|my|our)\s+(?:research|findings|engagement|"
-    r"evidence|material|sources|report|work|analysis))?)\s+for\s+"
+    r"evidence|material|sources|report|work|analysis))?)\s+for\s+\[?\s*"
     r"((?:the |a |an |our |my )?[\w' -]{2,50}?(?:\s*\([^()]{2,90}\))?)"
-    r"(?=\s*(?:$|[,.;]|\b(?:on|about|covering|that|which|and|then|in|using|with)\b))")
+    r"(?=\s*\]?\s*(?:$|[,.;]|\b(?:on|about|covering|that|which|and|then|in|using|with)\b))")
 
 
 # (26 Nov) "Deep research: how shoppers ... in the last 90 days, for a retail leadership team. Use the Retail data pack":
@@ -398,6 +433,35 @@ _FILES_PHRASE = re.compile(
 _WANTS_RESEARCH = re.compile(r"(?i)\b(research|the web|web search|search the|internet|online|data ?packs?|published sources|reddit|news)\b")
 
 
+# (30 Nov, owner: "in the AI chat prompts, the user can imply a tone and voice to the copywriting based on the needs of
+# each deck") The tone and voice a request asks for, in the person's own words. Read in code so it always reaches the
+# writer; the writer follows it for wording only, and the facts stay as the sources state them.
+_TONE_WORDS = (r"marketing|product marketing|sales|salesy|persuasive|punchy|bold|confident|playful|friendly|warm|formal|casual|"
+               r"conversational|technical|plain|plain[- ]spoken|simple|executive|board[- ]level|inspiring|inspirational|upbeat|"
+               r"energetic|calm|neutral|academic|authoritative|humorous|witty|serious|premium|luxury|minimal|direct|blunt|"
+               r"empathetic|reassuring|urgent|customer[- ]facing|investor[- ]ready|consultative|editorial|journalistic")
+_VOICE = re.compile(
+    r"(?i)\b(?:in|with|using|use|give it|make it|keep it|write it in|written in)\s+(?:an?\s+|the\s+)?((?:[\w'-]+[ ,]+(?:and\s+)?){0,5}?[\w'-]+)\s+(?:tone|voice|style|register)(?:\s+of\s+voice)?\b"
+    r"|\b(?:sound|sounds|read|reads|feel|feels)\s+like\s+([^.;!?]{4,90})"
+    r"|\b(?:as if|like it was|as though it was)\s+(?:written|created|made)\s+by\s+([^.;!?]{4,90})"
+    r"|\b(?:written|created|made)\s+by\s+(?:the\s+|an?\s+)?([\w' -]{3,60}?(?:team|writer|marketer|agency|department|copywriter))\b"
+    r"|\b(?:like|as)\s+(?:an?\s+|the\s+)?([\w' -]{3,60}?(?:website|web ?page|product page|landing page|keynote|brochure|advert(?:isement)?|press release|board memo))\b"
+    r"|\b(?:make|keep) (?:it|the (?:copy|language|writing|deck|slides))\s+(?:more\s+|very\s+|really\s+)?((?:(?:" + _TONE_WORDS + r")(?:,?\s+(?:and\s+|but\s+)?)?){1,4})"
+    r"|\b((?:(?:" + _TONE_WORDS + r")(?:,?\s+(?:and\s+)?)?){1,4})\s+(?:language|copy|copywriting|wording|messaging)\b")
+
+
+def voice_asked(text):
+    """The tone and voice the request asks for ("a confident product marketing voice", "sound like a board memo"), as
+    the person wrote them, joined by "; ". "" when it asks for none."""
+    t = re.sub(r"^\([^)]*\)\s*", "", str(text or ""))
+    out = []
+    for m in _VOICE.finditer(t):
+        got = next((g for g in m.groups() if g), "").strip(" ,.")
+        if got and got.lower() not in ("the same", "this", "that", "a", "my", "your", "its") and got not in out:
+            out.append(got)
+    return "; ".join(out)[:300]
+
+
 def files_basis(text):
     """True when the request names the person's own files as what the work is made from."""
     return bool(_FILES_BASIS.search(str(text or "")))
@@ -406,6 +470,8 @@ def files_basis(text):
 def files_only(text):
     """True when the work is to rest on the person's files and nothing else was asked for."""
     t = str(text or "")
+    if t.rstrip().endswith("from the uploaded files only"):      # (30 Nov) said last and outright: nothing else is wanted,
+        return True                                               # whatever words the brief before it uses ("news", "research")
     return files_basis(t) and not _WANTS_RESEARCH.search(_FILES_PHRASE.sub(" ", t))
 
 
@@ -430,9 +496,17 @@ def presentation_free(text):
     """(text without its brand, audience and setting phrases, audience named or "")."""
     t = str(text or "")
     audience = ""
+    # (2 Dec, owner's deck: "... from this engagement for [Business Developers that work at NXT Humans]" was written for
+    # "the people this engagement serves") The page's audience button writes "for [audience]"; brackets after "for"
+    # name the audience wherever they stand in the request.
+    # The page's template "for [audience to understand topic]" is split by _FOR_TO first.
     m = _FOR_TO.search(t)
     if m:
         audience = " ".join(m.group(1).split()).strip(" []")
+        t = t[:m.start()] + " " + t[m.end():]
+    m = _FOR_BRACKET.search(t) if not audience else None
+    if m:
+        audience = " ".join(m.group(1).split())
         t = t[:m.start()] + " " + t[m.end():]
     t = _BRAND_PHRASE.sub(" ", t)
     t = _SETTING_WORDS.sub(" ", t)
@@ -465,6 +539,8 @@ def stated(text):
         out["density"], out["depth"] = "detailed", "deep"
     elif _DETAIL_DOWN.search(t) and not re.search(r"(?i)\bshort[- ]term\b", t):
         out["density"] = "concise"
+    if re.search(r"(?i)\b(?:abstract|illustrated)\s+(?:style|look|design|template|theme)\b|#abstract\b", t):
+        out["style"] = "abstract"                  # the abstract deck style, asked for in words (30 Nov)
     b = brand_of(t)
     if b != "nxt" or re.search(r"(?i)#nxt\b|\bnxt (?:humans )?brand", t):
         out["brand"] = b
@@ -577,6 +653,8 @@ def fill_many(routes, focus, said):
             args = dict(base, kind=r.get("kind") or "", goal=about, brand=brand)
         elif tool in ("start_themes", "start_datatable"):
             args = dict(base, goal=about, brand=brand)
+        elif tool == "start_diagram" and r.get("kind") in DIAGRAM_KINDS.values():
+            args = dict(base, goal=about, mode="diagram", family=r["kind"], brand=brand)
         elif tool == "start_diagram":
             args = dict(base, goal=about, mode="infographic" if re.search(r"infographic", text, re.I) else "diagram", brand=brand)
         elif tool == "start_audio_overview":
@@ -643,7 +721,9 @@ def named_instead_of_report(tool, said):
 
 # A brand other than the house one is used only when the person named it. 20 Nov: recommendations for a dean came back
 # in the DECIEM brand because the orchestration model filled the argument on its own.
-_BRAND_NAMED = {"deciem": r"(?i:deciem)", "nu": r"(?i:#nu\b|northeastern)|\bNU\b"}
+_BRAND_NAMED = {"deciem": r"(?i:deciem)", "nu": r"(?i:#nu\b|northeastern)|\bNU\b",
+                # (3 Dec) the theme as drawn, unbranded: only when the person asks for no brand
+                "theme": r"(?i:unbranded|no brand|without (?:a |the |our )?brand|pure theme|theme'?s own|theme only)"}
 
 
 def brand_asked(brand, said):
@@ -651,6 +731,8 @@ def brand_asked(brand, said):
     b = str(brand or "").strip().lower()
     if b in _BRAND_NAMED and not re.search(_BRAND_NAMED[b], said or ""):
         return "nxt"
+    if b not in _BRAND_NAMED and b != "nxt" and b in _brands.ids() and _brands.named(said) != b:
+        return "nxt"                            # (3 Dec) an added brand, likewise only when the person named it
     return brand
 
 

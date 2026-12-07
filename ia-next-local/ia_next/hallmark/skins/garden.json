@@ -1,0 +1,257 @@
+{
+ "slug": "garden",
+ "posture": "light",
+ "material": "Warm oat paper with every neutral leaning green, a near-black green ink, Vollkorn 600 heads with old-style figures that descend below the line over Hanken Grotesk, Newsreader captions like nursery labels, hairline rows and soft moss washes instead of boxes, daylight photographs in true colour at 4px, and one leaf-green signal kept to a flat pill.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "none",
+   "texture_size": "auto",
+   "texture_where": "all"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "4px",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-ink)",
+   "fg": "var(--color-paper)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "color-mix(in srgb, var(--color-accent) 11%, transparent)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "1px solid var(--color-rule-2, var(--color-muted))"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink-2)",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-outlier)",
+   "weight": "400",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule-2, var(--color-muted))",
+   "radius": "999px",
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "1px solid var(--color-rule)",
+   "radius": "4px",
+   "shadow": "none",
+   "filter": "contrast(1.06) saturate(0.94)",
+   "rotate": "0",
+   "blend": "normal",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "disc"
+  },
+  "chart": {
+   "stroke": "var(--color-rule-2, var(--color-muted))",
+   "stroke_width": "1px",
+   "node_bg": "color-mix(in srgb, var(--color-accent) 11%, transparent)",
+   "node_border": "none",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "1px solid var(--color-rule-2, var(--color-muted))",
+   "radius": "999px",
+   "shadow": "none",
+   "active_bg": "var(--color-accent)",
+   "active_fg": "var(--color-on-accent)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "-0.012em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.04"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "-0.012em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.04"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "600",
+   "transform": "none",
+   "tracking": "-0.012em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "quote": {
+   "border-top": "1px solid var(--color-rule-2, var(--color-muted))"
+  },
+  "table": {
+   "border-top": "1px solid var(--color-rule-2, var(--color-muted))"
+  },
+  "num": {
+   "letter-spacing": "-0.03em"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": true,
+  "title_scale": 1.3,
+  "panel_edge_pt": 0.0,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 3.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.75,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "a figure in Vollkorn's old-style numerals as the section's only picture, descending below the line, the unit as a section head beneath",
+   "hosts": [
+    "num"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the season as one ruled strip: cells parted by hairlines between rule-2 rules, the open ones washed in moss with their name in Vollkorn, the current one marked by a 3px leaf bar",
+   "hosts": [
+    "table",
+    "accent_field",
+    "rule",
+    "marker"
+   ],
+   "applied": []
+  },
+  {
+   "device": "hairline rows instead of boxes: a rule-2 line on top, rule hairlines between, the label in Hanken 500 muted, the value in Vollkorn 600 at title size",
+   "hosts": [
+    "table",
+    "panel",
+    "subhead",
+    "label"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the price list on green ink: oat Vollkorn names at section size, Newsreader notes in pale leaf at the right edge, rows ruled in mixes of oat and ink",
+   "hosts": [
+    "strong",
+    "table",
+    "quote"
+   ],
+   "applied": []
+  },
+  {
+   "device": "pills: one flat leaf-green pill with oat text beside a hairline pill outlined in rule-2; no gradient, no shadow",
+   "hosts": [
+    "control",
+    "chip"
+   ],
+   "applied": []
+  },
+  {
+   "device": "the nursery-label caption: a daylight photograph at 4px with a rule hairline inside its edge, one fact beneath in Newsreader, muted",
+   "hosts": [
+    "pic",
+    "cite",
+    "label"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never grey-sage or slate paper; the ground is warm oat, and every neutral carries a green or oat cast, never a pure grey.",
+  "Never a cool teal or corporate emerald; the green is chlorophyll.",
+  "Never italic or faux-bold Vollkorn, and never 600 mixed with 700 on one page.",
+  "Never clay on a control or a head, and never a gradient on the leaf-green pill.",
+  "Never a solid leaf-green field; leaf green stays under 5% of a screen: the primary, a link's hover, the focus ring, one figure.",
+  "No shadow, no drop-shadowed box, no bordered card, no texture.",
+  "Never produce styled on white or a staged picnic; the place is a working one. Vollkorn never runs as body; no mono on the page."
+ ],
+ "sources": [
+  "site/themes/garden/style.css",
+  "site/themes/garden/index.html",
+  "site/themes/garden/tokens.css",
+  "site/themes/garden/base.css",
+  "skills/hallmark/references/themes/garden.md",
+  "skills/hallmark/references/themes/garden.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}

@@ -1,0 +1,171 @@
+/* Broadside: a printer's sale bill. Grained buff stock, near-black ink, Six Caps capitals fitted tall over Bevan slab
+   heads and Archivo Narrow small print. Rules are one point or five, never between. A frame is a double rule (a 3px ink
+   border with a 1px keyline 3px inside it) round a well or a photograph. The control is an ink block beside the same
+   block as an unfilled double frame. The one accent sets one whole display line or one figure, never part of a head.
+   Photographs print in the ink on the stock. Square everywhere, no shadow, no drawn ornament. */
+.stage[data-theme="broadside"]{
+  --bar:var(--rule-bar,5px) solid var(--color-ink);
+  --hair-ink:1px solid var(--color-ink);
+  --hair-row:1px solid var(--color-rule);
+  --slab:var(--font-display-2,var(--font-display));
+  --frame:var(--rule-frame,3px) solid var(--color-ink);
+  --speck:radial-gradient(color-mix(in srgb,var(--color-ink) 26%,transparent) .7px,transparent 1.3px) 0 0/7px 9px,
+          radial-gradient(color-mix(in srgb,var(--color-ink) 18%,transparent) .8px,transparent 1.4px) 4px 2px/13px 11px,
+          radial-gradient(color-mix(in srgb,var(--color-ink) 22%,transparent) .6px,transparent 1.2px) 9px 6px/17px 19px;
+  --speck-ink:radial-gradient(color-mix(in srgb,var(--color-paper) 20%,transparent) .7px,transparent 1.3px) 0 0/7px 9px,
+          radial-gradient(color-mix(in srgb,var(--color-paper) 13%,transparent) .8px,transparent 1.4px) 4px 2px/13px 11px,
+          radial-gradient(color-mix(in srgb,var(--color-paper) 16%,transparent) .6px,transparent 1.2px) 9px 6px/17px 19px;
+
+  /* the case of wood type: Six Caps fitted tall, Bevan for heads of fact, the narrow for everything read */
+  & h2.d{font-family:var(--font-display);font-weight:400;text-transform:uppercase;line-height:.88;letter-spacing:var(--tracking-display,.02em)}
+  & .lab,& .src,& th{font-family:var(--font-body);font-weight:500;font-size:14px;letter-spacing:0;text-transform:none;color:var(--color-muted)}
+  & .src{font-size:13px}
+  & .at{color:var(--color-ink)}
+  /* a printer's bullet is a short five-point rule, not a dot */
+  & .dot{width:26px;height:5px;border-radius:0;background:var(--color-ink);vertical-align:middle;margin:0 10px 2px 0}
+  /* a well: the double-rule frame, square */
+  & .card{background:transparent;border:var(--frame);border-radius:0;box-shadow:inset 0 0 0 3px var(--color-paper),inset 0 0 0 4px var(--color-ink);padding:24px}
+  /* the photograph: printed in the ink on the stock, in the double-rule frame, the ring grained */
+  & .pic{border-radius:0;border:var(--frame);padding:7px;isolation:isolate;
+    background:linear-gradient(var(--color-paper),var(--color-paper)) content-box,var(--speck),var(--color-paper)}
+  & .pic::after{content:"";position:absolute;inset:3px;border:var(--hair-ink);pointer-events:none;z-index:2}
+  & .pic img{filter:grayscale(1) sepia(.12) contrast(1.2);mix-blend-mode:multiply}
+  /* the control: an ink block, Archivo Narrow 600 capitals, square, 48px */
+  & .pill{border-radius:0;background:var(--color-ink);color:var(--color-paper);border:var(--frame);min-height:48px;padding:14px 26px;
+    font:600 14px/1 var(--font-body);text-transform:uppercase;letter-spacing:0}
+  & .q{font-family:var(--slab);font-weight:400;text-transform:uppercase;line-height:1.08;letter-spacing:0}
+  /* the running foot: a one-point ink rule over the small print */
+  & .foot{border-top:var(--hair-ink);padding-top:10px;font:500 13px/1.2 var(--font-body);color:var(--color-muted)}
+
+  /* tables are bills of particulars: a five-point rule over, a one-point ink rule under the head, hair rows */
+  & .rep table,& .gap table{border-collapse:collapse;border-spacing:0;border-top:var(--bar)}
+  & .rep th,& .gap th{border-bottom:var(--hair-ink);padding:10px 12px 8px;background:transparent}
+  & .rep td,& .gap td{background:transparent;border:0;border-bottom:var(--hair-row);border-radius:0 !important;padding:14px 12px}
+  & .rep td:first-child,& .gap td:first-child{font-family:var(--slab);font-weight:400;font-size:15px;text-transform:uppercase;letter-spacing:0}
+
+  /* the bill: a five-point rule across the head, the title fitted tall, the date line in the one accent under it,
+     the photograph square in its double frame */
+  &[data-s="cover"]{
+    & .cover .band{left:64px;right:64px;top:40px;bottom:auto;width:auto;height:5px;background:var(--color-ink)}
+    & .cover h2{order:1;margin-top:52px !important;font-size:100px;max-width:660px}
+    & .cover .lab{order:2;margin-top:10px;font:400 58px/.9 var(--font-display);text-transform:uppercase;letter-spacing:var(--tracking-display,.02em);color:var(--color-accent-text);white-space:nowrap}
+    & .cover p.sub{order:3;font-size:20px;max-width:600px;margin-top:20px;color:var(--color-ink-2)}
+    & .cover .foot{order:4}
+    & .cover .pic{right:64px;top:84px;width:430px;height:520px}
+  }
+  /* particulars as rows under a five-point rule, the numeral fitted in Six Caps; the quote in a well; the action on
+     the one accent band */
+  &[data-s="ins"]{
+    & .ins h2{font-size:66px;margin-top:14px !important}
+    & .ins .cols{gap:44px;margin-top:26px}
+    & .ins ul{padding:0;border-top:var(--bar);counter-reset:n;align-self:start}
+    & .ins li{position:relative;counter-increment:n;padding:14px 0 14px 58px;border-top:var(--hair-row);font-size:19px;line-height:1.4}
+    & .ins li:first-child{border-top:0}
+    & .ins li::before{content:counter(n);position:absolute;left:4px;top:10px;font:400 50px/.88 var(--font-display);color:var(--color-ink)}
+    & .ins .card{padding:24px 26px}
+    & .ins .card .q{font:400 42px/.92 var(--font-display);text-transform:uppercase;letter-spacing:var(--tracking-display,.02em)}
+    & .ins .take{margin-top:20px;border-radius:0;background:var(--color-accent);color:var(--color-on-accent);padding:16px 20px;font:400 18px/1.15 var(--slab);text-transform:uppercase}
+  }
+  /* a timetable as a bill: each phase a column under a five-point rule, its name in Six Caps, columns parted by
+     five-point verticals; the curve printed on a grained band between the two tables */
+  &[data-s="jm"]{
+    & .jm h2{font-size:52px;margin-top:8px !important}
+    & .jm .phases{gap:0;margin-top:18px;border-top:var(--bar)}
+    & .jm .ph{background:transparent;color:var(--color-ink);border-radius:0;padding:10px 14px 6px;font:400 38px/.9 var(--font-display);text-transform:uppercase;letter-spacing:var(--tracking-display,.02em);white-space:nowrap}
+    & .jm .ph + .ph,& .jm .c + .c{border-left:var(--bar)}
+    & .jm .row{gap:0;margin-top:0;border-top:var(--hair-ink)}
+    & .jm .c{background:transparent;border:0;border-radius:0;min-height:96px;padding:10px 14px 12px;font-size:16px;line-height:1.38}
+    & .jm .c b{font:500 13px/1.2 var(--font-body);color:var(--color-muted);margin-bottom:4px}
+    & .jm > svg{height:104px;margin-top:0;background:var(--speck),var(--color-paper-2);border-top:var(--hair-ink)}
+    & .jm > svg + .row{border-top:var(--hair-ink);border-bottom:var(--hair-row)}
+  }
+  /* the ink band with buff type, grained; facts as a bill of six columns, numerals fitted in Six Caps, one in the accent */
+  &[data-s="info"]{
+    & .info .left{background:var(--speck-ink),var(--color-ink);color:var(--color-paper);padding:48px 40px 44px}
+    & .info .left h2{font-size:84px;line-height:.86}
+    & .info .left .pic{border-color:var(--color-paper);
+      background:linear-gradient(var(--color-paper),var(--color-paper)) content-box,var(--color-ink)}
+    & .info .left .pic::after{border-color:var(--color-paper)}
+    & .info .tiles{gap:34px 26px;padding:52px 48px;counter-reset:t;align-content:center}
+    & .info .tile{counter-increment:t;border-top:var(--bar);padding:12px 0 0;gap:8px;font-size:16px;line-height:1.42}
+    & .info .tile:nth-child(3n+2){border-top-color:var(--color-ink)}
+    & .info .tile::before{content:counter(t);font:400 76px/.84 var(--font-display);color:var(--color-ink)}
+    & .info .tile:first-child::before{color:var(--color-accent-text)}
+    & .info .tile strong{font:400 18px/1.08 var(--slab);text-transform:uppercase;letter-spacing:0;padding-bottom:8px;border-bottom:var(--hair-row)}
+  }
+  /* a running head over a one-point ink rule; two columns parted by a five-point vertical; the pull line in the accent */
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:var(--hair-ink);font:500 13px/1.2 var(--font-body);align-items:end}
+    & .rep h2{font-size:82px;margin-top:26px}
+    & .rep .stand{font-size:20px;max-width:900px;margin-top:14px}
+    & .rep .body{gap:0;margin-top:26px;grid-template-columns:minmax(0,640px) 1fr}
+    & .rep .body > div:first-child{padding-right:36px;border-right:var(--bar)}
+    & .rep .body p{font-size:17.5px;margin-bottom:12px}
+    & .rep .body p.q{margin:14px 0 4px !important;font:400 46px/.9 var(--font-display);letter-spacing:var(--tracking-display,.02em);color:var(--color-accent-text)}
+    & .rep table{margin-left:36px;width:calc(100% - 36px)}
+  }
+  /* the sitter's photograph in the double frame; the quote is the accent line; the four facts as particulars rows */
+  &[data-s="per"]{
+    & .per h2{font-size:76px;margin-top:6px !important}
+    & .per .q{margin-top:16px !important;font:400 44px/.92 var(--font-display) !important;letter-spacing:var(--tracking-display,.02em);color:var(--color-accent-text)}
+    & .per .two{grid-template-columns:1fr;gap:0;margin-top:22px;border-top:var(--bar)}
+    & .per .card{display:grid;grid-template-columns:170px 1fr;align-items:baseline;gap:16px;background:transparent;border:0;border-bottom:var(--hair-row);box-shadow:none;padding:13px 0;font-weight:600;font-size:16px}
+    & .per .card h4{font:400 15px/1.1 var(--slab);text-transform:uppercase;color:var(--color-ink);margin:0}
+  }
+  /* a bill of particulars; the wide gap is the ink block, the narrower ones the unfilled double frame */
+  &[data-s="gap"]{
+    & .gap h2{font-size:64px;margin-top:8px !important}
+    & .gap table{margin-top:26px;font-size:16px}
+    & .gap td{padding:20px 12px}
+    & .gap .lvl{border-radius:0;border:var(--frame);box-shadow:inset 0 0 0 2px var(--color-paper),inset 0 0 0 3px var(--color-ink);padding:8px 14px;font:600 13px/1 var(--font-body);text-transform:uppercase;color:var(--color-ink);background:transparent}
+    & .gap .lvl.hi{background:var(--color-ink);color:var(--color-paper);box-shadow:none;border-color:var(--color-ink)}
+  }
+  /* the flashcard is a well; the answers are particulars rows with square ink boxes; the action is the ink block */
+  &[data-s="sg"]{
+    & .sg h2{font-size:78px;margin-bottom:14px}
+    & .sg .fc{background:var(--color-paper-2);min-height:300px}
+    & .sg .fc .d{font:400 25px/1.05 var(--slab);text-transform:uppercase;letter-spacing:0}
+    & .sg .fc > p:last-child{font-size:18px}
+    & .sg > div:nth-child(2) > p.d{font:400 22px/1.1 var(--slab) !important;text-transform:uppercase;letter-spacing:0;padding-bottom:14px;border-bottom:var(--bar)}
+    & .sg .opt{border:0;border-bottom:var(--hair-row);border-radius:0;margin-top:0;padding:17px 4px;font-size:17px}
+    & .sg .opt i{border-radius:0;border:var(--hair-ink);width:20px;height:20px;background:transparent}
+    & .sg .opt.on{box-shadow:none;font-weight:600;border-bottom-color:var(--color-ink)}
+    & .sg .opt.on i{border:var(--hair-ink);background:var(--color-ink);box-shadow:inset 0 0 0 3px var(--color-paper)}
+  }
+  /* topics as square slips on hair rules, the hub an ink block with its name fitted in Six Caps */
+  &[data-s="mm"]{
+    & .mm::before{content:"";position:absolute;left:64px;right:64px;top:40px;border-top:var(--bar)}
+    & .mm path{stroke:var(--color-ink);stroke-width:1}
+    & .mm rect{fill:var(--color-paper);stroke:var(--color-ink);stroke-width:1;rx:0}
+    & .mm text{font-family:var(--font-body);font-weight:600;font-size:16px;text-transform:uppercase;fill:var(--color-ink)}
+    & .mm .hub rect{fill:var(--color-ink);stroke:var(--color-ink);rx:0}
+    & .mm .hub text{font-family:var(--font-display);font-weight:400;font-size:46px;letter-spacing:.02em;fill:var(--color-paper)}
+  }
+  /* the screen as a bill: the nav a grained band parted by a five-point rule, rows of particulars, the draft in a well */
+  &[data-s="proto"]{
+    & .proto{grid-template-columns:262px 1fr}
+    & .proto nav{background:var(--speck),var(--color-paper-2);border-right:var(--bar);gap:0;padding:28px 18px}
+    & .proto nav .mark{padding-bottom:16px;border-bottom:var(--hair-ink)}
+    & .proto nav a{border-radius:0;padding:13px 10px;border-bottom:var(--hair-row);font:600 14px/1.1 var(--font-body);text-transform:uppercase}
+    & .proto nav a.on{background:var(--color-ink);color:var(--color-paper);border-bottom-color:var(--color-ink)}
+    & .proto main{padding:44px 48px}
+    & .proto h2{font-size:84px;margin-top:8px !important}
+    & .proto .list{border:0;border-radius:0;border-top:var(--bar);margin-top:22px;overflow:visible}
+    & .proto .li{background:transparent;border-bottom:var(--hair-row);padding:22px 4px;font-size:16.5px}
+    & .proto .li:last-child{border-bottom:var(--hair-ink)}
+    & .proto .li strong{font:400 18px/1.1 var(--slab);text-transform:uppercase}
+    & .proto .li .at{font:600 13.5px/1 var(--font-body) !important;text-transform:uppercase;color:var(--color-ink)}
+    & .proto .draft{margin-top:40px;border-radius:0;background:transparent;border:var(--frame);box-shadow:inset 0 0 0 3px var(--color-paper),inset 0 0 0 4px var(--color-ink);padding:28px 30px;font-size:18px}
+  }
+  /* a timetable as a bill: each season a column under a five-point rule, its name fitted in Six Caps, the small print
+     under a one-point rule, columns parted by five-point verticals; the key seasons print in the accent */
+  &[data-s="chr"]{
+    & .chr h2{font-size:84px;margin-top:8px !important}
+    & .chr .line{margin-top:58px;border-top:var(--bar);padding-top:0;gap:0}
+    & .chr .ev{padding:16px 18px 6px;font-size:18px;line-height:1.42;min-height:290px}
+    & .chr .ev + .ev{border-left:var(--bar)}
+    & .chr .ev::before{display:none}
+    & .chr .ev strong{font:400 64px/.88 var(--font-display);text-transform:uppercase;letter-spacing:var(--tracking-display,.02em);padding-bottom:10px;margin-bottom:10px;border-bottom:var(--hair-ink)}
+    & .chr .ev.key strong{color:var(--color-accent-text)}
+  }
+}

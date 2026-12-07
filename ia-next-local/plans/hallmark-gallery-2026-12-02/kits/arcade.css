@@ -1,0 +1,153 @@
+/* Arcade: a late-night cabinet. An aubergine ground under a CRT screen (RGB grille and scanlines on bands, wells and
+   pictures, never under running text), Bungee capitals split in red and cyan on the one title, Chivo 900 section heads,
+   Silkscreen figures at score size in two inks that take turns, 2px wells, hard zero-blur offsets on anything pressable,
+   the cursor row (a row filled in the lead ink) for the one chosen thing, pictures tinted in the lead and seen through
+   the screen. No glow, no blur, no gradient button, no drawn sprite. */
+.stage[data-theme="arcade"]{
+  --fig:var(--font-outlier,"Silkscreen",monospace); --bar:var(--rule-bar,2px); --acid:var(--color-accent-2,var(--color-ink));
+  --shade:var(--color-shade,var(--color-paper)); --off:6px 6px 0 var(--acid);
+  --crt:repeating-linear-gradient(to right,color-mix(in oklab,var(--color-crt-r,var(--color-accent)) 7%,transparent) 0 1px,color-mix(in oklab,var(--color-crt-g,var(--acid)) 7%,transparent) 1px 2px,color-mix(in oklab,var(--color-crt-b,var(--color-ink)) 7%,transparent) 2px 3px),repeating-linear-gradient(to bottom,transparent 0 2px,color-mix(in oklab,var(--shade) 30%,transparent) 2px 3px);
+  & .d{font-family:var(--font-body);font-weight:900;letter-spacing:-0.02em;line-height:1.05;text-transform:none}
+  /* the one split line per screen */
+  & h2.d{font-family:var(--font-display);font-weight:400;letter-spacing:0;line-height:1.06;text-transform:uppercase;
+    text-shadow:-2px 0 0 var(--color-crt-r,var(--color-accent)),2px 0 0 var(--color-crt-c,var(--acid))}
+  & .lab,& th,& .src{font-family:var(--font-body);font-weight:700;font-size:13.5px;color:var(--color-muted);letter-spacing:0}
+  & .mark{font-family:var(--font-display);font-weight:400;font-size:15px;letter-spacing:0;text-transform:uppercase}
+  /* a well: a ground step inside a 2px line; only pressable things carry the offset */
+  & .card{background:var(--color-paper-2);border:var(--bar) solid var(--color-rule);border-radius:4px;box-shadow:none}
+  & .pic{background:color-mix(in oklab,var(--color-accent) 62%,var(--shade));border:var(--bar) solid var(--color-rule);border-radius:4px}
+  & .pic img{filter:grayscale(1) contrast(1.4);mix-blend-mode:multiply}
+  & .pic::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--crt)}
+  /* the press surface */
+  & .pill{border-radius:4px;border:var(--bar) solid var(--color-ink);box-shadow:var(--off);font-family:var(--font-body);font-weight:700;padding:11px 20px}
+  & .dot{border-radius:0;width:12px;height:12px;background:var(--acid)}
+  & .q{font-family:var(--font-body);font-weight:900;letter-spacing:-0.02em;line-height:1.15;font-size:26px}
+  & .at{color:var(--acid)}
+  & .foot{border-top:1px solid var(--color-rule);padding-top:12px;font-family:var(--font-body);font-weight:700;font-size:13.5px}
+  & .foot .mark{color:var(--color-ink)}
+  /* a table is a menu: Chivo 900 titles on hairlines, one cursor row */
+  & .rep table,& .gap table{border-collapse:collapse;border-spacing:0}
+  & .rep th,& .gap th{padding:10px 14px;border:0;border-bottom:var(--bar) solid var(--color-rule)}
+  & .rep td,& .gap td{padding:15px 14px;background:transparent;border:0;border-bottom:1px solid var(--color-rule);border-radius:0 !important;font-weight:700}
+  & .rep td:first-child,& .gap td:first-child{font-weight:900;font-size:18px;letter-spacing:-0.02em}
+
+  &[data-s="cover"]{
+    /* the strip over the door: one lead-ink bar across the top, under the screen */
+    & .cover .band{left:0;right:0;top:0;bottom:auto;width:auto;height:30px;background:var(--crt),var(--color-accent)}
+    & .cover .lab{margin-top:18px;color:var(--color-ink)}
+    & .cover h2{font-size:50px;max-width:620px;margin-top:70px !important}
+    & .cover p.sub{font-size:19px;max-width:520px;font-weight:700;color:var(--color-ink-2)}
+    & .cover .pic{right:64px;top:92px;width:440px;height:500px}
+  }
+  &[data-s="ins"]{
+    & .ins h2{font-size:30px}
+    /* a score line down the page: Silkscreen figures in the two inks, taking turns */
+    & .ins ul{counter-reset:n;border-bottom:1px solid var(--color-rule);align-self:start}
+    & .ins li{position:relative;counter-increment:n;padding:20px 0 20px 84px;font-size:18px;font-weight:700;border-top:1px solid var(--color-rule);min-height:86px}
+    & .ins li::before{content:counter(n);position:absolute;left:8px;top:8px;font-family:var(--fig);font-weight:700;font-size:48px;line-height:1.2;color:var(--color-accent)}
+    & .ins li:nth-child(even)::before{color:var(--acid)}
+    & .ins .card{border-top:6px solid var(--acid);padding:22px}
+    /* the cursor row */
+    & .ins .take{border-radius:0;font-weight:900;font-size:18px;letter-spacing:-0.01em;padding:16px 18px;margin-top:20px}
+  }
+  /* the journey as a menu of five columns; the stage where the rider stops is the cursor column */
+  &[data-s="jm"]{
+    & .jm h2{font-size:23px}
+    & .jm .phases{gap:8px;margin-top:20px}
+    & .jm .ph{background:var(--color-paper-2);color:var(--color-accent);border-radius:4px 4px 0 0;border-top:6px solid var(--color-accent);font-weight:900;font-size:18px;letter-spacing:-0.02em;padding:9px 14px}
+    & .jm .ph:nth-child(even){border-top-color:var(--acid);color:var(--acid)}
+    & .jm .row{gap:8px;margin-top:0}
+    & .jm .c{background:var(--color-paper-2);border:0;border-top:1px solid var(--color-rule);border-radius:0;min-height:98px;font-weight:700;font-size:15.5px}
+    & .jm .c b{font-weight:700;color:var(--color-muted);font-size:13px}
+    & .jm .c:nth-child(3){background:var(--color-accent);color:var(--color-on-accent)}
+    & .jm .c:nth-child(3) b{color:inherit}
+    & .jm svg{height:112px;margin-top:8px;background:var(--crt),var(--color-paper-2);border:var(--bar) solid var(--color-rule);border-radius:4px;margin-bottom:8px}
+    & .jm svg path{stroke:var(--acid);stroke-width:3}
+    & .jm svg circle{fill:var(--color-accent);stroke:var(--color-ink)}
+  }
+  /* one lead-ink field with the title unsplit, and the six fixes as a score board */
+  &[data-s="info"]{
+    & .info .left{background:var(--crt),var(--color-accent);color:var(--color-on-accent)}
+    & .info .left h2{font-size:31px;text-shadow:none}
+    & .info .left .pic{border-color:var(--color-on-accent)}
+    & .info .tiles{gap:0;padding:40px 36px;counter-reset:t}
+    & .info .tile{border:0;border-left:var(--bar) solid var(--color-rule);border-bottom:1px solid var(--color-rule);padding:16px 18px 22px;counter-increment:t;font-weight:700;color:var(--color-ink-2)}
+    & .info .tile:nth-child(3n+1){border-left:0}
+    & .info .tile:nth-child(n+4){border-bottom:0}
+    & .info .tile::before{content:counter(t);font-family:var(--fig);font-weight:700;font-size:56px;line-height:1.1;color:var(--color-accent)}
+    & .info .tile:nth-child(even)::before{color:var(--acid)}
+    & .info .tile strong{font-family:var(--font-body);font-weight:900;font-size:22px;letter-spacing:-0.02em;color:var(--color-ink)}
+  }
+  &[data-s="rep"]{
+    & .rep .head{border-bottom:var(--bar) solid var(--color-rule);font-weight:700}
+    & .rep h2{font-size:32px;margin-top:26px}
+    & .rep .stand{font-weight:700;font-size:19px;color:var(--color-ink-2)}
+    & .rep .body p{font-size:17px}
+    & .rep .body p.q{color:var(--acid);font-size:24px}
+    & .rep tr:last-child td{background:var(--color-accent);color:var(--color-on-accent);border-bottom:0}
+  }
+  /* two players: wells keyed in the two inks, a top bar and the head in that ink */
+  &[data-s="per"]{
+    & .per h2{font-size:28px}
+    & .per .q{font-size:22px !important;color:var(--color-ink)}
+    & .per .two{gap:12px;margin-top:18px}
+    & .per .card{border-top:6px solid var(--color-accent);font-weight:700;padding:14px 18px 16px}
+    & .per .card:nth-child(even){border-top-color:var(--acid)}
+    & .per .card h4{font-weight:900;font-size:18px;letter-spacing:-0.02em;color:var(--color-accent);margin-bottom:4px}
+    & .per .card:nth-child(even) h4{color:var(--acid)}
+  }
+  &[data-s="gap"]{
+    & .gap h2{font-size:27px}
+    & .gap table{margin-top:22px}
+    & .gap td{padding:17px 14px}
+    & .gap td:nth-child(2){color:var(--color-muted)}
+    /* square tags; the wide gaps are lit in the lead ink */
+    & .gap .lvl{border-radius:0;border:var(--bar) solid var(--color-rule);font-weight:700;padding:4px 12px;color:var(--color-ink-2)}
+    & .gap .lvl.hi{border-color:var(--color-ink);box-shadow:4px 4px 0 var(--acid)}
+  }
+  &[data-s="sg"]{
+    & .sg h2{font-size:30px;margin-bottom:14px}
+    & .sg .fc{box-shadow:var(--off);border-color:var(--color-ink);background:var(--crt),var(--color-paper-2);min-height:300px;font-weight:700}
+    & .sg .fc .d{font-size:27px}
+    & .sg .fc .lab{color:var(--acid)}
+    & .sg .d{font-size:23px !important}
+    /* answers as menu lines; the chosen one is the cursor row */
+    & .sg .opt{border-radius:0;border:0;border-bottom:1px solid var(--color-rule);margin-top:0;font-weight:700;font-size:17px;padding:17px 14px}
+    & .sg .opt:first-of-type{border-top:var(--bar) solid var(--color-rule);margin-top:14px}
+    & .sg .opt i{border-radius:0;border:var(--bar) solid var(--color-muted);width:16px;height:16px}
+    & .sg .opt.on{background:var(--color-accent);color:var(--color-on-accent);box-shadow:none;font-weight:900}
+    & .sg .opt.on i{background:var(--color-on-accent);border-color:var(--color-on-accent)}
+    & .sg .pill{margin-top:8px}
+  }
+  &[data-s="mm"]{
+    & .mm rect{fill:var(--color-paper-2);stroke:var(--color-rule);stroke-width:2;rx:4}
+    & .mm path{stroke:var(--acid);stroke-width:2}
+    & .mm g:nth-of-type(odd) > rect{stroke:var(--color-rule)}
+    & .mm text{font-family:var(--font-body);font-weight:900;font-size:17px;letter-spacing:-0.02em;fill:var(--color-ink)}
+    & .mm .hub rect{fill:var(--color-accent);stroke:var(--color-ink);stroke-width:2;rx:4;filter:drop-shadow(6px 6px 0 var(--acid))}
+    & .mm .hub text{font-family:var(--font-body);font-weight:900;font-size:22px;fill:var(--color-on-accent)}
+  }
+  &[data-s="proto"]{
+    & .proto nav{background:var(--color-paper-2);border-right:var(--bar) solid var(--color-rule);gap:0;padding:26px 0}
+    & .proto nav .mark{padding:0 20px}
+    & .proto nav a{border-radius:0;border-top:1px solid var(--color-rule);padding:13px 20px;font-weight:700}
+    & .proto nav a.on{background:var(--color-accent);color:var(--color-on-accent);font-weight:900}
+    & .proto h2{font-size:25px}
+    & .proto .list{border:0;border-top:var(--bar) solid var(--color-rule);border-radius:0}
+    & .proto .li{background:transparent;border-bottom:1px solid var(--color-rule);font-weight:700;padding:15px 14px}
+    & .proto .li:last-child{border-bottom:1px solid var(--color-rule)}
+    & .proto .li strong{font-weight:900;font-size:18px;letter-spacing:-0.02em}
+    & .proto .draft{background:var(--color-paper-2);border:var(--bar) solid var(--color-rule);border-top:6px solid var(--acid);border-radius:4px;font-weight:700;font-size:17px;padding:18px 20px 24px}
+  }
+  /* the chronology as a timetable menu: one season to a line, the turning point lit as the cursor row */
+  &[data-s="chr"]{
+    & .chr h2{font-size:32px}
+    & .chr .line{margin-top:34px;grid-template-columns:1fr;gap:0;border-top:var(--bar) solid var(--color-rule);padding-top:0}
+    & .chr .ev{display:grid;grid-template-columns:250px 1fr;align-items:center;padding:15px 16px;border-bottom:1px solid var(--color-rule);font-weight:700;font-size:17px}
+    & .chr .ev::before{display:none}
+    & .chr .ev strong{font-family:var(--font-body);font-weight:900;font-size:22px;letter-spacing:-0.02em;margin:0;color:var(--color-ink)}
+    & .chr .ev.key strong{color:var(--acid)}
+    & .chr .ev.key:not(:last-child){background:var(--color-accent);color:var(--color-on-accent)}
+    & .chr .ev.key:not(:last-child) strong{color:inherit}
+  }
+}

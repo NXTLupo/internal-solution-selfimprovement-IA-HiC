@@ -17,6 +17,7 @@ import os
 import threading
 import time
 
+from . import brands as _brands
 from . import config, deck, hic, providers, store, studiokit
 
 BUDGET_USD = 0.60
@@ -164,7 +165,7 @@ def render_html(out, eng_title, eid="", tid=""):
     """The table page: kicker, statement title, the table (each cell's checked quote and source on hover and in the
     Sources column), a CSV link and the named sources."""
     from . import pagestyle
-    kit = deck.brand_kit(out["brand"])
+    kit = deck.brand_kit(out["brand"], "datatable")
     e = html.escape
     head = "".join(f"<th scope=\"col\">{e(c)}</th>" for c in out["columns"])
     body = []
@@ -185,8 +186,8 @@ def render_html(out, eng_title, eid="", tid=""):
 .tablewrap{{overflow-x:auto;margin-top:24px;border:1px solid var(--line);border-radius:var(--radius)}}
 table{{border-collapse:collapse;width:100%;font-size:14px;line-height:1.45}}
 th,td{{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}}
-thead th{{font:500 11px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--deep);background:#FFFFFF;position:sticky;top:0}}
-tbody th{{font-weight:600}} td.src{{color:var(--muted);font-size:12px;min-width:180px}} td.empty{{background:#FAFAF7}}
+thead th{{font:500 11px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--deep);background:var(--paper);position:sticky;top:0}}
+tbody th{{font-weight:600}} td.src{{color:var(--muted);font-size:12px;min-width:180px}} td.empty{{background:color-mix(in srgb,var(--ink) 3%,var(--paper))}}
 .dl{{display:inline-block;margin-top:12px;font-size:14px}}
 </style></head><body><div class="page">
 <header class="masthead"><span class="k">IA Next</span>{kit['mark']}</header>
@@ -250,7 +251,7 @@ TOOLS = [
                      "0.25 USD."),
      "input_schema": {"type": "object", "additionalProperties": False, "required": ["engagement_id", "goal", "brand"],
                       "properties": {"engagement_id": STR, "goal": STR, "columns": {"type": "array", "items": STR},
-                                     "brand": {"type": "string", "enum": ["deciem", "nu", "nxt"]},
+                                     "brand": {"type": "string", "enum": _brands.ENUM},
                                      "source_ids": {"type": "array", "items": STR}, "whole_engagement": {"type": "boolean"}}}},
 ]
 

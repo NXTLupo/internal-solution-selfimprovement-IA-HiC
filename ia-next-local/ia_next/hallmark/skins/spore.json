@@ -1,0 +1,287 @@
+{
+ "slug": "spore",
+ "posture": "dark",
+ "material": "A natural-wine cellar after dark: a warm brown-black ground in three lightness steps (paper, a grained paper-2 well, a paper-3 band), parchment Young Serif at its one weight, Instrument Sans in ink-2, a single blush pink used only as a fill, a price or the focus, lamp-lit sepia photographs at a 14px card radius, and whatever is live now lifted one step and given a pink pill chip.",
+ "roles": {
+  "page": {
+   "bg": "var(--color-paper)",
+   "texture": "radial-gradient(color-mix(in srgb, var(--color-ink) 70%, transparent) 0.6px, transparent 0.9px), radial-gradient(color-mix(in srgb, var(--color-accent-2) 60%, transparent) 0.5px, transparent 0.8px)",
+   "texture_size": "5px 7px, 9px 11px",
+   "texture_where": "bands"
+  },
+  "panel": {
+   "bg": "var(--color-paper-2)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "14px",
+   "shadow": "none"
+  },
+  "strong": {
+   "bg": "var(--color-paper-3)",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "14px",
+   "shadow": "none"
+  },
+  "accent_field": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-accent-ink)",
+   "border": "none",
+   "radius": "999px",
+   "shadow": "none"
+  },
+  "rule": {
+   "line": "1px solid var(--color-rule)",
+   "heavy": "1.5px solid var(--color-ink-2)"
+  },
+  "quote": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "style": "normal",
+   "transform": "none",
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "0"
+  },
+  "cite": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "color": "var(--color-muted)"
+  },
+  "table": {
+   "th_bg": "transparent",
+   "th_fg": "var(--color-muted)",
+   "th_font": "var(--font-body)",
+   "th_weight": "500",
+   "th_transform": "none",
+   "td_rule": "1px solid var(--color-rule)"
+  },
+  "chip": {
+   "bg": "var(--color-accent)",
+   "fg": "var(--color-accent-ink)",
+   "border": "none",
+   "radius": "999px",
+   "font": "var(--font-body)",
+   "weight": "600",
+   "transform": "none",
+   "shadow": "none"
+  },
+  "num": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "color": "var(--color-ink)"
+  },
+  "pic": {
+   "border": "none",
+   "radius": "14px",
+   "shadow": "none",
+   "filter": "sepia(0.28) saturate(0.94) contrast(1.06) brightness(0.96)",
+   "rotate": "0",
+   "blend": "normal",
+   "bg": "var(--color-paper-2)",
+   "padding": "0"
+  },
+  "marker": {
+   "shape": "disc"
+  },
+  "chart": {
+   "stroke": "var(--color-ink-2)",
+   "stroke_width": "1.5px",
+   "node_bg": "var(--color-paper-2)",
+   "node_border": "none",
+   "dash": "none"
+  },
+  "foot": {
+   "font": "var(--font-body)",
+   "color": "var(--color-muted)"
+  },
+  "control": {
+   "bg": "transparent",
+   "fg": "var(--color-ink)",
+   "border": "none",
+   "radius": "999px",
+   "shadow": "inset 0 0 0 1.5px var(--color-ink-2)",
+   "active_bg": "var(--color-accent)",
+   "active_fg": "var(--color-accent-ink)"
+  },
+  "title": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.012em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.02"
+  },
+  "head": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.012em",
+   "style": "normal",
+   "color": "var(--color-ink)",
+   "leading": "1.02"
+  },
+  "subhead": {
+   "font": "var(--font-display)",
+   "weight": "400",
+   "transform": "none",
+   "tracking": "-0.012em",
+   "style": "normal",
+   "color": "var(--color-ink)"
+  },
+  "kicker": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "label": {
+   "font": "var(--font-body)",
+   "weight": "500",
+   "transform": "none",
+   "tracking": "0",
+   "color": "var(--color-muted)"
+  },
+  "lead": {
+   "font": "var(--font-body)",
+   "weight": "400",
+   "style": "normal",
+   "color": "var(--color-ink-2)"
+  },
+  "body": {
+   "font": "var(--font-body)",
+   "color": "var(--color-ink-2)"
+  }
+ },
+ "extra": {
+  "table": {
+   "border-top": "1px solid var(--color-rule)",
+   "border-radius": "14px"
+  },
+  "num": {
+   "font-variant-numeric": "lining-nums tabular-nums",
+   "letter-spacing": "-0.02em"
+  },
+  "panel": {
+   "border-radius": "14px"
+  },
+  "strong": {
+   "border-radius": "14px"
+  },
+  "chip": {
+   "border-radius": "999px"
+  },
+  "control": {
+   "border-radius": "999px"
+  },
+  "accent_field": {
+   "border-radius": "999px"
+  },
+  "pic": {
+   "border-radius": "14px",
+   "outline-offset": "-1px"
+  }
+ },
+ "deck": {
+  "title_caps": false,
+  "quote_caps": false,
+  "strong_inverted": false,
+  "title_scale": 1.1,
+  "panel_edge_pt": 0.0,
+  "shadow_offset_pt": 0.0,
+  "radius_pt": 6.0,
+  "rule_pt": 0.75,
+  "pic_frame_pt": 0.0,
+  "pic_tilt_deg": 0.0,
+  "panel_shadow": "none"
+ },
+ "devices": [
+  {
+   "device": "one figure as the section: a Young Serif lining number two to four times display size on a grained well, its plain unit beside it; a price is the one figure in pink",
+   "hosts": [
+    "num",
+    "panel"
+   ],
+   "applied": [
+    "font-variant-numeric",
+    "letter-spacing"
+   ]
+  },
+  {
+   "device": "depth as the ground's three steps: paper, a grained paper-2 well at the card radius, a paper-3 band; no borders, no shadows",
+   "hosts": [
+    "panel",
+    "strong",
+    "table"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "live now lifts one step and takes the pink pill chip",
+   "hosts": [
+    "strong",
+    "table",
+    "chip",
+    "control"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "the pill pair: a pink-filled pill beside a pill outlined by an inset 1.5px ink-2 ring",
+   "hosts": [
+    "chip",
+    "control",
+    "accent_field"
+   ],
+   "applied": [
+    "border-radius"
+   ]
+  },
+  {
+   "device": "lamp-lit warm photographs at the card radius with an 8% ink ring; type only on the dark side over a paper scrim",
+   "hosts": [
+    "pic"
+   ],
+   "applied": [
+    "border-radius",
+    "outline-offset"
+   ]
+  },
+  {
+   "device": "the floating blurred pill that carries the controls",
+   "hosts": [
+    "control",
+    "chip"
+   ],
+   "applied": []
+  }
+ ],
+ "never": [
+  "Never a second hue; a green for \"in stock\" makes a garden centre.",
+  "Never drawn light as the mood (a beam, a pool, a glow behind a head); the light lives in the photographs.",
+  "Never a neutral or blue-black ground; every dark step tints toward hue 60.",
+  "Never pink running text or a pink outline; pink is a fill, a price or the focus.",
+  "Never photograph after photograph; between two pictures a figure, a timetable or a list in Young Serif.",
+  "Never bold Young Serif; hierarchy comes from size. The only italic is a second name.",
+  "No border beyond the 1px row rule and the 1.5px field edge; no shadow except under a well that overlaps a photograph.",
+  "Grain never under running text in a column or over a photograph."
+ ],
+ "sources": [
+  "site/themes/spore/style.css",
+  "site/themes/spore/index.html",
+  "site/themes/spore/tokens.css",
+  "site/themes/spore/base.css",
+  "skills/hallmark/references/themes/spore.md",
+  "skills/hallmark/references/themes/spore.jpg",
+  "skills/hallmark/references/texture.md",
+  "skills/hallmark/references/imagery.md"
+ ]
+}
